@@ -15,6 +15,7 @@ use soroban_sdk::{
 };
 
 const MAX_PARTICIPANTS: u32 = 64;
+const MAX_OBLIGATIONS: u32 = 512;
 const BUMP_DAYS_LEDGERS: u32 = 17_280;
 const EXTEND_TO_DAYS: u32 = 60;
 
@@ -106,8 +107,11 @@ pub struct Round {
     pub participants: Vec<Address>,
     pub inventory_contract: Address,
     pub inventory_round_id: BytesN<32>,
+    pub inventory_root: BytesN<32>,
     pub accepted_root: BytesN<32>,
     pub policy_root: BytesN<32>,
+    pub declared_count: u32,
+    pub accepted_count: u32,
     pub expires_ledger: u32,
     pub domain_tag: BytesN<32>,
     pub statement_hash: Option<BytesN<32>>,
@@ -166,22 +170,28 @@ struct DomainBinding<'a> {
     inventory_round_id: &'a BytesN<32>,
     id: &'a BytesN<32>,
     participants: &'a Vec<Address>,
+    inventory_root: &'a BytesN<32>,
     accepted_root: &'a BytesN<32>,
     policy_root: &'a BytesN<32>,
+    declared_count: u32,
+    accepted_count: u32,
     expires_ledger: u32,
 }
 
 fn derive_domain_tag(env: &Env, binding: DomainBinding<'_>) -> Result<BytesN<32>, Error> {
     let mut context = Bytes::new(env);
-    context.extend_from_array(b"CC-BLS381-ROUND-DOMAIN-V1");
+    context.extend_from_array(b"CC-BLS381-ROUND-DOMAIN-V2");
     context.extend_from_array(&env.ledger().network_id().to_array());
     context.append(&env.current_contract_address().to_xdr(env));
     context.append(&binding.verifier.clone().to_xdr(env));
     context.append(&binding.inventory_contract.clone().to_xdr(env));
     context.extend_from_array(&binding.inventory_round_id.to_array());
     context.extend_from_array(&binding.id.to_array());
+    context.extend_from_array(&binding.inventory_root.to_array());
     context.extend_from_array(&binding.accepted_root.to_array());
     context.extend_from_array(&binding.policy_root.to_array());
+    put_u32(&mut context, binding.declared_count);
+    put_u32(&mut context, binding.accepted_count);
     put_u32(&mut context, binding.expires_ledger);
     put_u32(&mut context, binding.participants.len());
     for participant in binding.participants.iter() {
@@ -209,15 +219,21 @@ fn derive_domain_tag(env: &Env, binding: DomainBinding<'_>) -> Result<BytesN<32>
 
 fn statement_hash(env: &Env, proof: &Groth16Proof, inputs: &Vec<BytesN<32>>) -> BytesN<32> {
     let mut bytes = Bytes::new(env);
-    bytes.extend_from_array(b"CC-BLS381-STATEMENT-V1");
+    bytes.extend_from_array(b"CC-BLS381-STATEMENT-V2");
     bytes.append(&proof.to_xdr(env));
     bytes.append(&inputs.to_xdr(env));
     env.crypto().sha256(&bytes).into()
 }
 
-fn nullifier(env: &Env, accepted_root: &BytesN<32>, policy_root: &BytesN<32>) -> BytesN<32> {
+fn nullifier(
+    env: &Env,
+    inventory_root: &BytesN<32>,
+    accepted_root: &BytesN<32>,
+    policy_root: &BytesN<32>,
+) -> BytesN<32> {
     let mut bytes = Bytes::new(env);
-    bytes.extend_from_array(b"CC-BLS381-SETTLEMENT-NULLIFIER-V1");
+    bytes.extend_from_array(b"CC-BLS381-SETTLEMENT-NULLIFIER-V2");
+    bytes.extend_from_array(&inventory_root.to_array());
     bytes.extend_from_array(&accepted_root.to_array());
     bytes.extend_from_array(&policy_root.to_array());
     env.crypto().sha256(&bytes).into()
@@ -271,8 +287,11 @@ fn ensure_inventory_unchanged(env: &Env, round: &Round) -> Result<(), Error> {
     let snapshot = load_inventory(env, &round.inventory_contract, &round.inventory_round_id)?;
     if snapshot.id != round.inventory_round_id
         || snapshot.state != InventoryRoundState::Sealed
+        || snapshot.inventory_root != Some(round.inventory_root.clone())
         || snapshot.accepted_root != Some(round.accepted_root.clone())
         || snapshot.policy_root != round.policy_root
+        || snapshot.declared_count != round.declared_count
+        || snapshot.accepted_count != round.accepted_count
         || snapshot.expires_ledger != round.expires_ledger
         || participants_from_snapshot(env, &snapshot)? != round.participants
     {
@@ -325,10 +344,16 @@ impl ConfidentialProofGate {
         if snapshot.id != inventory_round_id
             || snapshot.state != InventoryRoundState::Sealed
             || snapshot.expires_ledger <= env.ledger().sequence()
+            || snapshot.declared_count > MAX_OBLIGATIONS
+            || snapshot.accepted_count > snapshot.declared_count
         {
             return Err(Error::BadInventoryState);
         }
         let participants = participants_from_snapshot(&env, &snapshot)?;
+        let inventory_root = snapshot
+            .inventory_root
+            .clone()
+            .ok_or(Error::BadInventoryState)?;
         let accepted_root = snapshot
             .accepted_root
             .clone()
@@ -351,8 +376,11 @@ impl ConfidentialProofGate {
                 inventory_round_id: &inventory_round_id,
                 id: &id,
                 participants: &participants,
+                inventory_root: &inventory_root,
                 accepted_root: &accepted_root,
                 policy_root: &policy_root,
+                declared_count: snapshot.declared_count,
+                accepted_count: snapshot.accepted_count,
                 expires_ledger,
             },
         )?;
@@ -362,8 +390,11 @@ impl ConfidentialProofGate {
             participants,
             inventory_contract,
             inventory_round_id,
+            inventory_root,
             accepted_root,
             policy_root,
+            declared_count: snapshot.declared_count,
+            accepted_count: snapshot.accepted_count,
             expires_ledger,
             domain_tag: domain_tag.clone(),
             statement_hash: None,
@@ -406,7 +437,12 @@ impl ConfidentialProofGate {
         for participant in round.participants.iter() {
             participant.require_auth();
         }
-        let nullifier = nullifier(&env, &round.accepted_root, &round.policy_root);
+        let nullifier = nullifier(
+            &env,
+            &round.inventory_root,
+            &round.accepted_root,
+            &round.policy_root,
+        );
         let nullifier_key = DataKey::Nullifier(nullifier.clone());
         if env.storage().persistent().has(&nullifier_key) {
             return Err(Error::Replay);

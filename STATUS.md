@@ -2,6 +2,17 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
+## Latest continuation checkpoint — 2026-12-20 18:01 UTC
+
+- Latest pushed baseline is commit `21105680c6be86e6df3f8b8a453a717c5c6640ac` on `work`; `origin/work` is synchronized. Hosted CI `50658955205` passed all jobs for that commit, including the formerly stale generated SDK reference, localnet and browser jobs.
+- Vercel deployment `dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP` is READY for `2110568`. The stable `/v1/config` route returns HTTP 200, identifies Stellar Testnet and reports `execute:false` and `demo_live:false`; the API still points to the separate Worker release `4c02d38`.
+- A deterministic canonical statement envelope now includes round/network/asset/root bindings and reconstructs discharge, residuals, net positions, transfer plan and output hashes only after the inherited optimizer and independent verifier accept. It labels itself `trusted-openings`, `NOT_PROVEN` and `NOT_SUBMITTED`; it does not hide amounts or replace independent proof verification.
+- Proof-gate source v2 now stores and rechecks sealed inventory root and counts, and binds them into a v2 context and nullifier. Existing Testnet gate deployments are still v1. Mutation tests and SDK v2 shape validation are added; this source is pending its own hosted CI run.
+- Live Cloudflare settings confirm this product's Worker is bound to D1 `e988dd2b-e849-4a14-890e-69112d8921df` and SQLite Durable Object namespace `31618d55af334de987b5e6c6d7a690c8`. The account subscription read returned 403 because Billing Read is unavailable. No paid resource or schedule was added.
+- Current workspace TypeScript typecheck, generated documentation check and infrastructure isolation guard passed. The full workspace suite passes 338 tests, the SDK package passes 113/113 after its v2 malformed-root/count cases, and the focused proof-gate Rust suite passes 7/7 with formatting clean. GitHub CI will provide the locked full Rust/Clippy/WASM and browser validation after these changes are pushed.
+
+The complete dependency-aware backlog is in [`EXECUTION_BACKLOG.json`](EXECUTION_BACKLOG.json). Operator-private computation, an accepted-set-complete clearing proof, proof-bound output settlement, atomic Testnet transfers, receipts and the full confidential UI workflow remain unimplemented.
+
 ## Foundation realignment
 
 - Clearing Confidential now uses the actual Clearing application tree from upstream `origin/main` commit `a32bd52984b5949a0da6693bab698ec1acde8084`. Two-parent product merge `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe` preserves both that history and the prior confidential checkpoint `51904a8dbfe1d63fca9d3448b6fb8937060c03d6`; it is pushed to the independent repository.

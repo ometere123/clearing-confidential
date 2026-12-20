@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-20T18:10:26Z",
+  "branch": "work",
+  "baseline_commit": "21105680c6be86e6df3f8b8a453a717c5c6640ac",
+  "items": [
+    {
+      "id": "MATH-STATEMENT-V1",
+      "status": "implemented_local_tests_passed",
+      "depends_on": [],
+      "acceptance": "Versioned deterministic statement is derived only after the inherited optimizer and independent certificate verifier accept; includes sealed roots/context and exact canonical outputs; tampering is rejected; labels trusted openings and NOT_PROVEN/NOT_SUBMITTED.",
+      "evidence": ["packages/clearing-math/src/confidential.ts", "packages/clearing-math/test/canonical.test.ts", "MATHEMATICAL_SPECIFICATION.md"],
+      "next_action": "Preserve the statement as an architecture-neutral adapter input; do not treat it as a ZK proof or public independent verification."
+    },
+    {
+      "id": "GATE-INVENTORY-V2",
+      "status": "implemented_pending_hosted_ci",
+      "depends_on": ["MATH-STATEMENT-V1"],
+      "acceptance": "Soroban round state, context domain and nullifier bind the complete inventory root and declared/accepted counts; mutated roots/counts fail before any state transition; SDK v2 shape checks pass.",
+      "evidence": ["contracts/confidential-proof-gate/src/lib.rs", "contracts/confidential-proof-gate/src/test.rs", "packages/stellar/src/confidential-proof-gate.ts", "packages/stellar/test/confidential-proof-gate.test.ts"],
+      "next_action": "Run full hosted Rust, TypeScript, contract and browser CI; deploy a separate v2 Testnet instance only after green builds and record the old v1 as historical."
+    },
+    {
+      "id": "MATH-DIFFERENTIAL-PARITY",
+      "status": "in_progress",
+      "depends_on": [],
+      "acceptance": "Generated representative/adversarial workloads agree with the inherited canonical optimizer and independent certificate verifier for weighted discharge, total discharge, cash minimization, net receipt floors, reserves, caps, budgets, deadlines and partial/indivisible obligations.",
+      "evidence": ["packages/clearing-math/src/canonical.ts", "packages/clearing-math/test/canonical.test.ts", "MATHEMATICAL_SPECIFICATION.md"],
+      "next_action": "Build generated differential fixtures across supported obligation counts/policies and preserve counterexamples; do not use legacy lexicographic solver as canonical."
+    },
+    {
+      "id": "ZK-ACCEPTED-SET",
+      "status": "not_implemented",
+      "depends_on": ["MATH-DIFFERENTIAL-PARITY", "MPC-DISTRIBUTED-PROVING"],
+      "acceptance": "A sound relation links every authorized opening to the sealed inventory and policy roots, proves the canonical Clearing result and exact public settlement outputs, and rejects omissions, fabrications, stale state and field wraparound.",
+      "evidence": ["CRYPTOGRAPHIC_ARCHITECTURE.md", "experiments/groth16/weighted_subset.circom", "experiments/groth16-bls381/weighted_subset.circom"],
+      "next_action": "Specify a bounded accepted-set-complete relation and prove exact integer bounds before implementing a circuit."
+    },
+    {
+      "id": "MPC-DISTRIBUTED-PROVING",
+      "status": "research_local_only",
+      "depends_on": [],
+      "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
+      "evidence": ["experiments/mp-spdz", "RESEARCH_REGISTER.md#R33", "CRYPTOGRAPHIC_ARCHITECTURE.md"],
+      "next_action": "Build a reproducible same-host collaborative commit-and-prove smoke test with clear single-operator labels, then publish setup instructions for independent administrators."
+    },
+    {
+      "id": "SETTLEMENT-ATOMIC",
+      "status": "not_implemented",
+      "depends_on": ["ZK-ACCEPTED-SET", "GATE-INVENTORY-V2"],
+      "acceptance": "Authorized proof outputs, multi-party approvals, exact asset transfers, replay/nullifier state and receipt are linked in one atomic Testnet transaction, with invalid/stale/unauthorized attempts leaving financial state unchanged.",
+      "evidence": ["contracts/confidential-round", "contracts/confidential-proof-gate", "docs/spec/13_CONFIDENTIAL_PROOF_GATE.md"],
+      "next_action": "Design a versioned settlement adapter against the inherited transfer/token interfaces after the proof-output schema is explicit."
+    },
+    {
+      "id": "PRODUCT-CONFIDENTIAL-WORKFLOW",
+      "status": "partial",
+      "depends_on": ["SETTLEMENT-ATOMIC"],
+      "acceptance": "Inherited UI, API, SDK and CLI support encrypted obligation creation/acceptance, round inventory/policy, proof progress/recovery, participant approval, settlement and receipt without changing Standard mode or silently downgrading privacy.",
+      "evidence": ["apps/web/app/(app)/app/confidential/page.tsx", "packages/stellar/src/confidential-round.ts", "packages/stellar/src/confidential-proof-gate.ts"],
+      "next_action": "Add only workflows backed by implemented API/contract states; keep experimental proof-gate affordances visibly marked."
+    },
+    {
+      "id": "INFRA-BILLING-READ",
+      "status": "externally_blocked_no_paid_changes",
+      "depends_on": [],
+      "acceptance": "Read-only account plan and remaining quotas are verified without creating paid resources.",
+      "evidence": ["deployments/clearing-confidential-services.json"],
+      "next_action": "Retry only after Cloudflare Billing Read scope is granted; current GET subscription returned HTTP 403, while existing Worker/D1/DO bindings were verified."
+    },
+    {
+      "id": "END-TO-END-TESTNET",
+      "status": "not_implemented",
+      "depends_on": ["SETTLEMENT-ATOMIC", "PRODUCT-CONFIDENTIAL-WORKFLOW"],
+      "acceptance": "Independent participant wallets create and accept encrypted obligations, policy-constrained computation generates and verifies a sound proof, participants authorize an atomic Testnet transfer, and independently verifiable receipts plus adversarial failures are recorded.",
+      "evidence": ["deployments/testnet-confidential-round-v2.json", "deployments/testnet-confidential-proof-gate-v1.json"],
+      "next_action": "Continue with distributed proof composition and proof/output linkage; current evidence stops at local canonical solver output and an unrelated synthetic proof gate."
+    }
+  ]
+}

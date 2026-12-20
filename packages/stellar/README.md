@@ -24,7 +24,7 @@ The opt-in Testnet exercise is `pnpm testnet:confidential-round:v2`. It writes a
 
 ## Experimental confidential-proof-gate interface (v1)
 
-`ConfidentialProofGateClient` exposes typed open/verify/cancel/expire/read calls for the local proof-authorization contract. Opening fetches the gate's configured inventory contract, reads the selected round and requires the exact participant signer set. Verification checks five 32-byte public inputs, checks input zero against the gate's context-derived BLS Fr tag, validates the 96/192/96-byte proof encoding and requires all stored participants to authorize the exact proof call.
+`ConfidentialProofGateClient` v2 exposes typed open/verify/cancel/expire/read calls for the source proof-authorization contract. Its round view includes inventory, accepted and policy roots plus declared/accepted counts; verification validates their shape, checks the first of five 32-byte public inputs against the context-derived BLS Fr tag, validates the 96/192/96-byte proof encoding and requires all stored participants to authorize the exact proof call. Source v2 is not deployed yet; current Testnet gate evidence is for v1. The SDK checks are preflight validation and do not establish that the proof's other public inputs bind a Clearing result.
 
 ```ts
 import { ConfidentialProofGateClient, TESTNET, Chain } from "@clearing-confidential/soroban";

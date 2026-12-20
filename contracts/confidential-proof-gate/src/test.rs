@@ -163,8 +163,11 @@ fn opens_from_sealed_inventory_and_only_records_a_verified_statement() {
     assert!(less_than_modulus(&domain_tag.to_array()));
     let round = ctx.client.get_round(&ctx.id);
     assert_eq!(round.domain_tag, domain_tag);
+    assert_eq!(round.inventory_root, h(&ctx.env, 10));
     assert_eq!(round.accepted_root, ctx.accepted_root);
     assert_eq!(round.policy_root, ctx.policy_root);
+    assert_eq!(round.declared_count, 2);
+    assert_eq!(round.accepted_count, 2);
     assert_eq!(round.state, RoundState::Open);
 
     let result = ctx.client.mock_all_auths().verify_round(
@@ -259,9 +262,87 @@ fn rejects_unsealed_or_changed_inventory_roots_before_verification() {
             .unwrap(),
         Error::BadInventoryState
     );
+    let mut malformed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    malformed.inventory_root = None;
+    ctx.inventory_client.set_round(&malformed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_open_round(&ctx.id, &ctx.inventory_round_id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BadInventoryState
+    );
+    let mut malformed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    malformed.declared_count = 513;
+    ctx.inventory_client.set_round(&malformed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_open_round(&ctx.id, &ctx.inventory_round_id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BadInventoryState
+    );
+    let mut malformed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    malformed.accepted_count = malformed.declared_count + 1;
+    ctx.inventory_client.set_round(&malformed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_open_round(&ctx.id, &ctx.inventory_round_id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BadInventoryState
+    );
     let tag = open(&ctx);
     let mut changed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
     changed.accepted_root = Some(h(&ctx.env, 99));
+    ctx.inventory_client.set_round(&changed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_round(&ctx.id, &proof(&ctx.env, 1), &inputs(&ctx.env, tag.clone()))
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BadInventoryState
+    );
+    let mut changed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    changed.inventory_root = Some(h(&ctx.env, 98));
+    ctx.inventory_client.set_round(&changed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_round(&ctx.id, &proof(&ctx.env, 1), &inputs(&ctx.env, tag.clone()))
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BadInventoryState
+    );
+    let mut changed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    changed.declared_count = 3;
+    ctx.inventory_client.set_round(&changed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_round(&ctx.id, &proof(&ctx.env, 1), &inputs(&ctx.env, tag.clone()))
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BadInventoryState
+    );
+    let mut changed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    changed.accepted_count = 1;
     ctx.inventory_client.set_round(&changed);
     assert_eq!(
         ctx.client

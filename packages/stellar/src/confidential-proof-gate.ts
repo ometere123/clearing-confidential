@@ -1,8 +1,9 @@
 import { Keypair, StrKey, xdr } from "@stellar/stellar-sdk";
 import { addr, bytes32, Chain, vec } from "./client";
 
-export const CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION = 1 as const;
+export const CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION = 2 as const;
 export const CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS = 5;
+const MAX_GATE_OBLIGATIONS = 512;
 
 export interface CandidateGroth16ProofBls381 {
   /** Uncompressed 96-byte G1 point as lowercase hex. */
@@ -19,8 +20,11 @@ export interface ConfidentialProofGateRound {
   participants: string[];
   inventory_contract: string;
   inventory_round_id: Uint8Array;
+  inventory_root: Uint8Array;
   accepted_root: Uint8Array;
   policy_root: Uint8Array;
+  declared_count: number;
+  accepted_count: number;
   expires_ledger: number;
   domain_tag: Uint8Array;
   statement_hash?: Uint8Array;
@@ -61,6 +65,22 @@ function exactParticipantSigners(participants: string[], signers: Keypair[], act
     || new Set(supplied).size !== supplied.length
     || supplied.some((address, index) => address !== required[index])) {
     throw new Error(`${action} requires exactly the listed participant signers`);
+  }
+}
+
+function assertGateRoundV2(round: ConfidentialProofGateRound): void {
+  for (const [field, bytes] of [
+    ["inventory_root", round.inventory_root],
+    ["accepted_root", round.accepted_root],
+    ["policy_root", round.policy_root],
+  ] as const) {
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== 32) throw new TypeError(`gate round ${field} must be 32 bytes`);
+  }
+  if (!Number.isSafeInteger(round.declared_count) || round.declared_count < 0
+    || !Number.isSafeInteger(round.accepted_count) || round.accepted_count < 0
+    || round.declared_count > MAX_GATE_OBLIGATIONS
+    || round.accepted_count > round.declared_count) {
+    throw new TypeError("gate round inventory counts are inconsistent");
   }
 }
 
@@ -107,6 +127,7 @@ export class ConfidentialProofGateClient {
     if (publicInputs.length !== CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS) throw new RangeError("candidate statement must contain exactly five public inputs");
     const normalized = publicInputs.map((value, index) => validHex(value, 32, `publicInputs[${index}]`));
     const round = await this.getRound<ConfidentialProofGateRound>(relayer.publicKey(), gateRoundId);
+    assertGateRoundV2(round);
     if (bytesToHex(round.domain_tag) !== normalized[0]) throw new Error("public input zero does not match the gate's context-derived domain tag");
     exactParticipantSigners(round.participants, signers, "verifyRound");
     const encodedInputs = vec(normalized.map((value) => xdr.ScVal.scvBytes(Buffer.from(value, "hex"))));

@@ -22,8 +22,11 @@ function fakeGateRound(): ConfidentialProofGateRound {
     participants: sortedParticipants.map((pair) => pair.publicKey()),
     inventory_contract: inventoryId,
     inventory_round_id: Buffer.from("cd".repeat(32), "hex"),
+    inventory_root: Buffer.from("de".repeat(32), "hex"),
     accepted_root: Buffer.from("ef".repeat(32), "hex"),
     policy_root: Buffer.from("12".repeat(32), "hex"),
+    declared_count: 2,
+    accepted_count: 2,
     expires_ledger: 500,
     domain_tag: Buffer.from(domainTag, "hex"),
   };
@@ -47,15 +50,16 @@ function harness() {
     client: new ConfidentialProofGateClient({ invoke, read } as unknown as Chain, gateId),
     invoke,
     read,
+    gateRound,
   };
 }
 
 const proof = { a: "01".repeat(96), b: "02".repeat(192), c: "03".repeat(96) };
 const statement = [domainTag, "11".repeat(32), "22".repeat(32), "00".repeat(32), "00".repeat(31) + "01"];
 
-describe("ConfidentialProofGateClient v1", () => {
+describe("ConfidentialProofGateClient v2", () => {
   it("opens only against the configured inventory contract with every listed participant", async () => {
-    expect(CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION).toBe(1);
+    expect(CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION).toBe(2);
     const relayer = Keypair.random();
     const { client, invoke, read } = harness();
     await client.openRound(relayer, roundId, "cd".repeat(32), participants);
@@ -89,6 +93,21 @@ describe("ConfidentialProofGateClient v1", () => {
     await expect(client.verifyRound(relayer, roundId, proof, statement.slice(0, 4), participants)).rejects.toThrow(/exactly five/);
     await expect(client.verifyRound(relayer, roundId, proof, statement, participants.slice(0, 2))).rejects.toThrow(/exactly the listed participant signers/);
     expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("requires a version-two round view to carry complete roots and consistent counts", async () => {
+    const relayer = Keypair.random();
+    const { client, invoke, read, gateRound } = harness();
+    gateRound.inventory_root = new Uint8Array(31);
+    await expect(client.verifyRound(relayer, roundId, proof, statement, participants)).rejects.toThrow(/inventory_root must be 32 bytes/);
+    gateRound.inventory_root = Buffer.from("de".repeat(32), "hex");
+    gateRound.accepted_count = 3;
+    await expect(client.verifyRound(relayer, roundId, proof, statement, participants)).rejects.toThrow(/counts are inconsistent/);
+    gateRound.declared_count = 513;
+    gateRound.accepted_count = 2;
+    await expect(client.verifyRound(relayer, roundId, proof, statement, participants)).rejects.toThrow(/counts are inconsistent/);
+    expect(invoke).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalledTimes(3);
   });
 
   it("validates proof encodings and requires all participants for cancellation", async () => {

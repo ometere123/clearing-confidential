@@ -6,8 +6,10 @@ import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
 import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from "@clearing-confidential/soroban";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
 import {
+  buildCanonicalClearingStatement,
   buildCanonicalSnapshotFromAcceptedInventory,
   confidentialPolicyCommitmentContext,
+  verifyCanonicalClearingStatement,
   solveAndVerifyAcceptedInventory,
 } from "../src/confidential";
 import { solveClearingRound, type ResearchRound } from "../src/index.mjs";
@@ -145,6 +147,49 @@ describe("canonical Clearing adapter", () => {
     }]);
     expect(checked.result.status).toBe("OPTIMAL");
     expect(checked.verification.verified).toBe(true);
+  });
+
+  it("builds and independently rechecks a versioned statement bound to sealed roots and canonical outputs", () => {
+    const fixture = makeAcceptedInventoryFixture();
+    const statement = buildCanonicalClearingStatement(fixture);
+    expect(statement.statement_type).toBe("CC-CANONICAL-CLEARING-STATEMENT-V1");
+    expect(statement.privacy_mode).toBe("trusted-openings");
+    expect(statement.binding.round_id).toBe(Buffer.from(fixture.inventory.round.id).toString("hex"));
+    expect(statement.inventory.accepted_root).toBe(Buffer.from(fixture.inventory.round.accepted_root).toString("hex"));
+    expect(statement.canonical.status).toBe("OPTIMAL");
+    expect(statement.canonical.optimality_claimed).toBe(true);
+    expect(statement.canonical.discharge).toEqual([{ obligation_id: fixture.obligationId, amount: "60", residual_liability: "0" }]);
+    expect(statement.canonical.weighted_discharge).toBe("120");
+    expect(statement.canonical.total_discharged).toBe("60");
+    expect(statement.canonical.cash_moved).toBe("60");
+    expect(statement.proof_status).toBe("NOT_PROVEN");
+    expect(statement.settlement_status).toBe("NOT_SUBMITTED");
+    expect(verifyCanonicalClearingStatement({ ...fixture, statement })).toEqual({
+      verified: true,
+      statement_hash: statement.statement_hash,
+      privacy_mode: "trusted-openings",
+    });
+  });
+
+  it("rejects tampered context, accepted roots, certificate and settlement outputs in a statement", () => {
+    const fixture = makeAcceptedInventoryFixture();
+    const statement = buildCanonicalClearingStatement(fixture);
+    const mutations = [
+      { ...statement, binding: { ...statement.binding, asset_id: "native:OTHER:stellar-testnet" } },
+      { ...statement, inventory: { ...statement.inventory, accepted_root: "00".repeat(32) } },
+      { ...statement, canonical: { ...statement.canonical, snapshot_hash: "00".repeat(32) } },
+      { ...statement, canonical: { ...statement.canonical, certificate_hash: "00".repeat(32) } },
+      { ...statement, canonical: { ...statement.canonical, discharge: [{ ...statement.canonical.discharge[0]!, amount: "59" }] } },
+      { ...statement, canonical: { ...statement.canonical, transfers: [] } },
+      { ...statement, canonical: { ...statement.canonical, cash_moved: "0" } },
+      { ...statement, proof_status: "PROVEN" as const },
+      { ...statement, settlement_status: "SUBMITTED" as const },
+    ];
+    for (const mutated of mutations) {
+      expect(() => verifyCanonicalClearingStatement({ ...fixture, statement: mutated as typeof statement })).toThrow(/hash does not match/);
+    }
+    const forgedHash = { ...statement, canonical: { ...statement.canonical, cash_moved: "0" }, statement_hash: statement.statement_hash };
+    expect(() => verifyCanonicalClearingStatement({ ...fixture, statement: forgedHash })).toThrow(/hash does not match/);
   });
 
   it("rejects missing or altered accepted obligation openings and root-mismatched records", () => {

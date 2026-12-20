@@ -2,6 +2,7 @@
   "product": "clearing-confidential",
   "source_commit": "4c02d38444ba64b26bfba4ef06e822add2a17989",
   "cloudflare": {
+    "account_id": "ee6e81060aab737063fa178982e86d4f",
     "worker": {
       "name": "clearing-confidential-api",
       "url": "https://clearing-confidential-api.delealufejoel.workers.dev",
@@ -19,23 +20,32 @@
       "name": "clearing-confidential",
       "id": "e988dd2b-e849-4a14-890e-69112d8921df",
       "latest_migration": "0009_scheduled_work_bounds.sql",
-      "pending_migrations": 0
+      "pending_migrations": 0,
+      "live_worker_binding_verified": true
     },
     "durable_object": {
       "class": "ProposalCoordinator",
       "storage": "SQLite",
       "namespace_id": "31618d55af334de987b5e6c6d7a690c8"
     },
+    "live_bindings": {
+      "worker_name": "clearing-confidential-api",
+      "d1_name": "DB",
+      "d1_id": "e988dd2b-e849-4a14-890e-69112d8921df",
+      "durable_object_name": "PROPOSAL_COORDINATOR",
+      "durable_object_class": "ProposalCoordinator",
+      "cron_schedules": []
+    },
     "cron_limitation": "Cloudflare rejected the initial schedule with error 10072 because the account's five Workers Free Cron trigger slots are occupied. No paid upgrade was made."
   },
   "vercel": {
     "project": "clearing-confidential-web",
     "project_id": "prj_MqJgssD6mCPIKCX8Gpuvaw2XXrJQ",
-    "deployment_id": "dpl_DexUC92uugTj9KS21BRdmMKPWht4",
-    "deployment_url": "https://clearing-confidential-l1fx04pco-delealufejoel-4184s-projects.vercel.app",
+    "deployment_id": "dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP",
+    "deployment_url": "https://clearing-confidential-p4a8vd075-delealufejoel-4184s-projects.vercel.app",
     "production_domain": "https://clearing-confidential-web.vercel.app",
     "status": "READY",
-    "source_commit": "b2e43fc63d24755f7f84165066c0df39ed83a1b9",
+    "source_commit": "21105680c6be86e6df3f8b8a453a717c5c6640ac",
     "api_origin_env": {
       "name": "CLEARING_CONFIDENTIAL_API_ORIGIN",
       "value": "https://clearing-confidential-api.delealufejoel.workers.dev",
@@ -49,7 +59,7 @@
         "execute": false,
         "demo_live": false,
         "source_release_sha": "4c02d38444ba64b26bfba4ef06e822add2a17989",
-        "verification_note": "Vercel route reaches the separately deployed Worker; b2e43fc changed the trusted-opening harness/SDK/math only, so the Worker remains pinned to 4c02d38."
+        "verification_note": "Vercel deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for commit 21105680c6be86e6df3f8b8a453a717c5c6640ac; the stable route reaches the separately deployed Worker pinned to 4c02d38. The proof-gate/math source changes in this workspace are not deployed by this Worker."
       }
     ]
   },
@@ -62,5 +72,5 @@
     "No confidential settlement contract or settlement asset is configured.",
     "No scheduled indexer or reconciliation runs because no Cron slot is available."
   ],
-  "verified_at": "2026-12-20T17:34:00Z"
+  "verified_at": "2026-12-20T18:01:36Z"
 }
