@@ -1,0 +1,43 @@
+{
+  "evidence_id": "E-VIDEO-SELECTIVE-DISCLOSURE-LOCAL-V1",
+  "recorded_at_utc": "2026-12-20T23:58:57.198Z",
+  "source_commit": "ab4403ec7dde401fd18d329d13227e012d739186",
+  "duration_seconds": 17.32,
+  "tests": {
+    "privacy_passed": 16,
+    "sdk_passed": 9
+  },
+  "events": [
+    {
+      "stage": "Checking privacy package",
+      "at": 0.036
+    },
+    {
+      "stage": "Checking Node SDK",
+      "at": 4.795
+    },
+    {
+      "stage": "Local checks passed",
+      "at": 9.18
+    }
+  ],
+  "artifacts": {
+    "original": {
+      "path": "evidence/video/selective-disclosure-local-v1-original.webm",
+      "sha256": "a57c011acbed4e04f2c9e5410305eece463c0ad802edf809371da5d3c17d4f75"
+    },
+    "sanitized": {
+      "path": "evidence/video/selective-disclosure-local-v1-sanitized.mp4",
+      "sha256": "fed45083627decd3cc7a28b45ee2386a6550120b7b4bee40ab27a4879830b0a5"
+    },
+    "captions": {
+      "path": "evidence/video/selective-disclosure-local-v1-captions.vtt",
+      "sha256": "813ab5d6373c39280851e7b8ba73e4301d32c22bfcbddd19d378d64d5d2c4bf7"
+    }
+  },
+  "driver": {
+    "path": "apps/web/qa/record-disclosure-local.cjs",
+    "sha256": "94acf4bfa6aee4f55469171488e942d0a5ea60dcc977b2df924f085186bd8ba7"
+  },
+  "scope": "Synthetic local tests only; no independently authenticated identity, private computation, on-chain proof or settlement."
+}
