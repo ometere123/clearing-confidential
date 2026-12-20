@@ -11,6 +11,7 @@ import {
   type ConfidentialPolicyValue,
 } from "../packages/clearing-math/src/confidential";
 import {
+  type AuthenticatedRecipientEnvelope,
   createObligationCommitment,
   createRecipientKeyPair,
   hashCanonicalJson,
@@ -21,8 +22,7 @@ import {
   verifyBilateralAcceptance,
   verifyObligationCommitment,
   verifyRecipientKeyBinding,
-} from "../packages/privacy-core/src/index.mjs";
-import type { AuthenticatedRecipientEnvelope } from "../packages/privacy-core/src/index.d.ts";
+} from "@clearing-confidential/privacy-core";
 import { Chain, ContractCallError, TESTNET, addr, bytes32, struct, u32, vec } from "../packages/stellar/src/client";
 import { ConfidentialRoundClient } from "../packages/stellar/src/confidential-round";
 

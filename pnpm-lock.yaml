@@ -17,6 +17,9 @@ importers:
       '@clearing-confidential/fixtures':
         specifier: workspace:*
         version: link:packages/fixtures
+      '@clearing-confidential/privacy-core':
+        specifier: workspace:*
+        version: link:packages/privacy-core
       '@clearing-confidential/schema':
         specifier: workspace:*
         version: link:packages/schema
