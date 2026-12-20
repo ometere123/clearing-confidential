@@ -65,10 +65,10 @@
 
 ## 2026-12-20 — multi-participant bounded workload
 
-- Generated a reproducible synthetic round with 12 participants and 18 directed obligations, three priority tiers, 25-unit indivisible discharge steps, 12 ring edges plus six skip edges, participant reserves/spend caps/receipt floors, and a 250-unit total discharge budget.
-- The exact binary search space is 262,144. A complete solver traversal and separate complete checker traversal agreed on `OPTIMAL`, 199,140 feasible assignments and the same objective (150 at priority 3, 100 at priority 2, 0 at priority 1). The input and result are saved under `examples/clearing-round-12p18*.json`.
-- The reproducible benchmark command on Node 24.22.3 and five available AMD EPYC 9V74 vCPUs measured 1.142 s for solving and 0.929 s for checking. This does not establish general 12-party capacity: there is one graph, no repeated timing distribution, no memory measurement and no chain settlement. Full scope and hashes are in `BENCHMARKS.md`.
-- GitHub Actions run `50565726974` for commit `0dfdae945d5acb4124e80e96b070d30db6928d8b` completed successfully, including 15 Node tests, formatting, five Soroban host tests and whitespace checks. The commit's Vercel deployment `dpl_EbYm4EGj2rX6oQBGuXqdW9kMGtx1` was reported `READY`.
+- Generated reproducible 6/6, 8/12 and 12/18 participant/obligation workloads with directed ring and skip edges, three priority tiers, indivisible 25-unit discharges, participant reserve/spend/receipt rules and period budgets.
+- Complete solver and separate checker traversals agreed on `OPTIMAL` for all 64, 4,096 and 262,144 candidates, with 57, 3,302 and 199,140 feasible assignments respectively.
+- The reproducible benchmark command on Node 24.22.3 and five available AMD EPYC 9V74 vCPUs measured 4.587/3.340 ms, 54.765/33.681 ms and 1,242.850/915.036 ms for solver/checker across the three cases. These one-run synthetic timings do not establish general throughput: there is no repeated timing distribution, memory measurement or chain settlement. Full scope and artifact hashes are in `BENCHMARKS.md`.
+- GitHub Actions runs `50565726974` and `50566508511` for commits `0dfdae945d5acb4124e80e96b070d30db6928d8b` and `89c489c1d34bbf90fa3d65f05e0cde789c2c41e4` completed successfully, including 15 Node tests, formatting, five Soroban host tests and whitespace checks. Deployment `dpl_9EXAqPRzy7dYziqR3zMhnr37B9vG` for commit `89c489c1d34bbf90fa3d65f05e0cde789c2c41e4` was reported `READY`.
 
 ## Open next actions
 
