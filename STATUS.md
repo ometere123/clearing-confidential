@@ -4,7 +4,7 @@ This is an implementation checkpoint, not a product release or completion claim.
 
 ## Foundation realignment
 
-- Clearing Confidential now uses the actual Clearing application tree from upstream `origin/main` commit `a32bd52984b5949a0da6693bab698ec1acde8084`. The previous confidential checkpoint is `51904a8dbfe1d63fca9d3448b6fb8937060c03d6`. The pending integration commit preserves both histories.
+- Clearing Confidential now uses the actual Clearing application tree from upstream `origin/main` commit `a32bd52984b5949a0da6693bab698ec1acde8084`. Two-parent product merge `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe` preserves both that history and the prior confidential checkpoint `51904a8dbfe1d63fca9d3448b6fb8937060c03d6`; it is pushed to the independent repository.
 - The upstream tree supplies the Next.js app, design system, routes, API/Worker, Rust optimizer, independent certificate verifier, Soroban contracts, SDK, CLI, docs tooling, and browser QA. Confidential code remains separately namespaced and its operational manifest remains independent.
 - `/app/confidential` is an honest experimental-mode page inside the inherited workspace. The Standard/Confidential switch is in the shared workspace header and standard sign-in screen. The public Clearing site header remains aligned with upstream. The commitment lab uses inherited UI components and the shared domain-separated encoding.
 - The public product manifest has no independent clearing settlement contract or asset. The existing Testnet Groth16 deployment is a stateless amount-cap verifier experiment; it is not used as a clearing settlement contract.
@@ -13,7 +13,7 @@ This is an implementation checkpoint, not a product release or completion claim.
 
 - Five independently generated, Friendbot-funded Testnet wallets and the two historical stateless verifier deployments remain in product manifests. Private seeds are outside Git in a restricted local directory.
 - Local Worker/D1/DO development is configured with product-specific names and blank contract/token IDs. Local migrations and the API can run. Remote Worker deployment remains disabled.
-- Cloudflare subscription/billing read scope is unavailable; no Cloudflare resource or paid service was created. The separate Vercel project exists, but its current deployment still uses the pre-alignment commit pending the verified source push.
+- Cloudflare subscription/billing read scope is unavailable; no Cloudflare resource or paid service was created. The separate Vercel project received commit `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe`, but Vercel canceled it under the existing Ignored Build Step because the subject lacked `[deploy]`. No Vercel project setting was changed. The next product commit will carry the marker to trigger the intended build.
 - All chain evidence remains Stellar Testnet; no real funds were used. Clearing's application source is inherited, while its wallets, contracts, databases, relayers, credentials, and hosting remain untouched and are not reused.
 
 ## Validation checkpoint
@@ -34,4 +34,4 @@ The cryptographic architecture has not passed a comparative selection gate. Full
 
 ## Current external gates
 
-Cloudflare free-tier eligibility cannot yet be verified through the connected billing scope. Independent API hosting, a new clearing contract/asset, end-to-end confidential Testnet settlement, external audits, customer discovery, public launch, and funding applications remain outstanding or require external review. No readiness score is assigned.
+Cloudflare free-tier eligibility cannot yet be verified through the connected billing scope. Independent API hosting, a new clearing contract/asset, end-to-end confidential Testnet settlement, external audits, customer discovery, public launch, and funding applications remain outstanding or require external review. Vercel build/alias readiness for the inherited app remains pending the `[deploy]` trigger. No readiness score is assigned.

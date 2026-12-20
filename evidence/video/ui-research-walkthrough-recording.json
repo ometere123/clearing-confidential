@@ -1,0 +1,36 @@
+{
+  "evidence_id": "E-VIDEO-UI-01",
+  "recorded_at_utc": "2026-12-20T05:24:13Z",
+  "product_commit": "b989832c4c5b2c7db860b1867d7e9dd1dbd606fe",
+  "upstream_application_commit": "a32bd52984b5949a0da6693bab698ec1acde8084",
+  "confidential_research_parent": "51904a8dbfe1d63fca9d3448b6fb8937060c03d6",
+  "capture": {
+    "tool": "Playwright Chromium recordVideo",
+    "driver": "apps/web/qa/record-confidential-browser-walkthrough.cjs",
+    "resolution": "1920x1080",
+    "frame_rate_fps": 25,
+    "duration_seconds": 17.0,
+    "routes": ["/", "/lab/confidential-commitment", "/proof/latest"],
+    "validation": "Page errors: 0. Browser created one salted digest from the lab's synthetic defaults. The opening details remained collapsed. The final route reported no confidential settlement proof."
+  },
+  "publication_sanitization": {
+    "format": "H.264 MP4, captions burned in",
+    "caption_file": "ui-research-walkthrough-captions.vtt",
+    "secrets_or_private_witnesses_visible": false,
+    "scope_note": "This is inherited-application and research-lab UI evidence only. It does not show a clearing round or settlement."
+  },
+  "artifacts": {
+    "original": {
+      "path": "ui-research-walkthrough-original.webm",
+      "sha256": "732039abc8cc3ca5b029e89fc770cc0dcc41328a2c9c7941df1ac9b4bb3a42a6"
+    },
+    "sanitized": {
+      "path": "ui-research-walkthrough-sanitized.mp4",
+      "sha256": "4caae571b71d7a0ad695d0f390eed3998bea634aef45094dbb13365a9d31d48c"
+    },
+    "captions": {
+      "path": "ui-research-walkthrough-captions.vtt",
+      "sha256": "d9e79ba159cdc9fa05785748ce2b11e43ed0b8253078fa12a817dd2a4c6fd1e2"
+    }
+  }
+}

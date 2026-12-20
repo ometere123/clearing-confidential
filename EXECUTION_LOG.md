@@ -81,6 +81,7 @@
 - Recorded `evidence/video/ui-research-walkthrough-original.webm` from the final production build, a continuous 17-second 1920×1080/25 fps browser recording of the inherited homepage, synthetic commitment lab, and no-confidential-settlement status route. Preserved separate WebM and captioned sanitized MP4/VTT. No salt was opened, no seed/private key was shown, and the values are synthetic. This is UI evidence only, not a clearing-round recording.
 - PFMI full PDF SHA-256: `021df98ecc89fb74525067056fd05cb017a627c346a7bebec2351531f7ea3324`. Local UI recording hashes: original WebM `732039abc8cc3ca5b029e89fc770cc0dcc41328a2c9c7941df1ac9b4bb3a42a6`; sanitized MP4 `4caae571b71d7a0ad695d0f390eed3998bea634aef45094dbb13365a9d31d48c`; VTT `d9e79ba159cdc9fa05785748ce2b11e43ed0b8253078fa12a817dd2a4c6fd1e2`.
 - No remote Cloudflare resource was provisioned because billing/quota visibility is unavailable; no paid service, outreach, funding submission, Mainnet transaction, or real payment occurred. Existing separate Vercel deployment still needs inspection after the CCC source push.
+- Pushed merge commit `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe` to `origin/work`. Vercel cloned it under independent project `clearing-confidential-web` but canceled deployment `dpl_6XKn46TEi19TWboQwBsKbNLYANxS`: its existing Ignored Build Step runs only for commit subjects containing `[deploy]`. No project settings were changed. A follow-up commit will include the expected marker; the GitHub Actions push run `50585809852` was in progress when checked.
 
 ## Open next actions
 

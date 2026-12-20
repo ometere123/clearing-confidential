@@ -1,12 +1,82 @@
-# Roadmap and gates
+# Clearing Confidential roadmap
 
-Statuses and evidence are tracked in [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md). The Testnet experiment is a research milestone, not the production architecture selection.
+This roadmap tracks the current inherited Clearing application and confidential extension. Acceptance status and evidence live in [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md); this file does not mark a phase complete without the evidence that acceptance requires.
 
-1. **Independent baseline — partial.** PRD traceability, pinned read-only Clearing reference, provenance and Testnet identity are recorded. Finish systematic research and complete GitHub CI/push verification.
-2. **Research selection — open.** A Groth16/Soroban spike now verifies a narrow synthetic amount statement. Compare equivalent candidates, independently review setup and actual verifier budgets, and evaluate MPC for raw-input confidentiality before selecting a clearing architecture.
-3. **Formal core — partial.** A documented small-discrete model, bounded exhaustive solver, separate exhaustive checker and synthetic fixtures exist. Still fix authenticated accepted-obligation semantics, full priority/receipt policy, fees, stale state, cancellation/dispute, parity with the reference optimizer and a verifier suitable for larger problems.
-4. **Testnet proof verifier — partial.** Positive proof succeeds and a changed public cap fails on ledger. Next bind a versioned scope, exact policy and settlement statement; add accepted-set/authentication checks, fixed trusted key provenance and full negative vector suite.
-5. **Settlement lifecycle — open.** Implement independent authorization, replay-safe nullifiers, policy/state freshness, atomic asset execution or documented recovery, and independently verifiable receipts. Testnet only.
-6. **Product and developer experience — partial.** Static standalone site and local commitment demo exist. Add a real proof-generation workflow, backend boundary, SDK/CLI, operator runbooks and comprehensible privacy tiers.
-7. **Scale and adversarial acceptance — open.** Reproducibly benchmark networks and proof statements across sizes and policy mixes. Test malformed encodings, arithmetic, replay, stale state, interruption and unchanged financial state.
-8. **Independent review and future integration — open.** External security/cryptographic audit, legal assessment, customer discovery and approved pilots remain external gates. Keep a versioned adapter in this repository; do not merge into standard Clearing during this phase.
+## Current checkpoint
+
+- [x] Merge the consolidated Clearing `main` baseline into the independent CCC repository with upstream ancestry and retain the previous CCC history.
+- [x] Make the inherited Clearing application and workspace the product foundation; add the experimental mode entry using inherited components.
+- [x] Preserve the existing Groth16 verifier experiment, bounded optimizer, research, Testnet wallets and evidence.
+- [x] Add locally tested bilateral acceptance and signed inventory primitives, with their trust and completeness limits documented.
+- [ ] Finish hosted CI for merge `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe` and deploy the product commit through the existing separate Vercel project. The previous auto-deploy was canceled because the project requires `[deploy]` in the commit subject.
+
+## 1. Upstream alignment and isolated operations
+
+- [x] Pin the exact upstream `main` baseline and record the inspected `work` commit.
+- [ ] Complete the first hosted deployment and verify the production app routes use only CCC configuration.
+- [ ] Add a repeatable upstream refresh rehearsal against a disposable reference checkout; record changed paths and conflicts without pushing upstream.
+- [ ] Obtain read-only verification that free-tier Cloudflare resources are available before provisioning anything. If unavailable, retain local Worker/D1/DO execution and record the concrete gate.
+- [ ] Add automated checks for all imported release scripts and workflows against CCC-only resource identifiers and Testnet endpoints.
+
+## 2. Research and architecture selection
+
+- [x] Read the full official PFMI source and record the sections reviewed and SHA-256.
+- [ ] Obtain lawful access to and study the complete IBM/Cao chapter; the publisher abstract alone is insufficient.
+- [ ] Complete primary-source review of confidential multilateral netting, commercial systems, Stellar ecosystem work, selective disclosure, auditability and institutional controls.
+- [ ] Implement equivalent-statement experiments for viable proof systems and private-computation designs. Publish versions, hardware, parameters, measurements and failed runs.
+- [ ] Compare proof generation, memory, proof size, verification resources, setup assumptions, data privacy and Stellar fit before selecting a clearing architecture.
+- [ ] Document why nonviable FHE, TEE, MPC, STARK/zkVM and proof candidates fail or remain open; do not infer private computation from a proof-of-knowledge demo.
+
+## 3. Mathematical and confidential clearing protocol
+
+- [x] Retain the inherited optimizer, certificate verifier and bounded independent integer reference model.
+- [x] Specify the current Ed25519 statement and participant inventory prototype with exact round, network, asset, contract, policy and expiry binding.
+- [ ] Define a canonical obligation/policy schema, bilateral acceptance and participant identity binding.
+- [ ] Define the completeness and versioning model for each accepted obligation set; establish what a participant signature can and cannot attest.
+- [ ] Extend the inherited engine for confidential inputs and supported constraints, then differential-check identical inputs and outputs against inherited standard behavior.
+- [ ] Build independent feasibility and bounded optimality checks, with explicit unsupported optimization classes and discrete arithmetic bounds.
+- [ ] Select and implement a privacy architecture that protects obligation inputs from the clearing operator, or report why the available evidence does not establish that property.
+- [ ] Add authenticated encryption, participant key lifecycle and authorized selective disclosure only after their threat model and recovery behavior are specified.
+
+## 4. Soroban authorization and Testnet settlement
+
+- [x] Preserve the stateless Groth16 amount-cap verifier experiment and its positive and negative Testnet evidence.
+- [ ] Implement a stateful CCC-only round contract with exact network, contract, asset, participants, input root, policy epoch, outputs and expiry binding.
+- [ ] Enforce participant authorization, stale-version rejection, nullifier/replay protection, duplicate discharge prevention and fail-closed cancellation/recovery.
+- [ ] Test proof and authorization failures against unchanged financial state on a disposable local Stellar network.
+- [ ] Deploy only to Stellar Testnet from independent CCC wallets, using an independent settlement asset if required and no real funds.
+- [ ] Demonstrate a complete multi-participant private-obligation round, proof verification, wallet authorization, atomic settlement and independent receipts. Record actual transaction hashes and disclosure limits.
+
+## 5. Inherited product integration
+
+- [x] Inherit the Clearing application shell, routes, UI system, API/Worker, optimizer, verifier, Soroban code, SDK, CLI and docs infrastructure.
+- [x] Add an honest experimental confidential route and preserve the prior commitment lab under a development/lab path.
+- [ ] Implement a usable Standard/Confidential workflow without changing Standard behavior or representing experimental features as ready.
+- [ ] Add versioned confidential SDK, CLI and API interfaces with compatibility fixtures against inherited Clearing schemas.
+- [ ] Add authorized disclosure settings, verifiable receipts and recovery UI after protocol support exists.
+- [ ] Run automated parity and accessibility checks across desktop, tablet and mobile on every inherited application change.
+
+## 6. Security, performance and operational evidence
+
+- [x] Pass current local package, Rust, documentation, isolation, visual, accessibility and mutation-safety checks; preserve their exact scope in status/evidence.
+- [ ] Complete the current GitHub Actions run and record its final outcome.
+- [ ] Run local network authorization and settlement acceptance once container storage is available; last attempt stopped before startup with Docker `no space left on device`.
+- [ ] Add malformed input, omitted/fabricated/duplicated obligation, hostile policy, stale state, compromised key, collusion, interruption and recovery tests.
+- [ ] Benchmark 3/6/12/25/50 participant workloads and larger feasible cases with repeat runs, memory/communication data, on-chain resource use and raw artifacts.
+- [ ] Capture fresh 1080p continuous evidence of actual confidential obligation acceptance, multi-wallet authorization, settlement, invalid rejection and recovery; link source commits and transaction hashes.
+- [ ] Complete an internal adversarial review; record independent cryptographic/security audit as an external requirement.
+
+## 7. Institutional, commercial and integration readiness
+
+- [ ] Complete consent-based discovery with actual participants before claims about market fit or pricing.
+- [ ] Assess legal, accounting, data retention, default, settlement finality and applicable PFMI questions with qualified institutional and legal reviewers.
+- [ ] Update market, funding hypotheses, budget and pilot plan from validated evidence. Do not submit funding applications without owner authorization.
+- [ ] Rehearse integration from a clean checkout against the latest upstream Clearing main; publish API/schema conflicts, migrations and regression results.
+- [ ] Maintain a final review package with exact source baseline, contracts, environment separation, benchmark reproduction and unresolved dependencies.
+
+## Immediate next actions
+
+1. Finish merge CI and check whether its only failure is environmental or actionable.
+2. Commit the corrected current roadmap, status and recording metadata with Vercel's required `[deploy]` subject marker; deploy only the independent CCC project.
+3. Record the resulting GitHub and Vercel states and verify the hosted inherited application.
+4. Continue with local network failure root cause and the outstanding cryptographic comparison work; do not declare confidential clearing complete based on the existing amount-cap proof.
