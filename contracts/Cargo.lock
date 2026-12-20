@@ -296,6 +296,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "clearing-confidential-groth16-bls381-verifier"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "clearing-confidential-groth16-verifier"
 version = "0.1.0"
 dependencies = [

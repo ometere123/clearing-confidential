@@ -1,0 +1,12 @@
+{
+  "description": "Synthetic BLS12-381 Groth16 proof of the same fixed weighted-subset clearing relation. No real obligation, participant or asset.",
+  "publicInputOrder": [
+    "domain_tag",
+    "obligation_commitment",
+    "policy_commitment",
+    "selected_high",
+    "selected_low"
+  ],
+  "limits": "Same circuit source, fixed three participants/two indivisible obligations, weights 2/1, and values ≤200 as the BN254 weighted-subset fixture. Poseidon constants were originally generated for BN254 and are experimentally reused over BLS12-381 Fr.",
+  "curve": "BLS12-381"
+}

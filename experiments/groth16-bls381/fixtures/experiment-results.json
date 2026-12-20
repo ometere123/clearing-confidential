@@ -1,0 +1,44 @@
+{
+  "experiment": "BLS12-381 Groth16 bounded weighted-subset curve comparison",
+  "circuit": "experiments/groth16/weighted_subset.circom",
+  "circuitSha256": "aff3fa3e8e6da7f74701370c95ab692d0bf16602174086c50dd0dc8251718577",
+  "toolchain": {
+    "circom2": "0.2.23 / compiler 2.2.3",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.1",
+    "ffjavascript": "0.4.0",
+    "sorobanSdk": "30.1.0"
+  },
+  "curve": "BLS12-381",
+  "publicInputs": 5,
+  "privateInputs": 17,
+  "wires": 3895,
+  "constraints": 3987,
+  "proofBytes": 384,
+  "publicInputBytes": 160,
+  "verificationKeyBytes": 5397,
+  "timingsMs": {
+    "circuit_compile": 4919.921,
+    "poseidon_helper_compile": 3199.759,
+    "single_contributor_setup": 86105.392,
+    "commitment_hash_generation": 430.326,
+    "witness_generation_and_check": 683.604,
+    "proof_generation": 1281.483,
+    "proof_verification": 526.478
+  },
+  "orchestratorPeakRssBytes": 62550016,
+  "childPeakRss": "not measured; circom and snarkjs execute as child processes",
+  "validProofVerified": true,
+  "alteredPublicInputRejected": true,
+  "wrongSelectionRejected": true,
+  "infeasibleFloorRejected": true,
+  "sha256": {
+    "proof": "a35af2260a0661d6f34a87a202a46e8e4a20a87e603c274d8deb417e6de3e4a9",
+    "publicInputs": "c78624e05a6a920578e413fe57b2731ad1519f7238d7a4e9f9599b0546dd7bc6",
+    "verificationKey": "68548418a71d7de3946c6e0b81d6f07349f1b5ef29cade5a3dc9cd532b37159f"
+  },
+  "setupWarning": "Local Powers-of-Tau and zkey each have one contributor. This is not a production or multiparty trusted setup.",
+  "commitmentWarning": "The same circomlib Poseidon constants generated for BN254 were reduced over BLS12-381 Fr to retain the same circuit structure. This parameterization is experimental and not independently reviewed.",
+  "scopeWarning": "Fixed synthetic 3-party/2-obligation relation only; no accepted-set completeness, identity binding, operator-private computation, stateful contract or settlement."
+}

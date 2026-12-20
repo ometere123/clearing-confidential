@@ -62,6 +62,26 @@ The pinned Noir 1.0.0 / bb.js 5.3.0 benchmark used the single-threaded WASM back
 
 Groth16 on the same financial fixture produced a 256-byte proof, with one 523 ms proving and 283 ms off-chain verification measurement; its valid Soroban call used 34,009,346 instructions. Those numbers do not establish a winner: the Groth16 sample is one run, the UltraHonk sample is five, commitment hashes differ, verifier paths differ, and UltraHonk has no measured Soroban implementation. Both use BN254, so there is no curve-security-margin improvement. UltraHonk replaces the per-circuit Groth16 setup with a universal KZG SRS; its source bytes are hash-pinned in `experiments/ultrahonk/fixtures/experiment-results.json`, while ceremony provenance and the trust assumption remain unreviewed.
 
+## Groth16 BLS12-381 equivalent-statement experiment
+
+`experiments/groth16-bls381` compiled the same fixed 3-party/two-obligation weighted-clearing circuit source as the BN254 experiment. Both have 3,987 constraints, 17 private inputs and five public inputs, and prove the same integer fixture and selected subset. The BLS circuit uses Circom's BLS12-381 scalar field. To preserve constraint structure, the experiment reduces circomlib Poseidon's BN254-generated constants into the BLS field; that hash parameterization is unreviewed and unsuitable for product use without correct field-specific generation and security review.
+
+| Measurement | Groth16 / BN254 | Groth16 / BLS12-381 | Scope |
+|---|---:|---:|---|
+| Proof bytes | 256 | 384 | Same five public fields |
+| Local witness/check | 523 ms | 684 ms | One synthetic run each |
+| Local proof generation | 523 ms | 1,281 ms | One run each; not a p50/p95 comparison |
+| Local proof verification | 283 ms | 526 ms | One run each |
+| Local single-contributor setup | 48.924 s | 86.105 s | Neither is production ceremony evidence |
+| Soroban host-model CPU / memory | 32,171,360 / 202,732 | 60,378,633 / 301,341 | Native test-host cost; SDK warns this can understate Wasm VM cost |
+| Testnet simulated instruction budget | 34,009,346 | 63,393,425 | One valid Protocol 30 transaction per candidate |
+| Testnet charged fee | 12,846 stroops | 21,940 stroops | Single observations at separate ledgers; not a fee benchmark |
+| Wasm size | 13,022 B | 23,447 B | CLI 30.0.1; optimizer disabled |
+
+The BLS verifier accepted the valid proof at ledger 6347399 (tx `02058b050799c53f4a5900b82b58bcf4038a5482d991413b0436758cc7c9df51`). Replacing C with another valid subgroup point failed at ledger 6347404, and altering the public selection field failed at ledger 6347405. They each used a 63,395,006-instruction simulation budget. The contract has no storage or settlement code. Full hashes, receipts and fees are in `deployments/testnet-groth16-bls381-verifier.json`.
+
+The results demonstrate Soroban support and a larger measured cost for this BLS candidate, not a security or architecture winner. The two curves' soundness targets, pairing attacks, setup quality, circuit hash construction, operator witness access and upgrade governance require separate evaluation. The BLS key and proof are from a local one-contributor setup, and no external review has occurred.
+
 ## Local privacy-core tests
 
 Command: `npm run test:privacy-core`, Node.js 24.22.3 on 2026-12-20. Result: **7 passed, 0 failed**, 109.6 ms. Cases cover commitment byte layout, opening/value/context, randomized salt and key-order canonicalization, unsafe numeric inputs/empty context, X25519/HKDF/AES-GCM envelope round-trip, context mismatch/tampering, wrong recipient/modified authenticated metadata. These checks are not an audit and do not validate the Groth16 circuit.
@@ -116,3 +136,7 @@ All parties and input files shared one host, so the operator could access every 
 The second MPC program uses the exact two-edge snapshot in `examples/canonical-weighted-counterexample.json`. It privately reads the two obligation amounts and each party's balance, reserve, spend cap and receipt floor, enumerates all four public subsets, and applies the inherited objective ordering: weighted discharge, total discharge, then minimum cash movement. It opens only feasibility and the selected edge bits. The program's domain is bounded to two all-or-nothing obligations, three parties, amounts and policies in `[0,200]`, and public weights 2 and 1.
 
 On the valid fixture, the inherited optimizer and certificate verifier returned `OPTIMAL` with `high-small=0` and `lower-large=100`; snapshot hash is `4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d`, certificate hash `cbbfddf20eed680f368b031c0f99c70e939782aca3a8013392031d506156a3fe`. Rep3 selected bits `[0,1]` in five runs. Runtime was 88.679–158.321 ms (median 95.424 ms), global traffic 4.22349 MB, about 147 rounds, sampled group RSS 71.04–81.60 MB. MASCOT ran the same statement once per scenario: valid 32.6951 s and infeasible-floor 31.8785 s, 15,200 MB global traffic each, approximately 2,921/2,933 rounds and 1.36 GB sampled group RSS; outputs matched Rep3. With an infeasible 101-unit receipt floor, three Rep3 runs returned infeasible and `[0,0]` in 66.924–85.388 ms. This is one constructed parity fixture; it does not cover general optimizer semantics, accepted-set authentication, ZK proof generation, participant-specific outputs, or settlement. The selected-edge bits reveal graph selection, and no chain transaction was made. Raw results and source hashes are in `experiments/mp-spdz/RESULTS-2026-12-20.json`.
+
+## drand tlock public-release experiment
+
+The pinned `experiments/time-control` harness ran two synthetic payloads through tlock-js 0.9.0 and public drand Quicknet. Both attempts to decrypt before the chosen round were rejected; after the publicly emitted BLS beacon, both messages decrypted. Two encryption timings were 382/447 ms, early checks 1/2 ms and post-round decryption 259/533 ms. Each armored ciphertext was 670 bytes. This confirms the specific timed-public-release behavior; it does not indicate permanent confidentiality, private computation, selective auditor access, or a Stellar feature. The package's testnet drand endpoint returned HTTP 403 in this environment, so the run used public drand Quicknet. It did not create a Stellar transaction. Exact rounds, chain hash and SHA-256 are in `experiments/time-control/README.md`.

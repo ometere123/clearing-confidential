@@ -1,0 +1,113 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CBBNOXLQ6CZHFBDDOLI5Z46G5U4GWREEX4SMFOIWYVPISGOZESB7Y6ZF",
+  "deployerPublicKey": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "wasmUploadTransactionHash": "eb763369d4fbab58f4c42428a0f5418a443584247f50f1bc0d2ca430a86066c4",
+  "deploymentTransactionHash": "1dfc69a3ac2bd69388135fc4958b43a9bf47e2c763c4ce8449b50e4c42dae0b8",
+  "deploymentSalt": "296f5956d79f47f163b7c0019e6500a098faa0cbcfd75751f49c73162bbdef80",
+  "wasmSha256": "0671662855b1735f190ff4eb2d45e91d82b1b97d72b1ef14a47f9f2387f5bfda",
+  "wasmBytes": 23447,
+  "verificationKeySha256": "68548418a71d7de3946c6e0b81d6f07349f1b5ef29cade5a3dc9cd532b37159f",
+  "proofFixtureDirectory": "experiments/groth16-bls381/fixtures",
+  "source": "contracts/groth16-bls381-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Research-only, stateless verification of one bounded weighted-clearing statement. It does not register obligations, enforce authorization, maintain nullifiers, or settle assets.",
+  "deployedAt": "2026-12-20T09:57:07.026Z",
+  "validVerification": {
+    "transactionHash": "02058b050799c53f4a5900b82b58bcf4038a5482d991413b0436758cc7c9df51",
+    "ledger": 6347399,
+    "returnedTrue": true,
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "endToEndMs": 7757,
+    "resourceBudget": {
+      "instructions": 63393425,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26747",
+        "resource": "26647",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21940",
+        "inclusion": "100",
+        "resource": {
+          "total": "21840",
+          "nonRefundable": "21820",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidProofRejection": {
+    "transactionHash": "ba6621b681e71db1cba87cd1188673b9780c1870974e79acefa19d62cb2d69d1",
+    "ledger": 6347404,
+    "status": "FAILED",
+    "statement": "proof C replaced with the verification key's well-formed alpha G1 point",
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 63395006,
+      "diskReadBytes": 0,
+      "writeBytes": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26753",
+        "resource": "26653",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21938",
+        "inclusion": "100",
+        "resource": {
+          "total": "21838",
+          "nonRefundable": "21838",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "invalidStatementRejection": {
+    "transactionHash": "66c619465995b88f368b899c4c9c8e8e907d0ded8c9aed64c57a66e71bb0924b",
+    "ledger": 6347405,
+    "status": "FAILED",
+    "statement": "same proof with the final public selection field decremented",
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 63395006,
+      "diskReadBytes": 0,
+      "writeBytes": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26753",
+        "resource": "26653",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21938",
+        "inclusion": "100",
+        "resource": {
+          "total": "21838",
+          "nonRefundable": "21838",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@clearing-confidential/time-control-research",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "experiment": "node evaluate-tlock.cjs"
+  },
+  "dependencies": {
+    "tlock-js": "0.9.0"
+  }
+}

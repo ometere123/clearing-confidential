@@ -71,6 +71,27 @@ fn valid_proof_passes_and_changed_statement_fails_closed() {
 }
 
 #[test]
+fn weighted_subset_proof_host_cost_experiment() {
+    assert_eq!(
+        super::VK_IC.len(),
+        6,
+        "set the weighted-subset verification key for this cost experiment"
+    );
+    let env = Env::default();
+    let proof = proof(&env);
+    let inputs = public_inputs(&env);
+    let cpu_before = env.cost_estimate().budget().cpu_instruction_cost();
+    let memory_before = env.cost_estimate().budget().memory_bytes_cost();
+    assert_eq!(
+        Groth16Verifier::verify(env.clone(), proof, inputs),
+        Ok(true)
+    );
+    let cpu = env.cost_estimate().budget().cpu_instruction_cost() - cpu_before;
+    let memory = env.cost_estimate().budget().memory_bytes_cost() - memory_before;
+    std::println!("Groth16/BN254 weighted-clearing Soroban host-model cost: {cpu} CPU instructions, {memory} memory bytes");
+}
+
+#[test]
 fn malformed_public_input_count_is_rejected() {
     let env = Env::default();
     assert_eq!(

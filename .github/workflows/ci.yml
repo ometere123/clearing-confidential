@@ -87,13 +87,17 @@ jobs:
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
       - name: Weighted clearing-statement verifier tests
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
+      - name: BLS12-381 weighted clearing verifier tests
+        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --locked
       - run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/clearing/Cargo.toml --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/smart-account/Cargo.toml --all-targets --release --locked -- -D warnings
       - name: Clippy confidential verifier
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml --workspace --all-targets --release --locked -- -D warnings
+        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --all-targets --release --locked -- -D warnings
       - name: Clippy weighted clearing-statement verifier
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml --workspace --all-targets --release --locked -- -D warnings
+        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --all-targets --release --locked -- -D warnings
+      - name: Clippy BLS12-381 weighted verifier
+        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --all-targets --release --locked -- -D warnings
       - name: Build solver WASM and record hash
         run: |
           bash scripts/build-solver-wasm.sh
@@ -122,10 +126,17 @@ jobs:
           sha256sum target/wasm32v1-none/release/clearing.wasm target/wasm32v1-none/release/smart_account.wasm target/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
           (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-weighted" stellar contract build --package clearing-confidential-groth16-verifier)
           sha256sum target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
+          sha256sum target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: weighted-groth16-verifier-wasm
           path: target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weighted-groth16-bls381-verifier-wasm
+          path: target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
           if-no-files-found: error
 
   ultrahonk:
@@ -158,6 +169,7 @@ jobs:
         run: |
           node scripts/testnet-groth16-verifier.mjs --check-fixture
           CC_VERIFIER_FIXTURE_DIR=experiments/groth16/weighted-subset/fixtures node scripts/testnet-groth16-verifier.mjs --check-fixture
+          node scripts/testnet-groth16-bls381-verifier.mjs --check-fixture
       - run: bash scripts/build-solver-wasm.sh
       - run: cargo build --release -p clearing-optimizer
       - name: Typecheck
