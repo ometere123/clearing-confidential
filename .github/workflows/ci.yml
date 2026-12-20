@@ -1,0 +1,31 @@
+name: clearing-confidential-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Set up pinned Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+      - name: Run local primitive tests
+        run: node --test packages/privacy-core/test/*.test.mjs
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path contracts/Cargo.toml --all -- --check
+      - name: Check the product Groth16 verifier on Soroban host
+        env:
+          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/fixtures/verification-key.json
+        run: cargo test --locked --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier
+      - name: Check whitespace errors
+        run: git diff --check

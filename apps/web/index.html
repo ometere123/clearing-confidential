@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ee" />
+    <meta name="description" content="Researching private, policy-aware financial clearing on Stellar." />
+    <title>Clearing Confidential — research for private clearing</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./evidence.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Clearing Confidential home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>clearing<span class="brand-light"> confidential</span></span>
+      </a>
+      <nav aria-label="Main navigation"><a href="#approach">Approach</a><a href="#proof-experiment">Proof experiment</a><a href="#lab">Commitment lab</a><a href="../../RESEARCH_REGISTER.md">Research</a></nav>
+      <span class="status"><span class="status-dot"></span> TESTNET RESEARCH</span>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> CONFIDENTIAL CLEARING · STELLAR</p>
+          <h1>Move value.<br /><em>Keep context private.</em></h1>
+          <p class="intro">A research effort to help financial networks agree on policy-aware settlement while exposing less of their underlying obligations.</p>
+          <p class="honesty"><span aria-hidden="true">↗</span> A narrow Groth16 proof verifies on Testnet. Obligation clearing and settlement remain research work.</p>
+          <a class="button primary" href="#lab">Explore the commitment lab <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-visual" aria-label="Illustration of organizations sharing a verified clearing result without exposing their full obligation records">
+          <div class="visual-grid"></div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="node node-a"><span>A</span><small>PARTICIPANT</small></div>
+          <div class="node node-b"><span>B</span><small>PARTICIPANT</small></div>
+          <div class="node node-c"><span>C</span><small>PARTICIPANT</small></div>
+          <div class="core"><div class="core-glyph"><i></i><i></i><i></i></div><b>CC</b><small>SETTLEMENT<br />STATEMENT</small></div>
+          <div class="signal signal-one">policy bound <span>✓</span></div>
+          <div class="signal signal-two">inputs private <span>?</span></div>
+          <div class="visual-caption">DESIGN TARGET · NOT A LIVE CHAIN FLOW</div>
+        </div>
+      </section>
+
+      <section class="proof-strip" id="approach">
+        <div class="wrap strip-inner">
+          <div><span class="strip-index">01</span><b>Explicit visibility</b><small>State what each party can observe.</small></div>
+          <div><span class="strip-index">02</span><b>Exact constraints</b><small>Check feasibility before claiming optimality.</small></div>
+          <div><span class="strip-index">03</span><b>Verifiable outcome</b><small>Bind consent, policy and settlement state.</small></div>
+        </div>
+      </section>
+
+      <section class="evidence-section wrap" id="proof-experiment">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> LIVE TESTNET EXPERIMENT</p><h2>A proof, checked on ledger.</h2></div>
+          <p>The verifier checks a synthetic statement: a hidden 64-bit amount opens a public Poseidon commitment and is at or below a public cap.</p>
+        </div>
+        <div class="evidence-card">
+          <div><span class="field-caption">SOROBAN CONTRACT · GUARDED REVISION</span><code>CDLXSLGYSOBAC6WHWBHG6DEUQDBFU44VSUJE7GELSUHD4L3K23SWSVVA</code></div>
+          <div><span class="field-caption">VALID PROOF</span><a href="https://stellar.expert/explorer/testnet/tx/ff492ee0de8beb57407a13bb8b61517ccd775c5456d7475d862be759946fb7ca" target="_blank" rel="noopener noreferrer">Verified successfully on Testnet ↗</a></div>
+          <div><span class="field-caption">ALTERED PUBLIC CAP</span><a href="https://stellar.expert/explorer/testnet/tx/c2a1de0e8927c8b84d8bc4291b888e6514a56e6019722aeabed98a0e9989ac51" target="_blank" rel="noopener noreferrer">Rejected as a failed transaction ↗</a></div>
+          <div><span class="field-caption">TAMPERED PROOF</span><a href="https://stellar.expert/explorer/testnet/tx/aa9b6daea879294d82dd2a3dfe5775343ab384b9c096de5b66a79e68824d54f7" target="_blank" rel="noopener noreferrer">Rejected with a valid curve point substituted ↗</a></div>
+          <div><span class="field-caption">NON-CANONICAL INPUTS</span><a href="https://stellar.expert/explorer/testnet/tx/dfb683b29f755214f591ae1a703f3fd8a12d6c197469c7defa1cc320e7a169ee" target="_blank" rel="noopener noreferrer">Scalar equal to field modulus rejected ↗</a></div>
+          <p class="evidence-note">The ledger exposes the proof, commitment, public cap, caller and timing. The proof key came from a local, single-operator experimental setup without independent ceremony review. This contract does not register obligations, prove a clearing optimum, authorize participants, or move assets.</p>
+        </div>
+      </section>
+
+      <section class="lab-section wrap" id="lab">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> LOCAL DEMONSTRATION</p><h2>Commit to a private input.</h2></div>
+          <p>This demo makes a randomized hash commitment in your browser. It does not solve, prove, or settle an obligation.</p>
+        </div>
+        <div class="lab-card">
+          <div class="lab-form">
+            <div class="card-label"><span class="step">A</span> SYNTHETIC OBLIGATION</div>
+            <p class="card-desc">Use fictional values only. The page does not send the form to an API.</p>
+            <form id="commit-form">
+              <label>Round context<input name="context" required maxlength="120" value="testnet / sample-network / round-01" autocomplete="off" /></label>
+              <div class="form-row"><label>Owes from<input name="debtor" required maxlength="80" value="Supplier North" autocomplete="off" /></label><label>Owes to<input name="creditor" required maxlength="80" value="Distributor West" autocomplete="off" /></label></div>
+              <div class="form-row"><label>Amount in integer units<input name="amount" required inputmode="numeric" pattern="[0-9]+" value="125000000" autocomplete="off" /></label><label>Reference<input name="reference" required maxlength="80" value="INV-SYNTH-001" autocomplete="off" /></label></div>
+              <button class="button primary" type="submit">Create local commitment <span aria-hidden="true">→</span></button>
+            </form>
+          </div>
+          <div class="lab-result" aria-live="polite">
+            <div class="card-label"><span class="step muted">B</span> COMMITMENT OUTPUT</div>
+            <div id="empty-state" class="empty-state"><div class="empty-icon">⌁</div><b>Waiting for synthetic input</b><span>Your commitment will appear here.</span></div>
+            <div id="result-state" hidden>
+              <div class="result-status"><span class="status-dot"></span> GENERATED IN THIS PAGE</div>
+              <div class="field-caption">SHA-256 DIGEST</div><code id="digest-output" class="digest-output"></code>
+              <button id="copy-digest" class="text-button" type="button">Copy digest</button>
+              <details class="opening">
+                <summary>Show commitment opening</summary>
+                <p>Do not publish the salt with the digest if you want to keep this low-entropy value difficult to guess.</p>
+                <div class="field-caption">RANDOM SALT · KEEP PRIVATE</div><code id="salt-output" class="digest-output"></code>
+              </details>
+              <div class="result-note"><b>What this establishes</b><p>A later verifier can check that the same value and context match this digest, if given the salt. It proves nothing about consent, truth, balance, feasibility, optimality or settlement.</p></div>
+              <button id="clear-form" class="text-button clear-button" type="button">Clear local values</button>
+            </div>
+          </div>
+        </div>
+        <p class="lab-disclaimer"><span aria-hidden="true">ⓘ</span> Research prototype. Don't enter real invoices, customer details, secrets or financial data. Browser extensions and the device itself remain outside this demo's protection.</p>
+      </section>
+
+      <section class="boundary wrap">
+        <div class="boundary-title"><p class="eyebrow"><span class="eyebrow-line"></span> THE HARD PART</p><h2>Privacy must survive<br />the whole lifecycle.</h2></div>
+        <div class="boundary-copy"><p>A hidden input is not enough. A real system must bind the accepted obligation set, participant consent, liquidity policy, proof statement and exact settlement outputs. It must also account for what the ledger reveals.</p><a href="../../PRIVACY_MODEL.md" class="arrow-link">Read the current privacy model <span>↗</span></a></div>
+      </section>
+    </main>
+
+    <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>clearing<span class="brand-light"> confidential</span></span></a><p>Independent research baseline · Stellar Testnet only · No real funds</p><a href="../../KNOWN_LIMITATIONS.md">Limitations <span>↗</span></a></div></footer>
+  </body>
+</html>

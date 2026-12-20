@@ -1,0 +1,33 @@
+# Mathematical specification (research draft)
+
+This document states a candidate clearing model, not an implemented optimizer. Money is integer base units for one asset and one settlement epoch. Never use floating point for amounts. A separate proof experiment constrains a synthetic amount and cap; it does not implement or validate this clearing model.
+
+## Inputs and state
+
+Let `V` be a finite set of participants and `E` a finite set of accepted, live obligations. Each edge `e=(u,v)` has amount `a_e ∈ Z_{>0}`, remaining liability `r_e`, asset identifier, unique ID/version, signed acceptance/consent, partial flag `q_e`, optional all-or-nothing rule, priority `w_e`, due date, expiry and authorization state. Cross-asset netting is excluded unless a separately specified FX/settlement model supplies conversion, conservation and risk assumptions.
+
+For round `t`, choose discharge `x_e ∈ Z`, residual `r'_e = r_e - x_e`, and net settlement position `p_i = Σ_{e out of i} x_e - Σ_{e into i} x_e`. The sign convention is positive net payer. Per participant, bind a versioned policy: spend cap `C_i`, protected reserve `R_i`, available balance `B_i`, receipt floor `F_i`, period budget remaining `Q_i`, and whether a zero receipt is allowed. Additional policy constraints must be explicit inputs, never hidden implementation defaults.
+
+## Feasibility constraints
+
+For each edge: `0 ≤ x_e ≤ r_e`; if partial discharge is forbidden, `x_e ∈ {0,r_e}`; only accepted, authorized, unexpired obligations of the specified asset/network may be selected. For each participant: `Σ_i p_i = 0` exactly; payer debit `max(p_i,0) ≤ C_i`; `B_i - max(p_i,0) ≥ R_i`; `max(p_i,0) ≤ Q_i` when a period budget is active; receipt floor is satisfied according to the explicit policy predicate (for example, if participating in a batch, positive incoming receipts must be ≥ `F_i`, with zero participation semantics stated). Never silently switch among these receipt-floor meanings.
+
+Residual conservation is edgewise `r_e = x_e + r'_e`, with `r'_e ≥ 0`; clearing changes liability by consented discharge and does not create value. Any token transfers are a separate settlement relation that must bind exact signed net positions and fee treatment. Fees cannot be silently netted against obligation discharge.
+
+Priority objective candidate: lexicographically maximize total discharge at each approved priority tier, or use a formally bounded scalarization whose weights cannot overflow or collide. Exact choice and its meaning must be consented and versioned. If only feasibility is certified, label it feasibility, not optimality.
+
+## Optimality and infeasibility claims
+
+For a continuous min-cost-flow/network-circulation formulation, a primal feasible flow plus valid dual potentials/reduced-cost conditions may certify optimality for that linear problem. Integer rounding, indivisibility, disjunctive receipt floors, spend caps with nonlinear semantics, lexicographic priorities and period/state coupling can change the problem class. A continuous LP dual does not certify integer optimality. For a bounded enumerated discrete domain, a certificate must cover every branch, prove each branch optimum or infeasibility, and prove objective comparison is complete. An infeasibility certificate must be checked against the exact accepted snapshot and all constraints.
+
+## Proof statement candidates (unselected)
+
+Public inputs must eventually bind network passphrase/domain, contract, asset, verifier/program version, batch/nullifier, accepted-set root and completeness rule, policy root/versions, expiry, balance/escrow evidence, exact authorized outputs and disclosed totals. Private witness includes obligation openings, consent/authentication evidence, policy details, discharge/residuals, net positions and any optimality certificate. A proof of an isolated arithmetic relation is insufficient if accepted-set completeness or authorization is not bound.
+
+## Implemented proof relation (narrow experiment only)
+
+For one synthetic witness, `amount` and `cap` are each constrained to 64 bits, `amount ≤ cap`, and the public `commitment` equals BN254 Poseidon(`amount`, `blinding`). The two public signals are commitment and cap; amount and blinding are private witness values. This proves no participant identity, obligation authenticity, accepted-set membership/completeness, participant policy, net-position conservation, settlement feasibility, optimality, balance state or token transfer. The verifier is stateless. The local setup is not independently reviewed.
+
+## Required formal work
+
+Define receipt-floor semantics, zero participation, priority ordering, indivisibility, duplicate/dedup rules, cancellation/dispute, stale state, partial settlement and fee policy. Prove integer range/no-wrap bounds; completeness and soundness of circuit constraints; exact treatment of all branches; state-transition conservation; and public-output binding. Until these are specified and independently verified, no optimality or private-clearing claim is supported.

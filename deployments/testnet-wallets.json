@@ -1,0 +1,41 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "observedAt": "2026-12-19T23:18:29.514Z",
+  "walletSecretDirectory": "/workspace/.cc-wallet-secrets-20261219",
+  "wallets": [
+    {
+      "role": "deployer",
+      "publicKey": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+      "faucetTransactionHash": "f505a4d7a3043fe1ccd26b51b535bda22d947d4eb14c19b69f5cdaa470f5dab7",
+      "nativeBalance": "10000.0000000"
+    },
+    {
+      "role": "relayer",
+      "publicKey": "GAR2XLR64HYFRDG4XKLTHVJJN5K4ZVJNASMYW5IMRD4FNL22VLTL2CZU",
+      "faucetTransactionHash": "eceaafed1c59357c83274afa38193ffb57b5e19e557a7423dd43727caa637f37",
+      "nativeBalance": "10000.0000000"
+    },
+    {
+      "role": "participant-a",
+      "publicKey": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+      "faucetTransactionHash": "2fbd61dd5fe336ec568b57313d8a5f7763bb903af72f76fca802cc3104feecde",
+      "nativeBalance": "10000.0000000"
+    },
+    {
+      "role": "participant-b",
+      "publicKey": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+      "faucetTransactionHash": "ab1765dcc0c8d5812582eda9b6f90561fab8b05e00b2408f782aa0509f08824d",
+      "nativeBalance": "10000.0000000"
+    },
+    {
+      "role": "participant-c",
+      "publicKey": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+      "faucetTransactionHash": "bb28cba3ba94810369968b62516b69ca7f8f8e852609c558ff1c9687f38fa114",
+      "nativeBalance": "10000.0000000"
+    }
+  ],
+  "note": "Disposable Testnet accounts funded through official Stellar Friendbot. Seeds are stored outside this repository with owner-only permissions; never commit or publish them."
+}

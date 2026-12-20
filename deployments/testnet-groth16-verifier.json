@@ -1,0 +1,121 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CDLXUFDBFQBI4NI2XK3J2FMZTCS6BUWOHKAKTJNWQ7AQ4KEXPQGR4WJI",
+  "wasmUploadTransactionHash": "af74be23e6d3316c667346ecee0640ca969b73c3ad16582a59eef7009fafdc5c",
+  "deploymentTransactionHash": "060fca12cc3b3bd201e36e38a0efb089ddd9435986b2b0c1e1cb765dc2bad5e5",
+  "deploymentSalt": "80463df2f42981011e5f23d35cef4f5946bab7bccfdbc0296f8340269f916a9a",
+  "wasmSha256": "8af616417a1acc5d3af514f57d13133757b22aef36b00746a01a9ffa90b44eb4",
+  "wasmBytes": 12251,
+  "verificationKeySha256": "025fe33ff206d9ed0d0cbb37ec8765ab1be138b73fc7cee04e1b46f97b0c7e89",
+  "source": "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Stateless local-circuit Groth16 verification experiment only; no obligation registration, authorization, settlement, or production trusted setup.",
+  "deployedAt": "2026-12-20T00:12:07.880Z",
+  "validVerification": {
+    "transactionHash": "b8b379c993794facc4639c835def64979343cfbd92d0d76e18fee63051c55683",
+    "ledger": 6340718,
+    "returnedTrue": true,
+    "proofBytes": 256,
+    "publicInputBytes": 64,
+    "simulationMs": 217,
+    "endToEndMs": 3374,
+    "resourceBudget": {
+      "instructions": 29072610,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredTransactionFeeStroops": "15910",
+    "chargedFees": {
+      "declared": {
+        "max": "15910",
+        "resource": "15810",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11103",
+        "inclusion": "100",
+        "resource": {
+          "total": "11003",
+          "nonRefundable": "10983",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidVerification": {
+    "transactionHash": "2665dcce5598a6c378e2aeb72002c3702167fc48a9b2b40195cedc39a59a4ae3",
+    "ledger": 6340719,
+    "status": "FAILED",
+    "statement": "same proof with public cap decremented by one",
+    "endToEndMs": 5607,
+    "proofBytes": 256,
+    "publicInputBytes": 64,
+    "resourceBudget": {
+      "instructions": 29074182,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "15916",
+    "chargedFees": {
+      "declared": {
+        "max": "15916",
+        "resource": "15816",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11102",
+        "inclusion": "100",
+        "resource": {
+          "total": "11002",
+          "nonRefundable": "11002",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4814"
+    }
+  },
+  "invalidProofVerification": {
+    "transactionHash": "77a79ca0913c80a2cb28b8aba68803ab2111c12b085f4ce783de212edca08355",
+    "ledger": 6340875,
+    "status": "FAILED",
+    "statement": "proof point C replaced by a different valid G1 point",
+    "endToEndMs": 3494,
+    "proofBytes": 256,
+    "publicInputBytes": 64,
+    "resourceBudget": {
+      "instructions": 29074182,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "15916",
+    "chargedFees": {
+      "declared": {
+        "max": "15916",
+        "resource": "15816",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11102",
+        "inclusion": "100",
+        "resource": {
+          "total": "11002",
+          "nonRefundable": "11002",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4814"
+    }
+  }
+}

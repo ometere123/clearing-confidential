@@ -1,0 +1,36 @@
+{
+  "circuitCompiler": {
+    "package": "circom2",
+    "npmVersion": "0.2.23",
+    "compilerVersion": "2.2.3",
+    "upstreamCommit": "f0904891378b2a0bd226cd0a5c168fba73d50c1c",
+    "license": "GPL-3.0",
+    "npmIntegrity": "sha512-ykGgYwiPPqZAcDb/DA6EP38PjXlL+y8l2z63i9L3iohqeXtFj/Y0Ch+GNc5SZYfx310gPbnPcSQB4PQRuzfDcA=="
+  },
+  "circuitLibrary": {
+    "package": "circomlib",
+    "version": "2.0.5",
+    "upstreamCommit": "cff5ab6288b55ef23602221694a6a38a0239dcc0",
+    "license": "GPL-3.0",
+    "npmIntegrity": "sha512-O7NQ8OS+J4eshBuoy36z/TwQU0YHw8W3zxZcs4hVwpEll3e4hDm3mgkIPqItN8FDeLEKZFK3YeT/+k8TiLF3/A=="
+  },
+  "proofTool": {
+    "package": "snarkjs",
+    "version": "0.8.1",
+    "upstreamCommit": "31c1209daad9b7a33aa6800457652c5eea7e9b43",
+    "license": "GPL-3.0",
+    "npmIntegrity": "sha512-59WJDChE/jjMox7yCQT66uk0OtH9klHakomNtjSNxcR3Xurkpvu/E7dja1Z3kxuxishtrr/qw0wak99JS8TP5w=="
+  },
+  "contractCompiler": {
+    "rust": "1.100.1",
+    "sorobanSdk": "30.1.0",
+    "stellarCli": "30.0.1",
+    "stellarCliCommit": "f2a7b74175c34585f3b30a1abf42a2d41cbcc390",
+    "wasmTarget": "wasm32v1-none"
+  },
+  "proofNetwork": {
+    "network": "Stellar Testnet",
+    "protocolVersionObserved": 30,
+    "rpc": "https://soroban-testnet.stellar.org"
+  }
+}

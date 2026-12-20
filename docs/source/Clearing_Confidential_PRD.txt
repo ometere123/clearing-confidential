@@ -1,0 +1,583 @@
+CLEARING CONFIDENTIAL | PRD                                         CONFIDENTIAL / INDEPENDENT R&D
+
+
+
+
+Clearing Confidential
+Product Requirements Document | standalone research, build and validation | v1.0
+
+
+  Mission: Demonstrate verifiable, policy-constrained financial clearing with meaningful
+  confidentiality. Build independently of standard Clearing and make the technology reusable
+  only after it is validated.
+
+
+
+Execution mandate
+• Proposed new repo: ometere123/clearing-confidential. New environment, Testnet keys and
+contracts, separate Vercel and Cloudflare resources, CI, data, packages, deployment and
+proof-service credentials. Do not mutate ometere123/clearing resources.
+
+• Start from research and a clean architecture, not a predetermined Groth16, PLONK or MPC
+decision. Benchmark real proof systems and on-chain costs; explicitly label unresolved work.
+
+• No AI product feature. No claim of anonymity, perfect secrecy, verified optimality, audit or
+production readiness without specific evidence. Prefer a narrow genuinely private supported
+statement over a large unproven feature set.
+• Autonomously create allowed free resources in the isolated environment, generate Testnet
+wallets, record continuous video of live proofs and recovery, and maintain reproducible
+artifacts. Ask only at account access, permission, cost or real-world release gates.
+
+Definition of complete
+Pass the research selection gate, build and verify actual Testnet proofs and settlements,
+document precisely who sees what, reproduce correctness and negative tests, complete
+independent review, and deliver an integration-ready adapter. No requirement is complete
+without evidence.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                        01
+CLEARING CONFIDENTIAL | PRD                                                                STRATEGY
+
+
+
+
+01 / Competitive landscape
+Public project listings and literature are comparison inputs, not audited competitor performance.
+
+
+Stellar ecosystem benchmarks [R6–R9]
+Sub Rosa Privacy hackathon first place; SCF #46 lists $39k at information collection, earlier
+#44/#45 panel review failed. Sealed auction/RFQ infrastructure uses timed Drand release,
+escrow and atomic settlement. Learn from SDK adoption, receipts, repeatable lifecycle and
+integration. Do not copy protocol or claim it relies on Groth16.
+
+Rift Direct competitor: East African trade-corridor netting and USDC residual settlement; SCF
+#46 listing shows $81k, award count 0 at snapshot. Differentiate by per-party liquidity
+constraints, exact certificates, general reusable network infrastructure and independently
+reproduced outcomes. Investigate its actual public code, supported corridors, commercial
+claims and current status.
+
+Smart Treasury Account SCF #44 listed $127.5k awarded; policy-controlled treasury and
+contract accounts. Learn from programmable controls; consider interoperability, not
+recreating a treasury product.
+
+Blockradar SCF #46 listing shows $110k at information collection; reports existing paying
+customers and cumulative volume. Distribution through existing fintechs is a useful model;
+figures are project-reported, not independently audited.
+
+Prior art and honest innovation [R10–R12]
+• BIS describes netting/liquidity-saving systems and delayed-settlement risk. Netting itself is
+not novel. IBM/Ant Financial published privacy-preserving blockchain netting in 2020. Bottazzi
+et al. ePrint 2024/2037 explores MPC trade-credit set-off via graph anonymization and
+network simplex.
+
+• Claim a specific, proven combination: policy-constrained exact optimization, certificates,
+consent and atomic Stellar execution; later confidential proof-backed operation. Do not use
+“world first” without a systematic search and claim chart.
+• Required follow-up: public repo/documentation comparison across netting vendors,
+payment orchestration, ERP/AP, obligation clearing and privacy protocols; record dates, links,
+features, limits, licenses, observed demos, uncertainty and reproducible tests. Separate
+unavailable competitor data from absence of functionality.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                             02
+CLEARING CONFIDENTIAL | PRD                                                        TRACK B / CONFIDENTIAL
+
+
+
+
+02 / Product charter
+Research separately; do not promise confidentiality beyond a proven threat model.
+
+
+  Product thesis: A network of firms can jointly agree and execute a legally authorized,
+  policy-constrained settlement while revealing no more of their invoice graph, amounts,
+  internal liquidity policies or identities than the selected mode explicitly requires. A verifier
+  checks the claimed result without receiving the private witness.
+
+
+
+Scope and explicit tiers
+B0 Research baseline: use synthetic data and standalone contracts/wallets. Observe public
+chain metadata. No real funds or private customer invoices. Reuse pinned public standard
+optimizer/spec only through license-compatible adapter, never shared deployment.
+
+B1 Confidential obligations: encrypted private inputs and salted commitments; proof of
+settlement feasibility and binding to accepted obligations; public residual payments may
+expose addresses, amounts and infer private facts. Solver sees raw inputs if centralized;
+disclose this mode clearly.
+
+B2 Certified optimality: proof of precise objective for supported graph classes. Private
+witness remains hidden from external verifier, not necessarily solver. Reject unsupported and
+infeasible claims unless certified; support explicitly bounded proof scope.
+
+B3 Private computation: MPC nodes compute over secret shares with a written corruption
+threshold and leakage model. No single operator can reconstruct inputs under assumptions;
+privacy-preserving proving is a separate unsolved integration task, not implied by MPC.
+
+B4 Confidential cash: evaluate preview confidential tokens or SPP shielded settlement; prove
+atomicity, asset and conservation, authorization, exit/recovery and audit disclosure. Public
+deposits/withdrawals/timing may leak. Testnet only until reviewed.
+
+Out of scope until validated
+Global anonymity; unbounded exact private optimization; blanket compliance claims; unverified
+cryptography or custodian promises; anonymous asset movement as sole goal; production
+mainnet; forced integration into Clearing before gates. No AI.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                               03
+CLEARING CONFIDENTIAL | PRD                                                   TRACK B / CONFIDENTIAL
+
+
+
+
+03 / Research gates before
+implementation
+Required further research. Produce a cited, reproducible technical report and ADRs, not an
+architecture chosen for novelty.
+
+R01 Literature and IP: read full IBM 2020 and ePrint 2024/2037 [R11–R12], related
+MPC/secure flow and ZK settlement work; investigate exact vs approximate optimality,
+leakage and assumptions, code/license availability. Build claim chart against Sub Rosa, Rift,
+SPP, OpenZeppelin, other Stellar and non-Stellar systems. Identify what is genuinely
+differentiated; no “first”.
+
+R02 Cryptographic survey: compare Groth16 (control), PLONK/PLONKish, full-ZK UltraHonk if
+supported, Bulletproofs/range proofs, Halo2, STARKs, SP1/RISC Zero zkVMs and MPC.
+Distinguish proof system, curve, language, wrapper, commitment primitive and confidential
+computation. zkVM may wrap to Groth16; not a non-Groth16 verifier by default.
+
+R03 Stellar capability: verify current network protocol, SDK host functions (BLS12-381,
+BN254, Poseidon/MSM [R16]); actual verifier implementation, serialization and transcript,
+public input binding, subgroup/canonical checks, setup and verifier-key lifecycle,
+cost/resource limits. Run real on-chain spike, reject false proof and wrong public input.
+
+R04 Privacy validation: OpenZeppelin documents a non-ZK UltraHonk verifier [R17]; do not
+call it general ZK. Study exact preview circuit leakage, SPP privacy/identity/metadata and
+audit status [R18–R19]. Verify compatibility, version, fees, security and licenses before reuse.
+
+R05 Math/crypto integration: formalize zero-or-minimum receipts and indivisibility as discrete
+cases; ordinary LP dual optimality applies only to an appropriate continuous/network-flow
+formulation. Prove integer no-wrap bounds, signed arithmetic, branch completeness and
+lexicographic scalarization. Decide supported first domain and prove transformation.
+
+R06 Research adoption: interview prospective network operators on exact sensitive fields,
+public settlement acceptability, audit access, latency and node governance; define economic
+value vs standard mode. Record unresolved results as research, not completed features.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                          04
+CLEARING CONFIDENTIAL | PRD                                                   TRACK B / CONFIDENTIAL
+
+
+
+
+04 / Cryptographic experiment plan
+Use identical fixtures and genuine proof/verification. Research selection gate before implementing
+full production architecture.
+
+C01 Groth16 baseline: small feasibility circuit, audited libraries, setup provenance and
+verification key; verify known solution and invalid witness/public inputs on Soroban.
+Benchmark proof generation, bytes, verification CPU/fees and setup constraints.
+
+C02 PLONK/UltraHonk and zkVM: evaluate genuine ZK variant, universally reusable setup if
+applicable, actual contract verifier feasibility. SP1 PLONK or STARK path only if verifier and
+budget proven; RISC Zero Groth16 wrapper counts as Groth16. Compare prover memory,
+recursion/aggregation and reproducibility.
+
+C03 Commitments/Bulletproofs: Pedersen commitments with vetted group/generator
+derivation, fresh randomness, range and conservation checks; distinguish range proof from
+general optimality certificate. Test aggregation, soundness and byte/CPU cost. No hand-rolled
+novel crypto without review.
+
+C04 MPC: evaluate established frameworks (e.g. MP-SPDZ) and secure network-flow
+literature; compare additive shares and malicious-secure protocols under stated
+party/collusion assumptions, network latency and failure. Prototype 3 non-colluding logical
+nodes; separate hosting does not by itself establish independent control.
+
+C05 Optional TEE/FHE: compare threat model and cost; TEE relies on vendor attestation and
+side-channel assumptions, FHE may be impractical for comparisons/optimization; neither
+substitutes for independently verifiable proof. Document exclusion if unsuitable.
+
+Selection and stop/go
+• Use matrix scored on privacy 30, correctness/soundness 25, on-chain cost 20, scalability
+10, maturity/auditability 10, DX 5; publish raw measurements and assumptions, not invented
+values.
+• Initial targets: 3-party/3-obligation genuine proof + Testnet verification, ≥20 independent
+test vectors, valid/invalid proof paths, repeat on clean environment; compare at least 2 viable
+candidates to baseline or explain why not. Target 12-party supported workload before merge;
+prove limits.
+
+• No-go if proof leaks required fields, verifier cannot fit measured budget, statement
+underconstrained, unsupported setup assumption, or no safe recovery. Choose narrower
+honestly labeled scope or continue research.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                          05
+CLEARING CONFIDENTIAL | PRD                                                 TRACK B / CONFIDENTIAL
+
+
+
+
+05 / Architecture & privacy model
+Candidate design subject to the research gates; document chosen protocol, not an untested
+guarantee.
+
+B05 Participants submit authenticated bilateral obligations and policies via encrypted
+envelope; each party sees authorized invoices. Bind amount, endpoints/aliases, asset,
+reference/version, divisibility, priority, due date, consent, expiry and network to
+domain-separated salted commitments. Never publish unsalted low-entropy invoice hashes.
+
+B06 Versioned batch commitment (e.g. Merkle root) includes ordered accepted obligations
+and policy snapshot, contract/network, asset, program/verifier version, epoch and nonce.
+Enforce inclusion/completeness relative to agreed set; prevent duplicates, omitted
+mandatory edges, replay and cross-domain proof reuse.
+
+B07 Private witness: committed values, opening randomness, discharges/residuals, net
+positions, policies, balance/escrow evidence and optimization certificate. Public inputs:
+agreed root(s), unique batch/nullifier, version, expiry, authorized public output digest and
+disclosed totals only when required. Bind settlement transition, exact asset and recipient
+outputs to proof.
+
+B08 Encryption and key lifecycle: audited authenticated encryption and key agreement;
+participant-local keys, access-controlled ciphertext storage, randomized nonces, versioned
+envelope format, recipient keys, rotation and documented recovery. No plaintext in logs,
+analytics, tracing, crash dumps, object storage or evidence files.
+
+B09 Auditor disclosure: explicit consent/legal scope, per-record or per-batch selective
+viewing, least privilege, expiration where meaningful, access logs and revocation of future
+access. Disclosed data cannot be undisclosed; no master decryption key unless governance
+and risk accept it.
+
+B10 Threat matrix: public observers, other participants, curious/malicious operator, prover,
+colluding MPC parties, compromised device/key, active network, dishonest issuer and auditor.
+List visible inputs/outputs, trust/collusion threshold, availability and metadata per tier.
+Quantify inference through graph degree, public transfer, small cohorts, time, repeated
+rounds and totals; test capture and reconstruction.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                        06
+CLEARING CONFIDENTIAL | PRD                                                    TRACK B / CONFIDENTIAL
+
+
+
+
+06 / Settlement protocol & user flows
+Prove an authorized state transition, not merely that an isolated math problem has a solution.
+
+B11 Round lifecycle: draft, private registration/acceptance, locked root, solve, proof
+generated, independently verified, awaiting approvals, ready, submitted/unknown,
+confirmed, rejected/expired/cancelled. Version all changes; no live proposal after
+obligations/policy/balance evidence invalidates it; reprove safely.
+
+B12 Circuit/statement checks: correct openings and signed consent or on-chain authorization
+binding; 0 ≤ discharge ≤ obligation; indivisibility when claimed; residual conservation;
+per-party net conservation, cap/reserve/floor and period budget; range/overflow checks;
+lexicographic optimum only with sound certificate. Verify authenticated balance/escrow state
+and bind it against double spending.
+
+B13 Contract verifier: pinned/allowlisted verifier key and program identity, canonical points
+and field elements, input length limits and domain separator, reject invalid proof before
+effect, unique round/nullifier and partial residual lifecycle, no replay or unauthorized upgrade.
+Separate verifier and policy/state machine if beneficial; reviewed upgrade/governance and
+exit paths.
+
+B14 Settlement adapter: first public Testnet USDC residual transfers with explicit leakage
+notice; exact all-party consent, atomic discharge/cash or rollback. Later confidential
+token/pool adapter only if note/commitment conservation, nullifiers, authorization, funding,
+proof linkage, withdrawal/refund and one-transaction atomicity or safe alternative proven.
+
+B15 MPC proving integration: investigate distributed witness/prover, MPC-generated
+threshold attestations (not ZK), or explicit trusted prover. If solver or proof aggregator
+reconstructs witness, say so. Support timeouts, node dropout, malicious shares, retries
+without reusing randomness, abort/recovery, no unilateral ability to change result.
+
+B16 UI and SDK: private onboarding, create/accept encrypted obligations, policy editor, proof
+progress/failure, per-party view of exact own settlement, local verification before approve,
+audit disclosure preview, export sanitized proof receipt, recovery. Show mode-specific
+visibility with plain language and prevent accidental standard-mode downgrade.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                           07
+CLEARING CONFIDENTIAL | PRD                                                  TRACK B / CONFIDENTIAL
+
+
+
+
+07 / Test matrix, privacy & cost
+Acceptance requires both positive and negative evidence, by tier, with no reliance on mocked
+proofs as final evidence.
+
+B17 Golden parity: standard 240/210/20/30 on same supported model; separate fixtures for
+fully private and public-output modes. Compare with standard independent verifier and
+reference oracle. Test 20+ valid/invalid vectors, ≥1,000 bounded generated cases for
+arithmetic/parity as feasible; record unsupported input rejection.
+
+B18 Adversarial proof tests: wrong root/asset/version/nonce/expiry, tampered proof/public
+input, malformed points, non-canonical scalar, wrong verifier key, negative/wrapped amount,
+duplicate edge/replay, unauthorized obligation, omitted accepted record, invalid policy, false
+optimum, stale balance, invalid nullifier and partial execution. All fail closed; no token or
+residual mutation.
+
+B19 Leakage checks: inspect invocation XDR, events, RPC/indexer, browser/network,
+DB/object contents, logs, crash reports, video, exports, proof bytes and timing; run
+known-value/dictionary/linkage probes and repeated rounds. Document intentionally
+disclosed fields and inference risks. Independent cryptographic review required before strong
+ZK claim.
+
+B20 Benchmarks: 3/6/12 and 25+ participant targets, varying density, private edges,
+repeated batches, circuit constraints, proof bytes, setup time, witness/proof p50/p95, verifier
+instructions/fees, RPC/transaction bytes/memory, MPC bandwidth/rounds, mobile usability
+and failure recovery. Use reproducible hardware/software, seeds, comparable statement and
+raw logs.
+
+B21 Initial usability/performance hypotheses: 3-party proof generation <30s on documented
+dev machine, verification within one Soroban invocation and resource limits with ≥20%
+headroom, user gets progress/cancel; prove 12-party envelope or disclose lower max. These
+targets are not current measurements; revise based on research and user need.
+
+B22 Release gates: actual Testnet proof and settlement receipt independently verified;
+invalid proof rejected on-chain; correct disclosure boundaries; security review of circuit
+underconstraints, randomness, setup, libraries and contract; all critical/high fixed, fresh video
+evidence, reproducible proofs/fixtures. External cryptography audit and legal assessment
+before any real funds.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                         08
+CLEARING CONFIDENTIAL | PRD                                                             EXECUTION
+
+
+
+
+08 / Infrastructure isolation
+Two cloud environments. New resource IDs only for Confidential; deploy to Testnet and do not
+touch standard Clearing.
+
+I01 Repository: create ometere123/clearing-confidential independently, choose MIT or
+compatible license after review, own branch protection, CI, releases, README,
+CONTRIBUTING, SECURITY, ADRs, STATUS and evidence. Snapshot pinned standard source
+interface only; no copying secrets, environment files, live data, git history or deployment
+configuration.
+
+I02 Wallets: generate new disposable Testnet deployer, relayer, admin if unavoidable, and
+3+ participants using official Stellar CLI/CSPRNG; fund via official Testnet faucet or test asset
+flow. Store private keys only in secret manager/restricted local files; address manifest public
+keys only. Validate network passphrase and all IDs differ from standard; no production keys,
+automatic mainnet funding or seed logs.
+
+I03 Cloudflare: separate Worker names clearing-confidential-api[-staging], D1, DO
+namespaces, R2/KV if required, cron, queues and service bindings; use new scoped
+credentials, separate migration history and data. Dry-run plan and compare resource IDs
+against standard; deny reuse. Separate domains, CORS/auth/session cookie names and
+encryption keys.
+
+I04 Vercel: new clearing-confidential-web project linked only to new repo, preview/production
+settings, separate environment secrets and domains/aliases; no linking/overwriting
+clearing-web. New Render or equivalent proof-worker project only if needed; no plaintext
+witness in remote prover unless tier allows it.
+
+I05 CI/CD: distinct repo/environment secrets, deploy identities, npm namespace/version (e.g.
+@clearing-confidential after ownership check), separate trusted publishing, lockfiles, artifact
+manifests, cost tags and quota alerts. Secret scan and build guard block standard resource
+IDs, mainnet URLs for write operations, mock prover flags and unset network config.
+
+I06 Autonomy: provision free resources within authenticated allowed accounts when
+available; do not create paid resources, purchase domains, increase quota or bypass
+login/approval. Ask only for missing account permissions/approval, not routine address
+creation. Report precise blocker and continue safe independent work.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                        09
+CLEARING CONFIDENTIAL | PRD                                                  CONFIDENTIAL / EXECUTION
+
+
+
+
+09 / Work plan and autonomous
+review
+Milestones are evidence gates, not arbitrary dates or proof of research success.
+
+D01 / Week 1–2 Initialize independent environment, repository, secret handling, Testnet
+wallets, deployment manifest, budget and CI. Read prior art in full, code/license and direct
+competitor review. Formal threat and mathematical statements, real prover/verifier spikes
+and measured selection gate.
+
+D02 / Week 3–6 Build confidential accepted-obligation commitment and feasibility
+statement, Testnet verifier and exact authorization binding; then optimization proof for
+supported class. Test parity with pinned standard fixture. Produce standalone UI/API/SDK and
+honest public-output demonstration.
+
+D03 / Week 7+ Research private computation with MPC, distributed proof generation or
+explicit trusted-prover scope; test failure and leakage. Investigate confidential cash adapter
+and safe atomicity. Extend workload and pilot only after privacy and security gates. No forced
+completion date for unresolved research.
+
+D04 / Throughout Each milestone: implementation diff, formal statement, threat-model
+delta, dependency/setup/version pinning, complete tests and benchmark data, chain receipt,
+screen recording, independent reviewer findings and retest. Review cryptographic soundness
+and privacy separately. A mock proof is useful for unit tests but not acceptance.
+
+Research and delivery artifacts
+• Maintain README, ROADMAP, STATUS, DECISIONS/ADRs, research/ (literature, claim chart,
+experiments, rejected approaches), proof statement, verifier/contract spec, privacy matrix,
+SECURITY, tests, raw benchmarks, evidence index, runbooks and integration adapter docs.
+• Prepare consented pilot plan, interviews focused on invoice/policy leakage and acceptable
+disclosure, privacy demo, 60–90 second launch cut and technical video, SRT, receipts, and
+transparent cost/latency measurements. Keep standard-mode and confidential-mode claims
+distinct.
+
+• Future SCF: use criteria as quality guidance, not a current submission. Target customer
+evidence and a milestone budget including proof compute, independent cryptography audit,
+infrastructure, and legal review; no invented demand or funding.
+
+  Exit gate: actual proof and settlement with no critical/high findings for the claimed scope,
+  clearly stated assumptions, reproducible cost, isolated manifest, supported interface contract
+  and owner-approved handoff. Deferred gates remain open in STATUS.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                            10
+CLEARING CONFIDENTIAL | PRD                                                                STRATEGY
+
+
+
+
+10 / Market & adoption strategy
+(adapt to privacy buyers)
+Validate confidential-mode buyer needs, data sensitivity and additional costs; adapt baseline
+discovery targets.
+
+
+Personas and job to be done
+• Network operator/AP platform: coordinate many-to-many obligations, dispute handling,
+approval deadlines and integration. Treasury approver: protect reserves/caps; clear only
+acceptable plans. Accountant: import/reconcile invoices and download journal evidence.
+Auditor: verify authorization and execution without trusting operator reports.
+• First target: a supplier/distributor ecosystem, cooperative or B2B platform already
+coordinating repeated bilateral obligations. Secondary: fintech settlement networks and
+cross-border corridor operators after validation; do not assume banks will adopt unaudited
+tooling.
+
+Discovery and go-to-market requirements
+M01 Build 30 qualified prospects with role, geography, why recurrent set-off fits, contact
+source and consent status; draft targeted messages and an interview script. Owner approves
+external outreach. Aim for ≥10 completed interviews spanning ≥3 networks, ≥3 quantified
+baseline workflows and ≥2 willing pilot candidates; record refusals and unmet targets
+honestly.
+
+M02 Ask about frequency, debt graph density, timing, prefunding, costs, manual errors,
+dispute and legal authority, technology and wallet constraints, willingness to run synthetic
+pilot and pay. Do not collect sensitive data without agreement; use anonymized/consented
+data and aggregate findings.
+
+M03 Run 3–10 independent beta participants through onboarding and consented Testnet
+simulation; ≥80% unassisted completion target, record time-to-first-plan, errors, satisfaction,
+objections, remediation and repeat sessions. Aim for one network with ≥3 participants
+completing two rounds; no invented LOIs.
+
+M04 Validate pricing hypotheses: network subscription + usage tier vs integration/enterprise
+service; obtain actual willingness-to-pay signals. Build bottom-up TAM/SAM/SOM from eligible
+networks × observed annual value, verified sources and assumptions; model acquisition,
+support, infra/proof costs and margin. Never infer demand from synthetic benchmarks.
+
+Commercial success evidence
+Pilot brief, data-handling terms, discovery notes, interview synthesis, baseline/after metrics,
+feedback triage, opt-in testimonials, partner integration guide, launch narrative and milestone
+budget. Legal/compliance and independent audit remain owner/expert gates.
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                           11
+CLEARING CONFIDENTIAL | PRD                                                                       REFERENCES
+
+
+
+
+11 / Research register
+Sources accessed 19 Dec 2026. Links are for review and further diligence; project listings are
+self-reported unless otherwise stated.
+
+R1 Clearing public README, model and live links: https://github.com/ometere123/clearing
+
+R2 Clearing status and acceptance: https://github.com/ometere123/clearing/blob/main/STATUS.json ;
+https://github.com/ometere123/clearing/blob/main/docs/ACCEPTANCE_MATRIX.md
+
+R3 Security and evidence matrices:
+https://github.com/ometere123/clearing/blob/main/docs/SECURITY_MATRIX_STATUS.md ;
+https://github.com/ometere123/clearing/blob/main/docs/EVIDENCE_INDEX.md
+
+R4 Synthetic results: https://github.com/ometere123/clearing/blob/main/benchmarks/RESULTS.md
+
+R5 Submission draft:
+https://github.com/ometere123/clearing/blob/main/docs/submission/SUBMISSION_PACKAGE.md
+
+R6 Sub Rosa SCF record: https://communityfund.stellar.org/project/sub-rosa-wk2 ; architecture:
+https://github.com/karagozemin/Sub-Rosa
+
+R7 Rift: https://communityfund.stellar.org/project/rift-ylp
+
+R8 Smart Treasury Account: https://communityfund.stellar.org/project/smart-treasury-account-sta-9ly
+
+R9 Blockradar:
+https://communityfund.stellar.org/project/blockradar-connecting-global-south-fintechs-to-stellar-ramps-ptd
+
+R10 BIS CPMI-IOSCO Principles for Financial Market Infrastructures:
+https://www.bis.org/committees/cpmi/pfmi/overview
+
+R11 IBM Research (2020), Decentralized Privacy-Preserving Netting Protocol on Blockchain for Payment
+Systems: https://research.ibm.com/publications/decentralized-privacy-preserving-netting-protocol-on-blockch
+ain-for-payment-systems
+
+R12 Bottazzi, Ngo, Tsutsumi, Multilateral Trade Credit Set-off in MPC via Graph Anonymization and Network
+Simplex: https://eprint.iacr.org/2024/2037 (mirror https://opencryptology.org/2024/2037)
+
+R13 Full Orbit organizer (direct page unavailable during this pass):
+https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail ; timing:
+https://lumenloop.com/events/stellar-hacks-full-orbit
+
+R14 Requirements and judging summary (secondary):
+https://competehub.dev/en/competitions/dorahacksstellar-hacks-full-orbit
+
+R15 SCF award criteria: https://communityfund.stellar.org/awards ; updates:
+https://communityfund.stellar.org/
+
+R16 Stellar Protocol 26 native ZK primitives:
+https://stellar.org/blog/foundation-news/yardstick-stellar-protocol-26 ;
+https://github.com/stellar/stellar-protocol/blob/master/core/cap-0080.md
+
+R17 OpenZeppelin confidential token privacy limits:
+https://docs.openzeppelin.com/stellar-contracts/tokens/confidential/privacy-model
+
+R18 SPP preview: https://stellar.org/blog/developers/developer-preview-stellar-private-payments
+
+R19 Confidential Tokens preview: https://stellar.org/blog/developers/developer-preview-confidential-tokens ;
+Stellar privacy: https://stellar.org/privacy
+
+R20 Bulletproofs: https://crypto.stanford.edu/bulletproofs/ ; Stellar toolchains:
+https://github.com/stellar/stellar-dev-skill/tree/main/skills/zk-proofs
+
+
+
+
+19 Dec 2026 | v1.0 | Execution baseline                                                                      12
+

@@ -1,0 +1,9 @@
+{
+  "description": "Synthetic proof fixture; no real obligation or asset.",
+  "publicInputOrder": [
+    "commitment",
+    "cap"
+  ],
+  "commitment": "13898647128986899135192148163954976257481693130023216695566715970692539498504",
+  "cap": "100000"
+}

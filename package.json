@@ -1,0 +1,17 @@
+{
+  "name": "clearing-confidential",
+  "version": "0.1.0-research.0",
+  "private": true,
+  "description": "Independent research baseline for privacy-preserving clearing on Stellar",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test packages/privacy-core/test/*.test.mjs",
+    "test:privacy-core": "node --test packages/privacy-core/test/*.test.mjs",
+    "wallets:testnet": "node scripts/create-testnet-wallets.mjs"
+  },
+  "devDependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
