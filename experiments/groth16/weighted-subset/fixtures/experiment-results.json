@@ -1,0 +1,35 @@
+{
+  "experiment": "bounded two-obligation weighted subset proof",
+  "circuit": "experiments/groth16/weighted_subset.circom",
+  "circuit_sha256": "aff3fa3e8e6da7f74701370c95ab692d0bf16602174086c50dd0dc8251718577",
+  "toolchain": {
+    "circom2": "0.2.23 (compiler 2.2.3)",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.1"
+  },
+  "curve": "BN254",
+  "r1cs_constraints": 3987,
+  "wires": 3895,
+  "private_inputs": 17,
+  "public_inputs": 5,
+  "proof_bytes": 256,
+  "public_input_bytes": 160,
+  "verification_key_bytes": 3933,
+  "timings_ms": {
+    "circuit_compile_and_inspect": 5248.542,
+    "local_single_contributor_setup": 48923.833,
+    "witness_generation_and_check": 523.125,
+    "proof_generation": 522.509,
+    "proof_verification": 283.497
+  },
+  "orchestrator_peak_rss_bytes": 187076608,
+  "prover_child_peak_rss": "not measured; snarkjs and circom run as child processes",
+  "sha256": {
+    "proof": "b35887c851926cac64a94ad2d5096865f710a1ecbe8c234a347f4ebc6e71fecf",
+    "public_inputs": "c975148229c400389b13613d8add5002de3393433fdda988d04ba431ff2e71fb",
+    "verification_key": "8a954a15de77144e1ae1ccf50021485a6fca7ec61836e2f8e784741c54218e7c"
+  },
+  "setup_warning": "Disposable single-contributor local setup only; not a production or multiparty trusted setup.",
+  "scope_warning": "Synthetic three-party/two-obligation statement only; no operator-private computation, complete inventory, participant authentication, settlement binding, or on-chain verification."
+}

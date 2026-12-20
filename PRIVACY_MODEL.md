@@ -17,15 +17,31 @@
 | Envelope plaintext | Yes | After decrypt | Not submitted by this prototype | No remote service; local creator knows it | None |
 | Ciphertext, ephemeral public key, salt/nonce | Yes | Yes if shared | Not submitted by this prototype | No remote service | None |
 | Groth16 amount and blinding witness | The local circuit/proof operator knows it | Not supplied by the experiment | Not in proof statement | **Yes** | Not revealed by a valid proof under Groth16 assumptions |
+| Weighted subset circuit obligation amounts/policies | The local circuit/proof operator knows them | Not supplied by the experiment | Not in the circuit statement | **Yes** | Not revealed by a valid proof under Groth16 assumptions; fixed participant topology and selected edges remain exposed |
 | Commitment and cap | If generating the proof | Not an envelope function | **Yes** | Yes | **Yes** |
+| Weighted circuit domain tag, obligation/policy commitments, selected bits | Yes | No real obligation exists | Not yet on chain | **Yes** | **Yes** |
 | Proof bytes, caller, contract, timing and fee | N/A | N/A | **Yes** | Yes | Yes |
 | Settlement and obligation graph | No such flow exists | No such flow exists | No such flow exists | No such flow exists | No such flow exists |
+
+## MP-SPDZ feasibility experiment visibility
+
+In `experiments/mp-spdz`, each of three party processes reads its input values from a file and secret-shares them through the selected MP-SPDZ runtime. One relation reveals a feasibility bit. A second tests two fixed all-or-nothing obligations against the weighted/total/cash-movement objective and reveals feasibility plus selected-edge bits. For the recorded experiments, all party processes, input files, and the operator were on one machine. The host operator therefore had access to all raw inputs despite MPC protocol execution. The experiments do not establish the intended separation between organizations, nor do they hide the disclosed feasibility/selection outputs.
+
+| Information | Party process | Co-located host operator | Other party through protocol | Public observer |
+|---|---|---|---|---|
+| Its local input pair | Yes | Yes (same-host file/process access) | Not directly disclosed by the MPC relation | No blockchain transaction exists |
+| Other parties' input pairs | Not intentionally output by the program | Yes (same-host access defeats this boundary) | Not directly disclosed by the MPC relation | No blockchain transaction exists |
+| Feasibility bit and selected-edge bits (weighted optimizer run) | Yes | Yes | Yes | No blockchain transaction exists |
+| Obligation amounts | Each input owner | Yes (same-host file/process access) | Not intentionally disclosed by MPC; some counterparties know their own obligations | No blockchain transaction exists |
+| Obligation identifiers, policy versions, identity and proof | Fixed public graph only; no identifiers beyond fixture order | Same fixed graph | Same fixed graph | No blockchain transaction exists |
+
+This is a framework feasibility benchmark, not operator-private clearing. It has no authenticated commitment inventory, optimizer, output binding, public ZK proof, auditor disclosure, settlement, or independent deployment. The measured MPC modes and their trust assumptions are documented in `experiments/mp-spdz/README.md`; no production architecture is selected.
 
 ## Signed acceptance and inventory prototype
 
 `packages/privacy-core` now has an off-chain Ed25519 acceptance API. Each side signs the same salted obligation commitment, network passphrase, contract, asset, round identifier and epoch, obligation and policy versions, and last valid ledger. The participant signs an inventory of sorted commitment digests; the off-chain verifier checks its Merkle root, signature, freshness, and exact coverage against the supplied bilateral acceptance pairs. The prototype exposes participant keys, counterparties, commitment digests, and inventory counts to whoever receives the bundle. Its completeness assertion is only as truthful as the participant's own inventory declaration. No service, circuit, stateful Soroban contract, balance oracle, optimizer, or settlement consumes these signatures today.
 
-The ZK property is only for witness values in this single synthetic circuit, conditioned on correct constraints and setup. The public commitment/cap may enable external inference; the proof system does not hide transaction identity or timing. The setup was performed by one local operator and is not independently reviewed. No production security claim is warranted.
+The ZK property is only for witness values in the synthetic circuits, conditioned on correct constraints and setup. In the weighted subset circuit, the domain tag, obligation and policy commitments, two selected-edge bits, and proof bytes are public; the fixed three-party topology is implicit in the circuit. The public commitment/cap in the earlier circuit may enable external inference. Neither proof hides transaction identity or timing, and the local proof generator learns every witness. The setups were performed by one local operator and are not independently reviewed. No production security claim is warranted.
 
 ## Future leakage inventory
 

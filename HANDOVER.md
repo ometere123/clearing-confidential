@@ -4,7 +4,7 @@
 
 This is an independently deployable Clearing application fork with the confidential research history retained as a parent. Its application source is aligned to `ometere123/clearing` `main` at `a32bd52984b5949a0da6693bab698ec1acde8084`; the previous CCC checkpoint is `51904a8dbfe1d63fca9d3448b6fb8937060c03d6`. The original repository and its infrastructure remain untouched. See [`UPSTREAM_ALIGNMENT.md`](UPSTREAM_ALIGNMENT.md) for provenance and the repeatable update process.
 
-The inherited Next.js app, Worker API, optimizer, verifier, Soroban contracts, SDK, CLI and documentation are now the application foundation. The shared workspace contains an explicit Standard/Confidential selector and a research-only route. A local browser commitment demonstration uses synthetic defaults and does not register obligations or settle funds. It is not a confidential clearing workflow.
+The inherited Next.js app, Worker API, optimizer, verifier, Soroban contracts, SDK, CLI and documentation are now the application foundation. The shared workspace contains an explicit Standard/Confidential selector and a research-only route. The canonical math adapter delegates to the inherited optimizer and independent verifier. Local browser commitment and MPC feasibility demonstrations use synthetic data and do not register obligations or settle funds. They are not a confidential clearing workflow.
 
 Start with [`STATUS.md`](STATUS.md), [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md), [`EXECUTION_LOG.md`](EXECUTION_LOG.md), [`CRYPTOGRAPHIC_ARCHITECTURE.md`](CRYPTOGRAPHIC_ARCHITECTURE.md), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), and [`DEPLOYMENT_MANIFEST.md`](DEPLOYMENT_MANIFEST.md).
 
@@ -32,11 +32,11 @@ The browser QA expects the built web app at `http://localhost:3100`. It checks 9
 
 ## Next executable work
 
-1. Obtain lawful access to the full IBM/Cao chapter; expand primary research and compare viable proof/MPC/computation designs on an equivalent exact statement before architecture selection.
-2. Extend the local signed commitment/inventory primitive to an identity- and policy-authorized protocol, while explicitly bounding what participant-declared inventories can prove.
-3. Build and adversarially test the confidential protocol adapter, proof statements, authorized round lifecycle and replay-safe Soroban state transitions.
-4. Add a separate confidential workflow to the inherited API, SDK, CLI and UI without altering Standard mode behavior.
-5. Test authenticated flows with CCC-specific fixtures, complete a disposable integration rehearsal against the then-current upstream main, and repeat exact visual and full CI checks.
-6. Provision only separately named free-tier infrastructure after availability is confirmed. Deploy only to Stellar Testnet and record actual transaction evidence.
+1. Expand canonical optimizer parity fixtures across weights, receipt floors, reserves, balances, deadline weights and indivisible branches, then compare outputs/statuses against the pinned upstream implementation.
+2. Grow private computation experiments from one feasibility predicate to canonical Clearing constraints. Move from co-located test processes to separately controlled test parties, measure protocol/security trade-offs, and address input authentication, output leakage, dropout and operator privacy.
+3. Compare viable proof systems on an equivalent clearing statement; prove no-wrap arithmetic bounds and determine whether a clearing proof can be produced without one operator learning the full witness.
+4. Extend the signed commitment/inventory prototype into a versioned participant-authorized protocol, while explicitly bounding what declarations can prove. Implement a stateful replay-safe Soroban round and settlement only after its public statement and authorization model are specified.
+5. Add a functional confidential workflow to the inherited API, SDK, CLI and UI without changing Standard behavior, and connect only capabilities that have protocol evidence.
+6. Use separately named free-tier infrastructure only after availability is confirmed. Deploy only to Stellar Testnet, then complete multi-wallet end-to-end settlement evidence.
 
 External cryptographic/financial security audits, legal review, customer discovery, pilot consent, public launch and funding submissions remain independent gates. Do not represent internal evidence as external review or institutional adoption.

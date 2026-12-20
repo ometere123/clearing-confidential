@@ -3,5 +3,21 @@
   "version": "0.1.0-research.0",
   "private": true,
   "type": "module",
-  "description": "Bounded exact integer clearing reference solver and independent checker"
+  "description": "Versioned bounded research model plus canonical Clearing optimizer adapter",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./canonical": "./src/canonical.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs && vitest run test/canonical.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clearing-confidential/optimizer": "workspace:*",
+    "@clearing-confidential/schema": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.0"
+  }
 }

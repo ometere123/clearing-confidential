@@ -85,11 +85,15 @@ jobs:
         run: cargo test --manifest-path contracts/smart-account/Cargo.toml --locked
       - name: Confidential verifier contract tests
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
+      - name: Weighted clearing-statement verifier tests
+        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
       - run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/clearing/Cargo.toml --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/smart-account/Cargo.toml --all-targets --release --locked -- -D warnings
       - name: Clippy confidential verifier
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml --workspace --all-targets --release --locked -- -D warnings
+      - name: Clippy weighted clearing-statement verifier
+        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml --workspace --all-targets --release --locked -- -D warnings
       - name: Build solver WASM and record hash
         run: |
           bash scripts/build-solver-wasm.sh
@@ -116,6 +120,8 @@ jobs:
           (cd contracts/smart-account && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build)
           (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build --package clearing-confidential-groth16-verifier)
           sha256sum target/wasm32v1-none/release/clearing.wasm target/wasm32v1-none/release/smart_account.wasm target/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-weighted" stellar contract build --package clearing-confidential-groth16-verifier)
+          sha256sum target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
 
   ts:
     runs-on: ubuntu-24.04

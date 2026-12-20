@@ -74,13 +74,19 @@ fn main() {
         Some("bn128"),
         "only BN254 keys are supported"
     );
-    assert_eq!(
-        key["nPublic"].as_u64(),
-        Some(2),
-        "this experiment expects exactly two public inputs"
+    let public_input_count = key["nPublic"]
+        .as_u64()
+        .expect("verification key public-input count") as usize;
+    assert!(
+        matches!(public_input_count, 2 | 5),
+        "supported experimental statements currently have two or five public inputs"
     );
     let ic = key["IC"].as_array().expect("verification key IC array");
-    assert_eq!(ic.len(), 3, "verification key must bind two public inputs");
+    assert_eq!(
+        ic.len(),
+        public_input_count + 1,
+        "verification key IC must bind every public input"
+    );
 
     let alpha = g1(&key["vk_alpha_1"]);
     let beta = g2(&key["vk_beta_2"]);
@@ -93,8 +99,8 @@ fn main() {
         .collect::<Vec<_>>()
         .join(",");
     let source = format!(
-        "pub const VK_ALPHA: [u8; 64] = {};\npub const VK_BETA: [u8; 128] = {};\npub const VK_GAMMA: [u8; 128] = {};\npub const VK_DELTA: [u8; 128] = {};\npub const VK_IC: [[u8; 64]; 3] = [{}];\n",
-        array(&alpha), array(&beta), array(&gamma), array(&delta), ic_bytes
+        "pub const VK_ALPHA: [u8; 64] = {};\npub const VK_BETA: [u8; 128] = {};\npub const VK_GAMMA: [u8; 128] = {};\npub const VK_DELTA: [u8; 128] = {};\npub const VK_IC: [[u8; 64]; {}] = [{}];\n",
+        array(&alpha), array(&beta), array(&gamma), array(&delta), ic.len(), ic_bytes
     );
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR is set by Cargo"))
         .join("verification_key.rs");

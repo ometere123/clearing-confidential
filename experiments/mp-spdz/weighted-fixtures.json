@@ -1,0 +1,25 @@
+{
+  "relation": "Two fixed, all-or-nothing obligations from party 0: high-small amount 1, weight 2; lower-large amount 100, weight 1. Select a feasible subset maximizing weighted discharge, then total discharge, then minimizing cash movement. Each party privately inputs balance, reserve, spend cap and net receipt floor. Reveal feasibility and selected obligation bits only.",
+  "canonical_snapshot": "../../examples/canonical-weighted-counterexample.json",
+  "valid": {
+    "parties": [
+      [1, 100, 0, 100, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]
+    ],
+    "expected_selected": [0, 1]
+  },
+  "infeasible_floor": {
+    "parties": [
+      [1, 100, 0, 100, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 101]
+    ],
+    "expected_feasible": 0,
+    "expected_selected": [0, 0]
+  },
+  "input_layout": {
+    "party_0": ["amount_high", "amount_low", "balance", "reserve", "spend_cap", "min_receipt"],
+    "party_1_party_2": ["balance", "reserve", "spend_cap", "min_receipt"]
+  }
+}

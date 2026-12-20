@@ -1,6 +1,6 @@
 # Mathematical specification (research draft)
 
-This document states a broader candidate clearing model and an implemented bounded reference subset. Money is integer base units for one asset and one settlement epoch. Never use floating point for amounts. A separate proof experiment constrains a synthetic amount and cap; it does not implement or validate the reference solver or clearing model.
+This document states a broader candidate clearing model and an implemented bounded reference subset. Money is integer base units for one asset and one settlement epoch. Never use floating point for amounts. Separate proof experiments constrain a synthetic amount/cap and a fixed two-obligation subset; neither implements or validates the general reference solver or clearing protocol.
 
 ## Inputs and state
 
@@ -34,6 +34,18 @@ This subset does not prove that flags or balances are true, bind an accepted-set
 
 The bounded reference uses the lexicographic priority objective defined above. Any product policy must still version and obtain consent for priority ordering. If only feasibility is certified, label it feasibility, not optimality.
 
+## Canonical Clearing compatibility contract
+
+The inherited upstream schema and optimizer are authoritative for Standard mode and canonical compatibility. The separately versioned bounded research model above is not a substitute for those semantics.
+
+For an inherited `Snapshot`, the canonical optimizer maximizes `W = Σ_e weight_e · x_e`, then maximizes `D = Σ_e x_e`, then minimizes `t = Σ_i max(p_i,0)`, where positive `p_i` is net debit. This is weighted discharge, total discharge, and cash-movement minimization; it is not a lexicographic sequence of raw priority tiers. Participant constraints include `p_i ≤ max_debit_i`, `balance_i − p_i ≥ reserve_i`, and for positive receipt floor `m_i`, `p_i ≤ −m_i` (the participant must have at least that net receipt in the batch). Transfers are deterministic and bounded by the inherited contract representation. Deadline-aware priority is converted to the integer edge weight before solving; the snapshot binds the resulting weight, not the due date/reference day as separate fields.
+
+The inherited schema requires each amount in `[0, 2^120)` and aggregate obligation amount below `2^100`; inputs use exact integer strings. Indivisible obligations are handled by all-or-nothing branches up to the optimizer's configured threshold (eight in the current certificate format). If the branch/resource limit prevents an optimality certificate, the optimizer may return `FEASIBLE_ONLY` or `UNKNOWN`; those statuses do not establish optimality. The objective's integer scalarization constants can exceed 120 bits, and the upstream implementation uses arbitrary-precision integer arithmetic. A future field-based proof must prove non-wrapping bounds for every intermediate, objective product, potential, balance and sum—not just each amount.
+
+`packages/clearing-math/src/canonical.ts` adds `solveAndVerifyCanonicalSnapshot(snapshot)`: schema validation, inherited bundled optimization and independent inherited certificate verification. It throws if verification fails. It does not hide the snapshot from the caller or prove private computation. Its tests cover the inherited flagship snapshot, malformed input, a constructed weighted-objective conflict, and a net receipt floor conflict. The weighted counterexample is also evaluated by the small MP-SPDZ subset-search experiment, which matched the selected edges once in its fixed fixture and repeated runtime runs. Full generated differential parity and confidential proof integration remain open. The legacy model remains available under its existing research API and is explicitly non-canonical.
+
+The weighted-objective counterexample has two mutually exclusive all-or-nothing obligations from one funded payer: weight 2 × amount 1, and weight 1 × amount 100. Canonical `W` selects 100; the legacy tier objective selects the small high-priority obligation. The receipt counterexample gives one participant a 20-unit floor, with 100 incoming and 90 outgoing in one proposed batch: canonical net receipt is only 10 and rejects both together; the legacy gross-incoming predicate accepts the combined 190. These tests make the incompatibilities concrete; they do not claim the legacy model is used in Standard mode.
+
 ## Optimality and infeasibility claims
 
 For a continuous min-cost-flow/network-circulation formulation, a primal feasible flow plus valid dual potentials/reduced-cost conditions may certify optimality for that linear problem. Integer rounding, indivisibility, disjunctive receipt floors, spend caps with nonlinear semantics, lexicographic priorities and period/state coupling can change the problem class. A continuous LP dual does not certify integer optimality. For a bounded enumerated discrete domain, a certificate must cover every branch, prove each branch optimum or infeasibility, and prove objective comparison is complete. An infeasibility certificate must be checked against the exact accepted snapshot and all constraints.
@@ -63,6 +75,8 @@ Public inputs must eventually bind network passphrase/domain, contract, asset, v
 ## Implemented proof relation (narrow experiment only)
 
 For one synthetic witness, `amount` and `cap` are each constrained to 64 bits, `amount ≤ cap`, and the public `commitment` equals BN254 Poseidon(`amount`, `blinding`). The two public signals are commitment and cap; amount and blinding are private witness values. This proves no participant identity, obligation authenticity, accepted-set membership/completeness, participant policy, net-position conservation, settlement feasibility, optimality, balance state or token transfer. The verifier is stateless. The local setup is not independently reviewed.
+
+`experiments/groth16/weighted_subset.circom` is a distinct, deliberately tiny circuit. It has two positive obligation amounts in `[1,200]`, three participant policy tuples (balance, reserve, spend cap, net receipt floor) in `[0,200]`, a fixed graph from payer 0 to creditors 1 and 2, and fixed weights 2 and 1. Every subset of the two indivisible edges is evaluated. Feasibility checks exact bounded debit caps, reserves, and nonzero net receipt floors; cash movement is the sum of positive net debits. A public selected subset must be feasible and dominate every feasible subset by weighted discharge, total discharge, then lower cash movement. Public Poseidon commitments bind the obligation and policy witness with blindings, alongside a domain tag and selected bits. This establishes bounded optimality for the values committed in that witness, assuming the circuit and single-contributor Groth16 setup are sound. It does not prove the two commitments are all obligations accepted for a real round, that the three indexed parties map to authenticated Stellar identities, or that policy values are authorized/current. It has no nullifier, exact output/transfer binding, or stateful contract. This is an equivalent small relation used by the canonical optimizer and MP-SPDZ experiments, not a full architecture comparison.
 
 ## Required formal work
 

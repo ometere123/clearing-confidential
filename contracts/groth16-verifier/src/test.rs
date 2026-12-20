@@ -4,7 +4,11 @@ use super::{
 use soroban_sdk::{BytesN, Env, Vec};
 
 fn proof(env: &Env) -> Groth16Proof {
-    let raw = include_bytes!("../../../experiments/groth16/fixtures/valid-proof.bin");
+    let raw: &[u8] = if super::VK_IC.len() == 3 {
+        include_bytes!("../../../experiments/groth16/fixtures/valid-proof.bin")
+    } else {
+        include_bytes!("../../../experiments/groth16/weighted-subset/fixtures/valid-proof.bin")
+    };
     Groth16Proof {
         a: BytesN::from_array(env, raw[0..64].try_into().unwrap()),
         b: BytesN::from_array(env, raw[64..192].try_into().unwrap()),
@@ -13,14 +17,16 @@ fn proof(env: &Env) -> Groth16Proof {
 }
 
 fn public_inputs(env: &Env) -> Vec<BytesN<32>> {
-    let raw = include_bytes!("../../../experiments/groth16/fixtures/public-inputs.bin");
-    Vec::from_array(
-        env,
-        [
-            BytesN::from_array(env, raw[0..32].try_into().unwrap()),
-            BytesN::from_array(env, raw[32..64].try_into().unwrap()),
-        ],
-    )
+    let raw: &[u8] = if super::VK_IC.len() == 3 {
+        include_bytes!("../../../experiments/groth16/fixtures/public-inputs.bin")
+    } else {
+        include_bytes!("../../../experiments/groth16/weighted-subset/fixtures/public-inputs.bin")
+    };
+    let mut inputs = Vec::new(env);
+    for chunk in raw.chunks_exact(32) {
+        inputs.push_back(BytesN::from_array(env, chunk.try_into().unwrap()));
+    }
+    inputs
 }
 
 fn decrement_be(input: &[u8; 32]) -> [u8; 32] {
@@ -36,7 +42,7 @@ fn decrement_be(input: &[u8; 32]) -> [u8; 32] {
 }
 
 #[test]
-fn valid_proof_passes_and_wrong_cap_fails_closed() {
+fn valid_proof_passes_and_changed_statement_fails_closed() {
     let env = Env::default();
     let proof = proof(&env);
     let correct = public_inputs(&env);
@@ -45,9 +51,10 @@ fn valid_proof_passes_and_wrong_cap_fails_closed() {
         Ok(true)
     );
 
-    let cap: [u8; 32] = correct.get(1).unwrap().to_array();
+    let last = correct.len() - 1;
+    let selected: [u8; 32] = correct.get(last).unwrap().to_array();
     let mut changed = correct;
-    changed.set(1, BytesN::from_array(&env, &decrement_be(&cap)));
+    changed.set(last, BytesN::from_array(&env, &decrement_be(&selected)));
     assert_eq!(
         Groth16Verifier::verify(env.clone(), proof.clone(), changed.clone()),
         Ok(false)

@@ -14,6 +14,12 @@
     "license": "GPL-3.0",
     "npmIntegrity": "sha512-O7NQ8OS+J4eshBuoy36z/TwQU0YHw8W3zxZcs4hVwpEll3e4hDm3mgkIPqItN8FDeLEKZFK3YeT/+k8TiLF3/A=="
   },
+  "poseidonWitnessLibrary": {
+    "package": "circomlibjs",
+    "version": "0.1.7",
+    "license": "GPL-3.0",
+    "npmIntegrity": "sha512-GRAUoAlKAsiiTa+PA725G9RmEmJJRc8tRFxw/zKktUxlQISGznT4hH4ESvW8FNTsrGg/nNd06sGP/Wlx0LUHVg=="
+  },
   "proofTool": {
     "package": "snarkjs",
     "version": "0.8.1",

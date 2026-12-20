@@ -1,0 +1,91 @@
+"""Tiny MPC search using the canonical weighted objective on a frozen graph.
+
+The three parties input private amounts and policies for two fixed, indivisible
+obligations. The program tests all four subsets and publicly reveals only
+feasibility and selected obligation bits. This is a research experiment, not
+the inherited Clearing optimizer or a complete confidential round.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln
+
+amount_high = sint.get_input_from(0)
+amount_low = sint.get_input_from(0)
+
+balances = [sint.get_input_from(i) for i in range(3)]
+reserves = [sint.get_input_from(i) for i in range(3)]
+spend_caps = [sint.get_input_from(i) for i in range(3)]
+receipt_floors = [sint.get_input_from(i) for i in range(3)]
+
+best_feasible = sint(0)
+best_weighted = sint(0)
+best_total = sint(0)
+best_cash_movement = sint(0)
+best_high_discharge = sint(0)
+best_low_discharge = sint(0)
+
+for take_high in range(2):
+    for take_low in range(2):
+        high_discharge = amount_high if take_high else sint(0)
+        low_discharge = amount_low if take_low else sint(0)
+        net_debits = [
+            high_discharge + low_discharge,
+            -high_discharge,
+            -low_discharge,
+        ]
+
+        candidate_feasible = (amount_high >= 0) * (amount_high <= 200)
+        candidate_feasible = candidate_feasible * (amount_low >= 0) * (amount_low <= 200)
+        for party in range(3):
+            candidate_feasible = candidate_feasible * (balances[party] >= 0)
+            candidate_feasible = candidate_feasible * (reserves[party] >= 0)
+            candidate_feasible = candidate_feasible * (spend_caps[party] >= 0)
+            candidate_feasible = candidate_feasible * (receipt_floors[party] >= 0)
+            candidate_feasible = candidate_feasible * (
+                net_debits[party] <= spend_caps[party]
+            )
+            candidate_feasible = candidate_feasible * (
+                balances[party] - net_debits[party] >= reserves[party]
+            )
+            floor_zero = receipt_floors[party] == 0
+            receipt_satisfied = floor_zero + (1 - floor_zero) * (
+                net_debits[party] <= -receipt_floors[party]
+            )
+            candidate_feasible = candidate_feasible * receipt_satisfied
+
+        candidate_weighted = 2 * high_discharge + low_discharge
+        candidate_total = high_discharge + low_discharge
+        candidate_cash_movement = sum(
+            (net_debit > 0).if_else(net_debit, sint(0)) for net_debit in net_debits
+        )
+
+        objective_better = (candidate_weighted > best_weighted)
+        objective_better = objective_better + (
+            (candidate_weighted == best_weighted)
+            * (candidate_total > best_total)
+        )
+        objective_better = objective_better + (
+            (candidate_weighted == best_weighted)
+            * (candidate_total == best_total)
+            * (candidate_cash_movement < best_cash_movement)
+        )
+        replace_best = candidate_feasible * (
+            (1 - best_feasible) + best_feasible * objective_better
+        )
+
+        best_feasible = replace_best.if_else(candidate_feasible, best_feasible)
+        best_weighted = replace_best.if_else(candidate_weighted, best_weighted)
+        best_total = replace_best.if_else(candidate_total, best_total)
+        best_cash_movement = replace_best.if_else(
+            candidate_cash_movement, best_cash_movement
+        )
+        best_high_discharge = replace_best.if_else(high_discharge, best_high_discharge)
+        best_low_discharge = replace_best.if_else(low_discharge, best_low_discharge)
+
+selected_high = best_high_discharge > 0
+selected_low = best_low_discharge > 0
+print_ln(
+    "clearing_feasible=%s selected_high=%s selected_low=%s",
+    best_feasible.reveal(),
+    selected_high.reveal(),
+    selected_low.reveal(),
+)

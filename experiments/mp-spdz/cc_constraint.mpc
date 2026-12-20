@@ -1,0 +1,23 @@
+"""Small secure feasibility relation used to test MP-SPDZ runtimes.
+
+This is deliberately not an optimizer or a complete clearing protocol.
+Each party privately inputs one directed-cycle obligation amount and one
+maximum net-debit policy. Only the final feasibility bit is opened.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln
+
+amounts = [sint.get_input_from(i) for i in range(3)]
+caps = [sint.get_input_from(i) for i in range(3)]
+
+feasible = sint(1)
+total = sum(amounts)
+feasible = feasible * (total <= 50)
+for i in range(3):
+    feasible = feasible * (amounts[i] >= 0) * (amounts[i] <= 50)
+    feasible = feasible * (caps[i] >= 0) * (caps[i] <= 50)
+    net_debit = amounts[i] - amounts[(i - 1) % 3]
+    positive_debit = (net_debit > 0).if_else(net_debit, sint(0))
+    feasible = feasible * (positive_debit <= caps[i])
+
+print_ln("clearing_feasible=%s", feasible.reveal())

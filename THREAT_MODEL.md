@@ -1,6 +1,6 @@
 # Threat model
 
-This model covers three limited artifacts: a local recipient-encrypted envelope/commitment prototype, an off-chain bilateral acceptance and signed inventory prototype, and a synthetic amount-bound Groth16 experiment with a stateless Soroban verifier. It does not describe a deployed clearing protocol.
+This model covers limited artifacts: a local recipient-encrypted envelope/commitment prototype, an off-chain bilateral acceptance and signed inventory prototype, a synthetic amount-bound Groth16 experiment with a stateless Soroban verifier, a synthetic two-obligation weighted-optimality circuit, and co-located MP-SPDZ runs. It does not describe a deployed clearing protocol.
 
 ## Assets
 
@@ -15,19 +15,21 @@ Future sensitive assets include invoice amount, payer/payee identity and relatio
 | Local proof generator/operator | Knows the synthetic amount and blinding witness, generated proof and local setup. | It can observe all witness values used in this experiment. No private computation is claimed. |
 | Proof verifier | Receives proof and public commitment/cap and checks the fixed relation. | Groth16 ZK is conditional on circuit correctness and setup assumptions. No independent setup/circuit review. |
 | Infrastructure provider | No application service, database or proof worker has been deployed. | Any future host may observe request metadata or plaintext unless architecture and operations prevent it. |
-| MPC coalition | No MPC exists. | No threshold, corruption model, malicious security, abort policy or collusion guarantee exists. |
+| MPC coalition | A tiny MP-SPDZ feasibility program ran under Rep3 and MASCOT with three local processes. Inputs and processes share one host and the experiment operator can inspect them. | This does not establish production privacy or separate operator/participant trust. No clearing optimizer, authenticated accepted set, dropout recovery, public proof, end-to-end corruption study or deployment exists. Backend thresholds are framework assumptions, not guarantees for this co-located harness. |
 | Auditor | No selective disclosure facility. | No key or disclosure policy exists. |
 | Key/device holder | Local prototype relies on recipient and sender processes/keys. | Endpoint compromise, key rotation and recovery are not handled. |
 
 ## Threats requiring design and tests
 
-Cross-network or cross-contract replay; omitted/duplicated accepted obligations; forged/stale policies and balances; non-canonical scalars or invalid curve points; arithmetic wrap; circuit underconstraint; false optimum; stale state; double discharge; partial-lifecycle inconsistency; collusion; graph degree and topology inference; public amount/address/timing linkage; weak-commitment dictionary attacks; plaintext in logs, telemetry, browser state, backups or crash dumps; denial of service; key loss and recovery failure.
+Cross-network or cross-contract replay; omitted/duplicated accepted obligations; forged/stale policies and balances; non-canonical scalars or invalid curve points; arithmetic wrap; circuit underconstraint; false optimum; stale state; double discharge; partial-lifecycle inconsistency; MPC collusion beyond the selected threshold; malicious input shaping; selective abort/dropout; graph degree and topology inference; output inference; public amount/address/timing linkage; weak-commitment dictionary attacks; plaintext in logs, telemetry, browser state, backups or crash dumps; denial of service; key loss and recovery failure.
 
 ## Goals and limits
 
 The envelope prototype provides authenticated ciphertext to a holder of the recipient private key and randomized salted commitments for local use. It does not authenticate the sender, establish legal obligation, hide parties from transport metadata, prove a computation or give forward secrecy after recipient-key compromise. The acceptance primitive verifies possession of Ed25519 signing keys and exact statement agreement. The participant's signed inventory detects mismatch with the submitted accepted-pair bundle; it cannot detect a liability omitted before the inventory was signed. Neither primitive is connected to clearing state or settlement.
 
-The proof experiment establishes only that the witness amount is a 64-bit field value, is no greater than a public 64-bit cap, and hashes with a private blinding value to the public Poseidon commitment. The proof generator knows the witness. The deployed contract has no state transition. No clearing, authorization, accepted-set completeness, policy satisfaction, optimum, asset conservation or settlement claim follows.
+The amount-bound proof establishes only that a synthetic amount is a 64-bit field value, is no greater than a public cap, and hashes with a private blinding value to a public Poseidon commitment. The separate weighted-subset proof establishes feasibility and lexicographic optimality only across four fixed subsets of two all-or-nothing obligations, three fixed participant slots, fixed weights 2 and 1, and values bounded at 200. The proof generator sees every witness. The weighted proof has not been verified on Soroban or Testnet. Neither circuit proves accepted-set completeness, legal participant identity, state freshness, settlement authorization, full Clearing parity, or asset movement.
+
+The MP-SPDZ experiments establish only that three-party processes can evaluate one bounded feasibility relation under two framework protocols and a two-obligation weighted subset search under Rep3. The latter matched one canonical inherited optimizer fixture and revealed feasibility plus selected-edge bits. All input files and processes were on the same host; an operator with host access can inspect every input. No independent organizations, network separation, identity authentication, accepted-set protocol, ZK output proof, state transition or Testnet settlement was exercised. These results do not support an operator-confidentiality claim.
 
 ## Evidence required for a future tier
 

@@ -9,7 +9,7 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Preserve the existing Groth16 verifier experiment, bounded optimizer, research, Testnet wallets and evidence.
 - [x] Add locally tested bilateral acceptance and signed inventory primitives, with their trust and completeness limits documented.
 - [x] Deploy the inherited app through the separate Vercel project and verify representative inherited/confidential routes. Current verified deployment is `dpl_7zLvRFDSbmUa9VddezEC6A542Ni3` for commit `3adc6d47f443d5718c79324a31403de1fe00ed9d`.
-- [ ] Finish hosted CI. Run `50590057560` passed contract, guards, actionlint, Rust tests/Clippy, TypeScript tests/benchmark, and localnet. Browser failed because its isolated runner lacked the generated solver WASM. The current workflow downloads the artifact published by the Rust job before starting the API; rerun is pending.
+- [x] Finish hosted CI. Run `50595388236` passed all jobs, including contract, guards, actionlint, Rust tests/Clippy, TypeScript/API, localnet, same-runner upstream parity, accessibility and docs UI.
 
 ## 1. Upstream alignment and isolated operations
 
@@ -25,19 +25,20 @@ This roadmap tracks the current inherited Clearing application and confidential 
 ## 2. Research and architecture selection
 
 - [x] Read the full official PFMI source and record the sections reviewed and SHA-256.
-- [ ] Obtain lawful access to and study the complete IBM/Cao chapter; the publisher abstract alone is insufficient.
+- [x] Obtain and read the full IBM/Cao FC 2020 paper, including formulation, protocol, security analysis and appendices; record its proof measurements and exact privacy/objective limits.
 - [ ] Complete primary-source review of confidential multilateral netting, commercial systems, Stellar ecosystem work, selective disclosure, auditability and institutional controls.
-- [ ] Implement equivalent-statement experiments for viable proof systems and private-computation designs. Publish versions, hardware, parameters, measurements and failed runs.
+- [ ] Extend the measured MP-SPDZ predicate to canonical Clearing constraints and compare viable private-computation/proof designs on equivalent exact statements. Preserve versions, hardware, parameters, measurements and failed runs.
 - [ ] Compare proof generation, memory, proof size, verification resources, setup assumptions, data privacy and Stellar fit before selecting a clearing architecture.
 - [ ] Document why nonviable FHE, TEE, MPC, STARK/zkVM and proof candidates fail or remain open; do not infer private computation from a proof-of-knowledge demo.
 
 ## 3. Mathematical and confidential clearing protocol
 
 - [x] Retain the inherited optimizer, certificate verifier and bounded independent integer reference model.
+- [x] Add a canonical adapter that calls the inherited optimizer and separate verifier; add explicit counterexamples for weighted-vs-tier objective and net-vs-gross receipt semantics.
 - [x] Specify the current Ed25519 statement and participant inventory prototype with exact round, network, asset, contract, policy and expiry binding.
 - [ ] Define a canonical obligation/policy schema, bilateral acceptance and participant identity binding.
 - [ ] Define the completeness and versioning model for each accepted obligation set; establish what a participant signature can and cannot attest.
-- [ ] Extend the inherited engine for confidential inputs and supported constraints, then differential-check identical inputs and outputs against inherited standard behavior.
+- [ ] Build seeded and adversarial differential parity fixtures for canonical weights, net receipt floors, reserves, balances, deadline-derived weights, indivisible branches, unsupported statuses and arithmetic bounds. The adapter currently has only flagship/malformed and two targeted divergence tests.
 - [ ] Build independent feasibility and bounded optimality checks, with explicit unsupported optimization classes and discrete arithmetic bounds.
 - [ ] Select and implement a privacy architecture that protects obligation inputs from the clearing operator, or report why the available evidence does not establish that property.
 - [ ] Add authenticated encryption, participant key lifecycle and authorized selective disclosure only after their threat model and recovery behavior are specified.

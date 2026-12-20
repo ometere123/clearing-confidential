@@ -25,6 +25,23 @@ Hardware/runtime: managed x86_64 workspace, 5 available vCPUs, AMD EPYC 9V74, ab
 
 Chain receipts, proof/input sizes, fees, resource budgets and hashes for the latest run are in [`deployments/testnet-groth16-verifier-canonical.json`](deployments/testnet-groth16-verifier-canonical.json). The earlier guarded run is preserved in [`deployments/testnet-groth16-verifier-canonical-first-run.json`](deployments/testnet-groth16-verifier-canonical-first-run.json), and the earlier build in [`deployments/testnet-groth16-verifier.json`](deployments/testnet-groth16-verifier.json). The proof, public inputs and key are under [`experiments/groth16/fixtures`](experiments/groth16/fixtures). The private synthetic witness and setup intermediates were not committed.
 
+## Groth16 bounded weighted-clearing proof experiment
+
+The second circuit is a synthetic three-party, two-obligation relation. It commits to the two obligation amounts and private participant balances, reserves, spend caps, and receipt floors. It enumerates all four all-or-nothing subsets, enforces bounded policy feasibility, and proves that the public selected bits identify a feasible subset that lexicographically maximizes weighted discharge, then total discharge, then minimizes positive net debit. It has fixed weights 2 and 1, amounts/policies at most 200, fixed topology and no deadline or partial-discharge logic. It is not a general Clearing proof or a production protocol.
+
+| Measurement | One recorded run | Scope / limit |
+|---|---:|---|
+| R1CS wires / constraints | 3,895 / 3,987 | Circom 2.2.3 / Circomlib 2.0.5 |
+| Private / public inputs | 17 / 5 | Public inputs: domain tag, two commitments, and two selected bits |
+| Proof / public-input size | 256 / 160 bytes | Groth16 BN254 |
+| Witness generation + R1CS check | 0.523 s | One synthetic witness |
+| Proof generation | 0.523 s | One run; no p50/p95 |
+| Off-chain proof verification | 0.283 s | snarkjs; one run |
+| Disposable setup | 48.924 s | Powers-of-tau and zkey each had one local contributor; not a production ceremony |
+| Node orchestrator peak RSS | 187 MB | Whole generation run; peak RSS for child Circom/snarkjs processes was not measured |
+
+`snarkjs` verified the valid proof. Witness generation rejected the wrong optimal subset and an infeasible 101-unit receipt floor; verification rejected an altered public obligation commitment. The circuit/key/proof and measurement record are in [`experiments/groth16/weighted-subset/fixtures`](experiments/groth16/weighted-subset/fixtures); its build script is `experiments/groth16/scripts/build-weighted-subset-proof.mjs`. The benchmark uses the same two-obligation counterexample as the inherited optimizer and MP-SPDZ comparison. It does not prove full accepted-set completeness, participant identity or policy authorization, arbitrary graph/topology semantics, operator-private computation, financial settlement, or Testnet/Soroban verification. Selected-edge bits are public. The Soroban verifier code is being adapted to a five-input key; no on-chain result or resource cost for this circuit is yet recorded.
+
 ## Local privacy-core tests
 
 Command: `npm run test:privacy-core`, Node.js 24.22.3 on 2026-12-20. Result: **7 passed, 0 failed**, 109.6 ms. Cases cover commitment byte layout, opening/value/context, randomized salt and key-order canonicalization, unsafe numeric inputs/empty context, X25519/HKDF/AES-GCM envelope round-trip, context mismatch/tampering, wrong recipient/modified authenticated metadata. These checks are not an audit and do not validate the Groth16 circuit.
@@ -57,6 +74,25 @@ Command: `VERIFIER_VK_JSON=/workspace/clearing-confidential/experiments/groth16/
 
 ## Workload limits and next measures
 
-No benchmarks exist for 3/6/12/25+ participant networks, varying density, policies, discrete obligations, repeated rounds, MPC, mobile devices or failure recovery. No competing prover was measured on an equivalent statement. Peak prover memory and actual VM instruction use were not captured. The 29M instruction figures are transaction budgets from simulation.
+No Clearing workload benchmarks exist for 3/6/12/25/50/100+ participant networks, varying density, repeated rounds, mobile devices or failure recovery. The MP-SPDZ sections below cover only small MPC predicates, not network scaling. No competing prover was measured on an equivalent full clearing statement. Peak Groth16 prover memory and actual VM instruction use were not captured. The 29M instruction figures are transaction budgets from simulation.
 
 Next experiments need reproducible valid/invalid vectors, at least two viable candidates or an evidence-based exclusion, setup/ceremony provenance, prover p50/p95 and RSS, contract CPU/instructions and fees across statement sizes, transaction bytes, state-read/write costs, and clean-environment reproduction. Do not extrapolate the single small circuit to clearing workloads.
+
+## MP-SPDZ three-party feasibility experiment
+
+This experiment runs the same fixed arithmetic statement under MP-SPDZ v0.4.4 `mal-rep-ring` and MASCOT. It is not Clearing optimization. Three local party processes each input one `(amount, cap)` pair for a directed-cycle obligation. The program checks amount/cap bounds `[0,50]`, aggregate amount `≤50`, and positive participant net debit `≤ cap`, then opens one boolean. It does not consume accepted-obligation commitments, optimize, prove completeness, emit a public ZK proof, or settle.
+
+| Runtime configuration | Repeated protocol time | Measured runtime communication | Sampled memory | Result |
+|---|---:|---:|---:|---|
+| MP-SPDZ `mal-rep-ring`, ring 64, statistical parameter 40, 3 local parties | Valid: five runs 20.407–28.479 ms, median 27.317 ms. Invalid cap: three runs 18.798–23.796 ms. | Valid and invalid: party 0 0.18867 MB; all parties 0.56601 MB; about 54 rounds. Compiler estimates 0.109968 MB online + 0.44916 MB offline. | Valid sampled process-group RSS 56.95–63.39 MB; largest process 44.72–50.96 MB. | Valid outputs `1` five times; invalid cap outputs `0` three times. |
+| MP-SPDZ MASCOT, prime field 128, 192-bit representation, statistical parameter 40, 3 local parties | One valid run 6.0844 s; one invalid-cap run 5.6323 s. | Both: party 0 658.84 MB; all parties 1,975.38 MB; about 539 rounds. Compiler estimates 0.906912 MB online + 1,972.15 MB offline. | Valid sampled group RSS 1,533.90 MB; invalid sampled group RSS 1,519.18 MB; largest process about 505–507 MB. | Valid outputs `1`; invalid cap outputs `0`. |
+
+The test ran on Debian GNU/Linux 13.7, Linux 6.18.64, x86_64 AMD EPYC 9V74; 5 CPUs visible, cgroup quota 4 CPUs, 16 GiB memory, Python 3.12.14. MP-SPDZ official v0.4.4 release commit `113c4e47dd94bca9ecab029d2f0abe649bea5c52`; archive SHA-256 `73d6473526101b4433999fc4f7521fdfdc53ddf018e5f64480518d6293f62760`. Full raw values, commands, fixtures and harness are in [`experiments/mp-spdz`](experiments/mp-spdz).
+
+All parties and input files shared one host, so the operator could access every input. This does not demonstrate an independent multi-organization trust boundary or operator privacy. Rep3 and MASCOT use different arithmetic domains and security models, so these measurements do not establish a security-normalized winner. Protocol runtime includes preprocessing and online work; separate preprocessing timing could not be built because `clang++` and libsodium development headers were unavailable. The harness samples RSS every 50 ms and may miss spikes or double-count shared pages. Values are bounded enough not to wrap the ring for this fixture; these bounds do not establish product-wide arithmetic safety.
+
+## MP-SPDZ weighted subset optimizer experiment
+
+The second MPC program uses the exact two-edge snapshot in `examples/canonical-weighted-counterexample.json`. It privately reads the two obligation amounts and each party's balance, reserve, spend cap and receipt floor, enumerates all four public subsets, and applies the inherited objective ordering: weighted discharge, total discharge, then minimum cash movement. It opens only feasibility and the selected edge bits. The program's domain is bounded to two all-or-nothing obligations, three parties, amounts and policies in `[0,200]`, and public weights 2 and 1.
+
+On the valid fixture, the inherited optimizer and certificate verifier returned `OPTIMAL` with `high-small=0` and `lower-large=100`; snapshot hash is `4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d`, certificate hash `cbbfddf20eed680f368b031c0f99c70e939782aca3a8013392031d506156a3fe`. Rep3 selected bits `[0,1]` in five runs. Runtime was 88.679–158.321 ms (median 95.424 ms), global traffic 4.22349 MB, about 147 rounds, sampled group RSS 71.04–81.60 MB. MASCOT ran the same statement once per scenario: valid 32.6951 s and infeasible-floor 31.8785 s, 15,200 MB global traffic each, approximately 2,921/2,933 rounds and 1.36 GB sampled group RSS; outputs matched Rep3. With an infeasible 101-unit receipt floor, three Rep3 runs returned infeasible and `[0,0]` in 66.924–85.388 ms. This is one constructed parity fixture; it does not cover general optimizer semantics, accepted-set authentication, ZK proof generation, participant-specific outputs, or settlement. The selected-edge bits reveal graph selection, and no chain transaction was made. Raw results and source hashes are in `experiments/mp-spdz/RESULTS-2026-12-20.json`.

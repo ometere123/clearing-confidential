@@ -174,7 +174,21 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.8)(supports-color@10.2.2)(tsx@4.23.16)
 
-  packages/clearing-math: {}
+  packages/clearing-math:
+    dependencies:
+      '@clearing-confidential/optimizer':
+        specifier: workspace:*
+        version: link:../optimizer
+      '@clearing-confidential/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@clearing-confidential/verifier':
+        specifier: workspace:*
+        version: link:../verifier
+    devDependencies:
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(supports-color@10.2.2)(tsx@4.23.16)
 
   packages/cli:
     dependencies:

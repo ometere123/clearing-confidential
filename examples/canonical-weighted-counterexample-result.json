@@ -1,0 +1,350 @@
+{
+  "source_snapshot": "canonical-weighted-counterexample.json",
+  "result": {
+    "D": "100",
+    "W": "100",
+    "bound_relaxed": null,
+    "cash_moved": "100",
+    "certificate": {
+      "best": 1,
+      "branches": [
+        {
+          "assignment": [
+            0,
+            0
+          ],
+          "certificate": {
+            "branch": [
+              {
+                "edge_id": "high-small",
+                "take": 0
+              },
+              {
+                "edge_id": "lower-large",
+                "take": 0
+              }
+            ],
+            "claimed": {
+              "D": "0",
+              "W": "0",
+              "cost": "0",
+              "t": "0"
+            },
+            "flows": [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "kind": "CIRCULATION_OPTIMAL",
+            "objective": {
+              "A": "101",
+              "K1": "10404",
+              "K2": "102",
+              "version": 1
+            },
+            "potentials": [
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            "snapshot_hash": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d",
+            "version": 1
+          },
+          "status": "FEASIBLE"
+        },
+        {
+          "assignment": [
+            0,
+            1
+          ],
+          "certificate": {
+            "branch": [
+              {
+                "edge_id": "high-small",
+                "take": 0
+              },
+              {
+                "edge_id": "lower-large",
+                "take": 1
+              }
+            ],
+            "claimed": {
+              "D": "100",
+              "W": "100",
+              "cost": "-1050500",
+              "t": "100"
+            },
+            "flows": [
+              "0",
+              "100",
+              "100",
+              "0",
+              "0",
+              "0",
+              "0",
+              "100"
+            ],
+            "kind": "CIRCULATION_OPTIMAL",
+            "objective": {
+              "A": "101",
+              "K1": "10404",
+              "K2": "102",
+              "version": 1
+            },
+            "potentials": [
+              "0",
+              "1",
+              "1",
+              "0"
+            ],
+            "snapshot_hash": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d",
+            "version": 1
+          },
+          "status": "FEASIBLE"
+        },
+        {
+          "assignment": [
+            1,
+            0
+          ],
+          "certificate": {
+            "branch": [
+              {
+                "edge_id": "high-small",
+                "take": 1
+              },
+              {
+                "edge_id": "lower-large",
+                "take": 0
+              }
+            ],
+            "claimed": {
+              "D": "1",
+              "W": "2",
+              "cost": "-20909",
+              "t": "1"
+            },
+            "flows": [
+              "1",
+              "0",
+              "1",
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            "kind": "CIRCULATION_OPTIMAL",
+            "objective": {
+              "A": "101",
+              "K1": "10404",
+              "K2": "102",
+              "version": 1
+            },
+            "potentials": [
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            "snapshot_hash": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d",
+            "version": 1
+          },
+          "status": "FEASIBLE"
+        },
+        {
+          "assignment": [
+            1,
+            1
+          ],
+          "status": "INFEASIBLE",
+          "witness": {
+            "kind": "HOFFMAN_CUT",
+            "nodes": [
+              0,
+              2,
+              3
+            ]
+          }
+        }
+      ],
+      "kind": "CLEARING_RESULT",
+      "objective": {
+        "A": "101",
+        "K1": "10404",
+        "K2": "102",
+        "version": 1
+      },
+      "snapshot_hash": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d",
+      "status": "OPTIMAL",
+      "version": 1
+    },
+    "certificate_hash": "cbbfddf20eed680f368b031c0f99c70e939782aca3a8013392031d506156a3fe",
+    "discharge": [
+      {
+        "amount": "0",
+        "id": "high-small"
+      },
+      {
+        "amount": "100",
+        "id": "lower-large"
+      }
+    ],
+    "message": null,
+    "net_positions": [
+      {
+        "address": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+        "net": "100"
+      },
+      {
+        "address": "GA7EQYS2OQ5UJ6JP7ZX3UR2LKYU3RAUKSY7HXMEB3WGWCICL3VTNHBRV",
+        "net": "0"
+      },
+      {
+        "address": "GDRHHCQSW6NEKARYATZMGNOHXHVLNGKKFBRU3ONQDM2Q5Z6IGBO6RXLC",
+        "net": "-100"
+      }
+    ],
+    "objective": {
+      "A": "101",
+      "K1": "10404",
+      "K2": "102",
+      "version": 1
+    },
+    "residual": "1",
+    "snapshot_hash": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d",
+    "stats": {
+      "arcs": 8,
+      "augmentations": 2,
+      "branches": 4,
+      "feasible_branches": 3,
+      "nodes": 4
+    },
+    "status": "OPTIMAL",
+    "transfers": [
+      {
+        "amount": "100",
+        "from": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+        "to": "GDRHHCQSW6NEKARYATZMGNOHXHVLNGKKFBRU3ONQDM2Q5Z6IGBO6RXLC"
+      }
+    ],
+    "transfers_hash": "3ddeb48dab5018c6f59315809c35470b5f5d7a24c580ead3273c76af921605db"
+  },
+  "verification": {
+    "verified": true,
+    "status": "OPTIMAL",
+    "checks": [
+      {
+        "name": "snapshot hash matches",
+        "ok": true,
+        "detail": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d"
+      },
+      {
+        "name": "result certificate kind",
+        "ok": true
+      },
+      {
+        "name": "certificate snapshot hash",
+        "ok": true
+      },
+      {
+        "name": "objective constants",
+        "ok": true
+      },
+      {
+        "name": "indivisible edges within exact-enumeration limit",
+        "ok": true,
+        "detail": "2 > 8"
+      },
+      {
+        "name": "branch coverage 2^k",
+        "ok": true,
+        "detail": "4 vs 4"
+      },
+      {
+        "name": "branch 0 assignment",
+        "ok": true
+      },
+      {
+        "name": "branch 0 optimality certificate",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "branch 1 assignment",
+        "ok": true
+      },
+      {
+        "name": "branch 1 optimality certificate",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "branch 2 assignment",
+        "ok": true
+      },
+      {
+        "name": "branch 2 optimality certificate",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "branch 3 assignment",
+        "ok": true
+      },
+      {
+        "name": "branch 3 infeasibility witness",
+        "ok": true,
+        "detail": "Hoffman condition not violated by the cut"
+      },
+      {
+        "name": "best branch is the minimum-cost feasible branch",
+        "ok": true,
+        "detail": "claimed 1, recomputed 1"
+      },
+      {
+        "name": "status derived from evidence",
+        "ok": true
+      },
+      {
+        "name": "certificate hash",
+        "ok": true,
+        "detail": "cbbfddf20eed680f368b031c0f99c70e939782aca3a8013392031d506156a3fe"
+      },
+      {
+        "name": "discharge matches best branch",
+        "ok": true
+      },
+      {
+        "name": "net positions match",
+        "ok": true
+      },
+      {
+        "name": "transfer plan matches deterministic matching",
+        "ok": true
+      },
+      {
+        "name": "transfers hash",
+        "ok": true
+      },
+      {
+        "name": "totals",
+        "ok": true
+      },
+      {
+        "name": "plan satisfies all hard constraints",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "errors": [],
+    "snapshotHash": "4c0001ec885e99985d0e9a78d3fdbe0057d96a3adf53263c0f6159c5d3cbbb1d",
+    "certificateHash": "cbbfddf20eed680f368b031c0f99c70e939782aca3a8013392031d506156a3fe"
+  }
+}

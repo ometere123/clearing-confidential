@@ -43,8 +43,8 @@ pub struct Groth16Verifier;
 
 #[contractimpl]
 impl Groth16Verifier {
-    /// Verify the fixed experimental statement using a verification key
-    /// embedded at build time. Public inputs are [commitment, cap].
+    /// Verify the circuit statement selected at build time. The embedded
+    /// verification key fixes the public-input count and statement semantics.
     ///
     /// The contract is stateless: it does not authorize or settle obligations.
     pub fn verify(
@@ -79,7 +79,7 @@ impl Groth16Verifier {
         proof: Groth16Proof,
         public_inputs: Vec<BytesN<32>>,
     ) -> Result<bool, VerifyError> {
-        if public_inputs.len() != 2 {
+        if public_inputs.len() as usize != VK_IC.len() - 1 {
             return Err(VerifyError::PublicInputCount);
         }
 
@@ -102,9 +102,9 @@ impl Groth16Verifier {
         let delta = G2::from_bytes(BytesN::from_array(env, &VK_DELTA));
         let mut vk_x = G1::from_bytes(BytesN::from_array(env, &VK_IC[0]));
 
-        for i in 0..2 {
-            let scalar = Bn254Fr::from_bytes(public_inputs.get(i).unwrap());
-            let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[i as usize + 1]));
+        for (i, input) in public_inputs.iter().enumerate() {
+            let scalar = Bn254Fr::from_bytes(input);
+            let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1]));
             vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&ic, &scalar));
         }
 

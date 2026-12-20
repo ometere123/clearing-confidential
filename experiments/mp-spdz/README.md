@@ -1,0 +1,48 @@
+# MP-SPDZ confidential clearing micro-experiments
+
+These are measured MPC experiments on small clearing-related relations. `cc_constraint.mpc` checks a 3-party directed cycle, bounded amounts, one aggregate cap and each participant's private net-debit cap; it reveals one feasibility bit. `cc_weighted_optimizer.mpc` evaluates four subsets of two all-or-nothing obligations using the inherited Clearing weighted-discharge, total-discharge, cash-movement objective on a bounded fixture, while each party privately inputs its balance/reserve/debit-cap/receipt-floor policy. It reveals feasibility and the two selected-obligation bits, not obligation amount values. Both programs are research-only. Neither proves accepted-set completeness, produces a public zero-knowledge proof, authorizes wallets, or settles funds on Stellar.
+
+## Reproduction
+
+The recorded run used the official MP-SPDZ v0.4.4 release distribution from GitHub. Archive SHA-256: `73d6473526101b4433999fc4f7521fdfdc53ddf018e5f64480518d6293f62760`; release commit: `113c4e47dd94bca9ecab029d2f0abe649bea5c52`. MP-SPDZ is not vendored. Follow that release's build/runtime documentation and review its licenses and security notes before use. The v0.4.4 root license is BSD-3-Clause; subcomponents carry their own notices. This experiment has no production security review.
+
+Copy/unpack the official release outside the product checkout, run `Scripts/tldr.sh`, and for MASCOT run `Scripts/setup-ssl.sh 3`. Those commands were used in the recorded environment:
+
+```sh
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --scenario valid --runs 5
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --scenario invalid-cap --runs 3
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol mascot --scenario valid --runs 1
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol mascot --scenario invalid-cap --runs 1
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program weighted-optimizer --scenario valid --runs 5
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program weighted-optimizer --scenario infeasible-floor --runs 3
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol mascot --program weighted-optimizer --scenario valid --runs 1
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol mascot --program weighted-optimizer --scenario infeasible-floor --runs 1
+```
+
+The harness copies the selected program into the external distribution's `Programs/Source` and writes test values into that distribution's `Player-Data`. Do not use real financial inputs. `fixtures.json` and `weighted-fixtures.json` list deterministic inputs. The weighted optimizer fixture matches [`../../examples/canonical-weighted-counterexample.json`](../../examples/canonical-weighted-counterexample.json), also tested through the inherited canonical optimizer and independent verifier. The negative amount fixture was run once with Rep3 and rejected (`clearing_feasible=0`); it is available as `--scenario negative`.
+
+## Recorded result
+
+The hardware, command configurations, compiler counts, per-run measurements, traffic and memory readings are in [`RESULTS-2026-12-20.json`](RESULTS-2026-12-20.json). Three local processes communicated over localhost on Debian 13.7, x86_64, AMD EPYC 9V74, 5 visible CPUs / 4-CPU quota, 16 GiB cgroup memory. Rep3 used a 64-bit ring with malicious security and honest-majority assumptions; MASCOT used a 128-bit prime field, 192-bit representation, statistical security parameter 40, and malicious dishonest-majority security. Both use three parties. These are different protocol/domain configurations, so their numbers are not a security-normalized head-to-head result.
+
+The feasibility predicate ran under both protocols. Rep3 valid protocol times across five runs were 20.4–28.5 ms, median 27.3 ms; all five returned 1. Three invalid-cap runs returned 0 in 18.8–23.8 ms. Runtime reported 0.566 MB global traffic and about 54 rounds. MASCOT returned 1 for the valid fixture and 0 for a bad cap; those single runs reported 6.08 s and 5.63 s protocol time, about 1,975 MB global traffic and about 539 rounds. These MASCOT costs are dominated by the measured offline/preprocessing-inclusive execution for this tiny circuit.
+
+The weighted optimizer experiment used the same fixture as the canonical math divergence test: one party owes amounts 1 (weight 2) and 100 (weight 1), with a 100 spend cap. The joint subset violates the cap. The inherited exact optimizer selects only the 100-unit lower-weight obligation, and the MPC program selected bits `[0,1]` in all five valid runs. With a private 101 receipt floor imposed on the creditor, no subset is feasible; the MPC program returned no selected obligations in all three runs. Rep3 protocol times were 88.679–158.321 ms (median 95.424 ms) for the valid optimization and 66.924–85.388 ms for the infeasible-floor case. The valid Rep3 run reported 4.22349 MB global traffic, about 147 rounds, and sampled process-group RSS 71–82 MB. MASCOT ran the same optimizer statement once per case: valid 32.6951 s and infeasible-floor 31.8785 s, each with 15,200 MB global traffic, approximately 2,921/2,933 rounds and 1.36 GB sampled process-group RSS. MASCOT returned the same `[0,1]` and `[0,0]` outputs. These are one-run observations, not stable latency estimates. The exact money outputs were not opened; feasibility and selection bits were opened. The selected-edge bits still leak which fixed obligations were discharged.
+
+Compiler/runtime details, exact values and source/harness hashes are in [`RESULTS-2026-12-20.json`](RESULTS-2026-12-20.json). MP-SPDZ reported protocol time includes preprocessing/offline and online phases. The compiler estimates offline/online communication but the experiment did not separate their timings. Building `mascot-offline.x` was blocked by missing `clang++` and libsodium development headers; the insecure `Fake-Offline` path was deliberately not used. Sampled RSS is read every 50 ms and can miss spikes or double-count shared pages. Wall time includes compilation and startup.
+
+## Security and architecture limits
+
+Each process reads its party's input file, but the files, MPC processes, and operator are all on one host in these experiments. Consequently, the benchmark does not establish the intended threat model in which organizations control separate endpoints and a central operator cannot inspect every witness. No key custody, participant identity, authenticated obligation inventory, commitment binding, dropout recovery, auditor disclosure or distributed proof generation is implemented. The feasibility program opens one bit; the weighted optimizer opens feasibility and selected-edge bits, which themselves are information.
+
+The weighted program is limited to two fixed all-or-nothing obligations, three parties, private balances/reserves/caps/floors in the fixture domain and public weights 2 and 1. Inputs are bounded at 200 in the program. The selected case matches the canonical optimizer, but this is not broad parity. The program does not handle arbitrary topology, partial discharge, deadline-weight derivation, branch certificates, general accepted-set roots or exact settlement outputs. The infeasible-floor case checks a policy condition but no recovery/abort path.
+
+MP-SPDZ supplies MPC protocol implementations; it does not supply Clearing's general optimizer, canonical certificate verifier, authenticated accepted-set protocol, ZK proof of clearing, or Soroban settlement. The experiments show that one bounded feasibility predicate and one two-obligation subset search can execute in this framework. They do not demonstrate an independent participant/operator trust boundary, and they are not sufficient to select MPC or a hybrid as the product architecture. The input bounds keep the recorded fixture's ring intermediates well below 2^63; product arithmetic needs proved bounds across the entire objective, certificate and state transition.

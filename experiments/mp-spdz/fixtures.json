@@ -1,0 +1,6 @@
+{
+  "relation": "three-party directed cycle, amount bounds [0,50], total amount <= 50, each party's positive net debit <= its private cap; reveal one feasibility bit",
+  "valid": [[10, 4], [12, 4], [15, 4]],
+  "invalid_cap": [[10, 4], [12, 1], [15, 4]],
+  "invalid_negative_amount": [[-1, 4], [0, 4], [0, 4]]
+}
