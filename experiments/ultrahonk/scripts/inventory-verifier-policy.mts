@@ -7,6 +7,28 @@ export const INVENTORY_RESEARCH_VK_SHA256 = '720b18854e31575307f1fba1bbcc3222f53
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 
+export interface InventoryResearchPublicStatement {
+  policyRoot: string;
+  inventoryRoot: string;
+  acceptedRoot: string;
+  transferHigh: number;
+  transferLow: number;
+}
+
+/** Encode the exact fixed-circuit field order from caller-validated public data. */
+export function encodeInventoryResearchPublicStatement(statement: InventoryResearchPublicStatement): string[] {
+  const fields: string[] = [];
+  for (const root of [statement.policyRoot, statement.inventoryRoot, statement.acceptedRoot]) {
+    if (typeof root !== 'string' || !/^[0-9a-f]{64}$/.test(root)) throw new TypeError('Public roots must be 32 lowercase hexadecimal bytes');
+    for (const byte of Buffer.from(root, 'hex')) fields.push(`0x${byte.toString(16).padStart(64, '0')}`);
+  }
+  for (const transfer of [statement.transferHigh, statement.transferLow]) {
+    if (!Number.isSafeInteger(transfer) || transfer < 0 || transfer > 0xffff) throw new TypeError('Public transfers must be u16 integers');
+    fields.push(`0x${transfer.toString(16).padStart(64, '0')}`);
+  }
+  return fields;
+}
+
 /** Only identifies this local research fixture; it authenticates no chain state. */
 export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verificationKey: Uint8Array, metadata: unknown): void {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) throw new TypeError('Fixture metadata must be an object');

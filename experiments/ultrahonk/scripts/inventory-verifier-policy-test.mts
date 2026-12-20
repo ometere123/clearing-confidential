@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
+import { encodeInventoryResearchPublicStatement, requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
 
 const dir = fileURLToPath(new URL('../inventory-link/', import.meta.url));
 const source = readFileSync(`${dir}/generated.nr`);
@@ -11,16 +11,21 @@ const result = JSON.parse(readFileSync(`${dir}/fixtures-v2/result.json`, 'utf8')
 requirePinnedInventoryResearchCircuit(source, key, result);
 
 const forgedKey = Buffer.from(key);
-forgedKey[0] ^= 1;
+forgedKey[0] = forgedKey[0]! ^ 1;
 const forgedMetadata = { ...result, verification_key_sha256: createHash('sha256').update(forgedKey).digest('hex') };
 assert.throws(() => requirePinnedInventoryResearchCircuit(source, forgedKey, forgedMetadata), /pinned inventory research verification key/);
 assert.throws(() => requirePinnedInventoryResearchCircuit(Buffer.concat([source, Buffer.from(' ')]), key, result), /pinned inventory research circuit/);
 assert.throws(() => requirePinnedInventoryResearchCircuit(source, key, { ...result, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 const inputs = JSON.parse(readFileSync(`${dir}/fixtures-v2/public-inputs.json`, 'utf8')) as string[];
+const roots = [0, 32, 64].map(offset => inputs.slice(offset, offset + 32).map(v => Number(BigInt(v)).toString(16).padStart(2, '0')).join(''));
+const statement = { policyRoot: roots[0]!, inventoryRoot: roots[1]!, acceptedRoot: roots[2]!, transferHigh: Number(BigInt(inputs[96]!)), transferLow: Number(BigInt(inputs[97]!)) };
+assert.deepEqual(encodeInventoryResearchPublicStatement(statement), inputs);
+assert.throws(() => encodeInventoryResearchPublicStatement({ ...statement, acceptedRoot: '00' }), /32 lowercase hexadecimal bytes/);
+assert.throws(() => encodeInventoryResearchPublicStatement({ ...statement, transferLow: 65536 }), /u16/);
 requireExpectedInventoryPublicInputs(inputs, [...inputs]);
 for (let i = 0; i < inputs.length; i++) {
   const changed = [...inputs];
-  changed[i] = `0x${(BigInt(changed[i]) ^ 1n).toString(16).padStart(64, '0')}`;
+  changed[i] = `0x${(BigInt(changed[i]!) ^ 1n).toString(16).padStart(64, '0')}`;
   assert.throws(() => requireExpectedInventoryPublicInputs(inputs, changed), /differs from the supplied expectation/);
 }
 assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.slice(1)), /exactly 98 fields/);

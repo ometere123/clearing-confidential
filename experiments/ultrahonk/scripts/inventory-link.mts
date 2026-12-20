@@ -15,6 +15,8 @@ import { hashCanonicalJson, createObligationCommitment } from '@clearing-confide
 import { obligationCommitmentPreimage } from '@clearing-confidential/privacy-core/commitment-format';
 import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from '../../../packages/stellar/src/confidential-round';
 import { solveAndVerifyCanonicalSnapshot } from '../../../packages/clearing-math/src/canonical';
+import { expectedInputsFromInventoryResearchSnapshot } from './inventory-state.mts';
+import { requireExpectedInventoryPublicInputs } from './inventory-verifier-policy.mts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const dir = path.join(root, 'experiments/ultrahonk/inventory-link');
@@ -133,6 +135,13 @@ if (!Array.isArray(checked.result.transfers) || checked.result.transfers.length 
     return !actual || actual.from!==expected.from || actual.to!==expected.to || actual.amount!==expected.amount;
   })) throw new Error('Canonical deterministic transfer plan differs from the fixed graph output');
 const vals = { expected_policy_root:[...Buffer.from(policyRoot,'hex')],expected_inventory_root:[...Buffer.from(roots.inventoryRoot,'hex')],expected_accepted_root:[...Buffer.from(roots.acceptedRoot,'hex')],transfer_high:chosen.high?amounts[0]:0,transfer_low:chosen.low?amounts[1]:0,amount:amounts,balance:balances,spend_cap:caps,salts:[...policyCommits,...obligationCommits].map(c=>[...Buffer.from(c.salt,'base64')]),selected_high:chosen.high,selected_low:chosen.low };
+// This snapshot is synthetic and assembled by the local prover, not authenticated chain state.
+const expectedPublicInputs = expectedInputsFromInventoryResearchSnapshot({
+  network, contractId:contract, currentLedger:1, transferHigh:vals.transfer_high, transferLow:vals.transfer_low,
+  inventory:{ round:{ id:Buffer.from(roundId,'hex'),state:'Sealed',participants,policy_root:Buffer.from(policyRoot,'hex'),expires_ledger:expiresLedger,
+    inventory_root:Buffer.from(roots.inventoryRoot,'hex'),accepted_root:Buffer.from(roots.acceptedRoot,'hex'),declared_count:2,accepted_count:2 },
+    records,computed_accepted_count:2,preview:{ inventory_root:Buffer.from(roots.inventoryRoot,'hex'),accepted_root:Buffer.from(roots.acceptedRoot,'hex'),declared_count:2,accepted_count:2,unresolved_count:0 } },
+});
 const started=Date.now();
 const {program} = await compile_program(createFileManager(project),project,()=>{});
 const noir = new Noir(program);
@@ -188,6 +197,7 @@ if (process.argv.includes('--prove')) {
     const options={verifierTarget:'evm' as const};
     const t=Date.now(); const verificationKey=await backend.getVerificationKey(options);
     const keyMs=Date.now()-t; const p=Date.now(); const proof=await backend.generateProof(witness,options); const proveMs=Date.now()-p;
+    requireExpectedInventoryPublicInputs(proof.publicInputs, expectedPublicInputs);
     const v=Date.now(); const valid=await backend.verifyProof(proof,options); const verifyMs=Date.now()-v;
     if(!valid) throw new Error('Generated proof failed verification');
     const altered=[...proof.publicInputs]; altered[0]=`0x${(BigInt(altered[0])+1n).toString(16).padStart(64,'0')}`;

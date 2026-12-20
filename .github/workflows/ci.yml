@@ -225,6 +225,7 @@ jobs:
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
           CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-state-test.mts
           CC_INVENTORY_EXPECTED_PUBLIC_INPUTS=experiments/ultrahonk/inventory-link/fixtures-v1/public-inputs.json pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck
         run: pnpm -r --if-present typecheck
