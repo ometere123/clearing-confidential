@@ -1,0 +1,269 @@
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Keypair, Operation } from "@stellar/stellar-sdk";
+import {
+  Chain,
+  ContractCallError,
+  TESTNET,
+  addr,
+  bytes32,
+} from "../packages/stellar/src/client";
+import { ConfidentialProofGateClient } from "../packages/stellar/src/confidential-proof-gate";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
+const inventoryManifestPath = path.join(root, "deployments/testnet-confidential-round.json");
+const verifierManifestPath = path.join(root, "deployments/testnet-groth16-bls381-poseidon2-verifier.json");
+const deploymentManifestPath = path.join(root, "deployments/testnet-confidential-proof-gate.json");
+const wasmPath = path.join(root, "contracts/target/wasm32v1-none/release/clearing_confidential_proof_gate.wasm");
+const proofFixturePath = path.join(root, "experiments/groth16-bls381/fixtures/poseidon2/valid-proof.bin");
+const inputFixturePath = path.join(root, "experiments/groth16-bls381/fixtures/poseidon2/valid-proof.json");
+
+function fail(message: string): never { throw new Error(message); }
+function hash(data: Uint8Array): string { return createHash("sha256").update(data).digest("hex"); }
+
+function installProxyAwareFetch() {
+  if (!(process.env.HTTPS_PROXY || process.env.https_proxy)) return;
+  globalThis.fetch = async (request: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
+    const url = typeof request === "string" ? request : request instanceof URL ? request.toString() : request.url;
+    const method = init.method ?? (request instanceof Request ? request.method : "GET");
+    const headers = new Headers(init.headers ?? (request instanceof Request ? request.headers : undefined));
+    const args = ["--silent", "--show-error", "--max-time", "45", "--request", method, "--output", "-", "--write-out", "\n__CC_HTTP_STATUS__%{http_code}"];
+    headers.forEach((value, name) => args.push("--header", `${name}: ${value}`));
+    const body = init.body ?? (request instanceof Request ? await request.arrayBuffer() : undefined);
+    if (body !== undefined && body !== null) args.push("--data-binary", "@-");
+    args.push(url);
+    const input = body === undefined || body === null
+      ? undefined
+      : typeof body === "string"
+        ? Buffer.from(body)
+        : body instanceof ArrayBuffer
+          ? Buffer.from(new Uint8Array(body))
+          : ArrayBuffer.isView(body)
+            ? Buffer.from(body.buffer, body.byteOffset, body.byteLength)
+            : body instanceof Blob
+              ? Buffer.from(await body.arrayBuffer())
+              : body instanceof URLSearchParams
+                ? Buffer.from(body.toString())
+                : undefined;
+    if (body !== undefined && body !== null && input === undefined) fail("Unsupported proxy request body type.");
+    const output = execFileSync("curl", args, { input, maxBuffer: 16 * 1024 * 1024, encoding: "buffer" });
+    const marker = Buffer.from("\n__CC_HTTP_STATUS__");
+    const at = output.lastIndexOf(marker);
+    if (at < 0) throw new TypeError("HTTP request returned no status code.");
+    const status = Number(output.subarray(at + marker.length).toString("ascii"));
+    return new Response(output.subarray(0, at), { status, headers: { "content-type": "application/json" } });
+  };
+}
+
+function assertIndependentOrigin() {
+  const remote = execFileSync("git", ["-C", root, "remote", "get-url", "origin"], { encoding: "utf8" }).trim();
+  if (!/(?:github\.com[:/]ometere123\/clearing-confidential(?:\.git)?|clearing-confidential)$/.test(remote)
+      || /ometere123\/clearing(?:\.git)?$/.test(remote)) {
+    fail("Git origin is not the independent Clearing Confidential repository; refusing Testnet deployment.");
+  }
+}
+
+function loadWallets() {
+  const manifest = JSON.parse(readFileSync(walletManifestPath, "utf8"));
+  if (manifest.product !== "clearing-confidential" || manifest.network !== "stellar-testnet" || manifest.networkPassphrase !== TESTNET.passphrase) {
+    fail("The independent wallet manifest does not match Clearing Confidential Stellar Testnet.");
+  }
+  const directory = manifest.walletSecretDirectory;
+  const relative = path.relative(root, directory);
+  if (!relative.startsWith("..") || path.isAbsolute(relative)) fail("Refusing wallet material inside the repository.");
+  const dirStat = lstatSync(directory);
+  if (!dirStat.isDirectory() || (dirStat.mode & 0o077) !== 0) fail("Independent wallet directory is not owner-only.");
+  const byRole = new Map<string, Keypair>();
+  for (const role of ["deployer", "relayer", "participant-a", "participant-b", "participant-c"]) {
+    const wallet = manifest.wallets.find((item: { role: string }) => item.role === role);
+    if (!wallet) fail(`Independent wallet role is missing: ${role}`);
+    const seedPath = path.join(directory, `${role}.seed`);
+    const seedStat = lstatSync(seedPath);
+    if (!seedStat.isFile() || seedStat.isSymbolicLink() || (seedStat.mode & 0o077) !== 0) fail(`Wallet seed permissions are unsafe for ${role}.`);
+    const pair = Keypair.fromSecret(readFileSync(seedPath, "utf8").trim());
+    if (pair.publicKey() !== wallet.publicKey) fail(`Wallet seed does not match the independent ${role} manifest entry.`);
+    byRole.set(role, pair);
+  }
+  return byRole;
+}
+
+function stateIs(actual: unknown, number: number, name: string): boolean {
+  return actual === number || actual === name;
+}
+
+function scalarHex(value: string): string {
+  const scalar = BigInt(value);
+  if (scalar < 0n || scalar >= (1n << 256n)) fail("Public scalar does not fit 32 bytes.");
+  return scalar.toString(16).padStart(64, "0");
+}
+
+function writeManifest(value: unknown) {
+  const temporary = `${deploymentManifestPath}.tmp-${process.pid}`;
+  writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o644, flag: "wx" });
+  renameSync(temporary, deploymentManifestPath);
+}
+
+async function main() {
+  assertIndependentOrigin();
+  if (!existsSync(wasmPath)) fail(`Build the gate with Stellar CLI before deployment: ${wasmPath}`);
+  const wasm = readFileSync(wasmPath);
+  const wasmHash = hash(wasm);
+  const reuse = process.argv.includes("--reuse");
+  const existing = existsSync(deploymentManifestPath) ? JSON.parse(readFileSync(deploymentManifestPath, "utf8")) : null;
+  if (existing && !reuse) fail("The proof-gate manifest already exists; pass --reuse to run another round on the recorded Testnet contract.");
+  if (!existing && reuse) fail("No proof-gate deployment manifest exists to reuse.");
+
+  const walletByRole = loadWallets();
+  const deployer = walletByRole.get("deployer")!;
+  const relayer = walletByRole.get("relayer")!;
+  const participants = [walletByRole.get("participant-a")!, walletByRole.get("participant-b")!, walletByRole.get("participant-c")!];
+  const inventoryManifest = JSON.parse(readFileSync(inventoryManifestPath, "utf8"));
+  const verifierManifest = JSON.parse(readFileSync(verifierManifestPath, "utf8"));
+  if (inventoryManifest.product !== "clearing-confidential" || inventoryManifest.network !== "stellar-testnet"
+      || verifierManifest.product !== "clearing-confidential" || verifierManifest.network !== "stellar-testnet") {
+    fail("Refusing to use a non-CCC or non-Testnet dependency manifest.");
+  }
+  const inventoryContractId = inventoryManifest.contract_id;
+  const verifierContractId = verifierManifest.contractId;
+  const inventoryHistory = inventoryManifest.round_history as Array<{ round_id: string }>;
+  const inventoryRoundId = inventoryHistory.at(-1)?.round_id;
+  if (!inventoryRoundId || !/^[0-9a-f]{64}$/.test(inventoryRoundId)) fail("A sealed CCC Testnet inventory round is required.");
+
+  installProxyAwareFetch();
+  const chain = new Chain(TESTNET);
+  const netResponse = await fetch(TESTNET.rpcUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getNetwork", params: {} }),
+  });
+  if (!netResponse.ok) fail(`Testnet getNetwork returned HTTP ${netResponse.status}.`);
+  const network = (await netResponse.json() as { result?: { passphrase?: string; protocolVersion?: number } }).result;
+  if (network?.passphrase !== TESTNET.passphrase || Number(network.protocolVersion) < 30) fail("RPC is not Stellar Testnet Protocol 30.");
+  for (const pair of [deployer, relayer, ...participants]) await chain.server.getAccount(pair.publicKey());
+
+  let contractId: string;
+  let deployment: Record<string, unknown>;
+  if (existing) {
+    if (existing.product !== "clearing-confidential" || existing.network !== "stellar-testnet"
+        || existing.wasm_sha256 !== wasmHash || existing.inventory_contract_id !== inventoryContractId
+        || existing.verifier_contract_id !== verifierContractId) {
+      fail("Existing proof-gate manifest does not match this product, network, WASM and configured dependencies.");
+    }
+    contractId = existing.contract_id;
+    deployment = existing.deployment;
+  } else {
+    const uploaded = await chain.invokeOp(deployer, Operation.uploadContractWasm({ wasm: Buffer.from(wasm) }));
+    const deployed = await chain.deploy(deployer, wasmHash, [addr(verifierContractId), addr(inventoryContractId)]);
+    contractId = deployed.contractId;
+    deployment = {
+      upload_tx_hash: uploaded.txHash,
+      upload_ledger: uploaded.ledger,
+      deploy_tx_hash: deployed.txHash,
+      deploy_ledger: deployed.ledger,
+    };
+    writeManifest({
+      product: "clearing-confidential",
+      network: "stellar-testnet",
+      network_passphrase: TESTNET.passphrase,
+      status: "deployed-experimental-proof-authorization-only",
+      contract_id: contractId,
+      inventory_contract_id: inventoryContractId,
+      verifier_contract_id: verifierContractId,
+      wasm_sha256: wasmHash,
+      wasm_bytes: wasm.length,
+      deployer_public_key: deployer.publicKey(),
+      deployment,
+      rounds: [],
+      source_commit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+      deployed_at: new Date().toISOString(),
+      purpose: "Candidate stateful proof authorization and failure-path validation. No financial output or asset settlement.",
+    });
+  }
+
+  const configuredVerifier = await chain.read<string>(relayer.publicKey(), contractId, "verifier", []);
+  const configuredInventory = await chain.read<string>(relayer.publicKey(), contractId, "inventory_contract", []);
+  if (configuredVerifier !== verifierContractId || configuredInventory !== inventoryContractId) fail("On-chain verifier or inventory contract does not match the independent manifest.");
+
+  const gate = new ConfidentialProofGateClient(chain, contractId);
+  const gateRoundId = randomBytes(32).toString("hex");
+  const opened = await gate.openRound(relayer, gateRoundId, inventoryRoundId, participants);
+  const domainTag = Buffer.from(opened.returnValue as Uint8Array).toString("hex");
+  if (!/^[0-9a-f]{64}$/.test(domainTag)) fail("Gate open_round returned a malformed BLS Fr domain tag.");
+
+  // Persist the round ID as soon as the open transaction is confirmed. A
+  // later RPC or verifier failure must leave enough public state to recover.
+  const current = JSON.parse(readFileSync(deploymentManifestPath, "utf8"));
+  const roundEvidence: Record<string, unknown> = {
+    gate_round_id: gateRoundId,
+    source_inventory_round_id: inventoryRoundId,
+    opened_domain_tag_hex: domainTag,
+    gate_open_tx_hash: opened.txHash,
+    gate_open_ledger: opened.ledger,
+    status: "open-awaiting-negative-proof-check-and-participant-cancellation",
+    private_witness_used: false,
+    asset_transfer_attempted: false,
+  };
+  current.rounds.push(roundEvidence);
+  current.last_open_round_at = new Date().toISOString();
+  writeManifest(current);
+
+  const fixtureProofBytes = readFileSync(proofFixturePath);
+  if (fixtureProofBytes.length !== 384) fail("The fixed BLS fixture proof does not have the expected 384-byte shape.");
+  const fixture = JSON.parse(readFileSync(inputFixturePath, "utf8")) as { publicInputs: string[] };
+  if (!Array.isArray(fixture.publicInputs) || fixture.publicInputs.length !== 5) fail("The fixed BLS fixture has an unexpected public-input shape.");
+  const publicInputs = [domainTag, ...fixture.publicInputs.slice(1).map(scalarHex)];
+  const negative: Record<string, unknown> = { rejected: false, stage: "Testnet RPC simulation", submitted: false };
+  try {
+    await gate.verifyRound(relayer, gateRoundId, {
+      a: fixtureProofBytes.subarray(0, 96).toString("hex"),
+      b: fixtureProofBytes.subarray(96, 288).toString("hex"),
+      c: fixtureProofBytes.subarray(288, 384).toString("hex"),
+    }, publicInputs, participants);
+  } catch (error) {
+    if (error instanceof ContractCallError && error.code === 10) {
+      negative.rejected = true;
+      negative.contract_error = error.code;
+    } else {
+      fail(`Invalid candidate proof returned an unexpected error: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (!negative.rejected) fail("The candidate verifier unexpectedly accepted a proof with a context-altered public input.");
+
+  const beforeCancel = await gate.getRound<any>(relayer.publicKey(), gateRoundId);
+  if (!stateIs(beforeCancel.state, 0, "Open") || beforeCancel.statement_hash != null || beforeCancel.nullifier != null) {
+    fail("Rejected proof changed the gate round or consumed its nullifier.");
+  }
+  const cancelled = await gate.cancelRound(relayer, gateRoundId, participants);
+  const afterCancel = await gate.getRound<any>(relayer.publicKey(), gateRoundId);
+  if (!stateIs(afterCancel.state, 2, "Cancelled")) fail("Participant-authorized cancellation did not persist.");
+
+  Object.assign(roundEvidence, {
+    altered_public_statement_rejected: negative,
+    round_state_after_rejection: beforeCancel.state,
+    statement_hash_after_rejection: beforeCancel.statement_hash ?? null,
+    nullifier_after_rejection: beforeCancel.nullifier ?? null,
+    cancelled_tx_hash: cancelled.txHash,
+    cancelled_ledger: cancelled.ledger,
+    final_state: afterCancel.state,
+    private_witness_used: false,
+    asset_transfer_attempted: false,
+    status: "negative-proof-rejected-and-round-cancelled",
+    scope: "Real CCC Testnet contract calls and all three participant authorizations. The existing fixed proof was used with a context-altered public input and was rejected; no valid proof for the gate-derived domain tag was generated. No clearing or settlement claim.",
+  });
+  const finalized = JSON.parse(readFileSync(deploymentManifestPath, "utf8"));
+  const recorded = finalized.rounds.find((round: { gate_round_id: string }) => round.gate_round_id === gateRoundId);
+  if (!recorded) fail("Open gate round is missing from its recovery manifest.");
+  Object.assign(recorded, roundEvidence);
+  finalized.last_verified_at = new Date().toISOString();
+  writeManifest(finalized);
+  process.stdout.write(`${JSON.stringify({ contract_id: contractId, wasm_sha256: wasmHash, inventory_round_id: inventoryRoundId, gate_round_id: gateRoundId, domain_tag: domainTag, rejected_proof_error: 10, canceled: stateIs(afterCancel.state, 2, "Cancelled"), tx_hashes: [opened.txHash, cancelled.txHash] }, null, 2)}\n`);
+}
+
+main().catch((error) => {
+  process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  process.exitCode = 1;
+});

@@ -334,13 +334,115 @@
         }
       },
       "sealed_state": 1
+    },
+    {
+      "round_id": "9344d120c1e027062359d45c57e93162a6736bb85bb420fb1e11d458e98cf0c7",
+      "expires_ledger": 6352264,
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "inventory_root": "a8a012f19fc12eaadd359b5b97fff73459b5e4b9dbd055070aa54c45f2d38861",
+      "accepted_root": "161f19872bc6fe95de3f66f7a9951cc886b775b12236f7e542525652e19c2e87",
+      "policy_root": "1ffbb6692436e1fa71420284d0e292a400461ce275e615fc1022cb327afd4bc3",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "evidence_kind": "encrypted-synthetic-obligations",
+      "obligations": [
+        {
+          "id": "dd09bd38c94183f3780decddaf8da24ee5ddb842bd00dd963fe98b66faf41911",
+          "debtor": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+          "creditor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "3af59e6f597b2fbc73a1747901e0142f1ac4c7f982b017b39bde6a21f0747f2f",
+          "ciphertext_sha256": "d2d09321643cba2364ae7b879ca27ea0c50ac9d17825b1c4db850921550e31f0",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "050846b49f12f2099ad951b35e90b6a3226d7354f9f7e027c51fc2b4aace15f9",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "duplicate_registration_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 10,
+            "submitted": false
+          },
+          "stale_acceptance_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 12,
+            "submitted": false
+          },
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        },
+        {
+          "id": "549c314ec1cec59378dbbcd972ebbb69a102a04230f116d79767fafcbb989d16",
+          "debtor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "creditor": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "7a504a40a95455cc156b5da59a173459f17fea173fa993dd46b0dc7e448f0978",
+          "ciphertext_sha256": "59709b87df70815f73c2649a46ffdf21f80828dd64b7d36f7d42b927606b05bc",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "a0b1c7605cf5fbd25ea50041453d31eb05b946d6763a15d21642e8aeebe6bb48",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "duplicate_registration_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 10,
+            "submitted": false
+          },
+          "stale_acceptance_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 12,
+            "submitted": false
+          },
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        }
+      ],
+      "wrong_root_rejected": true,
+      "wrong_root_rejection": {
+        "stage": "simulation",
+        "contract_error": 16,
+        "submitted": false
+      },
+      "transactions": {
+        "open_round": {
+          "tx_hash": "62f4d661e245c917aa89719dd244ad13d05e1349aa7dfcef213a7df772deb626",
+          "ledger": 6351266
+        },
+        "obligation_1": {
+          "register_tx_hash": "321ddf9888fc1fe91e0c7617c63a2b0009da1722cf23433d23866395bc30b003",
+          "register_ledger": 6351267,
+          "accept_tx_hash": "4788dcff7b17ab1bfa566e1637d1a2e7c900f041adc377297e90a524c5a8e84f",
+          "accept_ledger": 6351268
+        },
+        "obligation_2": {
+          "register_tx_hash": "bdc20df89f4951d5bd04c154613486d7e71cd7412d6d5c68425ed6ef01f0215e",
+          "register_ledger": 6351270,
+          "accept_tx_hash": "a3cc60db6308721088fa85fae90093c66542f22bebe3b3aa4979761d3710ab2c",
+          "accept_ledger": 6351271
+        },
+        "seal_round": {
+          "tx_hash": "0191055f20585c541974c688fe5742e4dc831805e2e583757582605662bd971b",
+          "ledger": 6351273
+        }
+      },
+      "sealed_state": 1
     }
   ],
-  "source_note": "Rounds one and two used synthetic digests only. Rounds three and four used synthetic invoice values in process memory, recipient-bound authenticated encryption, and salted commitments; the contract stored only participant addresses, a commitment digest and a ciphertext-envelope hash. Plaintext, envelope and ephemeral recipient keys were not persisted. No clearing proof, token transfer or settlement was submitted.",
+  "source_note": "This deployment history includes earlier synthetic-digest-only rounds and an encrypted-synthetic-obligation round. The latter used synthetic XLM-denominated invoice values only in process memory; the envelope and opening keys were not persisted. The contract stored only participant addresses, a salted SHA-256 commitment and the hash of an authenticated AES-256-GCM/X25519 envelope. No clearing proof, token transfer, or settlement was submitted.",
   "source_commit": "35ab14777fa87ef90c286be4a58edf784a2a78bd",
   "deployed_at": "2026-12-20T12:59:21Z",
   "wallet_manifest_product": "clearing-confidential",
-  "updated_at": "2026-12-20T13:30:08.623Z",
+  "updated_at": "2026-12-20T15:20:22.614Z",
   "workflow_source": {
     "execution_base_commit": "35ab14777fa87ef90c286be4a58edf784a2a78bd",
     "files": {
