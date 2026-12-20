@@ -17,7 +17,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "Local docs check, tiny flow-dual experiment, infrastructure isolation guard, and browser QA pass. Browser QA covers nine routes at four widths; hosted run 50593061653 passed contract, guards, actionlint, Rust, TypeScript, and localnet, but cross-host PNG parity still failed after baseline refresh. The browser workflow now builds pinned upstream main e650d5c3ae2265a267596f0279a7ee22397b70ea alongside CCC on the same GitHub runner and compares live screenshots. Local same-runner QA passes; hosted verification of this change is pending."
+    "latest_validation": "GitHub Actions run 50643689065 for commit 4117b9e passed guards, actionlint, UltraHonk, contract, TypeScript/API, Rust, localnet and browser QA. The Testnet proof gate was deployed from this commit and the context-altered proof failure plus participant cancellation were verified. Current uncommitted work passes docs:check, strict TypeScript checking of the proof-gate runner, Node syntax checks and git diff --check; its hosted CI is pending."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -26,11 +26,18 @@
     "groth16_soroban_verifier": "narrow amount-cap proof experiment deployed to Stellar Testnet; not a clearing proof",
     "confidential_multilateral_clearing": "not implemented",
     "confidential_settlement": "not implemented",
-    "independent_authorized_round": "not demonstrated"
+    "independent_authorized_round": "inventory-linked experimental gate open and cancellation demonstrated by three participant wallets; no valid proof authorization or settlement"
   },
   "infrastructure": {
     "network": "Stellar Testnet only; local Quickstart attempt blocked before startup by Docker storage exhaustion",
     "independent_wallets": "five existing confidential Testnet wallets preserved",
+    "experimental_stateful_proof_gate": {
+      "contract_id": "CBL7QNPINAGWK3735J4IIZHUDCBP45T2LG7K3GVCE344YIG3YO6V77FP",
+      "network": "Stellar Testnet",
+      "manifest": "deployments/testnet-confidential-proof-gate.json",
+      "evidence": "participant-authorized open; context-altered proof rejected before submission; readback had no statement hash/nullifier; participant-authorized cancellation succeeded",
+      "settlement": "none; gate is proof-authorization state only"
+    },
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
     "cloudflare": "no product resources provisioned; Workers usage and D1 metadata reads work but do not confirm plan or remaining quota; subscription read is blocked by missing Billing Read; published free limits were reviewed; no resource created pending plan/headroom verification",
     "vercel": "dpl_7zLvRFDSbmUa9VddezEC6A542Ni3 is READY for commit 3adc6d47f443d5718c79324a31403de1fe00ed9d with framework nextjs; /, /demo, /developers, /app/confidential, and /lab/confidential-commitment returned 200 through a temporary authenticated link that was revoked; SSO unchanged",
@@ -43,9 +50,13 @@
   },
   "next": [
     "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
+    "extend the proof statement to bind every authenticated accepted obligation and participant policy while preserving canonical Clearing outputs",
+    "continue distributed proving and independently administered MPC experiments; do not treat single-host evidence as operator privacy",
     "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
     "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "verify the browser job downloads the solver WASM artifact and rerun end-to-end browser CI; then continue confidential proof/computation, stateful settlement, independent API, and end-to-end Testnet work",
+    "generate a context-bound proof under the verifier key deployed for the experimental gate, then add accepted-inventory linkage and canonical Clearing policy/output constraints",
+    "continue operator-private MPC and distributed proving experiments in independently administered domains when available",
+    "implement proof-bound authorization and atomic Testnet settlement after accepted-set completeness and supported mathematical claims are established",
     "continue independent service provisioning only after free-tier availability can be verified"
   ]
 }

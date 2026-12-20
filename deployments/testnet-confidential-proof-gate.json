@@ -1,0 +1,55 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "protocol_version_observed": 30,
+  "status": "deployed-experimental-proof-authorization-only",
+  "contract_id": "CBL7QNPINAGWK3735J4IIZHUDCBP45T2LG7K3GVCE344YIG3YO6V77FP",
+  "inventory_contract_id": "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J",
+  "verifier_contract_id": "CDGDQ47CLFVMFHUPZSSVOQPZOULT5U6TU3ZSM26SKHDJ7QXZ5SFUCBAT",
+  "wasm_sha256": "1fb1f315b635edb52a1fa3e48d245b7213327b1a36b9e4d2d0af9bb883ec3fd1",
+  "wasm_bytes": 17502,
+  "deployer_public_key": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "deployment": {
+    "upload_tx_hash": "1e6560d74e5ce92baa12ae44179de15521d3c6d701b6b8cb53c4c8c2a81b958b",
+    "upload_ledger": 6351346,
+    "upload_fee_charged_stroops": "103477001",
+    "deploy_tx_hash": "8348f997770c8d0f5396794efbb3a604ede8e3ddcf1b13a69da7814dcdd57e33",
+    "deploy_ledger": 6351347,
+    "deploy_fee_charged_stroops": "784704022"
+  },
+  "rounds": [
+    {
+      "gate_round_id": "acfb2cea5b221ffecf5f05be9855f34e5f084da846f84aabd5dd0485c5ec354e",
+      "source_inventory_round_id": "9344d120c1e027062359d45c57e93162a6736bb85bb420fb1e11d458e98cf0c7",
+      "opened_domain_tag_hex": "405472d1f2516240ebc52d5d53af0edbfd21510175c59e60b8ad0e706a86498d",
+      "gate_open_tx_hash": "74b4706a9d6044ae4b517b15d14d481eb8814b3adf4dce8994dfde1d7f795135",
+      "gate_open_ledger": 6351349,
+      "gate_open_fee_charged_stroops": "5010912",
+      "status": "negative-proof-rejected-and-round-cancelled",
+      "private_witness_used": false,
+      "asset_transfer_attempted": false,
+      "altered_public_statement_rejected": {
+        "rejected": true,
+        "stage": "Testnet RPC simulation",
+        "submitted": false,
+        "contract_error": 10
+      },
+      "round_state_after_rejection": 0,
+      "statement_hash_after_rejection": null,
+      "nullifier_after_rejection": null,
+      "cancelled_tx_hash": "adc7b9251f1453b292230a7af1a7760527342657d0059529a85e07037e5dc5bc",
+      "cancelled_ledger": 6351350,
+      "cancelled_fee_charged_stroops": "17840",
+      "final_state": 2,
+      "scope": "Real CCC Testnet contract calls and all three participant authorizations. The existing fixed proof was used with a context-altered public input and was rejected; no valid proof for the gate-derived domain tag was generated. No clearing or settlement claim."
+    }
+  ],
+  "source_commit": "4117b9e828ed6946310cdf6268a06b93d08a36c1",
+  "deployed_at": "2026-12-20T15:26:32.975Z",
+  "purpose": "Candidate stateful proof authorization and failure-path validation. No financial output or asset settlement.",
+  "confirmed_fee_total_stroops": "893209775",
+  "confirmed_fee_source": "Horizon Testnet transaction records for the four submitted upload, deploy, open and cancel transactions; the invalid proof call was simulation-only.",
+  "last_open_round_at": "2026-12-20T15:26:42.563Z",
+  "last_verified_at": "2026-12-20T15:26:47.454Z"
+}

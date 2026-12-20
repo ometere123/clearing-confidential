@@ -16,8 +16,10 @@ import { ConfidentialProofGateClient } from "../packages/stellar/src/confidentia
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
 const inventoryManifestPath = path.join(root, "deployments/testnet-confidential-round.json");
-const verifierManifestPath = path.join(root, "deployments/testnet-groth16-bls381-poseidon2-verifier.json");
-const deploymentManifestPath = path.join(root, "deployments/testnet-confidential-proof-gate.json");
+const verifierManifestPath = path.resolve(root, process.env.CC_CONFIDENTIAL_GATE_VERIFIER_MANIFEST
+  ?? "deployments/testnet-groth16-bls381-poseidon2-verifier.json");
+const deploymentManifestPath = path.resolve(root, process.env.CC_CONFIDENTIAL_GATE_DEPLOYMENT_MANIFEST
+  ?? "deployments/testnet-confidential-proof-gate.json");
 const wasmPath = path.join(root, "contracts/target/wasm32v1-none/release/clearing_confidential_proof_gate.wasm");
 const proofFixturePath = path.join(root, "experiments/groth16-bls381/fixtures/poseidon2/valid-proof.bin");
 const inputFixturePath = path.join(root, "experiments/groth16-bls381/fixtures/poseidon2/valid-proof.json");
@@ -109,6 +111,20 @@ function writeManifest(value: unknown) {
 
 async function main() {
   assertIndependentOrigin();
+  const approvedVerifierManifests = [
+    "testnet-groth16-bls381-poseidon2-verifier.json",
+    "testnet-groth16-bls381-proof-gate-v1.json",
+  ];
+  const approvedGateManifests = [
+    "testnet-confidential-proof-gate.json",
+    "testnet-confidential-proof-gate-v1.json",
+  ];
+  if (path.dirname(verifierManifestPath) !== path.join(root, "deployments")
+      || !approvedVerifierManifests.includes(path.basename(verifierManifestPath))
+      || path.dirname(deploymentManifestPath) !== path.join(root, "deployments")
+      || !approvedGateManifests.includes(path.basename(deploymentManifestPath))) {
+    fail("Proof-gate manifests must use approved Clearing Confidential filenames inside deployments/.");
+  }
   if (!existsSync(wasmPath)) fail(`Build the gate with Stellar CLI before deployment: ${wasmPath}`);
   const wasm = readFileSync(wasmPath);
   const wasmHash = hash(wasm);
@@ -121,11 +137,27 @@ async function main() {
   const deployer = walletByRole.get("deployer")!;
   const relayer = walletByRole.get("relayer")!;
   const participants = [walletByRole.get("participant-a")!, walletByRole.get("participant-b")!, walletByRole.get("participant-c")!];
+  const positive = process.argv.includes("--positive");
+  if (positive && (!process.env.CC_GROTH16_TOOLS || !process.env.CC_GROTH16_BLS381_REUSE_ZKEY)) {
+    fail("A context-bound proof run requires CC_GROTH16_TOOLS and the matching external CC_GROTH16_BLS381_REUSE_ZKEY.");
+  }
   const inventoryManifest = JSON.parse(readFileSync(inventoryManifestPath, "utf8"));
   const verifierManifest = JSON.parse(readFileSync(verifierManifestPath, "utf8"));
   if (inventoryManifest.product !== "clearing-confidential" || inventoryManifest.network !== "stellar-testnet"
       || verifierManifest.product !== "clearing-confidential" || verifierManifest.network !== "stellar-testnet") {
     fail("Refusing to use a non-CCC or non-Testnet dependency manifest.");
+  }
+  if (positive) {
+    const keyFixtureDirectory = path.resolve(root, verifierManifest.proofFixtureDirectory);
+    const experimentsRoot = path.join(root, "experiments", "groth16-bls381", "fixtures");
+    const fixtureRelative = path.relative(experimentsRoot, keyFixtureDirectory);
+    if (!fixtureRelative || fixtureRelative === ".." || fixtureRelative.startsWith(`..${path.sep}`) || path.isAbsolute(fixtureRelative)) {
+      fail("The configured verifier key fixture must be inside the BLS experiment fixture tree.");
+    }
+    const configuredKeyPath = path.join(keyFixtureDirectory, "verification-key.json");
+    if (!existsSync(configuredKeyPath) || hash(readFileSync(configuredKeyPath)) !== verifierManifest.verificationKeySha256) {
+      fail("The configured verifier manifest does not match its local verification-key fixture.");
+    }
   }
   const inventoryContractId = inventoryManifest.contract_id;
   const verifierContractId = verifierManifest.contractId;
@@ -203,7 +235,7 @@ async function main() {
     opened_domain_tag_hex: domainTag,
     gate_open_tx_hash: opened.txHash,
     gate_open_ledger: opened.ledger,
-    status: "open-awaiting-negative-proof-check-and-participant-cancellation",
+    status: positive ? "open-awaiting-context-bound-proof-generation" : "open-awaiting-negative-proof-check-and-participant-cancellation",
     private_witness_used: false,
     asset_transfer_attempted: false,
   };
@@ -211,11 +243,74 @@ async function main() {
   current.last_open_round_at = new Date().toISOString();
   writeManifest(current);
 
-  const fixtureProofBytes = readFileSync(proofFixturePath);
+  let selectedProofFixturePath = proofFixturePath;
+  let selectedInputFixturePath = inputFixturePath;
+  if (positive) {
+    const relativeFixtureDir = path.join("experiments/groth16-bls381/fixtures/proof-gate-testnet-rounds", gateRoundId);
+    const fixtureDir = path.join(root, relativeFixtureDir);
+    if (existsSync(fixtureDir)) fail("Context-specific proof fixture directory already exists; refusing to overwrite it.");
+    const domainDecimal = BigInt(`0x${domainTag}`).toString(10);
+    const generator = path.join(root, "experiments/groth16-bls381/build-and-prove.mjs");
+    const generated = execFileSync(process.execPath, [generator], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      env: {
+        ...process.env,
+        CC_GROTH16_BLS381_DOMAIN_TAG: domainDecimal,
+        CC_GROTH16_BLS381_FIXTURE_DIR: relativeFixtureDir,
+        CC_GROTH16_BLS381_EXPORT_ZKEY: "",
+      },
+    });
+    process.stdout.write(generated);
+    const generatedKeyPath = path.join(fixtureDir, "verification-key.json");
+    if (hash(readFileSync(generatedKeyPath)) !== verifierManifest.verificationKeySha256) {
+      fail("Context proof generator emitted a verification key different from the deployed candidate verifier.");
+    }
+    selectedProofFixturePath = path.join(fixtureDir, "valid-proof.bin");
+    selectedInputFixturePath = path.join(fixtureDir, "valid-proof.json");
+  }
+  const fixtureProofBytes = readFileSync(selectedProofFixturePath);
   if (fixtureProofBytes.length !== 384) fail("The fixed BLS fixture proof does not have the expected 384-byte shape.");
-  const fixture = JSON.parse(readFileSync(inputFixturePath, "utf8")) as { publicInputs: string[] };
+  const fixture = JSON.parse(readFileSync(selectedInputFixturePath, "utf8")) as { publicInputs: string[] };
   if (!Array.isArray(fixture.publicInputs) || fixture.publicInputs.length !== 5) fail("The fixed BLS fixture has an unexpected public-input shape.");
-  const publicInputs = [domainTag, ...fixture.publicInputs.slice(1).map(scalarHex)];
+  const publicInputs = positive
+    ? fixture.publicInputs.map(scalarHex)
+    : [domainTag, ...fixture.publicInputs.slice(1).map(scalarHex)];
+  if (positive && publicInputs[0] !== domainTag) fail("Generated proof public input does not match the gate-derived context tag.");
+  if (positive) {
+    const verified = await gate.verifyRound(relayer, gateRoundId, {
+      a: fixtureProofBytes.subarray(0, 96).toString("hex"),
+      b: fixtureProofBytes.subarray(96, 288).toString("hex"),
+      c: fixtureProofBytes.subarray(288, 384).toString("hex"),
+    }, publicInputs, participants);
+    const verifiedRound = await gate.getRound<any>(relayer.publicKey(), gateRoundId);
+    if (!stateIs(verifiedRound.state, 1, "Verified") || verifiedRound.statement_hash == null || verifiedRound.nullifier == null) {
+      fail("A successful gate call did not persist proof authorization state and nullifier.");
+    }
+    Object.assign(roundEvidence, {
+      status: "context-bound-candidate-proof-verified",
+      proof_fixture_dir: path.relative(root, path.dirname(selectedProofFixturePath)),
+      proof_sha256: hash(fixtureProofBytes),
+      public_inputs_sha256: hash(Buffer.from(publicInputs.join(""), "hex")),
+      proof_verified_tx_hash: verified.txHash,
+      proof_verified_ledger: verified.ledger,
+      statement_hash_hex: Buffer.from(verifiedRound.statement_hash).toString("hex"),
+      nullifier_hex: Buffer.from(verifiedRound.nullifier).toString("hex"),
+      final_state: verifiedRound.state,
+      private_witness_kind: "synthetic bounded weighted-subset witness; the local prover sees this synthetic witness and no inventory plaintext was supplied",
+      asset_transfer_attempted: false,
+      scope: "A genuine context-specific BLS12-381 Groth16 proof was generated under the same verification key deployed in the configured verifier and accepted by the stateful gate after three participant authorizations. The local prover sees the synthetic witness, no inventory plaintext was supplied, and the proof relation remains a fixed 3-participant/2-obligation candidate not linked to each accepted inventory record. No asset transfer or clearing settlement claim.",
+    });
+    const finalized = JSON.parse(readFileSync(deploymentManifestPath, "utf8"));
+    const recorded = finalized.rounds.find((round: { gate_round_id: string }) => round.gate_round_id === gateRoundId);
+    if (!recorded) fail("Open gate round is missing from its recovery manifest.");
+    Object.assign(recorded, roundEvidence);
+    finalized.last_verified_at = new Date().toISOString();
+    writeManifest(finalized);
+    process.stdout.write(`${JSON.stringify({ contract_id: contractId, wasm_sha256: wasmHash, inventory_round_id: inventoryRoundId, gate_round_id: gateRoundId, domain_tag: domainTag, proof_verified: true, state: verifiedRound.state, tx_hashes: [opened.txHash, verified.txHash] }, null, 2)}\n`);
+    return;
+  }
   const negative: Record<string, unknown> = { rejected: false, stage: "Testnet RPC simulation", submitted: false };
   try {
     await gate.verifyRound(relayer, gateRoundId, {

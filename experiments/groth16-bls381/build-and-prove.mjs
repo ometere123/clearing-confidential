@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
@@ -21,6 +21,15 @@ const fixtureRoot = path.join(repo, "experiments/groth16-bls381/fixtures");
 const fixtureDir = process.env.CC_GROTH16_BLS381_FIXTURE_DIR
   ? path.resolve(repo, process.env.CC_GROTH16_BLS381_FIXTURE_DIR)
   : path.join(fixtureRoot, "poseidon2");
+const reuseZkeyPath = process.env.CC_GROTH16_BLS381_REUSE_ZKEY
+  ? path.resolve(repo, process.env.CC_GROTH16_BLS381_REUSE_ZKEY)
+  : null;
+const exportZkeyPath = process.env.CC_GROTH16_BLS381_EXPORT_ZKEY
+  ? path.resolve(repo, process.env.CC_GROTH16_BLS381_EXPORT_ZKEY)
+  : null;
+if (reuseZkeyPath && exportZkeyPath) {
+  throw new Error("Select either a new proving-key export or a reusable proving key, not both.");
+}
 const baseCircuitPath = path.join(repo, "experiments/groth16/weighted_subset.circom");
 const paramsPath = path.join(repo, "experiments/groth16-bls381/parameters/poseidon2-bls381-width3.json");
 const tempDir = mkdtempSync(path.join(os.tmpdir(), "cc-groth16-bls381-"));
@@ -48,6 +57,12 @@ function timed(name, action) {
 }
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+function assertOutsideRepository(filePath, label) {
+  const relative = path.relative(repo, filePath);
+  if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))) {
+    throw new Error(`${label} must be stored outside the Git repository.`);
+  }
 }
 function summarize(samples) {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -143,6 +158,22 @@ try {
   const proofPath = path.join(tempDir, "proof.json");
   const publicPath = path.join(tempDir, "public.json");
 
+  if (reuseZkeyPath) {
+    assertOutsideRepository(reuseZkeyPath, "Reusable Groth16 proving key");
+    const stat = lstatSync(reuseZkeyPath);
+    const sidecarPath = `${reuseZkeyPath}.json`;
+    const sidecarStat = lstatSync(sidecarPath);
+    const sidecar = JSON.parse(readFileSync(sidecarPath, "utf8"));
+    if (!stat.isFile() || stat.isSymbolicLink() || !sidecarStat.isFile() || sidecarStat.isSymbolicLink()
+      || sidecar.schema !== "cc-groth16-bls381-zkey-v1"
+      || sidecar.zkeySha256 !== sha256(readFileSync(reuseZkeyPath))
+      || sidecar.r1csSha256 !== sha256(readFileSync(r1cs))
+      || sidecar.specializedCircuitSha256 !== sha256(Buffer.from(specializedCircuit))
+      || sidecar.poseidon2ParametersSha256 !== sha256(readFileSync(paramsPath))) {
+      throw new Error("Reusable proving key does not match the exact BLS12-381 circuit and Poseidon2 parameters.");
+    }
+  }
+
   const r1csInfo = run(snarkjs, ["r1cs", "info", r1cs]);
   if (r1csInfo.status !== 0) throw new Error("snarkjs could not read the generated BLS12-381 R1CS.");
   const r1csSummary = `${r1csInfo.stdout}\n${r1csInfo.stderr}`;
@@ -180,25 +211,49 @@ try {
     throw new Error("The Circom BLS12-381 policy commitment disagrees with the independent field-arithmetic reference.");
   }
   const setupStarted = performance.now();
-  must(snarkjs, ["powersoftau", "new", "bls12381", "14", ptau0]);
-  let entropy = randomBytes(64).toString("hex");
-  try {
-    await snarkjsApi.powersOfTau.contribute(ptau0, ptau1, "CCC BLS12-381 weighted subset local experiment", entropy);
-  } finally {
-    entropy = "";
+  if (reuseZkeyPath) {
+    copyFileSync(reuseZkeyPath, zkeyFinal);
+  } else {
+    must(snarkjs, ["powersoftau", "new", "bls12381", "14", ptau0]);
+    let entropy = randomBytes(64).toString("hex");
+    try {
+      await snarkjsApi.powersOfTau.contribute(ptau0, ptau1, "CCC BLS12-381 weighted subset local experiment", entropy);
+    } finally {
+      entropy = "";
+    }
+    must(snarkjs, ["powersoftau", "verify", ptau1]);
+    must(snarkjs, ["powersoftau", "prepare", "phase2", ptau1, ptauFinal]);
+    must(snarkjs, ["groth16", "setup", r1cs, ptauFinal, zkey0]);
+    entropy = randomBytes(64).toString("hex");
+    try {
+      await snarkjsApi.zKey.contribute(zkey0, zkeyFinal, "CCC BLS12-381 weighted subset local experiment", entropy);
+    } finally {
+      entropy = "";
+    }
+    must(snarkjs, ["zkey", "verify", r1cs, ptauFinal, zkeyFinal]);
+    if (exportZkeyPath) {
+      assertOutsideRepository(exportZkeyPath, "Exported Groth16 proving key");
+      if (existsSync(exportZkeyPath) || existsSync(`${exportZkeyPath}.json`)) {
+        throw new Error("Refusing to overwrite an existing external proving-key artifact or sidecar.");
+      }
+      mkdirSync(path.dirname(exportZkeyPath), { recursive: true, mode: 0o700 });
+      copyFileSync(zkeyFinal, exportZkeyPath);
+      chmodSync(exportZkeyPath, 0o600);
+      writeFileSync(`${exportZkeyPath}.json`, `${JSON.stringify({
+        schema: "cc-groth16-bls381-zkey-v1",
+        zkeySha256: sha256(readFileSync(exportZkeyPath)),
+        r1csSha256: sha256(readFileSync(r1cs)),
+        specializedCircuitSha256: sha256(Buffer.from(specializedCircuit)),
+        poseidon2ParametersSha256: sha256(readFileSync(paramsPath)),
+        setupContributors: 1,
+        trustWarning: "Single-contributor research setup only; not security-qualified or production parameters.",
+        createdAt: new Date().toISOString(),
+      }, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+    }
   }
-  must(snarkjs, ["powersoftau", "verify", ptau1]);
-  must(snarkjs, ["powersoftau", "prepare", "phase2", ptau1, ptauFinal]);
-  must(snarkjs, ["groth16", "setup", r1cs, ptauFinal, zkey0]);
-  entropy = randomBytes(64).toString("hex");
-  try {
-    await snarkjsApi.zKey.contribute(zkey0, zkeyFinal, "CCC BLS12-381 weighted subset local experiment", entropy);
-  } finally {
-    entropy = "";
-  }
-  must(snarkjs, ["zkey", "verify", r1cs, ptauFinal, zkeyFinal]);
   must(snarkjs, ["zkey", "export", "verificationkey", zkeyFinal, vkPath]);
-  timingsMs.singleContributorSetup = Number((performance.now() - setupStarted).toFixed(3));
+  timingsMs.singleContributorSetup = reuseZkeyPath ? 0 : Number((performance.now() - setupStarted).toFixed(3));
+  timingsMs.provingKeyReused = Boolean(reuseZkeyPath);
   const input = {
     domain_tag: domainTag,
     obligation_commitment: obligationCommitment,
@@ -298,6 +353,13 @@ try {
       generation: summarize(proofGenerationSamples),
       verification: summarize(proofVerificationSamples),
       setupAndCircuitAreReused: true,
+    },
+    provingKeyArtifact: {
+      sha256: sha256(readFileSync(zkeyFinal)),
+      reusedForThisRun: Boolean(reuseZkeyPath),
+      externallyExported: Boolean(exportZkeyPath),
+      contributors: 1,
+      storage: "The proving key is not included in the repository; its exact hash is recorded for controlled reuse.",
     },
     orchestratorPeakRssBytes: process.resourceUsage().maxRSS * 1024,
     childPeakRss: "not measured; circom and snarkjs execute as child processes",

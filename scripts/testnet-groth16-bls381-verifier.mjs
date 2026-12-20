@@ -33,7 +33,7 @@ function assertCandidatePaths() {
     fail("BLS verifier fixture directory must remain inside this repository's experiments tree.");
   }
   if (path.dirname(deploymentManifestPath) !== deploymentsDir
-      || !["testnet-groth16-bls381-verifier.json", "testnet-groth16-bls381-poseidon2-verifier.json"].includes(path.basename(deploymentManifestPath))) {
+      || !["testnet-groth16-bls381-verifier.json", "testnet-groth16-bls381-poseidon2-verifier.json", "testnet-groth16-bls381-proof-gate-v1.json"].includes(path.basename(deploymentManifestPath))) {
     fail("BLS verifier deployment manifest must use an approved independent Testnet filename inside deployments/.");
   }
 }
