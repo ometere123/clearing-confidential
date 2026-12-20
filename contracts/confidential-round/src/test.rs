@@ -1,0 +1,304 @@
+use super::*;
+use soroban_sdk::{
+    testutils::{Address as _, Ledger as _, MockAuth, MockAuthInvoke},
+    Address, BytesN, Env, IntoVal, Vec as SVec,
+};
+
+struct Context {
+    env: Env,
+    id: BytesN<32>,
+    client: ConfidentialRoundClient<'static>,
+    contract: Address,
+    parties: [Address; 3],
+}
+
+fn h(env: &Env, byte: u8) -> BytesN<32> {
+    BytesN::from_array(env, &[byte; 32])
+}
+
+fn context() -> Context {
+    let env = Env::default();
+    env.ledger().with_mut(|l| {
+        l.sequence_number = 100;
+        l.min_persistent_entry_ttl = 100;
+        l.min_temp_entry_ttl = 100;
+        l.max_entry_ttl = 6_000_000;
+    });
+    let contract = env.register(ConfidentialRound, (16u32,));
+    let client = ConfidentialRoundClient::new(&env, &contract);
+    let mut parties = [
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+    ];
+    parties.sort();
+    Context {
+        id: h(&env, 9),
+        env,
+        client,
+        contract,
+        parties,
+    }
+}
+
+fn participant_set(ctx: &Context) -> SVec<ParticipantPolicy> {
+    let mut out = SVec::new(&ctx.env);
+    for (index, address) in ctx.parties.iter().enumerate() {
+        out.push_back(ParticipantPolicy {
+            address: address.clone(),
+            version: 1,
+            commitment: h(&ctx.env, (index + 1) as u8),
+        });
+    }
+    out
+}
+
+fn open(ctx: &Context) {
+    ctx.client
+        .mock_all_auths()
+        .open_round(&ctx.id, &participant_set(ctx), &500);
+}
+
+#[test]
+fn bilateral_acceptance_and_sealed_roots_bind_all_declared_records() {
+    let ctx = context();
+    open(&ctx);
+    let debtor = ctx.parties[0].clone();
+    let creditor = ctx.parties[1].clone();
+    let id_accepted = h(&ctx.env, 21);
+    let id_rejected = h(&ctx.env, 22);
+    ctx.client.mock_all_auths().register_obligation(
+        &ctx.id,
+        &id_accepted,
+        &debtor,
+        &creditor,
+        &h(&ctx.env, 31),
+        &h(&ctx.env, 41),
+    );
+    ctx.client.mock_all_auths().register_obligation(
+        &ctx.id,
+        &id_rejected,
+        &debtor,
+        &ctx.parties[2],
+        &h(&ctx.env, 32),
+        &h(&ctx.env, 42),
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .accept_obligation(&ctx.id, &id_accepted, &1),
+        2
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .reject_obligation(&ctx.id, &id_rejected, &1),
+        2
+    );
+
+    let before_seal = ctx.client.preview_roots(&ctx.id);
+    assert_eq!(before_seal.declared_count, 2);
+    assert_eq!(before_seal.accepted_count, 1);
+    assert_eq!(before_seal.unresolved_count, 0);
+    ctx.client.mock_all_auths().seal_round(
+        &ctx.id,
+        &before_seal.inventory_root,
+        &before_seal.accepted_root,
+    );
+    let round = ctx.client.get_round(&ctx.id);
+    assert_eq!(round.state, RoundState::Sealed);
+    assert_eq!(round.inventory_root, Some(before_seal.inventory_root));
+    assert_eq!(round.accepted_root, Some(before_seal.accepted_root));
+    assert_eq!(round.declared_count, 2);
+    assert_eq!(round.accepted_count, 1);
+
+    let record = ctx.client.get_obligation(&ctx.id, &id_accepted);
+    assert_eq!(record.commitment, h(&ctx.env, 31));
+    assert_eq!(record.ciphertext_hash, h(&ctx.env, 41));
+    assert_eq!(record.state, ObligationState::Accepted);
+    assert_eq!(record.version, 2);
+    // The on-chain record type has no invoice amount or ciphertext field.
+}
+
+#[test]
+fn unresolved_stale_duplicate_and_tampered_inventory_are_rejected() {
+    let ctx = context();
+    open(&ctx);
+    let debtor = ctx.parties[0].clone();
+    let creditor = ctx.parties[1].clone();
+    let id = h(&ctx.env, 51);
+    let client = ctx.client.mock_all_auths();
+    client.register_obligation(
+        &ctx.id,
+        &id,
+        &debtor,
+        &creditor,
+        &h(&ctx.env, 61),
+        &h(&ctx.env, 71),
+    );
+    assert_eq!(
+        client
+            .try_register_obligation(
+                &ctx.id,
+                &id,
+                &debtor,
+                &creditor,
+                &h(&ctx.env, 62),
+                &h(&ctx.env, 72)
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::ObligationExists
+    );
+    assert_eq!(
+        client
+            .try_accept_obligation(&ctx.id, &id, &2)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::StaleVersion
+    );
+    let roots = client.preview_roots(&ctx.id);
+    assert_eq!(
+        client
+            .try_seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::UnresolvedObligations
+    );
+    client.accept_obligation(&ctx.id, &id, &1);
+    let roots = client.preview_roots(&ctx.id);
+    assert_eq!(
+        client
+            .try_seal_round(&ctx.id, &h(&ctx.env, 99), &roots.accepted_root)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::RootMismatch
+    );
+    client.seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root);
+    assert_eq!(
+        client
+            .try_seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::RoundNotOpen
+    );
+}
+
+#[test]
+fn debtor_and_every_round_participant_must_authorize_their_action() {
+    let ctx = context();
+    open(&ctx);
+    let debtor = ctx.parties[0].clone();
+    let creditor = ctx.parties[1].clone();
+    let id = h(&ctx.env, 81);
+    let args = (
+        &ctx.id,
+        &id,
+        &debtor,
+        &creditor,
+        &h(&ctx.env, 82),
+        &h(&ctx.env, 83),
+    )
+        .into_val(&ctx.env);
+    let invoke = MockAuthInvoke {
+        contract: &ctx.contract,
+        fn_name: "register_obligation",
+        args,
+        sub_invokes: &[],
+    };
+    ctx.env.mock_auths(&[MockAuth {
+        address: &creditor,
+        invoke: &invoke,
+    }]);
+    assert!(ctx
+        .client
+        .try_register_obligation(
+            &ctx.id,
+            &id,
+            &debtor,
+            &creditor,
+            &h(&ctx.env, 82),
+            &h(&ctx.env, 83)
+        )
+        .is_err());
+    assert!(ctx.client.try_get_obligation(&ctx.id, &id).is_err());
+
+    ctx.client.mock_all_auths().register_obligation(
+        &ctx.id,
+        &id,
+        &debtor,
+        &creditor,
+        &h(&ctx.env, 82),
+        &h(&ctx.env, 83),
+    );
+    ctx.client
+        .mock_all_auths()
+        .accept_obligation(&ctx.id, &id, &1);
+    let roots = ctx.client.preview_roots(&ctx.id);
+    let seal_args = (&ctx.id, &roots.inventory_root, &roots.accepted_root).into_val(&ctx.env);
+    let seal = MockAuthInvoke {
+        contract: &ctx.contract,
+        fn_name: "seal_round",
+        args: seal_args,
+        sub_invokes: &[],
+    };
+    let one_participant = [MockAuth {
+        address: &ctx.parties[0],
+        invoke: &seal,
+    }];
+    ctx.env.mock_auths(&one_participant);
+    assert!(ctx
+        .client
+        .try_seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root)
+        .is_err());
+    assert_eq!(ctx.client.get_round(&ctx.id).state, RoundState::Open);
+}
+
+#[test]
+fn context_roots_are_domain_separated_and_round_expiry_is_fail_closed() {
+    let ctx = context();
+    let participants = participant_set(&ctx);
+    let root_a = ctx
+        .client
+        .mock_all_auths()
+        .open_round(&h(&ctx.env, 91), &participants, &101);
+    let other_contract = ctx.env.register(ConfidentialRound, (16u32,));
+    let other = ConfidentialRoundClient::new(&ctx.env, &other_contract);
+    let root_b = other
+        .mock_all_auths()
+        .open_round(&h(&ctx.env, 91), &participants, &101);
+    assert_ne!(root_a, root_b);
+    ctx.env.ledger().with_mut(|l| l.sequence_number = 102);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_register_obligation(
+                &h(&ctx.env, 91),
+                &h(&ctx.env, 92),
+                &ctx.parties[0],
+                &ctx.parties[1],
+                &h(&ctx.env, 93),
+                &h(&ctx.env, 94)
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::RoundExpired
+    );
+    ctx.client.expire_round(&h(&ctx.env, 91));
+    assert_eq!(
+        ctx.client.get_round(&h(&ctx.env, 91)).state,
+        RoundState::Expired
+    );
+}

@@ -20,7 +20,8 @@
     "test:clearing-math": "node --test packages/clearing-math/test/*.test.mjs",
     "clear:reference": "node scripts/clear-round.mjs",
     "benchmark:clearing-reference": "node scripts/benchmark-clearing-round.mjs",
-    "wallets:testnet": "node scripts/create-testnet-wallets.mjs"
+    "wallets:testnet": "node scripts/create-testnet-wallets.mjs",
+    "testnet:confidential-round": "tsx scripts/testnet-confidential-round.ts"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",

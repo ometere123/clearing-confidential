@@ -89,6 +89,8 @@ jobs:
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
       - name: BLS12-381 weighted clearing verifier tests
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --locked
+      - name: Confidential round inventory contract tests
+        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-round --locked
       - run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/clearing/Cargo.toml --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/smart-account/Cargo.toml --all-targets --release --locked -- -D warnings
@@ -98,6 +100,8 @@ jobs:
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --all-targets --release --locked -- -D warnings
       - name: Clippy BLS12-381 weighted verifier
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --all-targets --release --locked -- -D warnings
+      - name: Clippy confidential round inventory contract
+        run: cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-round --all-targets --release --locked -- -D warnings
       - name: Build solver WASM and record hash
         run: |
           bash scripts/build-solver-wasm.sh
@@ -128,6 +132,8 @@ jobs:
           sha256sum target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
           (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
           sha256sum target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+          (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-round" stellar contract build --package clearing-confidential-round)
+          sha256sum target-confidential-round/wasm32v1-none/release/clearing_confidential_round.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: weighted-groth16-verifier-wasm

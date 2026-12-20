@@ -38,8 +38,9 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Add a canonical adapter that calls the inherited optimizer and separate verifier; add explicit counterexamples for weighted-vs-tier objective and net-vs-gross receipt semantics.
 - [x] Add focused canonical tests for inherited deadline-v1 weight derivation and partial versus indivisible discharge. Broader generated parity across policies, capacities, statuses and arithmetic bounds remains open.
 - [x] Specify the current Ed25519 statement and participant inventory prototype with exact round, network, asset, contract, policy and expiry binding.
+- [x] Implement an experimental stateful Soroban round inventory with commitment-only obligation registration, bilateral acceptance, all-participant root sealing, cancellation and expiry; four local host tests pass. It does not validate commitment hiding or settle assets.
 - [ ] Define a canonical obligation/policy schema, bilateral acceptance and participant identity binding.
-- [ ] Define the completeness and versioning model for each accepted obligation set; establish what a participant signature can and cannot attest.
+- [ ] Integrate the on-chain declared-inventory root with the off-chain accepted-obligation schema and specify what participant signatures can and cannot attest about undisclosed obligations.
 - [ ] Build seeded and adversarial differential parity fixtures for canonical weights, net receipt floors, reserves, balances, deadline-derived weights, indivisible branches, unsupported statuses and arithmetic bounds. The adapter currently has only flagship/malformed and two targeted divergence tests.
 - [ ] Build independent feasibility and bounded optimality checks, with explicit unsupported optimization classes and discrete arithmetic bounds.
 - [ ] Select and implement a privacy architecture that protects obligation inputs from the clearing operator, or report why the available evidence does not establish that property.
@@ -48,7 +49,8 @@ This roadmap tracks the current inherited Clearing application and confidential 
 ## 4. Soroban authorization and Testnet settlement
 
 - [x] Preserve the stateless Groth16 amount-cap verifier experiment and its positive and negative Testnet evidence.
-- [ ] Implement a stateful CCC-only round contract with exact network, contract, asset, participants, input root, policy epoch, outputs and expiry binding.
+- [ ] Build and deploy the experimental confidential-round WASM to Testnet under independent CCC wallets and record contract hash plus live participant-signed round evidence.
+- [ ] Bind verified Clearing outputs to the stateful round's exact roots, policy versions, network, asset, participants and expiry; the current contract only seals declared roots and does not move assets.
 - [ ] Enforce participant authorization, stale-version rejection, nullifier/replay protection, duplicate discharge prevention and fail-closed cancellation/recovery.
 - [ ] Test proof and authorization failures against unchanged financial state on a disposable local Stellar network.
 - [ ] Deploy only to Stellar Testnet from independent CCC wallets, using an independent settlement asset if required and no real funds.
@@ -86,4 +88,4 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 1. Extend the canonical proof statement and compare verifier options on Soroban; independently review UltraHonk SRS provenance and verify through an independent implementation.
 2. Extend MPC/proof generation across separately administered hosts so the operator does not learn the complete witness; measure collusion, dropout, communication and output leakage.
-3. Implement stateful participant-authorized CCC Testnet settlement and demonstrate fail-closed negative cases; no clearing round exists yet.
+3. Build and deploy the new CCC inventory contract on Testnet, then bind verified outputs and add replay-safe settlement; demonstrate multi-wallet negative and positive cases.
