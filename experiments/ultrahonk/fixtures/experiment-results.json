@@ -1,0 +1,80 @@
+{
+  "experiment": "UltraHonk full-ZK bounded weighted-subset comparison",
+  "toolchain": {
+    "noir": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+    "bbJs": "5.3.0",
+    "poseidonTag": "v0.3.0",
+    "poseidonGitCommit": "0880c371e88e583d39515fd3f877538657ac41eb"
+  },
+  "backend": "single-threaded bb.js WASM; Node.js",
+  "proverMode": "evm",
+  "zeroKnowledge": true,
+  "statement": "Same fixed three-party/two-obligation weighted/total/cash relation and Poseidon2 commitment openings; amounts and policies <=200; selected bits public.",
+  "publicInputs": 5,
+  "proofBytes": 7232,
+  "verificationKeyBytes": 1888,
+  "acirGates": 3663,
+  "acirDyadicGates": 4096,
+  "compileMs": 1857.155,
+  "backendAndSrsInitMs": 1505.276,
+  "srsCacheWarmAtStart": true,
+  "witnessGenerationMs": 18.988,
+  "repeatedRuns": 5,
+  "proofGenerationMs": {
+    "all": [
+      794.224,
+      714.033,
+      667.675,
+      619.091,
+      630.143
+    ],
+    "median": 667.675,
+    "p95NearestRank": 794.224
+  },
+  "verificationMs": {
+    "all": [
+      116.888,
+      117.548,
+      114.641,
+      110.306,
+      96.13
+    ],
+    "median": 114.641,
+    "p95NearestRank": 117.548
+  },
+  "validProofsAccepted": 5,
+  "alteredPublicInputRejected": true,
+  "wrongSelectionRejected": true,
+  "infeasibleFloorRejected": true,
+  "distinctProofs": 5,
+  "peakRssBytes": 614023168,
+  "proofSha256": "21f6900d4b62cb50bc16ab6c910e7ce877909dd9eade52794d9440aab3b58284",
+  "verificationKeySha256": "a6f3f313dd34fb506eee3146a0fdb8634d260d073fc997eb9be1181bca6d6bc7",
+  "srsSourceFiles": {
+    "bn254_g1_compressed": {
+      "bytes": 16777216,
+      "sha256": "1d03ebeb73e1a6d426e44a2ccc88b04125ca185ab9d1679817380502a723fa80"
+    },
+    "bn254_g2": {
+      "bytes": 128,
+      "sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+    },
+    "grumpkin_g1": {
+      "bytes": 4194304,
+      "sha256": "64236c9455e75aeea77a94587ea607eed2e978d2609a421d66bf10bb9698b8fd"
+    }
+  },
+  "measurementNotes": [
+    "The p95 nearest-rank value equals the sample maximum at n=5.",
+    "UltraHonkBackend.verifyProof recomputes the verification key for every sample; measured verification includes this step.",
+    "Compile time and backend/SRS initialization are separate from witness and proof timings; srsCacheWarmAtStart records whether all expected CRS files existed before backend initialization.",
+    "The universal CRS came from the Barretenberg CDN/fallback. Hashes pin these bytes but do not establish ceremony provenance or remove its trust assumptions.",
+    "Poseidon2 commitments are used here; the Groth16 comparator uses Circomlib Poseidon. The financial constraints, candidate set and objective ordering match, while commitment hash families differ."
+  ],
+  "limitations": [
+    "Synthetic fixed three-party/two-obligation graph, fixed weights 2/1 and bounded values only.",
+    "No accepted-set completeness, identity binding, participant authorization, settlement output binding or stateful contract.",
+    "The prover receives the full witness; this experiment gives no operator-private computation.",
+    "The `evm` transcript mode is not a Stellar verifier. No Soroban UltraHonk verifier or contract resource measurement was implemented."
+  ]
+}

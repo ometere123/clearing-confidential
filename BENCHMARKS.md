@@ -44,6 +44,24 @@ The second circuit is a synthetic three-party, two-obligation relation. It commi
 
 The five-input proof was verified by Soroban on CCC Stellar Testnet. In the recorded run, the valid simulation used 34,009,346 instructions; charged fee was 12,846 stroops (0.0012846 Testnet XLM), with a 3.187 s end-to-end client measurement. Four negative calls were included as failed transactions: altered public statement, altered proof point, noncanonical scalar and noncanonical point. Each used about 34.011 million simulated instructions and charged 12,843 stroops. These are single Testnet observations, not latency distributions or throughput claims. Contract, WASM/key hashes, transaction hashes, ledgers, fee breakdowns and resource data are recorded in [`deployments/testnet-groth16-weighted-subset.json`](deployments/testnet-groth16-weighted-subset.json). The stateless verifier writes no financial state and is not an atomic clearing or settlement contract.
 
+## UltraHonk full-ZK weighted-clearing experiment
+
+The Noir implementation at [`experiments/ultrahonk/src/main.nr`](experiments/ultrahonk/src/main.nr) encodes the same bounded financial relation: three indexed participants, two indivisible obligations with weights 2 and 1, spend caps, reserves, net receipt floors, and weighted-discharge / total-discharge / cash-movement ordering. Poseidon2 replaces the Circomlib Poseidon commitment hash used in the Groth16 circuit, so only the financial relation and bounded dataset are equivalent; the circuits are not identical. Amounts and policies are at most 200, and the selected bits are public.
+
+The pinned Noir 1.0.0 / bb.js 5.3.0 benchmark used the single-threaded WASM backend and `verifierTarget: "evm"` (`disableZk: false`). Five distinct proofs verified. A nonoptimal selection and an impossible 101-unit receipt floor were rejected by witness generation; changing a public commitment was rejected by proof verification.
+
+| Measurement | Recorded result | Scope |
+|---|---:|---|
+| ACIR gates / dyadic gates | 3,663 / 4,096 | Noir/UltraHonk counters; not directly comparable to Groth16 R1CS constraints |
+| Proof / verification key | 7,232 / 1,888 bytes | Five public inputs; BN254 |
+| Witness generation | 16.4 ms | One synthetic witness |
+| Proof generation | 667.7 ms median; 794.2 ms p95 nearest-rank | Five runs; p95 equals the sample maximum |
+| Verification | 114.6 ms median; 117.5 ms p95 nearest-rank | Five runs; includes verification-key recomputation in `UltraHonkBackend.verifyProof` |
+| Peak process RSS | 614,023,168 bytes | Node + single-threaded bb.js WASM |
+| Warm backend/SRS initialization | 1.158 s | Run used cached public CRS files; first-download time was not measured in this run |
+
+Groth16 on the same financial fixture produced a 256-byte proof, with one 523 ms proving and 283 ms off-chain verification measurement; its valid Soroban call used 34,009,346 instructions. Those numbers do not establish a winner: the Groth16 sample is one run, the UltraHonk sample is five, commitment hashes differ, verifier paths differ, and UltraHonk has no measured Soroban implementation. Both use BN254, so there is no curve-security-margin improvement. UltraHonk replaces the per-circuit Groth16 setup with a universal KZG SRS; its source bytes are hash-pinned in `experiments/ultrahonk/fixtures/experiment-results.json`, while ceremony provenance and the trust assumption remain unreviewed.
+
 ## Local privacy-core tests
 
 Command: `npm run test:privacy-core`, Node.js 24.22.3 on 2026-12-20. Result: **7 passed, 0 failed**, 109.6 ms. Cases cover commitment byte layout, opening/value/context, randomized salt and key-order canonicalization, unsafe numeric inputs/empty context, X25519/HKDF/AES-GCM envelope round-trip, context mismatch/tampering, wrong recipient/modified authenticated metadata. These checks are not an audit and do not validate the Groth16 circuit.

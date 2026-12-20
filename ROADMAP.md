@@ -9,7 +9,8 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Preserve the existing Groth16 verifier experiment, bounded optimizer, research, Testnet wallets and evidence.
 - [x] Add locally tested bilateral acceptance and signed inventory primitives, with their trust and completeness limits documented.
 - [x] Deploy the inherited app through the separate Vercel project and verify representative inherited/confidential routes. Current verified deployment is `dpl_7zLvRFDSbmUa9VddezEC6A542Ni3` for commit `3adc6d47f443d5718c79324a31403de1fe00ed9d`.
-- [x] Finish hosted CI. Run `50595388236` passed all jobs, including contract, guards, actionlint, Rust tests/Clippy, TypeScript/API, localnet, same-runner upstream parity, accessibility and docs UI.
+- [x] Finish hosted CI for the weighted verifier changes. Run `50603112456` passed contract, guards, actionlint, Rust tests/Clippy, TypeScript/API, localnet, same-runner upstream parity, accessibility and docs UI.
+- [x] Record the bounded full-ZK UltraHonk/Noir experiment with five valid proofs and three negative cases. Its off-chain EVM-target evidence keeps it in the candidate set but does not establish Soroban compatibility or select an architecture.
 
 ## 1. Upstream alignment and isolated operations
 
@@ -64,7 +65,8 @@ This roadmap tracks the current inherited Clearing application and confidential 
 ## 6. Security, performance and operational evidence
 
 - [x] Pass current local package, Rust, documentation, isolation, visual, accessibility and mutation-safety checks; preserve their exact scope in status/evidence.
-- [ ] Complete the current GitHub Actions run and record its final outcome.
+- [x] Record hosted GitHub Actions run `50603112456`, which passed contract, guards, actionlint, Rust/Clippy, TypeScript/API, localnet, browser parity/accessibility and docs UI jobs for the weighted Groth16 verifier changes.
+- [ ] Add automated, pinned and reproducible CI execution for the separate UltraHonk experiment, or document a concrete dependency blocker and keep it isolated from default CI if its SRS download or resource profile is unsuitable.
 - [ ] Run local network authorization and settlement acceptance once container storage is available; last attempt stopped before startup with Docker `no space left on device`.
 - [ ] Add malformed input, omitted/fabricated/duplicated obligation, hostile policy, stale state, compromised key, collusion, interruption and recovery tests.
 - [ ] Benchmark 3/6/12/25/50 participant workloads and larger feasible cases with repeat runs, memory/communication data, on-chain resource use and raw artifacts.
@@ -81,5 +83,6 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 ## Immediate next actions
 
-1. Verify the browser job receives the solver WASM artifact and complete the visual/accessibility browser CI checks.
-2. Continue with confidential proof/computation and stateful Testnet settlement; do not declare clearing complete based on the existing amount-cap proof.
+1. Extend the canonical proof statement and compare verifier options on Soroban; independently review UltraHonk SRS provenance and verify through an independent implementation.
+2. Extend MPC/proof generation across separately administered hosts so the operator does not learn the complete witness; measure collusion, dropout, communication and output leakage.
+3. Implement stateful participant-authorized CCC Testnet settlement and demonstrate fail-closed negative cases; no clearing round exists yet.

@@ -6,6 +6,8 @@ This is an independently deployable Clearing application fork with the confident
 
 The inherited Next.js app, Worker API, optimizer, verifier, Soroban contracts, SDK, CLI and documentation are now the application foundation. The shared workspace contains an explicit Standard/Confidential selector and a research-only route. The canonical math adapter delegates to the inherited optimizer and independent verifier. Local browser commitment and MPC feasibility demonstrations use synthetic data and do not register obligations or settle funds. They are not a confidential clearing workflow.
 
+Two bounded proof-system experiments are preserved: Groth16/BN254 has a weighted-subset proof accepted by a stateless CCC verifier on Stellar Testnet, while Noir/UltraHonk has five locally verified full-ZK proofs of the corresponding fixed financial relation. UltraHonk uses an EVM-target transcript and has no Soroban cost evidence; its KZG SRS provenance is unreviewed. Neither experiment proves an authenticated complete inventory, hides data from the prover, or implements settlement. No final privacy architecture has been selected.
+
 Start with [`STATUS.md`](STATUS.md), [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md), [`EXECUTION_LOG.md`](EXECUTION_LOG.md), [`CRYPTOGRAPHIC_ARCHITECTURE.md`](CRYPTOGRAPHIC_ARCHITECTURE.md), [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md), and [`DEPLOYMENT_MANIFEST.md`](DEPLOYMENT_MANIFEST.md).
 
 ## Independent chain and service state

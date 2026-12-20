@@ -1,0 +1,15 @@
+{
+  "name": "@clearing-confidential/ultrahonk-experiment",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Pinned, bounded UltraHonk full-ZK benchmark against the weighted subset clearing relation",
+  "scripts": {
+    "benchmark": "node scripts/benchmark.mjs"
+  },
+  "dependencies": {
+    "@aztec/bb.js": "5.3.0",
+    "@noir-lang/noir_js": "1.0.0",
+    "@noir-lang/noir_wasm": "1.0.0"
+  }
+}

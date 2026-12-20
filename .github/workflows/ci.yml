@@ -128,6 +128,19 @@ jobs:
           path: target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
           if-no-files-found: error
 
+  ultrahonk:
+    # This independently pinned, bounded experiment remains research evidence,
+    # not a product acceptance gate or an architecture selection.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: experiments/ultrahonk/package-lock.json }
+      - name: Install pinned experiment dependencies
+        run: npm ci --prefix experiments/ultrahonk --ignore-scripts
+      - name: Generate and verify five full-ZK bounded clearing proofs
+        run: npm --prefix experiments/ultrahonk run benchmark
+
   ts:
     runs-on: ubuntu-24.04
     steps:
