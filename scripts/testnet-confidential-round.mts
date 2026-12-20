@@ -22,6 +22,7 @@ import {
   verifyObligationCommitment,
   verifyRecipientKeyBinding,
 } from "../packages/privacy-core/src/index.mjs";
+import type { AuthenticatedRecipientEnvelope } from "../packages/privacy-core/src/index.d.ts";
 import { Chain, ContractCallError, TESTNET, addr, bytes32, struct, u32, vec } from "../packages/stellar/src/client";
 import { ConfidentialRoundClient } from "../packages/stellar/src/confidential-round";
 
@@ -272,7 +273,11 @@ async function main() {
     validUntilLedger: expiresLedger,
   };
   const obligationEvidence: Array<Record<string, unknown>> = [];
-  const obligationOpenings: Array<{ commitment: ReturnType<typeof createObligationCommitment>; value: ConfidentialObligationValue }> = [];
+  const obligationOpenings: Array<{
+    commitment: ReturnType<typeof createObligationCommitment>;
+    value: ConfidentialObligationValue;
+    ciphertextEnvelope: AuthenticatedRecipientEnvelope;
+  }> = [];
   for (const [index, item] of obligations.entries()) {
     const context = `${TESTNET.passphrase}/${contractId}/${roundId}/${roundBindingBase.roundEpoch}`;
     const confidentialValue: ConfidentialObligationValue = {
@@ -300,7 +305,6 @@ async function main() {
     };
     const value = useV2 ? confidentialValue : legacyValue;
     const commitment = createObligationCommitment(value, context);
-    if (useV2) obligationOpenings.push({ value: confidentialValue, commitment });
     const recipient = createRecipientKeyPair();
     const debtorRaw = rawPublic(item.debtor);
     const creditorRaw = rawPublic(item.creditor);
@@ -319,6 +323,7 @@ async function main() {
       context,
       senderPrivateSeed: rawSecret(item.debtor),
     });
+    if (useV2) obligationOpenings.push({ value: confidentialValue, commitment, ciphertextEnvelope: envelope });
     const openedValue = openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, debtorRaw, context);
     if (hashCanonicalJson(openedValue) !== hashCanonicalJson(value) || !verifyObligationCommitment(commitment, openedValue, context)) {
       fail(`Recipient opening or commitment check failed for obligation ${index + 1}.`);
