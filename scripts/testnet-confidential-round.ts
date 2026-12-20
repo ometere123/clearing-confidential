@@ -17,10 +17,14 @@ import {
   verifyRecipientKeyBinding,
 } from "../packages/privacy-core/src/index.mjs";
 import { Chain, ContractCallError, TESTNET, addr, bytes32, struct, u32, vec } from "../packages/stellar/src/client";
+import { ConfidentialRoundClient } from "../packages/stellar/src/confidential-round";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
-const deploymentManifestPath = path.join(root, "deployments/testnet-confidential-round.json");
+const useV2 = process.argv.includes("--v2");
+const deploymentManifestPath = path.join(root, useV2
+  ? "deployments/testnet-confidential-round-v2.json"
+  : "deployments/testnet-confidential-round.json");
 const wasmPath = path.join(root, "contracts/target/wasm32v1-none/release/clearing_confidential_round.wasm");
 
 function fail(message: string): never { throw new Error(message); }
@@ -113,8 +117,8 @@ async function main() {
   assertIndependentOrigin();
   const reuse = process.argv.includes("--reuse");
   const existing = existsSync(deploymentManifestPath) ? JSON.parse(readFileSync(deploymentManifestPath, "utf8")) : null;
-  if (existing && !reuse) fail("The experimental round contract manifest already exists; use --reuse to append a round to the recorded contract.");
-  if (!existing && reuse) fail("No existing independent round contract manifest is available to reuse.");
+  if (existing && !reuse) fail(`The experimental round v${useV2 ? 2 : 1} manifest already exists; use --reuse to append a round to that recorded contract.`);
+  if (!existing && reuse) fail(`No independent round v${useV2 ? 2 : 1} contract manifest is available to reuse.`);
   if (!existsSync(wasmPath)) fail(`Testnet-compatible WASM is missing: ${wasmPath}`);
   const wasm = readFileSync(wasmPath);
   const wasmHash = hash(wasm);
@@ -137,7 +141,8 @@ async function main() {
   if (network?.passphrase !== TESTNET.passphrase || Number(network.protocolVersion) < 22) fail("RPC is not Stellar Testnet or lacks required Soroban host support.");
   for (const pair of [deployer, relayer, a, b, c]) await chain.server.getAccount(pair.publicKey());
 
-  if (existing && (existing.product !== "clearing-confidential" || existing.network !== "stellar-testnet" || existing.wasm_sha256 !== wasmHash)) {
+  if (existing && (existing.product !== "clearing-confidential" || existing.network !== "stellar-testnet" || existing.wasm_sha256 !== wasmHash
+      || Number(existing.contract_interface_version ?? 1) !== (useV2 ? 2 : 1))) {
     fail("Existing contract manifest does not match this product, network and local round-contract WASM.");
   }
   let contractId: string;
@@ -161,6 +166,7 @@ async function main() {
       network_passphrase: TESTNET.passphrase,
       status: "deployed-awaiting-round-evidence",
       contract_id: contractId,
+      contract_interface_version: useV2 ? 2 : 1,
       wasm_sha256: wasmHash,
       wasm_bytes: wasm.length,
       deployer_public_key: deployer.publicKey(),
@@ -322,6 +328,28 @@ async function main() {
   const round = await chain.read<Record<string, unknown>>(relayer.publicKey(), contractId, "get_round", [bytes32(roundId)]);
   if (String(round.state) !== "Sealed" && Number(round.state) !== 1) fail(`Live round did not seal as expected: ${String(round.state)}`);
 
+  let inventoryPageEvidence: Record<string, unknown> | null = null;
+  if (useV2) {
+    const v2Client = new ConfidentialRoundClient(chain, contractId);
+    const complete = await v2Client.getSealedInventory(relayer.publicKey(), roundId);
+    const acceptedFromPages = complete.records.filter((record) => String(record.state) === "Accepted" || Number(record.state) === 1).length;
+    if (complete.records.length !== obligations.length || acceptedFromPages !== obligations.length
+      || Number(complete.preview.declared_count) !== obligations.length || Number(complete.preview.accepted_count) !== obligations.length) {
+      fail("The bounded v2 inventory pages did not cover the exact accepted synthetic round.");
+    }
+    inventoryPageEvidence = {
+      method: "get_inventory_page",
+      page_size_limit: 32,
+      returned_record_count: complete.records.length,
+      accepted_record_count: acceptedFromPages,
+      duplicate_ids: false,
+      all_declared_records_read: true,
+      sealed_counts_checked: true,
+      preview_roots_match_sealed_roots: true,
+      preview_source: "same v2 inventory contract; this is a consistency check, not an independent witness proof",
+    };
+  }
+
   const roundEvidence = {
     round_id: roundId,
     expires_ledger: expiresLedger,
@@ -333,6 +361,7 @@ async function main() {
     accepted_count: Number(roots.accepted_count),
     evidence_kind: "encrypted-synthetic-obligations",
     obligations: obligationEvidence,
+    inventory_page_read: inventoryPageEvidence,
     wrong_root_rejected: true,
     wrong_root_rejection: { stage: "simulation", contract_error: 16, submitted: false },
     transactions: calls,
@@ -346,6 +375,7 @@ async function main() {
     protocol_version_observed: Number(network.protocolVersion),
     status: "experimental-inventory-only",
     contract_id: contractId,
+    contract_interface_version: useV2 ? 2 : 1,
     wasm_sha256: wasmHash,
     wasm_bytes: wasm.length,
     deployer_public_key: deployer.publicKey(),

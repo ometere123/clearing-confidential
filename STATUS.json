@@ -17,9 +17,10 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; production API origin is configured to the CCC Worker",
     "independent_api_deployment": "Worker and D1 deployed on Cloudflare; Testnet health passes; no settlement contract or asset configured; Cron disabled because the account has no free trigger slot",
-    "latest_validation": "GitHub Actions run 50646759273 passed all jobs for commit 16472e36050e3abcabec27cefa74268bf55e0b2b. The follow-up evidence and independent Worker/D1 provisioning are locally validated; hosted CI for the follow-up is pending push."
+    "latest_validation": "GitHub Actions run 50650669725 passed all eight jobs for commit 4c02d38444ba64b26bfba4ef06e822add2a17989. Current v2 inventory-page changes pass 111 SDK package tests (ten focused), four Soroban contract tests, typechecks, rustfmt, SDK doc generation and documentation checks; hosted CI is pending."
   },
   "confidential_capabilities": {
+    "inventory_paging_v2": "locally implemented in the contract and SDK; bounded pages and complete sealed-inventory reads; ten focused SDK cases and four contract tests pass; not deployed and not a proof of private witness linkage",
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
     "bilateral_acceptance_and_inventory": "off-chain Ed25519 signature and Merkle inventory prototype; 9 local tests passed; not identity-authenticated, service-wired, on-chain, or a proof of real-world inventory completeness",
     "reference_optimizer": "inherited bounded optimizer; differential tests passed within recorded scope",
@@ -70,7 +71,7 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "run hosted CI for the proof-gate evidence and independent Worker/D1 provisioning change",
+    "run hosted CI for the local v2 inventory paging and SDK changes",
     "trigger and verify a Vercel production build with the CCC Worker API origin",
     "extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing output constraints",
     "derive a supported exact mathematical optimality relation and differential fixtures while preserving inherited semantics",

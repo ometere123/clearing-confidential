@@ -6,9 +6,9 @@ Soroban integration for Clearing: plan building, authorization preimages and che
 
 Docs: http://localhost:3000/developers
 
-## Experimental confidential-round interface (v1)
+## Experimental confidential-round interface (v2)
 
-`ConfidentialRoundClient` exposes typed Soroban calls for the currently deployed inventory-only contract: open, register, accept/reject, preview roots, seal, cancel, expire and read a round. It validates 32-byte IDs/digests and sorts Stellar account participants by their raw Ed25519 key bytes to match the contract's order. Opening and sealing require exactly the participant signers read or supplied for that round.
+`ConfidentialRoundClient` exposes typed Soroban calls for the inventory-only contract: open, register, accept/reject, preview roots, seal, cancel, expire and read a round. The v2 ABI adds bounded inventory-page reads and a client method that fetches every declared record from a sealed round, rejects duplicate or incomplete pages, and compares counts and root values with the sealed snapshot. It validates 32-byte IDs/digests and sorts Stellar account participants by their raw Ed25519 key bytes to match the contract's order. Opening and sealing require exactly the participant signers read or supplied for that round.
 
 ```ts
 import { ConfidentialRoundClient, TESTNET, Chain } from "@clearing-confidential/soroban";
@@ -18,7 +18,9 @@ const roots = await rounds.previewRoots(relayer.publicKey(), roundId);
 await rounds.sealRound(relayer, roundId, inventoryRootHex, acceptedRootHex, participantSigners);
 ```
 
-This interface submits only participant/policy commitments, obligation IDs, commitment digests, ciphertext digests, roots and lifecycle calls. It has no settlement method, proof verifier, private optimizer, nullifier, token transfer or receipt. The implementation is an unaudited Testnet research API; do not treat a sealed inventory as a clearing certificate or use it for production funds.
+This interface submits only participant/policy commitments, obligation IDs, commitment digests, ciphertext digests, roots and lifecycle calls. The complete-inventory read returns public participant and commitment metadata; its root comparison uses `preview_roots` on the same contract and is a consistency check, not an independent witness proof. It has no settlement method, proof verifier, private optimizer, nullifier, token transfer or receipt. The v2 source and local tests are not yet deployed; the recorded Testnet contract is v1. This is an unaudited research API; do not treat a sealed inventory as a clearing certificate or use it for production funds.
+
+The opt-in Testnet exercise is `pnpm testnet:confidential-round:v2`. It writes a separate v2 manifest and contract address, and it records whether the readback covered every declared record. `pnpm testnet:confidential-round:v2:reuse` appends another round only after the recorded contract and WASM hash match.
 
 ## Experimental confidential-proof-gate interface (v1)
 

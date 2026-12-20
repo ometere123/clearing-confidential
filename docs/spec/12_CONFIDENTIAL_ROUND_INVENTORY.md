@@ -10,6 +10,8 @@ The independently namespaced Soroban package `contracts/confidential-round` impl
 
 `preview_roots` computes two SHA-256 roots over the declared records in registration order: an inventory root over accepted, rejected and unresolved entries, and an accepted root over accepted entries only. Each root is bound to the network, contract, round, policy root and expiry. `seal_round` refuses unresolved proposals, checks caller-supplied roots against its state, then requires authorization from every listed participant to seal those exact roots. `cancel_round` likewise requires every participant; anyone may expire an open or sealed round after its expiry ledger.
 
+The v2 contract source adds `get_inventory_page(round_id, offset, limit)` with a maximum page size of 32. It returns the complete registered record metadata in registration order, allowing a client to enumerate all declared entries without guessing IDs. The v2 SDK's `getSealedInventory` checks page coverage, duplicate IDs, accepted/declaration counts, unresolved count, and equality between sealed roots and `preview_roots`. Since both roots are calculated by the same contract, that comparison is a consistency check and does not independently validate an off-chain proof witness or prove participant declarations complete beyond the named contract round. The v2 source has local contract/SDK tests but is not yet deployed; Testnet evidence below is for v1.
+
 The configured bound is 2–64 participants and up to 512 declared obligations per contract instance. Root ordering follows the on-chain registration sequence. The current interface has no append-after-seal or reopen transition.
 
 ## Guarantees and limits

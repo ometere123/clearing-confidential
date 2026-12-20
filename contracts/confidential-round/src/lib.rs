@@ -17,6 +17,7 @@ const BUMP_DAYS_LEDGERS: u32 = 17_280;
 const EXTEND_TO_DAYS: u32 = 60;
 const MAX_PARTICIPANTS: u32 = 64;
 const MAX_OBLIGATIONS: u32 = 512;
+const MAX_INVENTORY_PAGE_SIZE: u32 = 32;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -515,6 +516,39 @@ impl ConfidentialRound {
         id: BytesN<32>,
     ) -> Result<ObligationCommitment, Error> {
         load_obligation(&env, &round_id, &id)
+    }
+
+    /// Read a bounded slice of the exact registration-order inventory. This
+    /// exposes record metadata and commitments only; ciphertext and plaintext
+    /// remain off chain. A client can enumerate every declared record without
+    /// guessing IDs and compare the returned count with the sealed round.
+    pub fn get_inventory_page(
+        env: Env,
+        round_id: BytesN<32>,
+        offset: u32,
+        limit: u32,
+    ) -> Result<Vec<ObligationCommitment>, Error> {
+        let round = load_round(&env, &round_id)?;
+        if limit == 0 || limit > MAX_INVENTORY_PAGE_SIZE {
+            return Err(Error::BadLimit);
+        }
+        let inventory_key = DataKey::Inventory(round_id.clone());
+        let ids: Vec<BytesN<32>> = env
+            .storage()
+            .persistent()
+            .get(&inventory_key)
+            .unwrap_or(Vec::new(&env));
+        bump(&env, &inventory_key);
+        if offset > ids.len() || ids.len() != round.declared_count {
+            return Err(Error::BadLimit);
+        }
+        let end = offset.saturating_add(limit).min(ids.len());
+        let mut page = Vec::new(&env);
+        for index in offset..end {
+            let id = ids.get(index).ok_or(Error::BadState)?;
+            page.push_back(load_obligation(&env, &round_id, &id)?);
+        }
+        Ok(page)
     }
 }
 

@@ -571,6 +571,16 @@
               "name": "getRound",
               "signature": "<T = unknown>(source: string, roundId: string): Promise<T>",
               "doc": ""
+            },
+            {
+              "name": "getInventoryPage",
+              "signature": "(source: string, roundId: string, offset: number, limit?: number): Promise<ConfidentialObligationRecord[]>",
+              "doc": ""
+            },
+            {
+              "name": "getSealedInventory",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialSealedInventory>",
+              "doc": "Read every registered record from a sealed round and cross-check page\ncoverage/counts and the roots returned by the inventory contract. The\npreview root is computed by that same contract and is a consistency check,\nnot an independent proof of the off-chain obligation witnesses."
             }
           ]
         },
@@ -1690,6 +1700,18 @@
           "signature": ""
         },
         {
+          "name": "CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "CONFIDENTIAL_ROUND_MAX_OBLIGATIONS",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
           "name": "CONFIDENTIAL_ROUND_MAX_PARTICIPANTS",
           "kind": "const",
           "doc": "",
@@ -1754,6 +1776,56 @@
             {
               "name": "participants",
               "type": "{ address: string; }[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialObligationRecord",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ciphertext_hash",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "state",
+              "type": "string | number",
               "optional": false,
               "doc": ""
             }
@@ -1985,6 +2057,48 @@
             {
               "name": "getRound",
               "signature": "<T = unknown>(source: string, roundId: string): Promise<T>",
+              "doc": ""
+            },
+            {
+              "name": "getInventoryPage",
+              "signature": "(source: string, roundId: string, offset: number, limit?: number): Promise<ConfidentialObligationRecord[]>",
+              "doc": ""
+            },
+            {
+              "name": "getSealedInventory",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialSealedInventory>",
+              "doc": "Read every registered record from a sealed round and cross-check page\ncoverage/counts and the roots returned by the inventory contract. The\npreview root is computed by that same contract and is a consistency check,\nnot an independent proof of the off-chain obligation witnesses."
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialSealedInventory",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "round",
+              "type": "{ id: Uint8Array<ArrayBufferLike>; state: string | number; inventory_root: Uint8Array<ArrayBufferLike> | null; accepted_root: Uint8Array<ArrayBufferLike> | null; declared_count: number; accepted_count: number; }",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "records",
+              "type": "ConfidentialObligationRecord[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "computed_accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "preview",
+              "type": "ConfidentialInventoryPreview",
+              "optional": false,
               "doc": ""
             }
           ]

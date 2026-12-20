@@ -112,6 +112,21 @@ fn bilateral_acceptance_and_sealed_roots_bind_all_declared_records() {
     assert_eq!(round.declared_count, 2);
     assert_eq!(round.accepted_count, 1);
 
+    let first_page = ctx.client.get_inventory_page(&ctx.id, &0, &1);
+    let second_page = ctx.client.get_inventory_page(&ctx.id, &1, &1);
+    assert_eq!(first_page.len(), 1);
+    assert_eq!(first_page.get(0).unwrap().id, id_accepted);
+    assert_eq!(second_page.len(), 1);
+    assert_eq!(second_page.get(0).unwrap().id, id_rejected);
+    assert_eq!(
+        ctx.client.try_get_inventory_page(&ctx.id, &0, &33),
+        Err(Ok(Error::BadLimit))
+    );
+    assert_eq!(
+        ctx.client.try_get_inventory_page(&ctx.id, &3, &1),
+        Err(Ok(Error::BadLimit))
+    );
+
     let record = ctx.client.get_obligation(&ctx.id, &id_accepted);
     assert_eq!(record.commitment, h(&ctx.env, 31));
     assert_eq!(record.ciphertext_hash, h(&ctx.env, 41));
