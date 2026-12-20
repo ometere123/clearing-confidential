@@ -163,10 +163,22 @@ jobs:
     needs: [ts, rust]
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout pinned read-only upstream UI for same-runner parity
+        uses: actions/checkout@v4
+        with:
+          repository: ometere123/clearing
+          ref: e650d5c3ae2265a267596f0279a7ee22397b70ea
+          path: upstream-clearing
+          fetch-depth: 1
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - name: Install and build pinned upstream reference app
+        working-directory: upstream-clearing
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir apps/web build
       - uses: actions/download-artifact@v4
         with: { name: solver-wasm, path: apps/api/src/solver }
       - run: pnpm --filter @clearing-confidential/web exec playwright install --with-deps chromium
@@ -192,9 +204,15 @@ jobs:
         env: { CLEARING_CONFIDENTIAL_API_ORIGIN: "http://localhost:8787" }
       - name: Layout, console and verified-chip checks at 390/768/1024/1440
         run: |
+          pnpm --dir upstream-clearing/apps/web exec next start -p 3200 &
           CLEARING_CONFIDENTIAL_API_ORIGIN=http://localhost:8787 pnpm --filter @clearing-confidential/web exec next start -p 3100 &
-          sleep 6
-          node apps/web/qa/qa.cjs
+          for _ in $(seq 1 30); do
+            if curl -fsS --connect-timeout 2 --max-time 3 http://localhost:3200/ >/dev/null && curl -fsS --connect-timeout 2 --max-time 3 http://localhost:3100/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS --connect-timeout 2 --max-time 3 http://localhost:3200/ >/dev/null
+          curl -fsS --connect-timeout 2 --max-time 3 http://localhost:3100/ >/dev/null
+          BASE=http://localhost:3100 UPSTREAM_BASE=http://localhost:3200 node apps/web/qa/qa.cjs
       - name: Accessibility audit (axe-core WCAG A/AA incl. contrast) on every public page
         run: node apps/web/qa/a11y.cjs
       - name: Docs portals - search, deep links, theme, mobile nav, no overflow, live playground call

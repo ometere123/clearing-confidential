@@ -3,6 +3,7 @@ const fs = require("fs");
 const pathUtil = require("path");
 const QA_DIR = __dirname;
 const base = process.env.BASE || "http://localhost:3100";
+const upstreamBase = process.env.UPSTREAM_BASE;
 const widths = [390, 768, 1024, 1440];
 const pages = ["/", "/demo", "/lab", "/lab/confidential-commitment", "/proof/latest", "/developers", "/docs", "/app", "/app/confidential"];
 const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
@@ -48,8 +49,18 @@ const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
       const name = path === "/" ? "home" : path.slice(1).replace(/\//g, "-");
       const screenshot = await p.screenshot({ path: pathUtil.join(QA_DIR, `${name}-${w}.png`), fullPage: false });
       if (visualRoutes.has(path)) {
-        const routeKey = path === "/" ? "home" : path.slice(1).replace(/\//g, "-");
-        const baseline = fs.readFileSync(pathUtil.join(QA_DIR, `baselines/upstream-main-${routeKey}-${w}.png`)).toString("base64");
+        let baseline;
+        if (upstreamBase) {
+          const reference = await ctx.newPage();
+          await reference.goto(upstreamBase + path, { waitUntil: "networkidle" });
+          if (path === "/" || path === "/demo") await reference.waitForSelector("text=independently verified", { timeout: 15000 });
+          await reference.waitForTimeout(400);
+          baseline = (await reference.screenshot({ fullPage: false })).toString("base64");
+          await reference.close();
+        } else {
+          const routeKey = path === "/" ? "home" : path.slice(1).replace(/\//g, "-");
+          baseline = fs.readFileSync(pathUtil.join(QA_DIR, `baselines/upstream-main-${routeKey}-${w}.png`)).toString("base64");
+        }
         const visual = await p.evaluate(async ({ baseline, current, width, height }) => {
           const decode = (data) => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = `data:image/png;base64,${data}`; });
           const [a, b] = await Promise.all([decode(baseline), decode(current)]);
@@ -75,5 +86,5 @@ const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
   }
   await b.close();
   if (problems.length) { console.error("PROBLEMS:\n" + problems.join("\n")); process.exit(1); }
-  console.log("QA OK: no overflow or console errors; mode and commitment flows passed; upstream visual parity passed on 5 routes x 4 widths");
+  console.log(`QA OK: no overflow or console errors; mode and commitment flows passed; upstream visual parity passed on 5 routes x 4 widths${upstreamBase ? " using same-runner upstream rendering" : " using pinned upstream screenshots"}`);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -4,6 +4,10 @@
 
 No global novelty or priority claim is made. Multilateral netting, minimum-cost flow, private netting, blockchain settlement, privacy-preserving MPC and zero-knowledge proofs all have prior art. The 2020 IBM/Cao paper and 2024 Bottazzi et al. trade-credit MPC paper are directly relevant, so an independent claim chart is a prerequisite to any narrower originality statement.
 
+The full Bottazzi et al. paper was read. It already specifies MPC trade-credit set-off with graph relabelling/perturbation and network simplex. Its paper prototype is explicitly not the MPC implementation, exposes the perturbed topology, and uses a public pivot count that can return a feasible but suboptimal result. The accompanying `mtcsPy` source is cleartext experiment code, has no declared license in the inspected commit, and was not reused. This narrows where future work could differ but does not establish originality. IBM/Cao remains a material unresolved comparison because the full chapter was not lawfully accessible in this pass.
+
+The current Rift SCF listing describes corridor-level netting with residual USDC on Stellar, and its company site advertises a netting engine and African payment/wallet services. Those are direct adjacent claims. The SCF amounts, Base processing and wallet counts are self-reported listing data; no public netting implementation was linked from the site or the two inspected public READMEs. This leaves technical overlap and performance unresolved and rules out positioning ordinary corridor netting or USDC residual settlement as a unique feature.
+
 ## Claim chart (initial)
 
 | Proposed element | Known adjacent work | Current assessment |

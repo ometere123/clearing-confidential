@@ -17,7 +17,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "Local docs check, the tiny flow-dual research experiment, and browser QA pass. The browser QA covers nine routes at four widths; visual baselines for five public routes were regenerated from upstream main e650d5c3ae2265a267596f0279a7ee22397b70ea using Chrome for Testing 160.0.8195.19 / Playwright 1.66.0 after hosted run 50591131533 exposed old Chrome 151 baselines. In that hosted run, contract, guards, actionlint, Rust tests/Clippy, TypeScript tests/benchmark, and localnet passed; the browser job downloaded the solver artifact, started the Worker, and built Next, but failed the stale screenshot comparison. Hosted verification of refreshed baselines remains pending."
+    "latest_validation": "Local docs check, tiny flow-dual experiment, infrastructure isolation guard, and browser QA pass. Browser QA covers nine routes at four widths; hosted run 50593061653 passed contract, guards, actionlint, Rust, TypeScript, and localnet, but cross-host PNG parity still failed after baseline refresh. The browser workflow now builds pinned upstream main e650d5c3ae2265a267596f0279a7ee22397b70ea alongside CCC on the same GitHub runner and compares live screenshots. Local same-runner QA passes; hosted verification of this change is pending."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
