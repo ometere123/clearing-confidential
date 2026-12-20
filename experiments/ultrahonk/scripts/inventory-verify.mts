@@ -1,0 +1,27 @@
+#!/usr/bin/env -S pnpm exec tsx
+/** Verify a public fixture in a fresh process without a witness or circuit. */
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Barretenberg, BackendType, UltraHonkVerifierBackend } from '@aztec/bb.js';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
+const name=process.env.CC_INVENTORY_FIXTURE_NAME ?? 'fixtures-v1';
+if(!/^fixtures-[a-z0-9-]+$/.test(name)) throw new Error('Invalid fixture name');
+const dir=path.join(root,'experiments/ultrahonk/inventory-link',name);
+const proof=readFileSync(path.join(dir,'proof.bin'));
+const verificationKey=readFileSync(path.join(dir,'verification-key.bin'));
+const publicInputs=JSON.parse(readFileSync(path.join(dir,'public-inputs.json'),'utf8')) as string[];
+const result=JSON.parse(readFileSync(path.join(dir,'result.json'),'utf8'));
+const sha=(x:Uint8Array)=>createHash('sha256').update(x).digest('hex');
+if(sha(proof)!==result.proof_sha256 || sha(verificationKey)!==result.verification_key_sha256) throw new Error('Public artifact hash mismatch');
+const crsPath=process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root,'..','.cc-proof-work','crs');
+const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath});
+try {
+  const backend=new UltraHonkVerifierBackend(api);
+  const options={verifierTarget:'evm' as const};
+  if(!(await backend.verifyProof({proof,publicInputs,verificationKey},options))) throw new Error('Public fixture proof rejected');
+  const changed=[...publicInputs]; changed[0]=`0x${(BigInt(changed[0])+1n).toString(16).padStart(64,'0')}`;
+  if(await backend.verifyProof({proof,publicInputs:changed,verificationKey},options)) throw new Error('Modified public input accepted');
+  console.log(JSON.stringify({status:'verified',fixture:name,proof_sha256:sha(proof),verification_key_sha256:sha(verificationKey),altered_public_input_rejected:true,witness_loaded:false,scope:'public fixture verification only; no Soroban or live inventory verification'}));
+} finally { await api.destroy(); }

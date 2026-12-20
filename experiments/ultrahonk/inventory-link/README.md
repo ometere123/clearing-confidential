@@ -1,0 +1,24 @@
+# Bounded inventory-to-transfer relation (research only)
+
+This experiment links the existing V2 inventory byte encodings and salted JSON commitment format to Clearing's bounded weighted objective. It is a fixed-shape research circuit, not a confidential settlement protocol or an architecture selection.
+
+The generated circuit fixes a synthetic Testnet network, inventory contract, round, expiry, asset label, three account addresses, two obligation IDs, ciphertext digests, versions, graph and weights in its source. Both obligations are accepted, indivisible, and have amounts from 100 to 199; each participant's balance and debit cap is in the same range; reserves and net receipt floors are zero. It opens all three policy commitments and both obligation commitments using the existing canonical JSON and domain-separated SHA-256 encoding. It reconstructs the V2 policy, complete inventory and accepted inventory roots using the exact Soroban/XDR byte layouts, then constrains the selected feasible branch to maximize weighted discharge, maximize total discharge, and minimize cash movement. The two public amounts correspond to the fixed graph's recipient transfers. The checks cover all four indivisible branches within this domain.
+
+A verifier must independently obtain authentic current on-chain roots and bind the circuit's fixed network, contract, round, expiry, asset and participant data to its authorization and settlement state. The circuit does none of this and does not prove the stored ciphertext encrypts the separately committed opening. The fixture round and ciphertext digests are synthetic and not deployed. There is no replay protection, participant signature validation, Soroban UltraHonk verifier, atomic transfer, receipt or settlement integration. The public fixed graph and transfer amounts can reveal per-obligation values by inference. The local prover receives the entire synthetic witness. These facts prevent using the experiment for confidential or real financial data.
+
+`fixed-sha256.nr` uses the pinned Noir standard-library SHA-256 compression function with fixed-length FIPS 180-4 padding. The byte and padding adapter is new, unaudited experiment code; `inventory-hash-vectors.mts` compares lengths 1, 55, 56, 63, 64, 65, 128 and 512 against Node's SHA-256. Independent circuit and implementation review is required. The financial candidate function is from this repository's existing UltraHonk experiment; no external academic implementation is copied.
+
+## Reproduce
+
+The experiment uses the existing pinned `experiments/ultrahonk` npm dependencies (`@noir-lang/noir_wasm` / `noir_js` 1.0.0, bb.js 5.3.0). From the repository root:
+
+```sh
+pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
+CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-new pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --prove
+CC_INVENTORY_FIXTURE_NAME=fixtures-new pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
+
+Install the experiment's pinned npm dependencies as described in `../README.md` if missing. `--write-source` regenerates the checked-in `generated.nr`; ordinary runs require the generated source to match and do not overwrite it. `--prove` refuses to overwrite an existing fixture. The optional seed controls synthetic financial test values only; salt bytes always come from the OS random generator. Salts and witness values stay in memory and are not emitted as artifacts. `CC_INVENTORY_WORK_DIR` and `CC_ULTRAHONK_CRS_DIR` can redirect working files and public CRS cache. CRS downloads use public Aztec endpoints and the proof uses the EVM/Keccak full-ZK mode; it is not a Stellar-compatible verifier. CRS ceremony provenance and independent review remain open. Files saved for a proof are its public inputs, proof, verification key and run metadata.
+
+The initial `fixtures-v1` proof was generated from an uncommitted runner; its circuit source hash is pinned in its result file. The proof verified in a new process using only those public artifacts; changing a public input was rejected. One local run reported 180,809 ACIR gates (262,144 dyadic), 9,536 proof bytes, 26.469 s proving, 6.813 s verification and approximately 778 MB peak process RSS. These are single-run workstation results, not scalability bounds or on-chain costs. Source-level witness checks were repeated with synthetic seeds 0–15, comparing the objective, discharge and deterministic transfer plan against the inherited optimizer and independent certificate verifier. They also reject changed roots, an omitted record, altered ciphertext digest, transfer, openings, amount, policy and selection. Witness-generation rejection is not a substitute for an adversarial proof or an audit.

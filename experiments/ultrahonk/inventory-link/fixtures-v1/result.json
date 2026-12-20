@@ -1,0 +1,40 @@
+{
+  "status": "local_zk_proof_verified",
+  "elapsed_ms": 2097,
+  "source_sha256": "450b8d5371820c8fa4fef0a79925a7fd2dd21d171bcc05bffc55f4520f313050",
+  "supported": "fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1",
+  "checks": [
+    "matching roots and optimal outputs",
+    "changed policy root",
+    "changed inventory root",
+    "changed accepted root",
+    "changed transfer",
+    "changed obligation salt",
+    "changed amount, balance or spend cap",
+    "wrong selection"
+  ],
+  "limitations": [
+    "synthetic witness seen by local prover",
+    "fixed identities, round, asset and ciphertext digests",
+    "no authenticated chain-state or participant authorizations",
+    "no Soroban verifier or settlement",
+    "public transfers can reveal individual obligations"
+  ],
+  "fixture_round_id": "87c60ede15ba3e2aafb6d84812d31037460a9ac60acd1ee572ddd7964ee4dcc8",
+  "proof_bytes": 9536,
+  "public_inputs": 98,
+  "verification_key_bytes": 1888,
+  "proof_sha256": "035579282b08f6f43adb8052542da2a44383bbc517127701664402f12d5d4dc2",
+  "verification_key_sha256": "720b18854e31575307f1fba1bbcc3222f532f9550f9d4f6a9293eb301a5bbe6a",
+  "circuit_sizes": [
+    180809,
+    262144
+  ],
+  "verification_key_ms": 7311,
+  "proof_generation_ms": 26469,
+  "verification_ms": 6813,
+  "peak_process_rss_bytes": 777650176,
+  "altered_public_input_rejected": true,
+  "proof_system": "UltraHonk EVM transcript, ZK enabled, single-threaded WASM",
+  "runs": 1
+}

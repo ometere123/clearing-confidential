@@ -79,7 +79,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "not_implemented",
+      "status": "bounded_local_proof_fixed_metadata",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -88,9 +88,12 @@
       "evidence": [
         "CRYPTOGRAPHIC_ARCHITECTURE.md",
         "experiments/groth16/weighted_subset.circom",
-        "experiments/groth16-bls381/weighted_subset.circom"
+        "experiments/groth16-bls381/weighted_subset.circom",
+        "experiments/ultrahonk/inventory-link/README.md",
+        "experiments/ultrahonk/inventory-link/fixtures-v1/result.json",
+        "experiments/ultrahonk/scripts/inventory-link.mts"
       ],
-      "next_action": "Specify a bounded accepted-set-complete relation and prove exact integer bounds before implementing a circuit."
+      "next_action": "Bind a verifier to current on-chain inventory and participant authorization, replace fixed fixture metadata with validated versioned public context, link ciphertext to openings, and preserve exact canonical transfer encoding; prove replay-safe state/output binding before settlement. Expand the bounded fixed-graph domain and perform public-proof verification for invalid witnesses. The current UltraHonk EVM proof is local only and no Soroban verifier exists."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -102,7 +105,7 @@
         "RESEARCH_REGISTER.md#R33",
         "CRYPTOGRAPHIC_ARCHITECTURE.md"
       ],
-      "next_action": "Build a reproducible same-host collaborative commit-and-prove smoke test with clear single-operator labels, then publish setup instructions for independent administrators."
+      "next_action": "Build current TACEO co-noir source f761f0d after restoring disk capacity, then test its SHA-compression handling and the fixed inventory relation across locally isolated nodes. The older v0.7.0 release targets Noir 1.0.0-beta.14 and failed to parse a Noir 1.0 artifact. Current REP3/Shamir are semi-honest; do not claim malicious security or independent administration. The 32-GiB workspace is nearly full."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
