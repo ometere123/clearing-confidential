@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "deploy": "echo 'Deployment is disabled until independent free-tier infrastructure is confirmed and configured.' >&2; exit 1",
+    "deploy": "node ../../scripts/deploy-cloudflare-testnet.mjs",
+    "deploy:dry-run": "node ../../scripts/deploy-cloudflare-testnet.mjs --dry-run",
     "prepare:solver": "mkdir -p src/solver && cp ../web/public/solver/clearing_optimizer.wasm src/solver/clearing_optimizer.wasm"
   },
   "dependencies": {

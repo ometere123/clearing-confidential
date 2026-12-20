@@ -15,9 +15,9 @@
     "mode_navigation": "integrated in inherited workspace and sign-in shells; public site header remains aligned",
     "confidential_route": "experimental status and browser-only commitment lab integrated",
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
-    "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
-    "independent_api_deployment": "not deployed",
-    "latest_validation": "GitHub Actions run 50646759273 passed all jobs for commit 16472e36050e3abcabec27cefa74268bf55e0b2b, including guards, actionlint, Rust/contract, TypeScript/API, UltraHonk, localnet and browser checks. The current follow-up adds the 1080p evidence driver and records positive proof-gate results; full local package tests, workspace typecheck, docs check, targeted TypeScript check, syntax and infrastructure isolation checks pass; the follow-up hosted run is pending push."
+    "local_api": "product-specific local Worker, D1, and Durable Object; production API origin is configured to the CCC Worker",
+    "independent_api_deployment": "Worker and D1 deployed on Cloudflare; Testnet health passes; no settlement contract or asset configured; Cron disabled because the account has no free trigger slot",
+    "latest_validation": "GitHub Actions run 50646759273 passed all jobs for commit 16472e36050e3abcabec27cefa74268bf55e0b2b. The follow-up evidence and independent Worker/D1 provisioning are locally validated; hosted CI for the follow-up is pending push."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -39,9 +39,9 @@
       "settlement": "none; gate is proof-authorization state only"
     },
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
-    "cloudflare": "no product resources provisioned; Workers usage and D1 metadata reads work but do not confirm plan or remaining quota; subscription read is blocked by missing Billing Read; published free limits were reviewed; no resource created pending plan/headroom verification",
-    "vercel": "dpl_7zLvRFDSbmUa9VddezEC6A542Ni3 is READY for commit 3adc6d47f443d5718c79324a31403de1fe00ed9d with framework nextjs; /, /demo, /developers, /app/confidential, and /lab/confidential-commitment returned 200 through a temporary authenticated link that was revoked; SSO unchanged",
-    "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed",
+    "cloudflare": "clearing-confidential-api Worker, clearing-confidential D1 (e988dd2b-e849-4a14-890e-69112d8921df), and SQLite ProposalCoordinator namespace deployed; health ok on Testnet; D1 migrations through 0009; no contract, token, or Cron trigger; all five Workers Free Cron slots are occupied; no paid plan/upgrade",
+    "vercel": "production-only CLEARING_CONFIDENTIAL_API_ORIGIN points to CCC Worker; recent work deployments are canceled by the existing ignored-build rule; next [deploy] push will rebuild and verify the app",
+    "deployment_guard": "scripts/deploy-cloudflare-testnet.mjs requires Testnet RPC, the exact CCC Worker/D1 names and IDs, disabled live demo, empty contract/asset IDs, and the isolation guard",
     "exact_key_bls381_verifier": {
       "contract_id": "CBQTQZVZVBSZWN3FPN4WNSTPNE2Q26YW75QTRKQMYQZ4EDJUIPSWEACY",
       "network": "Stellar Testnet",
@@ -70,12 +70,13 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "run hosted CI for the positive proof-gate commit and the new recording/evidence driver",
+    "run hosted CI for the proof-gate evidence and independent Worker/D1 provisioning change",
+    "trigger and verify a Vercel production build with the CCC Worker API origin",
     "extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing output constraints",
     "derive a supported exact mathematical optimality relation and differential fixtures while preserving inherited semantics",
     "continue distributed proving/MPC experiments and independently administered domains when available; retain one-operator limitation",
     "implement proof-bound participant-authorized atomic Testnet settlement, residual obligations, cancellation/dispute recovery and receipts only after sound input linkage",
     "integrate functional Confidential mode workflows into the inherited application/API/SDK/CLI without changing Standard mode",
-    "continue workload, privacy-leakage, contract resource and integration testing; maintain Cloudflare provisioning block until plan/quota is verifiable"
+    "continue workload, privacy-leakage, contract resource and integration testing; add no Cron until a free account slot becomes available"
   ]
 }

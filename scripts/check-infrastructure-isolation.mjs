@@ -44,7 +44,8 @@ for (const file of new Set(files)) {
 }
 const wrangler = readFileSync("apps/api/wrangler.jsonc", "utf8");
 if (!/"name"\s*:\s*"clearing-confidential-api"/.test(wrangler)) failures.push("Worker name is not product-specific: apps/api/wrangler.jsonc");
-if (!/"database_name"\s*:\s*"clearing-confidential-local"/.test(wrangler)) failures.push("D1 name is not product-specific/local: apps/api/wrangler.jsonc");
+if (!/"database_name"\s*:\s*"clearing-confidential"/.test(wrangler)) failures.push("D1 name is not product-specific: apps/api/wrangler.jsonc");
+if (!/"database_id"\s*:\s*"e988dd2b-e849-4a14-890e-69112d8921df"/.test(wrangler)) failures.push("D1 binding is not the independent Clearing Confidential database: apps/api/wrangler.jsonc");
 if (!/"status"\s*:\s*"not_deployed"/.test(readFileSync("deployments/clearing-confidential-testnet.json", "utf8"))) failures.push("settlement manifest must remain not_deployed until independent settlement infrastructure exists");
 if (failures.length) {
   console.error("Infrastructure isolation check failed:\n- " + [...new Set(failures)].join("\n- "));

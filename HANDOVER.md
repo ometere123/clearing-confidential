@@ -12,7 +12,7 @@ Start with [`STATUS.md`](STATUS.md), [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.
 
 ## Independent chain and service state
 
-Five independently generated Stellar Testnet wallets and three stateless Groth16 verifier experiments are recorded in this repository's deployment manifests. The newest verifier accepts the synthetic bounded weighted-subset statement and rejects four adversarial Testnet calls, but it is not an obligation registry, authorization contract or settlement. Its private setup inputs are not committed. The separate Vercel project is linked only to `ometere123/clearing-confidential`. Local Worker and D1/DO development uses CCC-specific identifiers. No remote Cloudflare resource has been created because the connected account lacks the billing/quota read scope needed to confirm a free path.
+Five independently generated Stellar Testnet wallets and the verifier/gate experiments are recorded in product manifests. The newest gate accepted a context-specific synthetic candidate with three participant auth entries and rejected a replay in RPC simulation; it is not linked to accepted invoice commitments and does not settle assets. The independent Cloudflare Worker and D1 are now deployed; production API rewrites are configured in the separate Vercel project. The Worker has no settlement contract/asset or confidential computation. Cron scheduling is unavailable because all five Workers Free account slots are occupied; no paid plan was enabled. Billing/usage read remains unavailable. See [`deployments/clearing-confidential-services.json`](deployments/clearing-confidential-services.json) for service identifiers and exact state.
 
 The product's independent clearing contract and settlement asset fields are empty. No confidential settlement has been attempted. The local Stellar Quickstart integration attempt failed before startup because the Docker image layer could not be stored (`no space left on device`); this produced no chain evidence.
 
@@ -39,6 +39,8 @@ The browser QA expects the built web app at `http://localhost:3100`. It checks 9
 3. Compare viable proof systems on an equivalent clearing statement; prove no-wrap arithmetic bounds and determine whether a clearing proof can be produced without one operator learning the full witness.
 4. Extend the signed commitment/inventory prototype into a versioned participant-authorized protocol, while explicitly bounding what declarations can prove. Implement a stateful replay-safe Soroban round and settlement only after its public statement and authorization model are specified.
 5. Add a functional confidential workflow to the inherited API, SDK, CLI and UI without changing Standard behavior, and connect only capabilities that have protocol evidence.
-6. Use separately named free-tier infrastructure only after availability is confirmed. Deploy only to Stellar Testnet, then complete multi-wallet end-to-end settlement evidence.
+6. Complete the next Vercel production build after the `[deploy]` change, verify `/v1/*` rewrites and keep Worker execution disabled until a CCC contract/asset is deployed.
+7. Extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing outputs; then implement stateful proof-bound settlement and receipts on Stellar Testnet.
+8. Continue distributed proving/MPC experiments, larger canonical parity fixtures, adversarial testing and integration rehearsal. Do not treat co-located processes as independent operators.
 
 External cryptographic/financial security audits, legal review, customer discovery, pilot consent, public launch and funding submissions remain independent gates. Do not represent internal evidence as external review or institutional adoption.

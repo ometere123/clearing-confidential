@@ -7,8 +7,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "clearing-confidential-local",
-      "database_id": "00000000-0000-4000-8000-000000000001",
+      "database_name": "clearing-confidential",
+      "database_id": "e988dd2b-e849-4a14-890e-69112d8921df",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],
@@ -16,14 +16,13 @@
     "bindings": [{ "name": "PROPOSAL_COORDINATOR", "class_name": "ProposalCoordinator" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProposalCoordinator"] }],
-  "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "STELLAR_NETWORK": "testnet",
     "STELLAR_NETWORK_PASSPHRASE": "Test SDF Network ; September 2015",
     "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org",
     "CLEARING_CONTRACT_ID": "",
     "SETTLEMENT_TOKEN_ID": "",
-    "APP_ORIGIN": "http://localhost:3000",
+    "APP_ORIGIN": "https://clearing-confidential-web.vercel.app",
     "DEMO_LIVE_ENABLED": "false",
     "ASSET_CLASS": "experimental"
   }

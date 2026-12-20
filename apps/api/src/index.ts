@@ -8,10 +8,10 @@ const app = createApp();
 
 export type ScheduledJobs = { indexer: boolean; reconcile: boolean; housekeeping: boolean };
 
-/** Cloudflare account cron slots are shared account-wide. Keep Clearing Confidential on one-minute
- * triggers and dispatch its bounded work by scheduled UTC minute: light indexing and
- * resolution every minute, reconciliation every ten minutes, housekeeping at :17. The
- * explicit dedicated-cron cases remain supported if a future account has spare slots. */
+/** Cloudflare cron slots are shared account-wide. If a slot is available, one-minute
+ * scheduling dispatches bounded work by UTC minute: indexing/resolution each minute,
+ * reconciliation every ten minutes, housekeeping at :17. The current account has no free
+ * cron slot, so no trigger is configured; manual/API health remains available. */
 export function scheduledJobs(cron: string, now: Date): ScheduledJobs {
   const minute = now.getUTCMinutes();
   switch (cron) {

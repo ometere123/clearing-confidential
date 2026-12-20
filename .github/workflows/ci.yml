@@ -53,6 +53,8 @@ jobs:
         run: node scripts/check-infrastructure-isolation.mjs
       - name: Testnet evidence driver syntax
         run: node --check apps/web/qa/record-confidential-proof-gate-testnet.cjs
+      - name: Independent Cloudflare deploy guard syntax
+        run: node --check scripts/deploy-cloudflare-testnet.mjs
       - name: D1 rejects LIKE patterns over 50 bytes (a 64-hex id fails in production, not in local SQLite)
         run: if grep -nE '\bLIKE\b' apps/api/src/*.ts; then echo 'use instr() instead of LIKE with variable patterns'; exit 1; fi
       - name: No legacy database (D1 is the only database)
@@ -211,6 +213,8 @@ jobs:
       - name: Validate BLS12-381 Poseidon2 parameters and field commitments
         run: node experiments/groth16-bls381/test-poseidon2-bls381.mjs
       - run: bash scripts/build-solver-wasm.sh
+      - name: Cloudflare Worker Testnet deploy dry-run (no remote writes)
+        run: pnpm --filter @clearing-confidential/api run deploy:dry-run
       - run: cargo build --release -p clearing-optimizer
       - name: Typecheck
         run: pnpm -r --if-present typecheck

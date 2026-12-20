@@ -24,7 +24,7 @@ pnpm --filter @clearing-confidential/api db:migrate:local
 pnpm --filter @clearing-confidential/api dev
 ```
 
-The local API uses local D1 and Durable Objects. It connects to Stellar Testnet only when an operation needs chain access. No hosted API or original Clearing service is used.
+The local API uses local D1 and Durable Objects. It connects to Stellar Testnet only when an operation needs chain access. This local setup does not use the hosted CCC Worker or any original Clearing service.
 
 ## Solve and verify a synthetic snapshot
 
@@ -38,7 +38,7 @@ The solver and independent certificate verifier use synthetic reference data. Fe
 
 ## API and CLI
 
-The API origin is `http://localhost:8787`. The web app uses a same-origin rewrite only when `CLEARING_CONFIDENTIAL_API_ORIGIN` is configured; production has no default target.
+The local API origin is `http://localhost:8787`. In the independent Vercel production project, `CLEARING_CONFIDENTIAL_API_ORIGIN` rewrites same-origin `/v1/*` calls to the CCC Worker. That Worker currently has no clearing contract or settlement asset configured, so its `execute` capability is disabled. It does not implement confidential computation; do not send sensitive invoice data to it.
 
 Run the source CLI without publishing it:
 

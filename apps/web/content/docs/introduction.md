@@ -6,7 +6,7 @@ summary: The inherited application foundation and the current Clearing Confident
 ---
 Clearing Confidential inherits the **Clearing** application, optimizer, verifier, SDK, CLI and Soroban source as its shared foundation. The confidential extension is still research-stage: it does not yet accept confidential obligations, privately compute a clearing round, prove an optimized result, or settle a confidential round on Stellar.
 
-> **Network and settlement status:** No Clearing Confidential multilateral settlement contract or asset is currently configured in the deployment manifest. Existing optimizer examples are synthetic. The inherited Standard-mode Testnet lab can submit public transactions using disposable test accounts; those transactions do not use confidential computation and are not evidence of Clearing Confidential settlement.
+> **Network and settlement status:** The inherited API is deployed to an independent CCC Worker and D1 on Cloudflare; it is pinned to Stellar Testnet but has no clearing settlement contract or asset configured. Existing optimizer examples are synthetic. The inherited Standard-mode Testnet lab can submit public transactions using disposable test accounts; those transactions do not use confidential computation and are not evidence of Clearing Confidential settlement.
 
 ## The optimizer in one synthetic example
 
@@ -19,8 +19,8 @@ Alice owes Bob 100, Bob owes Carol 80, and Carol owes Alice 60. In a synthetic r
 | Rust optimizer | Inherited exact integer optimizer and certificate generation | Source and local tests present |
 | TypeScript verifier | Inherited independent certificate checker | Source and local tests present |
 | Soroban contracts | Inherited Standard Clearing contract source; CCC contract deployment is not configured | Source present; Testnet deployment pending |
-| Worker + D1 API | Inherited API source with CCC-specific local configuration | Source and local tests present; hosted resources not provisioned |
-| Web app and documentation | Inherited Clearing interface with CCC mode selector and experimental routes | CCC Vercel project configured; deployment follows repository push |
+| Worker + D1 API | Inherited API source with independent CCC configuration | Worker and D1 are deployed; no settlement contract or asset configured; periodic cron is unavailable under the account's five-slot free limit |
+| Web app and documentation | Inherited Clearing interface with CCC mode selector and experimental routes | Separate Vercel project is linked to CCC; production API origin is configured; the next `[deploy]` push will build the updated app |
 | CLI and SDK | Inherited typed API, optimizer and chain tools | Source and local tests present |
 | Confidential protocol | Commitment lab and research packages | Experimental; no confidential clearing round implemented |
 
