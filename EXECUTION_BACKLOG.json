@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T20:06:07Z",
+  "updated_at": "2026-12-20T20:22:40Z",
   "branch": "work",
-  "baseline_commit": "870dd02899671497ac877bb30b12df13c9203269",
+  "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
     {
       "id": "MATH-STATEMENT-V2",
@@ -64,15 +64,17 @@
     },
     {
       "id": "MATH-DIFFERENTIAL-PARITY",
-      "status": "in_progress",
+      "status": "bounded_single_edge_differential_implemented",
       "depends_on": [],
       "acceptance": "Generated representative/adversarial workloads agree with the inherited canonical optimizer and independent certificate verifier for weighted discharge, total discharge, cash minimization, net receipt floors, reserves, caps, budgets, deadlines and partial/indivisible obligations.",
       "evidence": [
         "packages/clearing-math/src/canonical.ts",
         "packages/clearing-math/test/canonical.test.ts",
-        "MATHEMATICAL_SPECIFICATION.md"
+        "MATHEMATICAL_SPECIFICATION.md",
+        "packages/clearing-math/test/canonical.test.ts (64 deterministic generated one-edge cases)",
+        "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)"
       ],
-      "next_action": "Build generated differential fixtures across supported obligation counts/policies and preserve counterexamples; do not use legacy lexicographic solver as canonical."
+      "next_action": "Extend the independent oracle to tiny multi-edge workloads with the exact canonical weighted objective, net receipt floors, deterministic cash-movement tie break, reserves, caps, deadlines and indivisible branches; preserve and explain any parity counterexamples. Do not use the legacy tier/gross-incoming solver for semantics outside the single-edge equivalence class."
     },
     {
       "id": "ZK-ACCEPTED-SET",

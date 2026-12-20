@@ -132,6 +132,39 @@ describe("canonical Clearing adapter", () => {
     expect(solveAndVerifyCanonicalSnapshot(indivisible).result.discharge[0]?.amount).toBe("0");
   });
 
+  it("differentially matches generated one-edge workloads where both objectives are equivalent", () => {
+    let state = 0x6d2b79f5;
+    const next = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state;
+    };
+
+    for (let caseIndex = 0; caseIndex < 64; caseIndex++) {
+      const amount = 1 + (next() % 9);
+      const partial = caseIndex % 2 === 0;
+      const balance = amount + (next() % 5);
+      const reserve = next() % (balance + 1);
+      const maxDebit = next() % (amount + 1);
+      const minReceipt = next() % (amount + 2);
+      const weight = next() % 6;
+      const id = caseIndex.toString(16).padStart(64, "0");
+      const round = makeSnapshot(
+        [
+          { address: partyA, balance: String(balance), reserve: String(reserve), max_debit: String(maxDebit), min_receipt: "0", policy_version: 1 },
+          { address: partyB, balance: "0", reserve: "0", max_debit: String(amount), min_receipt: String(minReceipt), policy_version: 1 },
+        ],
+        [{ id, debtor: partyA, creditor: partyB, amount: String(amount), version: 1, weight, partial_allowed: partial }],
+      );
+      const canonical = solveAndVerifyCanonicalSnapshot(round);
+      const reference = solveClearingRound(makeLegacyRound(round, { periodBudget: String(amount) }));
+
+      expect(canonical.verification.verified, `canonical certificate case ${caseIndex}`).toBe(true);
+      const canonicalAmount = canonical.result.discharge.find((entry: any) => entry.id === id)?.amount ?? "0";
+      const referenceAmount = reference.selectedDischarges.find((entry: any) => entry.obligationId === id)?.discharged ?? "0";
+      expect(canonicalAmount, `canonical case ${caseIndex}`).toBe(referenceAmount);
+    }
+  });
+
   it("opens a complete sealed inventory into canonical Clearing semantics and verifies the result", () => {
     const fixture = makeAcceptedInventoryFixture();
     const checked = solveAndVerifyAcceptedInventory(fixture);
