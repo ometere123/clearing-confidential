@@ -125,6 +125,11 @@
 - The EVM/Keccak verifier path is not a Soroban verifier. No Stellar verification, Soroban resource cost, accepted-set completeness, operator-private witness computation or full clearing-round statement is demonstrated. Both this and the Groth16 baseline use BN254, and the performance samples are not normalized. Keep UltraHonk as a candidate; do not select it from this fixture.
 - Next: inspect SRS ceremony provenance and independent verifier implementations; encode a larger canonical settlement-bound statement; separately evaluate a Soroban-capable verifier and operator-private proof/MPC composition. Continue with stateful participant-authorized CCC Testnet settlement and canonical differential parity.
 
+## 2026-12-20 — canonical deadline and divisibility regressions
+
+- Extended `packages/clearing-math/test/canonical.test.ts` with two focused tests against the inherited optimizer plus independent verifier. A deadline-overdue priority 2 edge receives `deadline-v1` weight 8 and wins over a distant priority 5 edge at weight 5; the certificate reports weighted discharge 8. A 100-unit obligation with 50 units of spendable capacity discharges 50 only when `partial_allowed` is true; the indivisible counterpart discharges 0.
+- The package run passed 8 reference-model Node tests (including 1,000 seeded small cases checked by its separate exhaustive checker) and all 6 Vitest canonical tests. The 1,000 cases exercise the research solver/checker, not upstream optimizer differential parity. Full differential workloads, multi-asset/domain behavior and arithmetic adversarial coverage remain open.
+
 ## Open next actions
 
 1. Build reproducible canonical parity fixtures for deadline-derived weights, partial/indivisible obligations, eight/nine branches, certificates, status boundaries and exact arithmetic limits.

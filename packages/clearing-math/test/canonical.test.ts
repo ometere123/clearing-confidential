@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
 import { solveClearingRound, type ResearchRound } from "../src/index.mjs";
 
@@ -82,5 +83,42 @@ describe("canonical Clearing adapter", () => {
     const legacy = solveClearingRound(makeLegacyRound(round, { periodBudget: "190" }));
     expect(canonical.result.discharge.map((x: any) => x.amount)).toEqual(["100", "0"]);
     expect(legacy.selectedDischarges.map((x: any) => x.discharged)).toEqual(["100", "90"]);
+  });
+
+  it("uses the inherited deadline-v1 weight before weighted-discharge optimization", () => {
+    const refDay = referenceDay(1_800_000_000);
+    const urgentWeight = deadlineWeight(2, refDay - 1, refDay);
+    const routineWeight = deadlineWeight(5, refDay + 31 * 86400, refDay);
+    const round = makeSnapshot(
+      [
+        { address: partyA, balance: "1", reserve: "0", max_debit: "1", min_receipt: "0", policy_version: 1 },
+        { address: partyB, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 },
+        { address: partyC, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 },
+      ],
+      [
+        { id: "urgent", debtor: partyA, creditor: partyB, amount: "1", version: 1, weight: urgentWeight, partial_allowed: false },
+        { id: "routine", debtor: partyA, creditor: partyC, amount: "1", version: 1, weight: routineWeight, partial_allowed: false },
+      ],
+    );
+    const checked = solveAndVerifyCanonicalSnapshot(round);
+    const selected = new Map(checked.result.discharge.map((entry: any) => [entry.id, entry.amount]));
+    expect([urgentWeight, routineWeight]).toEqual([8, 5]);
+    expect(selected).toEqual(new Map([["urgent", "1"], ["routine", "0"]]));
+    expect(checked.result.W).toBe("8");
+  });
+
+  it("allows a partial discharge only when the accepted edge permits it", () => {
+    const parties = [
+      { address: partyA, balance: "50", reserve: "0", max_debit: "50", min_receipt: "0", policy_version: 1 },
+      { address: partyB, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 },
+    ];
+    const partial = makeSnapshot(parties, [
+      { id: "partial-100", debtor: partyA, creditor: partyB, amount: "100", version: 1, weight: 3, partial_allowed: true },
+    ]);
+    const indivisible = makeSnapshot(parties, [
+      { id: "whole-100", debtor: partyA, creditor: partyB, amount: "100", version: 1, weight: 3, partial_allowed: false },
+    ]);
+    expect(solveAndVerifyCanonicalSnapshot(partial).result.discharge[0]?.amount).toBe("50");
+    expect(solveAndVerifyCanonicalSnapshot(indivisible).result.discharge[0]?.amount).toBe("0");
   });
 });

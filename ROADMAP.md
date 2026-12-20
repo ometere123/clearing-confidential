@@ -36,6 +36,7 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 - [x] Retain the inherited optimizer, certificate verifier and bounded independent integer reference model.
 - [x] Add a canonical adapter that calls the inherited optimizer and separate verifier; add explicit counterexamples for weighted-vs-tier objective and net-vs-gross receipt semantics.
+- [x] Add focused canonical tests for inherited deadline-v1 weight derivation and partial versus indivisible discharge. Broader generated parity across policies, capacities, statuses and arithmetic bounds remains open.
 - [x] Specify the current Ed25519 statement and participant inventory prototype with exact round, network, asset, contract, policy and expiry binding.
 - [ ] Define a canonical obligation/policy schema, bilateral acceptance and participant identity binding.
 - [ ] Define the completeness and versioning model for each accepted obligation set; establish what a participant signature can and cannot attest.

@@ -10,6 +10,7 @@ This is an implementation checkpoint, not a product release or completion claim.
 - `/app/confidential` is an honest experimental-mode page inside the inherited workspace. The Standard/Confidential switch is in the shared workspace header and standard sign-in screen. The public Clearing site header remains aligned with upstream. The commitment lab uses inherited UI components and the shared domain-separated encoding.
 - The public product manifest has no independent clearing settlement contract or asset. The existing Testnet Groth16 deployment is a stateless amount-cap verifier experiment; it is not used as a clearing settlement contract.
 - The canonical math adapter at `packages/clearing-math/src/canonical.ts` now validates inherited snapshots, calls the inherited optimizer and independently verifies its certificate. The legacy bounded solver remains a separate research model. Counterexample tests expose its priority-tier and gross-incoming divergences from canonical weighted discharge and net receipt floors.
+- Focused canonical regression tests now exercise `deadline-v1` weight derivation in weighted optimization and enforce the distinction between partial and indivisible obligations. These improve semantic coverage but do not establish broad generated differential parity.
 
 ## Independent infrastructure
 
