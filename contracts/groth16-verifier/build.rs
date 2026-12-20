@@ -19,7 +19,7 @@ fn decimal_to_be_32(value: &str) -> [u8; 32] {
     out
 }
 
-fn coord<'a>(point: &'a Value, index: usize) -> &'a str {
+fn coord(point: &Value, index: usize) -> &str {
     point[index]
         .as_str()
         .expect("coordinate must be a decimal string")

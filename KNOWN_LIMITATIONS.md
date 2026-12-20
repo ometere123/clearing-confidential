@@ -1,28 +1,38 @@
 # Known limitations and unresolved research
 
-This repository contains an early research product checkpoint and one narrow on-chain proof experiment. It is not a clearing product or production release.
+This repository now inherits the Clearing application as its shared product foundation. It is not yet a confidential clearing system or a production release. The acceptance matrix tracks the unmet PRD requirements; this file summarizes the material limits.
 
 ## Implemented scope
 
-- A 716-constraint Circom/Groth16 statement proves that a private synthetic integer amount is in `[0, 2^64-1]`, no greater than a public 64-bit cap, and opens the public BN254 Poseidon commitment `Poseidon(amount, blinding)`. Amount and blinding are private witness fields; commitment and cap are public inputs.
-- A fixed-key Soroban BN254 verifier with explicit canonical scalar and coordinate checks is deployed to Testnet. Valid proof succeeds; wrong cap, altered proof, a scalar equal to r and a coordinate equal to p fail on chain. The contract has no storage, obligation registration, authorization, asset transfer, settlement or replay state.
-- A separate local library provides salted commitments and recipient encryption. It does not prove a computation or hide public ledger activity.
+- A local browser commitment demonstration hashes a domain-separated obligation preimage with a random salt. It uses synthetic values, sends nothing to an API, and proves no consent, truth, completeness, feasibility, optimality or settlement.
+- A local X25519/HKDF-SHA-256/AES-256-GCM recipient-envelope prototype has round-trip/tamper tests. It is not sender-authenticated and has no production key lifecycle.
+- A Circom/Groth16 amount-cap statement proves that a private synthetic integer is within 64-bit range, no greater than a public cap, and opens a public Poseidon commitment. Its local single-operator setup has no production ceremony claim.
+- A stateless Soroban BN254 verifier experiment is deployed on Stellar Testnet. Valid proof succeeds; wrong cap, a changed valid-curve proof point and non-canonical field encodings fail. It contains no obligation state, replay protection, authorization, asset transfer, clearing logic or settlement receipt.
+- The inherited optimizer and separate verifier provide a bounded exact reference for the documented discrete model. Existing synthetic cases through 12 participants and 18 obligations are differentially checked against a separate exhaustive traversal. They do not establish confidential computation or general large-network performance.
+- The inherited Next.js application, Worker API, optimizer, verifier, contracts, SDK, CLI and documentation are the shared product foundation. The Standard/Confidential switch and research route are integrated. Standard mode has the inherited source, but end-to-end authenticated regression still needs CCC-specific fixtures.
 
-## Cryptography and privacy limits
+## Cryptography, privacy and mathematics
 
-- Groth16 is only an experimentally exercised candidate. Its local one-operator setup has no independently reviewed ceremony or production soundness/key-provenance claim. The contract and circuit have not had an external cryptographic audit.
-- The public cap, commitment, proof, caller, contract, transaction and timing are visible. This experiment has no network, asset, participant, policy, accepted-set, epoch, output, or nullifier binding. It does not establish anonymity, private computation, confidential settlement or privacy from the operator who generated the witness.
-- Non-canonical scalar and coordinate edge cases have been tested, but malformed on-curve/subgroup encodings, full adversarial vectors, timing/linkage and independent key governance have not been comprehensively tested.
-- The recipient-envelope prototype has no sender authentication, audited key management, rotation/revocation/recovery workflow, or selective auditor disclosure. It must not receive real financial data.
+- Groth16 remains one experimentally exercised candidate, not the selected production architecture. PLONK/UltraHonk, Bulletproofs, Halo2, STARK/zkVM, MPC, FHE, TEE and hybrid approaches have not yet been compared on equivalent statements.
+- The current proof experiment does not hide its public cap, commitment, proof, caller, contract, transaction or timing. The prover sees the witness. It proves no participant, asset, policy, accepted-set, network, round, output or nullifier binding.
+- The envelope prototype lacks audited participant key generation, authentication, rotation, revocation, recovery and selective auditor disclosure. It must not receive real financial data.
+- A local Ed25519 layer can sign bilateral commitment acceptance and a participant-declared accepted-set inventory; it has no identity credential, service integration, on-chain enforcement, or proof of complete real-world books. It exposes public keys, counterparty relationships, digest lists and counts to bundle verifiers. No confidential multilateral optimizer, private feasibility/optimality certificate, MPC, distributed prover or operator-private computation exists.
+- Stellar settlement amounts, addresses, timing and transaction metadata are public under the current integration. No confidential cash or confidential settlement mechanism has been implemented.
+- There is no exact optimality proof for the broad constrained clearing problem. Unsupported discrete constraints must not be described as optimal; feasibility and optimality remain separate statuses.
 
-## Mathematical, product and operational limits
+## Security, scale and product limits
 
-- There is no obligation registry, consent protocol, optimizer, independent clearing verifier, accepted-set completeness rule, feasibility circuit or exact optimality/infeasibility proof. A cap check is not financial clearing.
-- No MPC, FHE, TEE, distributed prover, confidential cash, balance/escrow verification, settlement adapter, asset movement, recovery workflow or receipt exists.
-- No 3/6/12/25+ participant benchmark, competing proof-system benchmark, p50/p95, peak prover memory, actual VM instruction-consumption measurement or reliability test exists. The recorded resource instruction values are simulation budgets, not consumed instructions.
-- No API, operational database, cloud environment, SDK, full CLI, customer workflow, independent reproduction, external audit, legal review, customer interview, pilot, verified pricing or adoption evidence exists.
-- A live Testnet verifier recording and sanitized captioned copy exist. No video demonstrates obligation workflows, multi-wallet authorization, settlement, recovery or workload scaling because those features do not exist.
-- Full IBM/Cao 2020 text, PFMI, broader literature, Rift implementation and systematic commercial research remain open. No global novelty, market-size, privacy, security, audit or scalability claim is supported.
-- A Vercel static research site is live at https://clearing-confidential-web.vercel.app. Cloudflare billing-plan inspection requires additional connector scope, so no Worker, database or other Cloudflare resource was created. No paid resource or subscription was created.
+- No complete confidential round state machine, multi-party authorization, replay/nullifier handling, cancellation, dispute, expiry, recovery, selective disclosure or independently verifiable confidential receipt exists.
+- Most specified hostile cases remain open: omitted/fabricated obligations, stale policy, unauthorized consent, duplicate discharge, balance manipulation, integer/field boundary faults, state replay, collusion, timing/linkage leakage and interrupted settlement.
+- Candidate cryptography has not been benchmarked equivalently. There are no repeated p50/p95 measurements, prover peak-memory data, MPC communication costs, actual VM instruction-consumption measurements or settlement throughput results.
+- Local responsive QA and home-page upstream pixel comparison pass. The inherited authenticated app accessibility journey was not run because its upstream journey-wallet fixture is absent; no CCC-specific auth fixture has yet been created.
+- The local Stellar Quickstart integration attempt failed before startup because Docker could not register an image layer due to storage exhaustion. No localnet integration result is claimed.
+- No external cryptographic/security audit, legal assessment, clean-room reproduction, institutional interviews, pilot, revenue or validated pricing exists. No global novelty, anonymity, privacy, scale or market-adoption claim is made.
 
-See [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md) for requirement-by-requirement status and [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md) for reproducible artifacts.
+## Infrastructure limits
+
+- All chain assets and accounts are on Stellar Testnet. Existing wallet seeds remain outside Git in restricted local storage. No real funds were used.
+- The CCC Vercel project is independent. There is no hosted CCC API origin configured in the production application yet.
+- Cloudflare account billing/quota scope could not be read, so no Worker, database, queue, storage or other Cloudflare resource was provisioned. No paid service was created.
+
+See [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md), [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md), and [`DEPLOYMENT_MANIFEST.md`](DEPLOYMENT_MANIFEST.md) for exact status and evidence.

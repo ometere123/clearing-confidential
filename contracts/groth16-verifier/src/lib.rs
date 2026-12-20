@@ -140,8 +140,7 @@ fn is_canonical_g1(point: &[u8; 64]) -> bool {
 }
 
 fn is_canonical_g2(point: &[u8; 128]) -> bool {
-    for coordinate in point.chunks_exact(32) {
-        let coordinate: &[u8; 32] = coordinate.try_into().unwrap();
+    for coordinate in point.as_chunks::<32>().0 {
         if !is_less_than_modulus(coordinate, &BN254_FP_MODULUS) {
             return false;
         }

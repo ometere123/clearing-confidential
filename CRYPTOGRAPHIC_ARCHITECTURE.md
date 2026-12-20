@@ -23,6 +23,12 @@ The Soroban contract embeds a fixed verification key and runs the BN254 pairing 
 | TEE | Confidential outsourced computation | No experiment. | Requires vendor, attestation, freshness, rollback and side-channel assumptions; not a proof substitute. |
 | Hybrid | MPC plus ZK output proof, for example | Research only. | Analyze composition, witness access, setup, abort and duplicated cost. |
 
+## Accepted-obligation signature prototype
+
+The local `@clearing-confidential/privacy-core` package now signs an obligation commitment with both participant Ed25519 keys and signs each participant's round inventory. The signed round binding covers Stellar network passphrase, contract, asset, round identifier/epoch, obligation and policy versions, and last valid ledger. The Merkle inventory and exact-coverage checker reject duplicate, omitted-from-declared-inventory, stale, tampered, and cross-round bundle cases in unit tests.
+
+This is an off-chain integrity layer, not the selected proof/computation architecture. It does not bind ledger identity, prove that an inventory declaration reflects a participant's real records, hide counterparties from the verifier, prove policy truth, keep raw witness data from a central solver, prove clearing feasibility/optimality, or authorize a Soroban state transition. No accepted-set root is stored or checked on-chain. The current acceptance experiment uses Node's Ed25519 implementation and is not compatible evidence for Soroban verification cost.
+
 ## Recorded Testnet experiment
 
 The current canonical-guard research contract is `CDLXSLGYSOBAC6WHWBHG6DEUQDBFU44VSUJE7GELSUHD4L3K23SWSVVA`. Latest valid proof tx `a72c5d67b429806418e88d096efa23841dafe0854d6c37a48b9e21c0a05aed4d` succeeded. Wrong-cap tx `a3a721d37b4ba79e176ea43fae91a623ca1bdae650533c9083e59b988568761e`, altered valid-curve proof tx `4c231561ae77d218ad498e4b98f55c74304e3d659d1f680581fb81d65d1f5241`, non-canonical scalar tx `38f1ffde188175133434ce761183d6638537d550edccc900ad0b5614cb7747f2`, and non-canonical point tx `e5850b514bccfc58ac88d25be3beda9df21735dc34fc4a15a840da3506e0996e` all failed. The latest valid call was 596 ms to simulate, 3.930 s end to end, with 11,118 stroops charged. The 29,122,492 instruction figure is a simulation budget, not measured instruction consumption. Latest details are in `deployments/testnet-groth16-verifier-canonical.json`; the first run is preserved in `deployments/testnet-groth16-verifier-canonical-first-run.json`.

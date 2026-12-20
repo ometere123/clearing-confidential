@@ -1,0 +1,37 @@
+{
+  "name": "@clearing-confidential/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@clearing-confidential/baselines": "workspace:*",
+    "@clearing-confidential/schema": "workspace:*",
+    "@clearing-confidential/sdk": "workspace:*",
+    "@clearing-confidential/soroban": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*",
+    "@clearing-confidential/fixtures": "workspace:*",
+    "@clearing-confidential/privacy-core": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/varial-sdk": "7.0.0",
+    "buffer": "6.0.3",
+    "geist": "^1.5.1",
+    "marked": "^15.0.12",
+    "next": "16.5.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "axe-core": "^4.14.1",
+    "typescript": "^5.9.0"
+  }
+}

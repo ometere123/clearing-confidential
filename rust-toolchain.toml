@@ -1,5 +1,6 @@
+# Keep the confidential verifier toolchain reproducible; imported contracts are built with this same toolchain.
 [toolchain]
 channel = "1.100.1"
 targets = ["wasm32-unknown-unknown", "wasm32v1-none"]
-components = ["rustfmt"]
+components = ["rustfmt", "clippy"]
 profile = "minimal"

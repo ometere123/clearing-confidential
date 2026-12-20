@@ -1,0 +1,1513 @@
+{
+  "wasm_sha256_of_this_build": "96d6abaf8e640f5b2859d11426ca8a730b4abd43919ce36e253b977147746889",
+  "deployed_wasm_sha256": "",
+  "contract_id": "",
+  "token": "",
+  "functions": [
+    {
+      "name": "accept",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 369,
+      "kind": "write"
+    },
+    {
+      "name": "cancel",
+      "doc": "Proposed: creditor alone. Accepted/Disputed: both parties. Records the cancelled residual; not payment.",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 490,
+      "kind": "write"
+    },
+    {
+      "name": "reject",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 399,
+      "kind": "write"
+    },
+    {
+      "name": "settle",
+      "doc": "Atomic multilateral settlement of an exact, fully-authorized plan.",
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "Plan"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 754,
+      "kind": "write"
+    },
+    {
+      "name": "dispute",
+      "doc": "Either party may freeze an accepted obligation. A frozen obligation cannot be settled.",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        },
+        {
+          "name": "caller",
+          "type": "address"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 430,
+      "kind": "write"
+    },
+    {
+      "name": "plan_id",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "Plan"
+        }
+      ],
+      "output": "BytesN<32>",
+      "line": 1012,
+      "kind": "read"
+    },
+    {
+      "name": "register",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "creditor",
+          "type": "address"
+        },
+        {
+          "name": "debtor",
+          "type": "address"
+        },
+        {
+          "name": "ref_hash",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "amount",
+          "type": "i128"
+        },
+        {
+          "name": "due",
+          "type": "u64"
+        },
+        {
+          "name": "partial_allowed",
+          "type": "bool"
+        },
+        {
+          "name": "priority",
+          "type": "u32"
+        },
+        {
+          "name": "doc_commitment",
+          "type": "BytesN<32>"
+        }
+      ],
+      "output": "Result<BytesN<32>, Error>",
+      "line": 278,
+      "kind": "write"
+    },
+    {
+      "name": "accept_as",
+      "doc": "`actor` is the debtor itself or a delegate holding SCOPE_ACCEPT.",
+      "inputs": [
+        {
+          "name": "actor",
+          "type": "address"
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 375,
+      "kind": "write"
+    },
+    {
+      "name": "reject_as",
+      "doc": "`actor` is the debtor itself or a delegate holding SCOPE_ACCEPT.",
+      "inputs": [
+        {
+          "name": "actor",
+          "type": "address"
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 405,
+      "kind": "write"
+    },
+    {
+      "name": "dispute_as",
+      "doc": "`actor` is the party itself or its delegate holding SCOPE_DISPUTE; `caller` names which party disputes.",
+      "inputs": [
+        {
+          "name": "actor",
+          "type": "address"
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        },
+        {
+          "name": "caller",
+          "type": "address"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 440,
+      "kind": "write"
+    },
+    {
+      "name": "get_budget",
+      "doc": "Spent so far in the current budget window and what is left (None when the policy has no budget).",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "output": "Result<Option<BudgetStatus>, Error>",
+      "line": 1051,
+      "kind": "read"
+    },
+    {
+      "name": "get_config",
+      "doc": "",
+      "inputs": [],
+      "output": "Result<Config, Error>",
+      "line": 1069,
+      "kind": "read"
+    },
+    {
+      "name": "get_policy",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "output": "Result<Policy, Error>",
+      "line": 1030,
+      "kind": "read"
+    },
+    {
+      "name": "keep_alive",
+      "doc": "Permissionless, bounded storage-rent maintenance. Cannot change any value.",
+      "inputs": [
+        {
+          "name": "ids",
+          "type": "Vec<BytesN<32>>"
+        }
+      ],
+      "output": "Result<u32, Error>",
+      "line": 1074,
+      "kind": "write"
+    },
+    {
+      "name": "pay_direct",
+      "doc": "Direct payment by the debtor to the creditor, independent of any batch policy.",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        },
+        {
+          "name": "amount",
+          "type": "i128"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 514,
+      "kind": "write"
+    },
+    {
+      "name": "set_policy",
+      "doc": "`expected_version` must be 0 for a first policy, otherwise the current version.",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        },
+        {
+          "name": "max_debit",
+          "type": "i128"
+        },
+        {
+          "name": "min_balance",
+          "type": "i128"
+        },
+        {
+          "name": "min_receipt",
+          "type": "i128"
+        },
+        {
+          "name": "valid_until_ledger",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<u32, Error>",
+      "line": 634,
+      "kind": "write"
+    },
+    {
+      "name": "get_receipt",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "batch_id",
+          "type": "BytesN<32>"
+        }
+      ],
+      "output": "Result<BatchReceipt, Error>",
+      "line": 1040,
+      "kind": "read"
+    },
+    {
+      "name": "register_as",
+      "doc": "Register on behalf of `creditor`; `actor` is the creditor itself or a delegate holding SCOPE_REGISTER.",
+      "inputs": [
+        {
+          "name": "actor",
+          "type": "address"
+        },
+        {
+          "name": "creditor",
+          "type": "address"
+        },
+        {
+          "name": "debtor",
+          "type": "address"
+        },
+        {
+          "name": "ref_hash",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "amount",
+          "type": "i128"
+        },
+        {
+          "name": "due",
+          "type": "u64"
+        },
+        {
+          "name": "partial_allowed",
+          "type": "bool"
+        },
+        {
+          "name": "priority",
+          "type": "u32"
+        },
+        {
+          "name": "doc_commitment",
+          "type": "BytesN<32>"
+        }
+      ],
+      "output": "Result<BytesN<32>, Error>",
+      "line": 305,
+      "kind": "write"
+    },
+    {
+      "name": "__constructor",
+      "doc": "Immutable configuration. `token` is the only asset this deployment can ever move.",
+      "inputs": [
+        {
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "name": "config_version",
+          "type": "u32"
+        },
+        {
+          "name": "max_clearings",
+          "type": "u32"
+        },
+        {
+          "name": "max_participants",
+          "type": "u32"
+        }
+      ],
+      "output": "void",
+      "line": 247,
+      "kind": "write"
+    },
+    {
+      "name": "obligation_id",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "creditor",
+          "type": "address"
+        },
+        {
+          "name": "ref_hash",
+          "type": "BytesN<32>"
+        }
+      ],
+      "output": "Option<BytesN<32>>",
+      "line": 1025,
+      "kind": "read"
+    },
+    {
+      "name": "revoke_policy",
+      "doc": "Disables the policy and bumps its version, invalidating every approved plan that references it.",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 727,
+      "kind": "write"
+    },
+    {
+      "name": "set_policy_v2",
+      "doc": "Like `set_policy`, plus a CUMULATIVE budget: at most `period_budget` of net payments (`settle` only) per\nfixed window of `period_ledgers`. `max_debit` stays a per-settlement ceiling. Direct payments (`pay_direct`)\nand wallet transactions outside this contract are NOT counted. Re-setting a policy does not reset spending.",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        },
+        {
+          "name": "max_debit",
+          "type": "i128"
+        },
+        {
+          "name": "min_balance",
+          "type": "i128"
+        },
+        {
+          "name": "min_receipt",
+          "type": "i128"
+        },
+        {
+          "name": "valid_until_ledger",
+          "type": "u32"
+        },
+        {
+          "name": "period_budget",
+          "type": "i128"
+        },
+        {
+          "name": "period_ledgers",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<u32, Error>",
+      "line": 660,
+      "kind": "write"
+    },
+    {
+      "name": "get_delegation",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "name": "delegate",
+          "type": "address"
+        }
+      ],
+      "output": "Option<Delegation>",
+      "line": 625,
+      "kind": "read"
+    },
+    {
+      "name": "get_obligation",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        }
+      ],
+      "output": "Result<Obligation, Error>",
+      "line": 1022,
+      "kind": "read"
+    },
+    {
+      "name": "grant_delegate",
+      "doc": "Grant `delegate` a limited, expiring right to act for `owner` in the obligation lifecycle (see SCOPE_*).\nNever confers spending authority: settle, pay_direct, policies, cancel and resolve_dispute stay owner-only.",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "name": "delegate",
+          "type": "address"
+        },
+        {
+          "name": "scope",
+          "type": "u32"
+        },
+        {
+          "name": "expires_ledger",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<u32, Error>",
+      "line": 555,
+      "kind": "write"
+    },
+    {
+      "name": "resolve_dispute",
+      "doc": "Unfreezing requires BOTH parties.",
+      "inputs": [
+        {
+          "name": "id",
+          "type": "BytesN<32>"
+        },
+        {
+          "name": "expected_version",
+          "type": "u32"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 469,
+      "kind": "write"
+    },
+    {
+      "name": "revoke_delegate",
+      "doc": "Immediately removes all of the delegate's rights (the record is kept with scope 0 and a higher version).",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "name": "delegate",
+          "type": "address"
+        }
+      ],
+      "output": "Result<void, Error>",
+      "line": 603,
+      "kind": "write"
+    },
+    {
+      "name": "derive_transfers_hash",
+      "doc": "",
+      "inputs": [
+        {
+          "name": "participants",
+          "type": "Vec<Participant>"
+        },
+        {
+          "name": "net",
+          "type": "Vec<i128>"
+        }
+      ],
+      "output": "Result<BytesN<32>, Error>",
+      "line": 1015,
+      "kind": "read"
+    }
+  ],
+  "structs": [
+    {
+      "name": "Plan",
+      "doc": "",
+      "fields": [
+        {
+          "name": "batch_id",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "cert_hash",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "clearings",
+          "type": "Vec<Clearing>",
+          "doc": ""
+        },
+        {
+          "name": "expected_net",
+          "type": "Vec<i128>",
+          "doc": ""
+        },
+        {
+          "name": "expected_transfers_hash",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "expires_ledger",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "objective_version",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "participants",
+          "type": "Vec<Participant>",
+          "doc": ""
+        },
+        {
+          "name": "snapshot_hash",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Config",
+      "doc": "",
+      "fields": [
+        {
+          "name": "config_version",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "decimals",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "max_clearings",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "max_participants",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Policy",
+      "doc": "",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": "bool",
+          "doc": ""
+        },
+        {
+          "name": "max_debit",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "min_balance",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "min_receipt",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "period_budget",
+          "type": "i128",
+          "doc": "cumulative net-payment budget per window (0 = none)"
+        },
+        {
+          "name": "period_ledgers",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "valid_until_ledger",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Clearing",
+      "doc": "",
+      "fields": [
+        {
+          "name": "amount",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "expected_version",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Delegation",
+      "doc": "",
+      "fields": [
+        {
+          "name": "delegate",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "expires_ledger",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "owner",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "scope",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Obligation",
+      "doc": "",
+      "fields": [
+        {
+          "name": "created_ledger",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "creditor",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "debtor",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "doc_commitment",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "due",
+          "type": "u64",
+          "doc": ""
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "original_amount",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "partial_allowed",
+          "type": "bool",
+          "doc": ""
+        },
+        {
+          "name": "priority",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "remaining",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "state",
+          "type": "State",
+          "doc": ""
+        },
+        {
+          "name": "updated_ledger",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Participant",
+      "doc": "",
+      "fields": [
+        {
+          "name": "address",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "expected_policy_version",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "BatchReceipt",
+      "doc": "",
+      "fields": [
+        {
+          "name": "batch_id",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "cash_moved",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "cert_hash",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "clearings",
+          "type": "Vec<ClearingRecord>",
+          "doc": ""
+        },
+        {
+          "name": "gross_discharge",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "ledger",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "net",
+          "type": "Vec<i128>",
+          "doc": ""
+        },
+        {
+          "name": "participants",
+          "type": "Vec<address>",
+          "doc": ""
+        },
+        {
+          "name": "snapshot_hash",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "doc": ""
+        },
+        {
+          "name": "transfers_hash",
+          "type": "BytesN<32>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "BudgetStatus",
+      "doc": "",
+      "fields": [
+        {
+          "name": "remaining",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "spent",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "window_end",
+          "type": "u32",
+          "doc": ""
+        },
+        {
+          "name": "window_start",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ClearingRecord",
+      "doc": "",
+      "fields": [
+        {
+          "name": "amount",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "doc": ""
+        },
+        {
+          "name": "remaining_after",
+          "type": "i128",
+          "doc": ""
+        },
+        {
+          "name": "version_after",
+          "type": "u32",
+          "doc": ""
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "name": "State",
+      "cases": [
+        "Proposed",
+        "Accepted",
+        "Disputed",
+        "Rejected",
+        "Cancelled",
+        "Settled"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "name": "NotInitialized",
+      "code": 1,
+      "doc": ""
+    },
+    {
+      "name": "BadConfig",
+      "code": 2,
+      "doc": ""
+    },
+    {
+      "name": "ObligationNotFound",
+      "code": 3,
+      "doc": ""
+    },
+    {
+      "name": "PolicyNotFound",
+      "code": 4,
+      "doc": ""
+    },
+    {
+      "name": "ReceiptNotFound",
+      "code": 5,
+      "doc": ""
+    },
+    {
+      "name": "InvalidAmount",
+      "code": 6,
+      "doc": ""
+    },
+    {
+      "name": "SelfObligation",
+      "code": 7,
+      "doc": ""
+    },
+    {
+      "name": "InvalidPriority",
+      "code": 8,
+      "doc": ""
+    },
+    {
+      "name": "DuplicateReference",
+      "code": 9,
+      "doc": ""
+    },
+    {
+      "name": "StaleVersion",
+      "code": 10,
+      "doc": ""
+    },
+    {
+      "name": "InvalidState",
+      "code": 11,
+      "doc": ""
+    },
+    {
+      "name": "NotAParty",
+      "code": 12,
+      "doc": ""
+    },
+    {
+      "name": "PartialNotAllowed",
+      "code": 13,
+      "doc": ""
+    },
+    {
+      "name": "InvalidPolicy",
+      "code": 14,
+      "doc": ""
+    },
+    {
+      "name": "Overflow",
+      "code": 15,
+      "doc": ""
+    },
+    {
+      "name": "BadPlan",
+      "code": 16,
+      "doc": ""
+    },
+    {
+      "name": "WrongToken",
+      "code": 17,
+      "doc": ""
+    },
+    {
+      "name": "PlanExpired",
+      "code": 18,
+      "doc": ""
+    },
+    {
+      "name": "LimitExceeded",
+      "code": 19,
+      "doc": ""
+    },
+    {
+      "name": "DuplicateBatch",
+      "code": 20,
+      "doc": ""
+    },
+    {
+      "name": "BadBatchId",
+      "code": 21,
+      "doc": ""
+    },
+    {
+      "name": "NotCanonical",
+      "code": 22,
+      "doc": ""
+    },
+    {
+      "name": "ParticipantMissing",
+      "code": 23,
+      "doc": ""
+    },
+    {
+      "name": "PolicyRevoked",
+      "code": 24,
+      "doc": ""
+    },
+    {
+      "name": "PolicyExpired",
+      "code": 25,
+      "doc": ""
+    },
+    {
+      "name": "NetMismatch",
+      "code": 26,
+      "doc": ""
+    },
+    {
+      "name": "UnusedParticipant",
+      "code": 27,
+      "doc": ""
+    },
+    {
+      "name": "SpendCapExceeded",
+      "code": 28,
+      "doc": ""
+    },
+    {
+      "name": "ReserveViolation",
+      "code": 29,
+      "doc": ""
+    },
+    {
+      "name": "ReceiptFloorMissed",
+      "code": 30,
+      "doc": ""
+    },
+    {
+      "name": "TransferMismatch",
+      "code": 31,
+      "doc": ""
+    },
+    {
+      "name": "ConservationViolated",
+      "code": 32,
+      "doc": ""
+    },
+    {
+      "name": "BudgetExceeded",
+      "code": 33,
+      "doc": ""
+    },
+    {
+      "name": "NotDelegated",
+      "code": 34,
+      "doc": ""
+    },
+    {
+      "name": "DelegationExpired",
+      "code": 35,
+      "doc": ""
+    },
+    {
+      "name": "InvalidDelegation",
+      "code": 36,
+      "doc": ""
+    }
+  ],
+  "events": [
+    {
+      "name": "Cancelled",
+      "prefixTopics": [
+        "cancelled"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "cancelled_residual",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "PolicySet",
+      "prefixTopics": [
+        "policy_set"
+      ],
+      "params": [
+        {
+          "name": "owner",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "max_debit",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "min_balance",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "min_receipt",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "valid_until_ledger",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "period_budget",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "period_ledgers",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "Discharged",
+      "prefixTopics": [
+        "discharged"
+      ],
+      "params": [
+        {
+          "name": "batch_id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "remaining",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "NetPayment",
+      "prefixTopics": [
+        "net_payment"
+      ],
+      "params": [
+        {
+          "name": "batch_id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "from",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "to",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "Registered",
+      "prefixTopics": [
+        "registered"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "creditor",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "debtor",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "BatchSettled",
+      "prefixTopics": [
+        "batch_settled"
+      ],
+      "params": [
+        {
+          "name": "batch_id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "gross_discharge",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "cash_moved",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "snapshot_hash",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "cert_hash",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "StateChanged",
+      "prefixTopics": [
+        "state_changed"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "state",
+          "type": "State",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "remaining",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "DirectPayment",
+      "prefixTopics": [
+        "direct_payment"
+      ],
+      "params": [
+        {
+          "name": "id",
+          "type": "BytesN<32>",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "amount",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "remaining",
+          "type": "i128",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "PolicyRevoked",
+      "prefixTopics": [
+        "policy_revoked"
+      ],
+      "params": [
+        {
+          "name": "owner",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "DelegateGranted",
+      "prefixTopics": [
+        "delegate_granted"
+      ],
+      "params": [
+        {
+          "name": "owner",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "delegate",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "scope",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "expires_ledger",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    },
+    {
+      "name": "DelegateRevoked",
+      "prefixTopics": [
+        "delegate_revoked"
+      ],
+      "params": [
+        {
+          "name": "owner",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "delegate",
+          "type": "address",
+          "location": "scSpecEventParamLocationData"
+        },
+        {
+          "name": "version",
+          "type": "u32",
+          "location": "scSpecEventParamLocationData"
+        }
+      ],
+      "doc": ""
+    }
+  ],
+  "source": "https://github.com/ometere123/clearing-confidential/blob/work/contracts/clearing/src/lib.rs"
+}

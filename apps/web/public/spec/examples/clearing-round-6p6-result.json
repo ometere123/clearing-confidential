@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "roundId": "synthetic-6p-6e-directed-density-0.200",
+  "status": "OPTIMAL",
+  "inputDigest": "2fc11bf62dc32ec5e6c4fe59bf78330a731a3dc26525b63bf7df1b86eb40fa59",
+  "selectedDischarges": [
+    {
+      "obligationId": "E-01",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-02",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-03",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-04",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-05",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-06",
+      "discharged": "25",
+      "residualLiability": "0"
+    }
+  ],
+  "participantSettlement": [
+    {
+      "participantId": "P00",
+      "grossIncoming": "25",
+      "grossOutgoing": "0",
+      "netDebit": "-25",
+      "endingBalance": "125"
+    },
+    {
+      "participantId": "P01",
+      "grossIncoming": "0",
+      "grossOutgoing": "25",
+      "netDebit": "25",
+      "endingBalance": "75"
+    },
+    {
+      "participantId": "P02",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P03",
+      "grossIncoming": "25",
+      "grossOutgoing": "0",
+      "netDebit": "-25",
+      "endingBalance": "125"
+    },
+    {
+      "participantId": "P04",
+      "grossIncoming": "0",
+      "grossOutgoing": "25",
+      "netDebit": "25",
+      "endingBalance": "75"
+    },
+    {
+      "participantId": "P05",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    }
+  ],
+  "objective": {
+    "priorityTotals": [
+      {
+        "priority": "3",
+        "discharged": "50"
+      },
+      {
+        "priority": "2",
+        "discharged": "50"
+      },
+      {
+        "priority": "1",
+        "discharged": "0"
+      }
+    ],
+    "totalDischarged": "100"
+  },
+  "certificate": {
+    "algorithm": "bounded-integer-enumeration/v1",
+    "complete": true,
+    "searchSpace": "64",
+    "evaluatedAssignments": "64",
+    "feasibleAssignments": "57"
+  },
+  "independentlyVerified": true
+}

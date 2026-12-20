@@ -1,0 +1,43 @@
+{
+  "evidence_class": "public-mainnet-payment-sample; hypothetical batch netting; not invoice obligations",
+  "source": "https://github.com/SetOff-Org/setoff-engine/blob/d8d3d2e25dbfd4fa84d8788c61f5fdd46e1bef82/data/mainnet-2026-10-21.csv",
+  "sha256": "a1655335987d09fc4ded564234cbd19458dceb5f4fa5a152e9a749dc6fae293d",
+  "rows": 336,
+  "participants": 10,
+  "asset": "Circle USDC on Stellar mainnet",
+  "assumptions": {
+    "window": "all sampled 2026-10-21 UTC payments treated as one batch",
+    "accepted": true,
+    "indivisible": false,
+    "all_priorities_equal": true,
+    "liquidity_policy_headroom": "555329242431753",
+    "observed_balance_data": false,
+    "protocol_fees_or_gas_measured": false
+  },
+  "outcomes": {
+    "gross_settlement": {
+      "stroops": "555329242431752",
+      "usdc": "55532924.2431752",
+      "transfers": 336
+    },
+    "bilateral_netting": {
+      "stroops": "535053670831752",
+      "usdc": "53505367.0831752",
+      "saved_percent_of_gross": 3.651
+    },
+    "multilateral_netting": {
+      "stroops": "533557367304012",
+      "usdc": "53355736.7304012",
+      "saved_percent_of_gross": 3.9205,
+      "transfers_upper_bound": 9
+    },
+    "clearing_exact": {
+      "status": "OPTIMAL",
+      "discharged_stroops": "555329242431752",
+      "cash_moved_stroops": "533557367304012",
+      "certificate_verified": true,
+      "transfers_reported": 9
+    }
+  },
+  "interpretation": "Only payments between labeled public Stellar accounts were sampled. This does not establish that the payments were linked invoices, simultaneously enforceable obligations, or available for netting. The experiment compares arithmetic settlement outcomes on equal full discharge and does not measure initial liquidity, legal discharge, counterparty consent, fees, or adoption."
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "roundId": "synthetic-round-001",
+  "network": "Test SDF Network ; September 2015",
+  "assetId": "TEST:GBTESTISSUER",
+  "periodDischargeBudget": "110",
+  "participants": [
+    { "id": "A", "balance": "100", "protectedReserve": "20", "spendCap": "80", "periodBudgetRemaining": "80", "minimumReceipt": "0", "allowZeroReceipt": true },
+    { "id": "B", "balance": "0", "protectedReserve": "0", "spendCap": "100", "periodBudgetRemaining": "100", "minimumReceipt": "50", "allowZeroReceipt": false },
+    { "id": "C", "balance": "70", "protectedReserve": "10", "spendCap": "80", "periodBudgetRemaining": "80", "minimumReceipt": "0", "allowZeroReceipt": true }
+  ],
+  "obligations": [
+    { "id": "O-1", "debtor": "A", "creditor": "B", "remaining": "60", "step": "10", "priority": "3", "accepted": true, "authorized": true, "live": true, "network": "Test SDF Network ; September 2015", "assetId": "TEST:GBTESTISSUER" },
+    { "id": "O-2", "debtor": "B", "creditor": "C", "remaining": "50", "step": "10", "priority": "2", "accepted": true, "authorized": true, "live": true, "network": "Test SDF Network ; September 2015", "assetId": "TEST:GBTESTISSUER" },
+    { "id": "O-3", "debtor": "C", "creditor": "A", "remaining": "40", "step": "10", "priority": "1", "accepted": true, "authorized": true, "live": true, "network": "Test SDF Network ; September 2015", "assetId": "TEST:GBTESTISSUER" }
+  ]
+}

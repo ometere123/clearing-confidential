@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "roundId": "synthetic-6p-6e-directed-density-0.200",
+  "network": "Test SDF Network ; September 2015",
+  "assetId": "TEST:GBTESTISSUER",
+  "periodDischargeBudget": "100",
+  "participants": [
+    {
+      "id": "P00",
+      "balance": "100",
+      "protectedReserve": "20",
+      "spendCap": "80",
+      "periodBudgetRemaining": "80",
+      "minimumReceipt": "25",
+      "allowZeroReceipt": true
+    },
+    {
+      "id": "P01",
+      "balance": "100",
+      "protectedReserve": "20",
+      "spendCap": "80",
+      "periodBudgetRemaining": "80",
+      "minimumReceipt": "25",
+      "allowZeroReceipt": true
+    },
+    {
+      "id": "P02",
+      "balance": "100",
+      "protectedReserve": "20",
+      "spendCap": "80",
+      "periodBudgetRemaining": "80",
+      "minimumReceipt": "25",
+      "allowZeroReceipt": true
+    },
+    {
+      "id": "P03",
+      "balance": "100",
+      "protectedReserve": "20",
+      "spendCap": "80",
+      "periodBudgetRemaining": "80",
+      "minimumReceipt": "25",
+      "allowZeroReceipt": true
+    },
+    {
+      "id": "P04",
+      "balance": "100",
+      "protectedReserve": "20",
+      "spendCap": "80",
+      "periodBudgetRemaining": "80",
+      "minimumReceipt": "25",
+      "allowZeroReceipt": true
+    },
+    {
+      "id": "P05",
+      "balance": "100",
+      "protectedReserve": "20",
+      "spendCap": "80",
+      "periodBudgetRemaining": "80",
+      "minimumReceipt": "25",
+      "allowZeroReceipt": true
+    }
+  ],
+  "obligations": [
+    {
+      "id": "E-01",
+      "debtor": "P00",
+      "creditor": "P01",
+      "remaining": "25",
+      "step": "25",
+      "priority": "1",
+      "accepted": true,
+      "authorized": true,
+      "live": true,
+      "network": "Test SDF Network ; September 2015",
+      "assetId": "TEST:GBTESTISSUER"
+    },
+    {
+      "id": "E-02",
+      "debtor": "P01",
+      "creditor": "P02",
+      "remaining": "25",
+      "step": "25",
+      "priority": "2",
+      "accepted": true,
+      "authorized": true,
+      "live": true,
+      "network": "Test SDF Network ; September 2015",
+      "assetId": "TEST:GBTESTISSUER"
+    },
+    {
+      "id": "E-03",
+      "debtor": "P02",
+      "creditor": "P03",
+      "remaining": "25",
+      "step": "25",
+      "priority": "3",
+      "accepted": true,
+      "authorized": true,
+      "live": true,
+      "network": "Test SDF Network ; September 2015",
+      "assetId": "TEST:GBTESTISSUER"
+    },
+    {
+      "id": "E-04",
+      "debtor": "P03",
+      "creditor": "P04",
+      "remaining": "25",
+      "step": "25",
+      "priority": "1",
+      "accepted": true,
+      "authorized": true,
+      "live": true,
+      "network": "Test SDF Network ; September 2015",
+      "assetId": "TEST:GBTESTISSUER"
+    },
+    {
+      "id": "E-05",
+      "debtor": "P04",
+      "creditor": "P05",
+      "remaining": "25",
+      "step": "25",
+      "priority": "2",
+      "accepted": true,
+      "authorized": true,
+      "live": true,
+      "network": "Test SDF Network ; September 2015",
+      "assetId": "TEST:GBTESTISSUER"
+    },
+    {
+      "id": "E-06",
+      "debtor": "P05",
+      "creditor": "P00",
+      "remaining": "25",
+      "step": "25",
+      "priority": "3",
+      "accepted": true,
+      "authorized": true,
+      "live": true,
+      "network": "Test SDF Network ; September 2015",
+      "assetId": "TEST:GBTESTISSUER"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "@clearing-confidential/cli",
+  "version": "0.1.0-testnet.1",
+  "type": "module",
+  "bin": {
+    "clearing-confidential": "src/main.ts"
+  },
+  "scripts": {
+    "clearing-confidential": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
+  },
+  "dependencies": {
+    "@clearing-confidential/optimizer": "workspace:*",
+    "@clearing-confidential/sdk": "workspace:*",
+    "@clearing-confidential/schema": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*",
+    "@clearing-confidential/soroban": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "@clearing-confidential/fixtures": "workspace:*"
+  },
+  "description": "Clearing Confidential command-line tool: solve, verify certificates and proof bundles, inspect XDR, and import CSV (Stellar Testnet research release).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing-confidential.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "http://localhost:3000/developers",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "clearing",
+    "netting",
+    "testnet",
+    "obligations"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "data"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "bin": {
+      "clearing-confidential": "dist/main.js"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+export interface ObligationCommitment {
+  version: 1;
+  algorithm: 'sha-256-random-salt';
+  context: string;
+  digest: string;
+  /** Sensitive opening material. Never publish with the commitment. */
+  salt: string;
+}
+
+export interface ParticipantSigningKeyPair {
+  /** Raw 32-byte Ed25519 public key, base64url encoded. */
+  publicKey: string;
+  /** Raw 32-byte Ed25519 private seed, base64url encoded. Treat as a secret. */
+  privateSeed: string;
+}
+
+export interface RoundBinding {
+  networkPassphrase: string;
+  contractId: string;
+  assetId: string;
+  /** 32-byte random round identifier, lowercase hexadecimal. */
+  roundId: string;
+  roundEpoch: string;
+  obligationVersion: number;
+  policyVersion: number;
+  validUntilLedger: number;
+}
+
+export interface AcceptanceStatement extends RoundBinding {
+  version: 1;
+  commitment: Omit<ObligationCommitment, 'salt'>;
+  participantKey: string;
+  counterpartyKey: string;
+  role: 'debtor' | 'creditor';
+}
+
+export interface SignedAcceptance {
+  statement: AcceptanceStatement;
+  signature: string;
+}
+
+export interface AcceptedSetInventoryStatement extends RoundBinding {
+  version: 1;
+  participantKey: string;
+  count: number;
+  root: string;
+  obligationCommitmentDigests: string[];
+}
+
+export interface SignedAcceptedSetInventory {
+  statement: AcceptedSetInventoryStatement;
+  signature: string;
+}
+
+export interface RecipientKeyPair {
+  publicKeyPem: string;
+  privateKeyPem: string;
+}
+
+export interface RecipientEnvelope {
+  version: 1;
+  algorithm: 'x25519-hkdf-sha256-aes-256-gcm';
+  context: string;
+  ephemeralPublicKey: string;
+  salt: string;
+  nonce: string;
+  ciphertext: string;
+  tag: string;
+}
+
+export declare function createObligationCommitment(value: unknown, context: string): ObligationCommitment;
+export declare function verifyObligationCommitment(commitment: ObligationCommitment, value: unknown, context?: string): boolean;
+export declare function createRecipientKeyPair(): RecipientKeyPair;
+export declare function sealForRecipient(value: unknown, recipientPublicKey: string, context: string): RecipientEnvelope;
+export declare function openForRecipient<T = unknown>(envelope: RecipientEnvelope, recipientPrivateKey: string, expectedContext?: string): T;
+export declare function createParticipantSigningKeyPair(): ParticipantSigningKeyPair;
+export declare function signObligationAcceptance(input: {
+  commitment: ObligationCommitment;
+  binding: RoundBinding;
+  participantKey: string;
+  counterpartyKey: string;
+  role: 'debtor' | 'creditor';
+  privateSeed: string;
+}): SignedAcceptance;
+export declare function verifyBilateralAcceptance(input: {
+  debtor: SignedAcceptance;
+  creditor: SignedAcceptance;
+  currentLedger: number;
+}): boolean;
+export declare function signAcceptedSetInventory(input: {
+  binding: RoundBinding;
+  participantKey: string;
+  obligationCommitmentDigests: string[];
+  privateSeed: string;
+}): SignedAcceptedSetInventory;
+export declare function verifyRoundInventory(input: {
+  acceptances: Array<{ debtor: SignedAcceptance; creditor: SignedAcceptance }>;
+  inventories: SignedAcceptedSetInventory[];
+  currentLedger: number;
+}): boolean;

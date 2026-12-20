@@ -1,0 +1,15 @@
+{
+  "deployment": {
+    "product": "clearing-confidential",
+    "network": "stellar-testnet",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "status": "not_deployed",
+    "contract_id": "",
+    "settlement_token_contract": "",
+    "wasm_sha256": "",
+    "deploy_tx": "",
+    "deploy_ledger": null,
+    "note": "No independent multilateral clearing settlement contract or settlement asset has been deployed for Clearing Confidential. The Groth16 verifier experiment is recorded separately."
+  },
+  "scenarios": []
+}

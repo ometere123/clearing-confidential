@@ -1,0 +1,63 @@
+{
+  "commands": [
+    {
+      "name": "solve",
+      "usage": "clearing-confidential solve <snapshot.json> [--wasm file]",
+      "description": "solve with the Rust optimizer (WASM) and independently verify the result"
+    },
+    {
+      "name": "verify-certificate",
+      "usage": "clearing-confidential verify-certificate <snapshot.json> <result.json>",
+      "description": "re-check a certificate with the independent TypeScript verifier (exit 1 if it fails)"
+    },
+    {
+      "name": "verify-receipt",
+      "usage": "clearing-confidential verify-receipt <batch_id> --api <url>",
+      "description": "fetch and show a settlement receipt as read from Soroban by the API"
+    },
+    {
+      "name": "verify-bundle",
+      "usage": "clearing-confidential verify-bundle <bundle.json> [--online]",
+      "description": "verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC and may return EXECUTION_VERIFIED (exit 0)"
+    },
+    {
+      "name": "inspect-xdr",
+      "usage": "clearing-confidential inspect-xdr <base64> --type <T>",
+      "description": "decode XDR (TransactionEnvelope | SorobanAuthorizationEntry | ScVal | HashIdPreimage)"
+    },
+    {
+      "name": "import-csv",
+      "usage": "clearing-confidential import-csv <file.csv>",
+      "description": "validate an obligation CSV (canonical integer amounts, G… addresses)"
+    },
+    {
+      "name": "demo",
+      "usage": "clearing-confidential demo",
+      "description": "run all reference fixtures end to end and print a verification table"
+    }
+  ],
+  "implementedCases": [
+    "solve",
+    "verify-certificate",
+    "verify-receipt",
+    "verify-bundle",
+    "inspect-xdr",
+    "import-csv",
+    "demo"
+  ],
+  "source": "https://github.com/ometere123/clearing-confidential/blob/work/packages/cli/src/main.ts",
+  "exitCodes": [
+    [
+      "0",
+      "success (verify-bundle --online: EXECUTION_VERIFIED)"
+    ],
+    [
+      "1",
+      "failure or verification failed"
+    ],
+    [
+      "3",
+      "verify-bundle offline: MATHEMATICALLY_VERIFIED only"
+    ]
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "roundId": "synthetic-8p-12e-directed-density-0.214",
+  "status": "OPTIMAL",
+  "inputDigest": "1ed33e4b3384017a7198f9279cb6eef1e4c045e6e2c99689aa4de83c2f1cab58",
+  "selectedDischarges": [
+    {
+      "obligationId": "E-01",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-02",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-03",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-04",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-05",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-06",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-07",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-08",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-09",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-10",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-11",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-12",
+      "discharged": "25",
+      "residualLiability": "0"
+    }
+  ],
+  "participantSettlement": [
+    {
+      "participantId": "P00",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P01",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P02",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P03",
+      "grossIncoming": "50",
+      "grossOutgoing": "0",
+      "netDebit": "-50",
+      "endingBalance": "150"
+    },
+    {
+      "participantId": "P04",
+      "grossIncoming": "0",
+      "grossOutgoing": "25",
+      "netDebit": "25",
+      "endingBalance": "75"
+    },
+    {
+      "participantId": "P05",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P06",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P07",
+      "grossIncoming": "0",
+      "grossOutgoing": "25",
+      "netDebit": "25",
+      "endingBalance": "75"
+    }
+  ],
+  "objective": {
+    "priorityTotals": [
+      {
+        "priority": "3",
+        "discharged": "100"
+      },
+      {
+        "priority": "2",
+        "discharged": "75"
+      },
+      {
+        "priority": "1",
+        "discharged": "0"
+      }
+    ],
+    "totalDischarged": "175"
+  },
+  "certificate": {
+    "algorithm": "bounded-integer-enumeration/v1",
+    "complete": true,
+    "searchSpace": "4096",
+    "evaluatedAssignments": "4096",
+    "feasibleAssignments": "3302"
+  },
+  "independentlyVerified": true
+}

@@ -3,7 +3,17 @@
   "version": "0.1.0-research.0",
   "private": true,
   "type": "module",
-  "description": "Experimental local obligation commitment and encrypted-envelope primitives; not a clearing proof system",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./commitment-format": {
+      "types": "./src/commitment-format.d.ts",
+      "import": "./src/commitment-format.mjs"
+    }
+  },
+  "description": "Experimental local commitments, envelopes, bilateral acceptance signatures, and signed inventory roots; not a clearing proof system",
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test test/*.test.mjs" }
 }

@@ -1,0 +1,2088 @@
+{
+  "packages": [
+    {
+      "package": "@clearing-confidential/sdk",
+      "entry": "packages/sdk/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-confidential/blob/work/packages/sdk/src/index.ts",
+      "exports": [
+        {
+          "name": "buildPlan",
+          "kind": "function",
+          "doc": "Turn a verified solver result into a contract `Plan`. Refuses unless the independent TS verifier accepts the result\nOnly OPTIMAL results with a positive discharge are planned. FEASIBLE_ONLY carries no certificate commitment the contract can bind, so it is never executable;\na zero-discharge optimum needs no settlement and builds no empty batch.",
+          "signature": "(opts: { snapshot: Snapshot; result: any; contractId: string; token: string; expiresLedger: number; }): BuiltPlan"
+        },
+        {
+          "name": "Chain",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": [
+            {
+              "name": "fund",
+              "signature": "(publicKey: string): Promise<void>",
+              "doc": ""
+            },
+            {
+              "name": "latestLedger",
+              "signature": "(): Promise<number>",
+              "doc": ""
+            },
+            {
+              "name": "classic",
+              "signature": "(source: Keypair, ops: Operation[], signers?: Keypair[]): Promise<GetSuccessfulTransactionResponse>",
+              "doc": "Classic (non-Soroban) operations signed by `signers`, paid by `source`."
+            },
+            {
+              "name": "invoke",
+              "signature": "(source: Keypair, contractId: string, method: string, args: ScVal[], signers?: Keypair[], custom?: CustomSigners): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Invoke a contract. Every required auth entry must be signable by an entry of `signers`. Returns the decoded return value and the tx hash."
+            },
+            {
+              "name": "invokeOp",
+              "signature": "(source: Keypair, op: Operation, signers?: Keypair[], custom?: CustomSigners): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "prepareSettleAuth",
+              "signature": "(relayerPublic: string, contractId: string, plan: Plan, ttlLedgers?: number): Promise<AuthRequest[]>",
+              "doc": "Simulate `settle(plan)` and return one unsigned auth request per address that must sign."
+            },
+            {
+              "name": "completeAuthEntry",
+              "signature": "(entryB64: string, address: string, signature: Uint8Array<ArrayBufferLike>, validUntil: number): Promise<string>",
+              "doc": "Attach a wallet-produced Ed25519 signature; the SDK verifies it against the address before returning."
+            },
+            {
+              "name": "buildSettleTx",
+              "signature": "(relayer: Keypair, contractId: string, signedEntriesB64: string[], plan: Plan, minNextSequence?: string | undefined): Promise<{ xdr: string; hash: string; sequence: string; }>",
+              "doc": "Build the final settle transaction with signed entries, sourced from the relayer; returns the signed envelope and its hash (known BEFORE submission)."
+            },
+            {
+              "name": "prepareJointAuth",
+              "signature": "(relayerPublic: string, contractId: string, method: string, args: ScVal[], ttlLedgers?: number): Promise<AuthRequest[]>",
+              "doc": "Simulate `method(args)` sourced from the relayer and return one unsigned auth request per address that must sign."
+            },
+            {
+              "name": "buildJointTx",
+              "signature": "(relayer: Keypair, contractId: string, method: string, args: ScVal[], signedEntriesB64: string[]): Promise<{ xdr: string; hash: string; }>",
+              "doc": ""
+            },
+            {
+              "name": "sendRaw",
+              "signature": "(envelopeXdr: string): Promise<{ status: \"PENDING\" | \"DUPLICATE\" | \"TRY_AGAIN_LATER\" | \"ERROR\"; hash: string; error: string | undefined; }>",
+              "doc": ""
+            },
+            {
+              "name": "txStatus",
+              "signature": "(hashHex: string): Promise<{ status: \"SUCCESS\" | \"FAILED\" | \"NOT_FOUND\"; ledger?: number | undefined; }>",
+              "doc": ""
+            },
+            {
+              "name": "getTxEvidence",
+              "signature": "(hashHex: string): Promise<TxEvidence | null>",
+              "doc": "Authoritative transaction evidence straight from Soroban RPC (raw base64 XDR, no SDK re-encoding). null when the RPC does not hold the transaction\n(never executed, or older than the RPC retention window): that is \"evidence unavailable\", NOT a verification."
+            },
+            {
+              "name": "read",
+              "signature": "<T = unknown>(source: string, contractId: string, method: string, args: ScVal[]): Promise<T>",
+              "doc": "Read-only call via simulation (no signing, no fee)."
+            },
+            {
+              "name": "tokenBalance",
+              "signature": "(token: string, holder: string): Promise<bigint>",
+              "doc": ""
+            },
+            {
+              "name": "uploadWasm",
+              "signature": "(source: Keypair, wasm: Uint8Array<ArrayBufferLike>): Promise<string>",
+              "doc": ""
+            },
+            {
+              "name": "deploy",
+              "signature": "(source: Keypair, wasmHashHex: string, ctorArgs: ScVal[]): Promise<{ contractId: string; txHash: string; ledger: number; }>",
+              "doc": ""
+            },
+            {
+              "name": "deployAssetContract",
+              "signature": "(source: Keypair, asset: Asset): Promise<string>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ClearingApiError",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": []
+        },
+        {
+          "name": "ClearingClient",
+          "kind": "class",
+          "doc": "Thin typed wrapper over the public HTTP API. Authenticated org routes need a session cookie + CSRF token + Idempotency-Key per mutation.",
+          "signature": "",
+          "methods": [
+            {
+              "name": "health",
+              "signature": "(): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "config",
+              "signature": "(): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "solve",
+              "signature": "(snapshot: Snapshot): Promise<{ result: any; verdict: Verdict; }>",
+              "doc": ""
+            },
+            {
+              "name": "verifyCertificate",
+              "signature": "(snapshot: Snapshot, result: unknown): Promise<{ verdict: Verdict; }>",
+              "doc": ""
+            },
+            {
+              "name": "verifyReceipt",
+              "signature": "(batchId: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "frontier",
+              "signature": "(snapshot: Snapshot, party: string, caps: string[]): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "receipt",
+              "signature": "(batchId: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "transaction",
+              "signature": "(hash: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "events",
+              "signature": "(after?: string, limit?: number): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "obligations",
+              "signature": "(party: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "createSnapshot",
+              "signature": "(org: string, obligationIds: string[], key: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "createProposal",
+              "signature": "(org: string, snapshotId: string, key: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "proposal",
+              "signature": "(org: string, id: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "prepareAuth",
+              "signature": "(org: string, id: string, key: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "approve",
+              "signature": "(org: string, id: string, a: { address: string; entry_xdr: string; valid_until: number; signature_b64: string; }, key: string): Promise<any>",
+              "doc": ""
+            },
+            {
+              "name": "execute",
+              "signature": "(org: string, id: string, key: string): Promise<any>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ClientOptions",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "baseUrl",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "fetch",
+              "type": "{ (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; } | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "cookie",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "csrfToken",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "CsvObligation",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "ref",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "amount",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "weight",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "partial_allowed",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "dueUnix",
+              "type": "bigint | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "loadBundledSolver",
+          "kind": "const",
+          "doc": "The solver backed by the bundled binary.",
+          "signature": "(): SolveFn"
+        },
+        {
+          "name": "loadSolver",
+          "kind": "function",
+          "doc": "Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `@clearing-confidential/optimizer`.",
+          "signature": "(wasm: string | Uint8Array<ArrayBufferLike>): SolveFn"
+        },
+        {
+          "name": "obligationId",
+          "kind": "function",
+          "doc": "Obligation id = sha256(str(\"CLEARING-OBLIGATION-V1\") || contract xdr || creditor xdr || ref_hash).",
+          "signature": "(contractId: string, creditor: string, refHash: string): string"
+        },
+        {
+          "name": "optimizerWasmPath",
+          "kind": "const",
+          "doc": "Absolute path of the bundled optimizer binary.",
+          "signature": "(): string"
+        },
+        {
+          "name": "optimizerWasmSha256",
+          "kind": "const",
+          "doc": "SHA-256 (hex) of the bundled binary, so callers can pin it.",
+          "signature": "(): string"
+        },
+        {
+          "name": "parseObligationCsv",
+          "kind": "function",
+          "doc": "",
+          "signature": "(text: string): { rows: CsvObligation[]; errors: { line: number; message: string; }[]; }"
+        },
+        {
+          "name": "parseSnapshot",
+          "kind": "function",
+          "doc": "Validate (never repair) and return canonical order views.",
+          "signature": "(s: Snapshot): ParsedSnapshot"
+        },
+        {
+          "name": "planId",
+          "kind": "function",
+          "doc": "Deterministic batch id and plan hash (excludes `batch_id`).",
+          "signature": "(contractId: string, p: Plan): string"
+        },
+        {
+          "name": "Snapshot",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "network",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contract_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "token_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ledger",
+              "type": "string | number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "objective_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "parties",
+              "type": "Party[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "edges",
+              "type": "Edge[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "snapshotHash",
+          "kind": "const",
+          "doc": "",
+          "signature": "(s: Snapshot): string"
+        },
+        {
+          "name": "SolverInputError",
+          "kind": "class",
+          "doc": "Raised when the optimizer rejects the snapshot (for example totals above 2^100 or malformed amounts).",
+          "signature": "",
+          "methods": []
+        },
+        {
+          "name": "TESTNET",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "Verdict",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "verified",
+              "type": "boolean",
+              "optional": false,
+              "doc": "true only when every check passed"
+            },
+            {
+              "name": "status",
+              "type": "\"OPTIMAL\" | \"INFEASIBLE\" | \"FEASIBLE_ONLY\" | \"UNVERIFIED\"",
+              "optional": false,
+              "doc": "what the evidence actually supports, derived here, never copied from the input"
+            },
+            {
+              "name": "checks",
+              "type": "Check[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "errors",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "snapshotHash",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "certificateHash",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "verifyResult",
+          "kind": "function",
+          "doc": "",
+          "signature": "(snapshot: Snapshot, result: any): Verdict"
+        }
+      ]
+    },
+    {
+      "package": "@clearing-confidential/schema",
+      "entry": "packages/schema/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-confidential/blob/work/packages/schema/src/index.ts",
+      "exports": [
+        {
+          "name": "bytesCmp",
+          "kind": "function",
+          "doc": "",
+          "signature": "(a: Uint8Array<ArrayBufferLike>, b: Uint8Array<ArrayBufferLike>): number"
+        },
+        {
+          "name": "deadlineWeight",
+          "kind": "function",
+          "doc": "",
+          "signature": "(basePriority: number, due: number | bigint, now: number): number"
+        },
+        {
+          "name": "Edge",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "amount",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "string | number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "weight",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "partial_allowed",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "fromHex",
+          "kind": "const",
+          "doc": "",
+          "signature": "(h: string): Uint8Array<ArrayBuffer>"
+        },
+        {
+          "name": "idCmp",
+          "kind": "const",
+          "doc": "",
+          "signature": "(a: string, b: string): number"
+        },
+        {
+          "name": "MAX_AMOUNT_BITS",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "MAX_INDIVISIBLE",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "MAX_TOTAL_BITS",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "MAX_WEIGHT",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "parseAmount",
+          "kind": "function",
+          "doc": "",
+          "signature": "(field: string, s: unknown): bigint"
+        },
+        {
+          "name": "ParsedSnapshot",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "parties",
+              "type": "{ address: string; balance: bigint; reserve: bigint; maxDebit: bigint; minReceipt: bigint; policyVersion: bigint; }[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "edges",
+              "type": "{ id: string; debtor: number; creditor: number; amount: bigint; version: bigint; weight: number; partial: boolean; debtorAddr: string; creditorAddr: string; }[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "total",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "parseSnapshot",
+          "kind": "function",
+          "doc": "Validate (never repair) and return canonical order views.",
+          "signature": "(s: Snapshot): ParsedSnapshot"
+        },
+        {
+          "name": "Party",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "balance",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "reserve",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "max_debit",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "min_receipt",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_version",
+              "type": "string | number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "partyCmp",
+          "kind": "function",
+          "doc": "",
+          "signature": "(a: string, b: string): number"
+        },
+        {
+          "name": "partyKey",
+          "kind": "function",
+          "doc": "",
+          "signature": "(addr: string): { kind: number; payload: Uint8Array<ArrayBufferLike>; }"
+        },
+        {
+          "name": "referenceDay",
+          "kind": "const",
+          "doc": "Reference time is the start of the UTC day, so every party computing on the same day gets identical weights.",
+          "signature": "(nowUnix: number): number"
+        },
+        {
+          "name": "SchemaError",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": []
+        },
+        {
+          "name": "sha256",
+          "kind": "const",
+          "doc": "SHA2-256 hash function from RFC 4634.\n\nIt is the fastest JS hash, even faster than Blake3.\nTo break sha256 using birthday attack, attackers need to try 2^128 hashes.\nBTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.",
+          "signature": "(msg: Input): Uint8Array<ArrayBufferLike>"
+        },
+        {
+          "name": "sha256Hex",
+          "kind": "const",
+          "doc": "",
+          "signature": "(b: Uint8Array<ArrayBufferLike>): string"
+        },
+        {
+          "name": "Snapshot",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "network",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contract_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "token_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ledger",
+              "type": "string | number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "objective_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "parties",
+              "type": "Party[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "edges",
+              "type": "Edge[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "snapshotBytes",
+          "kind": "function",
+          "doc": "",
+          "signature": "(s: Snapshot): Uint8Array<ArrayBufferLike>"
+        },
+        {
+          "name": "snapshotHash",
+          "kind": "const",
+          "doc": "",
+          "signature": "(s: Snapshot): string"
+        },
+        {
+          "name": "toHex",
+          "kind": "const",
+          "doc": "",
+          "signature": "(b: Uint8Array<ArrayBufferLike>): string"
+        },
+        {
+          "name": "Transfer",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "from",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "amount",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "transferPlan",
+          "kind": "function",
+          "doc": "§9 two-pointer matching. `net` is in canonical party order.",
+          "signature": "(addrs: string[], net: bigint[]): Transfer[]"
+        },
+        {
+          "name": "transfersHash",
+          "kind": "function",
+          "doc": "",
+          "signature": "(t: Transfer[]): string"
+        },
+        {
+          "name": "URGENCY_POLICY",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "urgencyMultiplier",
+          "kind": "function",
+          "doc": "Multiplier by how close `due` (unix seconds; 0 = none) is to `now`: overdue ×4, ≤7 days ×3, ≤30 days ×2, else ×1.",
+          "signature": "(due: number | bigint, now: number): number"
+        },
+        {
+          "name": "Writer",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": [
+            {
+              "name": "u8",
+              "signature": "(n: number): Writer",
+              "doc": ""
+            },
+            {
+              "name": "u32",
+              "signature": "(n: number): Writer",
+              "doc": ""
+            },
+            {
+              "name": "u64",
+              "signature": "(n: string | number | bigint): Writer",
+              "doc": ""
+            },
+            {
+              "name": "raw",
+              "signature": "(b: Uint8Array<ArrayBufferLike>): Writer",
+              "doc": ""
+            },
+            {
+              "name": "str",
+              "signature": "(s: string): Writer",
+              "doc": ""
+            },
+            {
+              "name": "dec",
+              "signature": "(v: string | bigint): Writer",
+              "doc": ""
+            },
+            {
+              "name": "bytes",
+              "signature": "(): Uint8Array<ArrayBufferLike>",
+              "doc": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "@clearing-confidential/verifier",
+      "entry": "packages/verifier/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-confidential/blob/work/packages/verifier/src/index.ts",
+      "exports": [
+        {
+          "name": "certHash",
+          "kind": "function",
+          "doc": "",
+          "signature": "(res: any): string"
+        },
+        {
+          "name": "Check",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ok",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "detail",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "compile",
+          "kind": "function",
+          "doc": "§5. `take[j]` is the choice for the j-th indivisible edge in edge-id order.",
+          "signature": "(p: ParsedSnapshot, take: number[]): Compiled"
+        },
+        {
+          "name": "hoffmanViolated",
+          "kind": "function",
+          "doc": "",
+          "signature": "(arcs: Arc[], nNodes: number, nodes: number[]): boolean"
+        },
+        {
+          "name": "intervalEmpty",
+          "kind": "function",
+          "doc": "True iff party i's feasible net-position interval [L_i, U_i] is empty in the branch (§5).",
+          "signature": "(p: ParsedSnapshot, take: number[], i: number): boolean"
+        },
+        {
+          "name": "objectiveConstants",
+          "kind": "function",
+          "doc": "",
+          "signature": "(total: bigint): { K1: bigint; K2: bigint; A: bigint; }"
+        },
+        {
+          "name": "Verdict",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "verified",
+              "type": "boolean",
+              "optional": false,
+              "doc": "true only when every check passed"
+            },
+            {
+              "name": "status",
+              "type": "\"OPTIMAL\" | \"INFEASIBLE\" | \"FEASIBLE_ONLY\" | \"UNVERIFIED\"",
+              "optional": false,
+              "doc": "what the evidence actually supports, derived here, never copied from the input"
+            },
+            {
+              "name": "checks",
+              "type": "Check[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "errors",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "snapshotHash",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "certificateHash",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "verifyPlanFeasibility",
+          "kind": "function",
+          "doc": "Plan-only check (used for FEASIBLE_ONLY and for the contract-level preview): constraints, not optimality.",
+          "signature": "(snapshot: Snapshot, discharge: { id: string; amount: string; }[]): { ok: boolean; errors: string[]; net: bigint[]; }"
+        },
+        {
+          "name": "verifyResult",
+          "kind": "function",
+          "doc": "",
+          "signature": "(snapshot: Snapshot, result: any): Verdict"
+        }
+      ]
+    },
+    {
+      "package": "@clearing-confidential/soroban",
+      "entry": "packages/stellar/src/index.ts",
+      "source": "https://github.com/ometere123/clearing-confidential/blob/work/packages/stellar/src/index.ts",
+      "exports": [
+        {
+          "name": "_enc",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "addr",
+          "kind": "const",
+          "doc": "",
+          "signature": "(a: string): ScVal"
+        },
+        {
+          "name": "assertObligationMatches",
+          "kind": "function",
+          "doc": "Compare one snapshot edge with the obligation the chain itself reports. Every field the optimizer or the contract relies on must agree.",
+          "signature": "(e: Edge, o: { state: string; debtor: string; creditor: string; original_amount: string | bigint; remaining: string | bigint; version: number | bigint; partial_allowed: boolean; }): void"
+        },
+        {
+          "name": "assertPlansEqual",
+          "kind": "function",
+          "doc": "The browser's own plan (built from its own solve of the snapshot) must equal the plan the server proposes, field for field.",
+          "signature": "(local: Plan, server: Plan, contractId: string): void"
+        },
+        {
+          "name": "assertSnapshotFresh",
+          "kind": "function",
+          "doc": "",
+          "signature": "(s: Snapshot, passphrase: string, latestLedger: number): void"
+        },
+        {
+          "name": "assertSnapshotMatchesDeployment",
+          "kind": "function",
+          "doc": "Every identity field of the snapshot the plan was derived from must equal the pinned deployment.",
+          "signature": "(s: Snapshot, t: TrustedDeployment): void"
+        },
+        {
+          "name": "assertTrustedNetwork",
+          "kind": "function",
+          "doc": "",
+          "signature": "(t: TrustedDeployment, allow?: string[]): void"
+        },
+        {
+          "name": "AuthRejection",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": []
+        },
+        {
+          "name": "AuthRejectionCode",
+          "kind": "type",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "AuthRequest",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "entry_xdr",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "valid_until",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "preimage_xdr",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "payload_sha256",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "AuthRequestInput",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "entry_xdr",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "preimage_xdr",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "valid_until",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "payload_sha256",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "bool",
+          "kind": "const",
+          "doc": "",
+          "signature": "(v: boolean): ScValBool"
+        },
+        {
+          "name": "buildPlan",
+          "kind": "function",
+          "doc": "Turn a verified solver result into a contract `Plan`. Refuses unless the independent TS verifier accepts the result\nOnly OPTIMAL results with a positive discharge are planned. FEASIBLE_ONLY carries no certificate commitment the contract can bind, so it is never executable;\na zero-discharge optimum needs no settlement and builds no empty batch.",
+          "signature": "(opts: { snapshot: Snapshot; result: any; contractId: string; token: string; expiresLedger: number; }): BuiltPlan"
+        },
+        {
+          "name": "buildReview",
+          "kind": "function",
+          "doc": "Everything a human must see before signing, computed locally from the verified snapshot and the verified plan.",
+          "signature": "(snapshot: Snapshot, plan: Plan): PlanReview"
+        },
+        {
+          "name": "BuiltPlan",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "plan",
+              "type": "Plan",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transfers",
+              "type": "{ from: string; to: string; amount: string; }[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "grossDischarge",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "cashMoved",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "BundleCheck",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ok",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "detail",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "BundleStatus",
+          "kind": "type",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "BundleVerdict",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "status",
+              "type": "BundleStatus",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "math",
+              "type": "{ ok: boolean; checks: BundleCheck[]; }",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "execution",
+              "type": "{ status: \"UNVERIFIED\" | \"EXECUTION_VERIFIED\" | \"EVIDENCE_UNAVAILABLE\" | \"NOT_CHAIN_CONFIRMED\" | \"UNTRUSTED_CONTRACT\"; checks: BundleCheck[]; note: string; }",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "bytes32",
+          "kind": "const",
+          "doc": "",
+          "signature": "(hex: string): ScValBytes"
+        },
+        {
+          "name": "Chain",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": [
+            {
+              "name": "fund",
+              "signature": "(publicKey: string): Promise<void>",
+              "doc": ""
+            },
+            {
+              "name": "latestLedger",
+              "signature": "(): Promise<number>",
+              "doc": ""
+            },
+            {
+              "name": "classic",
+              "signature": "(source: Keypair, ops: Operation[], signers?: Keypair[]): Promise<GetSuccessfulTransactionResponse>",
+              "doc": "Classic (non-Soroban) operations signed by `signers`, paid by `source`."
+            },
+            {
+              "name": "invoke",
+              "signature": "(source: Keypair, contractId: string, method: string, args: ScVal[], signers?: Keypair[], custom?: CustomSigners): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Invoke a contract. Every required auth entry must be signable by an entry of `signers`. Returns the decoded return value and the tx hash."
+            },
+            {
+              "name": "invokeOp",
+              "signature": "(source: Keypair, op: Operation, signers?: Keypair[], custom?: CustomSigners): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "prepareSettleAuth",
+              "signature": "(relayerPublic: string, contractId: string, plan: Plan, ttlLedgers?: number): Promise<AuthRequest[]>",
+              "doc": "Simulate `settle(plan)` and return one unsigned auth request per address that must sign."
+            },
+            {
+              "name": "completeAuthEntry",
+              "signature": "(entryB64: string, address: string, signature: Uint8Array<ArrayBufferLike>, validUntil: number): Promise<string>",
+              "doc": "Attach a wallet-produced Ed25519 signature; the SDK verifies it against the address before returning."
+            },
+            {
+              "name": "buildSettleTx",
+              "signature": "(relayer: Keypair, contractId: string, signedEntriesB64: string[], plan: Plan, minNextSequence?: string | undefined): Promise<{ xdr: string; hash: string; sequence: string; }>",
+              "doc": "Build the final settle transaction with signed entries, sourced from the relayer; returns the signed envelope and its hash (known BEFORE submission)."
+            },
+            {
+              "name": "prepareJointAuth",
+              "signature": "(relayerPublic: string, contractId: string, method: string, args: ScVal[], ttlLedgers?: number): Promise<AuthRequest[]>",
+              "doc": "Simulate `method(args)` sourced from the relayer and return one unsigned auth request per address that must sign."
+            },
+            {
+              "name": "buildJointTx",
+              "signature": "(relayer: Keypair, contractId: string, method: string, args: ScVal[], signedEntriesB64: string[]): Promise<{ xdr: string; hash: string; }>",
+              "doc": ""
+            },
+            {
+              "name": "sendRaw",
+              "signature": "(envelopeXdr: string): Promise<{ status: \"PENDING\" | \"DUPLICATE\" | \"TRY_AGAIN_LATER\" | \"ERROR\"; hash: string; error: string | undefined; }>",
+              "doc": ""
+            },
+            {
+              "name": "txStatus",
+              "signature": "(hashHex: string): Promise<{ status: \"SUCCESS\" | \"FAILED\" | \"NOT_FOUND\"; ledger?: number | undefined; }>",
+              "doc": ""
+            },
+            {
+              "name": "getTxEvidence",
+              "signature": "(hashHex: string): Promise<TxEvidence | null>",
+              "doc": "Authoritative transaction evidence straight from Soroban RPC (raw base64 XDR, no SDK re-encoding). null when the RPC does not hold the transaction\n(never executed, or older than the RPC retention window): that is \"evidence unavailable\", NOT a verification."
+            },
+            {
+              "name": "read",
+              "signature": "<T = unknown>(source: string, contractId: string, method: string, args: ScVal[]): Promise<T>",
+              "doc": "Read-only call via simulation (no signing, no fee)."
+            },
+            {
+              "name": "tokenBalance",
+              "signature": "(token: string, holder: string): Promise<bigint>",
+              "doc": ""
+            },
+            {
+              "name": "uploadWasm",
+              "signature": "(source: Keypair, wasm: Uint8Array<ArrayBufferLike>): Promise<string>",
+              "doc": ""
+            },
+            {
+              "name": "deploy",
+              "signature": "(source: Keypair, wasmHashHex: string, ctorArgs: ScVal[]): Promise<{ contractId: string; txHash: string; ledger: number; }>",
+              "doc": ""
+            },
+            {
+              "name": "deployAssetContract",
+              "signature": "(source: Keypair, asset: Asset): Promise<string>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "confirmExecutionOnline",
+          "kind": "function",
+          "doc": "Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. NOT_FOUND is never a pass.",
+          "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }, trusted?: readonly TrustAnchor[], codeHashOf?: ((contractId: string, rpcUrl: string) => Promise<string>) | undefined): Promise<BundleVerdict>"
+        },
+        {
+          "name": "ContractCallError",
+          "kind": "class",
+          "doc": "",
+          "signature": "",
+          "methods": []
+        },
+        {
+          "name": "CustomSigners",
+          "kind": "type",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "decodeEvents",
+          "kind": "function",
+          "doc": "Decode every contract event of the transaction into {contract, topics, data} (native values). Throws on malformed XDR.",
+          "signature": "(b64s: string[]): { contract: string | null; topics: any; data: any; }[]"
+        },
+        {
+          "name": "ExecCheck",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ok",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "detail",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ExpectedExecution",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "passphrase",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "tokenId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "plan",
+              "type": "Plan",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "receiptLedger",
+              "type": "number | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "i128",
+          "kind": "const",
+          "doc": "",
+          "signature": "(v: bigint): ScVal"
+        },
+        {
+          "name": "i128be",
+          "kind": "function",
+          "doc": "",
+          "signature": "(v: bigint): Uint8Array<ArrayBufferLike>"
+        },
+        {
+          "name": "InvoiceReview",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "original",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "discharged",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "residual",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "InvoiceState",
+          "kind": "interface",
+          "doc": "A self-contained settlement proof. It carries everything needed to re-derive, WITHOUT trusting Clearing's servers:\nthe snapshot the parties approved, the optimizer's result with its certificate, the on-chain plan, and the claimed receipt/tx.",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "before_remaining",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "discharged",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "after_remaining",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "KNOWN_DEPLOYMENTS",
+          "kind": "const",
+          "doc": "Empty until this product has an independently reviewed and deployed settlement contract.",
+          "signature": ""
+        },
+        {
+          "name": "LOCALNET",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "MAX_AUTH_HORIZON_LEDGERS",
+          "kind": "const",
+          "doc": "Upper bound on how far in the future a signature may stay valid (≈ one day of 5-second ledgers).",
+          "signature": ""
+        },
+        {
+          "name": "MAX_SNAPSHOT_AGE_LEDGERS",
+          "kind": "const",
+          "doc": "A snapshot is a HISTORICAL observation. Before anything is signed it must name the pinned network and be recent enough that\nthe browser's live re-reads (which are what is actually trusted) are about the same state.",
+          "signature": ""
+        },
+        {
+          "name": "NetCfg",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "rpcUrl",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "passphrase",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "friendbot",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "obligationId",
+          "kind": "function",
+          "doc": "Obligation id = sha256(str(\"CLEARING-OBLIGATION-V1\") || contract xdr || creditor xdr || ref_hash).",
+          "signature": "(contractId: string, creditor: string, refHash: string): string"
+        },
+        {
+          "name": "partyCmp",
+          "kind": "function",
+          "doc": "",
+          "signature": "(a: string, b: string): number"
+        },
+        {
+          "name": "PartyReview",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "net",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "balanceBefore",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "balanceAfter",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "reserve",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "maxDebit",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "minReceipt",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "meetsPolicy",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "Plan",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "batch_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "snapshot_hash",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "objective_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "cert_hash",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "clearings",
+              "type": "PlanClearing[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "PlanParticipant[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expected_net",
+              "type": "bigint[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expected_transfers_hash",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "PlanClearing",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expected_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "amount",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "planId",
+          "kind": "function",
+          "doc": "Deterministic batch id and plan hash (excludes `batch_id`).",
+          "signature": "(contractId: string, p: Plan): string"
+        },
+        {
+          "name": "PlanParticipant",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expected_policy_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "PlanReview",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "invoices",
+              "type": "InvoiceReview[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "parties",
+              "type": "PartyReview[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transfers",
+              "type": "{ from: string; to: string; amount: string; }[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "grossDischarged",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "cashMoved",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "planToScVal",
+          "kind": "function",
+          "doc": "",
+          "signature": "(p: Plan): ScVal"
+        },
+        {
+          "name": "ProofBundle",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "format",
+              "type": "\"clearing-proof-bundle/1\" | \"clearing-proof-bundle/2\"",
+              "optional": false,
+              "doc": "v1 carried only the mathematics and receipt; v2 adds the executing transaction itself, the contract code identity and invoice-level states."
+            },
+            {
+              "name": "tx_evidence",
+              "type": "TxEvidence | null | undefined",
+              "optional": true,
+              "doc": "v2"
+            },
+            {
+              "name": "contract_wasm_sha256",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": "v2: sha256 of the contract WASM the settlement ran on (checkable online against the deployed instance)."
+            },
+            {
+              "name": "invoice_states",
+              "type": "InvoiceState[] | undefined",
+              "optional": true,
+              "doc": "v2: per-invoice before / after, derived from the certified snapshot and the plan (cross-checked against the discharged events)."
+            },
+            {
+              "name": "network",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contract_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "snapshot",
+              "type": "any",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "result",
+              "type": "any",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "plan",
+              "type": "{ batch_id: string; snapshot_hash: string; cert_hash: string; expected_transfers_hash: string; expires_ledger: number; clearings: { id: string; expected_version: number; amount: string; }[]; participants: { address: string; expected_policy_version: number; }[]; expected_net: string[]; }",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "tx_hash",
+              "type": "string | null",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "receipt",
+              "type": "{ batch_id: string; gross_discharge: string; cash_moved: string; snapshot_hash: string; cert_hash: string; transfers_hash: string; ledger: number; } | null",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "struct",
+          "kind": "function",
+          "doc": "#[contracttype] struct -> ScMap with symbol keys sorted by name (the Soroban encoding).",
+          "signature": "(fields: Record<string, ScVal>): ScVal"
+        },
+        {
+          "name": "sym",
+          "kind": "const",
+          "doc": "",
+          "signature": "(s: string): ScValSymbol"
+        },
+        {
+          "name": "TESTNET",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "TESTNET_PASSPHRASE",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "TrustAnchor",
+          "kind": "interface",
+          "doc": "A Clearing Confidential deployment the verifier already trusts, independent of any bundle. A bundle cannot create its own anchor by supplying a matching hash.",
+          "signature": "",
+          "fields": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "tokenId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "wasmSha256",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "TrustedDeployment",
+          "kind": "interface",
+          "doc": "The deployment the browser trusts, pinned in the product frontend bundle, never taken from the API.",
+          "signature": "",
+          "fields": [
+            {
+              "name": "passphrase",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "tokenId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "TxEvidence",
+          "kind": "interface",
+          "doc": "Authoritative transaction evidence as served by Soroban RPC `getTransaction` (all XDR base64).",
+          "signature": "",
+          "fields": [
+            {
+              "name": "tx_hash",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "status",
+              "type": "\"SUCCESS\" | \"FAILED\"",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "envelope_xdr",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "result_xdr",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contract_events_xdr",
+              "type": "string[]",
+              "optional": false,
+              "doc": "Soroban RPC groups contract events per operation; flattened here (the settle tx has one operation)."
+            },
+            {
+              "name": "result_meta_xdr",
+              "type": "string | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "u32",
+          "kind": "const",
+          "doc": "",
+          "signature": "(v: number): ScVal"
+        },
+        {
+          "name": "u64",
+          "kind": "const",
+          "doc": "",
+          "signature": "(v: number | bigint): ScVal"
+        },
+        {
+          "name": "validateBundleShape",
+          "kind": "function",
+          "doc": "Structural validation. Returns a list of problems; never throws, whatever the input is.",
+          "signature": "(b: unknown): string[]"
+        },
+        {
+          "name": "vec",
+          "kind": "const",
+          "doc": "",
+          "signature": "(xs: ScVal[]): ScValVec"
+        },
+        {
+          "name": "VerifiedAuth",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "preimageXdr",
+              "type": "string",
+              "optional": false,
+              "doc": "HashIdPreimage the wallet must sign (rebuilt locally; equal to the server's)."
+            },
+            {
+              "name": "payloadSha256",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signer",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "validUntil",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "nonce",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transfers",
+              "type": "{ from: string; to: string; amount: string; }[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "verifyAuthorizationRequest",
+          "kind": "function",
+          "doc": "Verify, before any wallet prompt, that signing `req` authorises EXACTLY the locally derived settlement plan\nfor `signer` and nothing else. Throws AuthRejection on the first discrepancy.",
+          "signature": "(o: { req: AuthRequestInput; plan: Plan; trusted: TrustedDeployment; latestLedger: number; signer: string; allowNetworks?: string[] | undefined; }): VerifiedAuth"
+        },
+        {
+          "name": "verifyBundle",
+          "kind": "function",
+          "doc": "Full offline verdict. Distinguishes what the file proves by itself (mathematics + internal consistency) from what only the chain can confirm.\nAn internally consistent offline bundle is NEVER reported as EXECUTION_VERIFIED: that status needs `confirmExecutionOnline`.",
+          "signature": "(b: ProofBundle, passphrase?: string): BundleVerdict"
+        },
+        {
+          "name": "verifyBundleOffline",
+          "kind": "function",
+          "doc": "Offline verification: every check is recomputed locally from the bundle's own contents. Never throws.",
+          "signature": "(b: ProofBundle): { ok: boolean; checks: BundleCheck[]; }"
+        },
+        {
+          "name": "verifyJointAuthorization",
+          "kind": "function",
+          "doc": "Browser-side check for a MUTUAL obligation action (cancel / resolve_dispute): the entry must authorise exactly that call on the pinned contract, for the connected wallet, with no sub-invocations, and the preimage the wallet signs is rebuilt locally.",
+          "signature": "(o: { req: AuthRequestInput; call: { method: \"cancel\" | \"resolve_dispute\"; id: string; version: number; }; trusted: TrustedDeployment; latestLedger: number; signer: string; }): VerifiedAuth"
+        },
+        {
+          "name": "verifySettlementExecution",
+          "kind": "function",
+          "doc": "",
+          "signature": "(ev: TxEvidence, exp: ExpectedExecution): { ok: boolean; checks: ExecCheck[]; }"
+        }
+      ]
+    }
+  ]
+}

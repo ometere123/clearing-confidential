@@ -1,0 +1,346 @@
+{
+  "types": [
+    {
+      "name": "Party",
+      "file": "packages/schema/src/index.ts",
+      "fields": [
+        {
+          "name": "address",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "balance",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "reserve",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "max_debit",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "min_receipt",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "policy_version",
+          "type": "number | string",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Edge",
+      "file": "packages/schema/src/index.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "debtor",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "creditor",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "amount",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "version",
+          "type": "number | string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "weight",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "partial_allowed",
+          "type": "boolean",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Snapshot",
+      "file": "packages/schema/src/index.ts",
+      "fields": [
+        {
+          "name": "network",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "contract_id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "token_id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "ledger",
+          "type": "number | string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "objective_version",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "parties",
+          "type": "Party[]",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "edges",
+          "type": "Edge[]",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "Transfer",
+      "file": "packages/schema/src/index.ts",
+      "fields": [
+        {
+          "name": "from",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "amount",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "InvoiceState",
+      "file": "packages/stellar/src/bundle.ts",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "before_remaining",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "discharged",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "after_remaining",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "ProofBundle",
+      "file": "packages/stellar/src/bundle.ts",
+      "fields": [
+        {
+          "name": "format",
+          "type": "\"clearing-proof-bundle/1\" | \"clearing-proof-bundle/2\"",
+          "optional": false,
+          "doc": "v1 carried only the mathematics and receipt; v2 adds the executing transaction itself, the contract code identity and invoice-level states."
+        },
+        {
+          "name": "tx_evidence",
+          "type": "TxEvidence | null",
+          "optional": true,
+          "doc": "v2"
+        },
+        {
+          "name": "contract_wasm_sha256",
+          "type": "string",
+          "optional": true,
+          "doc": "v2: sha256 of the contract WASM the settlement ran on (checkable online against the deployed instance)."
+        },
+        {
+          "name": "invoice_states",
+          "type": "InvoiceState[]",
+          "optional": true,
+          "doc": "v2: per-invoice before / after, derived from the certified snapshot and the plan (cross-checked against the discharged events)."
+        },
+        {
+          "name": "network",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "contract_id",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "token",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "snapshot",
+          "type": "any",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "result",
+          "type": "any",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "plan",
+          "type": "{ batch_id: string; snapshot_hash: string; cert_hash: string; expected_transfers_hash: string; expires_ledger: number; clearings: { id: string; expected_version: number; amount: string }[]; participants: { address: string; expected_policy_version: number }[]; expected_net: string[] }",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "tx_hash",
+          "type": "string | null",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "receipt",
+          "type": "{ batch_id: string; gross_discharge: string; cash_moved: string; snapshot_hash: string; cert_hash: string; transfers_hash: string; ledger: number } | null",
+          "optional": false,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "BundleCheck",
+      "file": "packages/stellar/src/bundle.ts",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "ok",
+          "type": "boolean",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "name": "TxEvidence",
+      "file": "packages/stellar/src/execution.ts",
+      "fields": [
+        {
+          "name": "tx_hash",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "ledger",
+          "type": "number",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "status",
+          "type": "\"SUCCESS\" | \"FAILED\"",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "envelope_xdr",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "result_xdr",
+          "type": "string",
+          "optional": false,
+          "doc": ""
+        },
+        {
+          "name": "contract_events_xdr",
+          "type": "string[]",
+          "optional": false,
+          "doc": "Soroban RPC groups contract events per operation; flattened here (the settle tx has one operation)."
+        },
+        {
+          "name": "result_meta_xdr",
+          "type": "string",
+          "optional": true,
+          "doc": ""
+        }
+      ]
+    }
+  ]
+}

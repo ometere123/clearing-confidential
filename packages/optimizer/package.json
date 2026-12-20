@@ -1,0 +1,73 @@
+{
+  "name": "@clearing-confidential/optimizer",
+  "version": "0.1.0-testnet.1",
+  "description": "Exact integer min-cost-circulation optimizer for multilateral obligation clearing (Rust compiled to WebAssembly) with a typed loader. Stellar Testnet research release.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
+  },
+  "dependencies": {
+    "@clearing-confidential/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "@clearing-confidential/fixtures": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts",
+    "./wasm": "./clearing_optimizer.wasm"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing-confidential.git",
+    "directory": "packages/optimizer"
+  },
+  "homepage": "http://localhost:3000/developers",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "clearing",
+    "netting",
+    "testnet",
+    "obligations"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "clearing_optimizer.wasm",
+    "clearing_optimizer.wasm.sha256"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      },
+      "./node": {
+        "types": "./dist/node.d.ts",
+        "import": "./dist/node.js",
+        "require": "./dist/node.cjs"
+      },
+      "./wasm": "./clearing_optimizer.wasm"
+    }
+  }
+}

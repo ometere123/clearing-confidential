@@ -1,36 +1,61 @@
 # Clearing Confidential
 
-Independent research and engineering for privacy-preserving, policy-constrained financial clearing on Stellar. A narrow synthetic Groth16 amount-bound proof now verifies on Stellar Testnet, but the repository is not yet a clearing product: it has no private computation, obligation protocol, settlement, audit, customer validation or production readiness.
+Clearing Confidential develops optional confidential clearing capabilities on the Clearing application foundation. This repository has its own history, package namespace, Testnet identities, contracts, deployment configuration, and evidence. It inherits Clearing's public source code, but does not use its deployment wallets, contracts, databases, relayers, credentials, or hosting resources. The original Clearing repository and its infrastructure are not modified.
 
-The current proof artifact is deliberately narrow: a Groth16 statement that a hidden synthetic 64-bit amount opens a public Poseidon commitment and is below a public cap. It was verified by a separately deployed Testnet Soroban contract. This is not a proof of clearing feasibility or optimality, and the local single-operator setup is not production ceremony evidence. A separate local prototype demonstrates randomized SHA-256 obligation commitments and recipient-encrypted envelopes.
+The application uses Clearing's actual Next.js frontend, design system, API, optimizer, certificate verifier, SDK, CLI, and documentation structure. Confidential capabilities remain experimental and are surfaced with their current limits.
+
+**Stellar Testnet only · no real funds · no independent security audit.**
 
 ## Current state
 
-- Research baseline, pinned read-only reference and current Testnet proof evidence: [STATUS.md](STATUS.md), [RESEARCH_REGISTER.md](RESEARCH_REGISTER.md), [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
-- The proof statement, setup caveat and deployment boundary are in [CRYPTOGRAPHIC_ARCHITECTURE.md](CRYPTOGRAPHIC_ARCHITECTURE.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). Local and Testnet checks reject non-canonical scalar and point-coordinate encodings before BN254 host conversion.
-- Privacy and mathematical boundaries: [PRIVACY_MODEL.md](PRIVACY_MODEL.md), [MATHEMATICAL_SPECIFICATION.md](MATHEMATICAL_SPECIFICATION.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
-- Local commitment/envelope prototype: [`packages/privacy-core`](packages/privacy-core).
-- Bounded exact integer clearing reference solver and separate exhaustive checker: [`packages/clearing-math`](packages/clearing-math). The feasible three-participant fixture and recorded optimum are [`examples/clearing-round.json`](examples/clearing-round.json) and [`examples/clearing-round-result.json`](examples/clearing-round-result.json); a complete infeasibility case is [`examples/clearing-round-infeasible.json`](examples/clearing-round-infeasible.json). Synthetic 6/6, 8/12 and 12/18 participant/obligation workloads are included under `examples/`, with benchmark limits in [BENCHMARKS.md](BENCHMARKS.md). Run `npm run clear:reference`; the supported search cap and mathematical semantics are in [MATHEMATICAL_SPECIFICATION.md](MATHEMATICAL_SPECIFICATION.md).
-- Groth16 experiment: [`experiments/groth16`](experiments/groth16), [`contracts/groth16-verifier`](contracts/groth16-verifier), and the machine-readable [canonical-guard Testnet manifest](deployments/testnet-groth16-verifier-canonical.json). The earlier build is retained in [its original manifest](deployments/testnet-groth16-verifier.json).
-- Run its tests with Node.js 22+: `node --test packages/privacy-core/test/*.test.mjs`.
-- Rebuild the Soroban verifier using Stellar CLI 30.0.1 and the pinned SDK. The verifier key must be supplied via `VERIFIER_VK_JSON=experiments/groth16/fixtures/verification-key.json`; build output should be checked against the manifest WASM hash before redeployment.
-- Static research UI: https://clearing-confidential-web.vercel.app. The source is [`apps/web`](apps/web/README.md); the deployment is linked to the independent `work` branch.
-- Testnet wallet generation is separate, opt-in, and writes seeds outside Git; see [`scripts/create-testnet-wallets.mjs`](scripts/create-testnet-wallets.mjs) and [DEPLOYMENT_MANIFEST.md](DEPLOYMENT_MANIFEST.md).
-- Five independent Stellar Testnet wallets have been generated and Friendbot-funded; see [`deployments/testnet-wallets.json`](deployments/testnet-wallets.json). Their seeds are outside Git in owner-only files. Two stateless verifier revisions are deployed, the static site is live on Vercel, and the current guarded-contract run is recorded with captions and receipt hashes. No Cloudflare resource or settlement has been created.
+- The inherited application and its offline mathematical demonstrations are present in this repository.
+- The confidential research prototype contains salted obligation commitments, recipient encryption experiments, a bounded exact reference solver, and an on-chain Groth16 verifier experiment.
+- The Groth16 experiment proves a bounded amount statement. It does not prove a complete confidential clearing round, hide the prover's witness from the prover, or settle assets.
+- No confidential multilateral settlement contract or independent hosted API has been deployed. Production API routes are disabled unless an explicitly configured independent Worker is supplied. Local development uses a local Worker and D1.
+- The app's primary layout and visual system come from Clearing. The confidential lab retains the earlier commitment demonstration under the Lab route.
 
-The prototype is not a settlement engine or proof system. It is not suitable for real financial data. No private key is persisted by the prototype.
+See [the acceptance matrix](ACCEPTANCE_MATRIX.md), [privacy model](PRIVACY_MODEL.md), [mathematical specification](MATHEMATICAL_SPECIFICATION.md), [cryptographic architecture](CRYPTOGRAPHIC_ARCHITECTURE.md), [security readiness](SECURITY_READINESS.md), and [known limitations](KNOWN_LIMITATIONS.md) for evidence and open requirements.
 
-## Independence
+## Upstream baseline
 
-This repository and its infrastructure are independent of `ometere123/clearing`. The source reference is cloned read-only at `/workspace/reference-clearing`, outside this repository. Its inspected `main` commit is `8ff1677d646ed8ea9c50d972dad96e762082a228`; `work` is `9531c61e8f010356fba4b68ffc8b4f766e7f6847`. No source code, credentials, deployment configuration, wallet material, database, contract, or data has been copied into this product. Reference inspection notes are in [INTEGRATION_READINESS.md](INTEGRATION_READINESS.md).
+The application foundation was imported from the consolidated `main` branch of [ometere123/clearing](https://github.com/ometere123/clearing) at commit `a32bd52984b5949a0da6693bab698ec1acde8084`. Both repository histories are retained in this repository. The original repository remains read-only for this effort.
 
-## Working principles
+The repeatable fetch, merge, configuration isolation, and change inventory are documented in [UPSTREAM_ALIGNMENT.md](UPSTREAM_ALIGNMENT.md).
 
-1. No claim of anonymity, private computation, or optimality without a statement, threat model, implementation, and reproducible evidence.
-2. Feasibility, optimality, confidentiality, and public cash settlement are distinct properties.
-3. Testnet only. No real funds, paid infrastructure, external outreach, publication, or funding submission without the relevant owner approval.
-4. Preserve failures and unresolved work in the acceptance matrix; never convert an unavailable result into a pass.
+## Run locally
 
-## License
+Requirements: Node 22 or newer, pnpm 10, and Rust 1.100.1 for native and contract builds.
 
-The repository's original application and contract source use MIT; see [LICENSE](LICENSE). The Circom experiment uses circomlib templates and is separately licensed GPL-3.0-or-later with notices in [`experiments/groth16/THIRD_PARTY_NOTICES.md`](experiments/groth16/THIRD_PARTY_NOTICES.md). No source implementation from the original Clearing project is included.
+```bash
+pnpm install
+pnpm --filter @clearing-confidential/web dev
+```
+
+The frontend is available at `http://localhost:3000`. For the API, in another terminal:
+
+```bash
+pnpm --filter @clearing-confidential/api db:migrate:local
+pnpm --filter @clearing-confidential/api dev
+```
+
+Wrangler uses local D1 and Durable Objects. Its committed database identifiers are local placeholders; the deployment command is disabled until independent infrastructure and free-tier eligibility are confirmed. The app never falls back to the original Clearing API.
+
+Useful checks:
+
+```bash
+pnpm test:privacy-core
+pnpm test:clearing-math
+pnpm -r --if-present typecheck
+pnpm -r --if-present test
+pnpm --filter @clearing-confidential/web build
+```
+
+## Research and evidence
+
+- [Research register](RESEARCH_REGISTER.md) and [competitive analysis](COMPETITIVE_ANALYSIS.md)
+- [Threat model](THREAT_MODEL.md) and [privacy model](PRIVACY_MODEL.md)
+- [Benchmarks](BENCHMARKS.md) and [evidence index](EVIDENCE_INDEX.md)
+- [Deployment manifest](DEPLOYMENT_MANIFEST.md) and [integration readiness](INTEGRATION_READINESS.md)
+- [Execution log](EXECUTION_LOG.md) and [handover](HANDOVER.md)
+
+Existing video recordings and their sanitized versions are indexed under [`evidence/video/`](evidence/video/). They show the earlier verifier experiment only, not a completed confidential clearing or settlement workflow.

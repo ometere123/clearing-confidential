@@ -21,6 +21,10 @@
 | Proof bytes, caller, contract, timing and fee | N/A | N/A | **Yes** | Yes | Yes |
 | Settlement and obligation graph | No such flow exists | No such flow exists | No such flow exists | No such flow exists | No such flow exists |
 
+## Signed acceptance and inventory prototype
+
+`packages/privacy-core` now has an off-chain Ed25519 acceptance API. Each side signs the same salted obligation commitment, network passphrase, contract, asset, round identifier and epoch, obligation and policy versions, and last valid ledger. The participant signs an inventory of sorted commitment digests; the off-chain verifier checks its Merkle root, signature, freshness, and exact coverage against the supplied bilateral acceptance pairs. The prototype exposes participant keys, counterparties, commitment digests, and inventory counts to whoever receives the bundle. Its completeness assertion is only as truthful as the participant's own inventory declaration. No service, circuit, stateful Soroban contract, balance oracle, optimizer, or settlement consumes these signatures today.
+
 The ZK property is only for witness values in this single synthetic circuit, conditioned on correct constraints and setup. The public commitment/cap may enable external inference; the proof system does not hide transaction identity or timing. The setup was performed by one local operator and is not independently reviewed. No production security claim is warranted.
 
 ## Future leakage inventory

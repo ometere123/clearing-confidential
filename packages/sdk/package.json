@@ -1,0 +1,64 @@
+{
+  "name": "@clearing-confidential/sdk",
+  "version": "0.1.0-testnet.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
+  },
+  "dependencies": {
+    "@clearing-confidential/optimizer": "workspace:*",
+    "@clearing-confidential/schema": "workspace:*",
+    "@clearing-confidential/soroban": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "@clearing-confidential/fixtures": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "description": "TypeScript SDK for Clearing: API client, local WASM solver, independent verifier and CSV import (Stellar Testnet research release).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing-confidential.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "http://localhost:3000/developers",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "clearing",
+    "netting",
+    "testnet",
+    "obligations"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    }
+  }
+}

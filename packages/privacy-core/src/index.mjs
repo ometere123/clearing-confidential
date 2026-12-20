@@ -8,11 +8,17 @@ import {
   generateKeyPairSync,
   hkdfSync,
   randomBytes,
+  sign as signBytes,
+  verify as verifyBytes,
   timingSafeEqual,
 } from 'node:crypto';
 import { canonicalizeJson, obligationCommitmentPreimage } from './commitment-format.mjs';
 
 const ENVELOPE_DOMAIN = 'clearing-confidential/recipient-envelope/v1';
+const SIGNING_DOMAIN = 'clearing-confidential/accepted-obligation/v1';
+const INVENTORY_DOMAIN = 'clearing-confidential/accepted-set-inventory/v1';
+const ED25519_PRIVATE_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
+const ED25519_PUBLIC_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 const MAX_CONTEXT_BYTES = 256;
 
 function validateContext(context) {
@@ -35,6 +41,228 @@ function decodeBase64(value, name, expectedLength) {
     throw new TypeError(`${name} has invalid encoding or length`);
   }
   return bytes;
+}
+
+function decodeBase64Url(value, name, expectedLength) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) throw new TypeError(`${name} must be canonical base64url`);
+  const bytes = Buffer.from(value, 'base64url');
+  if (bytes.toString('base64url') !== value || (expectedLength !== undefined && bytes.length !== expectedLength)) {
+    throw new TypeError(`${name} has invalid encoding or length`);
+  }
+  return bytes;
+}
+
+function decodeHex(value, name, expectedBytes = 32) {
+  if (typeof value !== 'string' || value.length !== expectedBytes * 2 || !/^[0-9a-f]+$/.test(value)) {
+    throw new TypeError(`${name} must be ${expectedBytes} lowercase hexadecimal bytes`);
+  }
+  return Buffer.from(value, 'hex');
+}
+
+function signingKeyFromSeed(seed) {
+  return createPrivateKey({ key: Buffer.concat([ED25519_PRIVATE_PREFIX, seed]), format: 'der', type: 'pkcs8' });
+}
+
+function publicKeyFromSeed(seed) {
+  const publicDer = createPublicKey(signingKeyFromSeed(seed)).export({ type: 'spki', format: 'der' });
+  return publicDer.subarray(-32).toString('base64url');
+}
+
+function publicSigningKey(rawKey) {
+  return createPublicKey({ key: Buffer.concat([ED25519_PUBLIC_PREFIX, rawKey]), format: 'der', type: 'spki' });
+}
+
+function validateRoundBinding(binding) {
+  if (!binding || typeof binding !== 'object') throw new TypeError('round binding is required');
+  for (const field of ['networkPassphrase', 'contractId', 'assetId', 'roundId']) {
+    if (typeof binding[field] !== 'string' || binding[field].trim() === '') throw new TypeError(`${field} must be a non-empty string`);
+  }
+  decodeHex(binding.roundId, 'roundId');
+  if (!/^(0|[1-9][0-9]*)$/.test(binding.roundEpoch)) throw new TypeError('roundEpoch must be a canonical unsigned decimal string');
+  if (!Number.isSafeInteger(binding.obligationVersion) || binding.obligationVersion < 1) throw new TypeError('obligationVersion must be a positive safe integer');
+  if (!Number.isSafeInteger(binding.policyVersion) || binding.policyVersion < 1) throw new TypeError('policyVersion must be a positive safe integer');
+  if (!Number.isSafeInteger(binding.validUntilLedger) || binding.validUntilLedger < 1) throw new TypeError('validUntilLedger must be a positive safe integer');
+  return binding;
+}
+
+function validateObligationCommitment(commitment) {
+  if (!commitment || commitment.version !== 1 || commitment.algorithm !== 'sha-256-random-salt') throw new TypeError('unsupported obligation commitment');
+  validateContext(commitment.context);
+  decodeHex(commitment.digest, 'commitment digest');
+  return commitment;
+}
+
+function validateParticipantKey(key, name = 'participantKey') {
+  decodeBase64Url(key, name, 32);
+  return key;
+}
+
+function hasExactKeys(value, keys) {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+    && canonicalizeJson(Object.keys(value).sort()) === canonicalizeJson([...keys].sort()));
+}
+
+function inventoryLeaf(commitmentDigest) {
+  const value = decodeHex(commitmentDigest, 'commitment digest');
+  return createHash('sha256').update('clearing-confidential/inventory-leaf/v1\0').update(value).digest();
+}
+
+function inventoryRoot(digests) {
+  if (!Array.isArray(digests) || digests.length === 0) throw new TypeError('inventory must contain at least one obligation');
+  const sorted = [...digests].sort();
+  if (sorted.some((value, i) => i > 0 && value === sorted[i - 1])) throw new TypeError('inventory contains duplicate obligation commitments');
+  let level = sorted.map(inventoryLeaf);
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      const left = level[i];
+      const right = level[i + 1] ?? left;
+      next.push(createHash('sha256').update('clearing-confidential/inventory-node/v1\0').update(left).update(right).digest());
+    }
+    level = next;
+  }
+  return { sorted, root: level[0].toString('hex') };
+}
+
+/** Generate a disposable Ed25519 identity. Protect the privateSeed outside the process. */
+export function createParticipantSigningKeyPair() {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const publicDer = publicKey.export({ type: 'spki', format: 'der' });
+  const privateDer = privateKey.export({ type: 'pkcs8', format: 'der' });
+  return Object.freeze({
+    publicKey: publicDer.subarray(publicDer.length - 32).toString('base64url'),
+    privateSeed: privateDer.subarray(privateDer.length - 32).toString('base64url'),
+  });
+}
+
+/** Sign one party's consent to a blinded obligation commitment and exact round binding. */
+export function signObligationAcceptance({ commitment, binding, participantKey, counterpartyKey, role, privateSeed }) {
+  if (!hasExactKeys(binding, ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'])) {
+    throw new TypeError('binding has missing or unexpected fields');
+  }
+  validateObligationCommitment(commitment);
+  validateRoundBinding(binding);
+  validateParticipantKey(participantKey);
+  validateParticipantKey(counterpartyKey, 'counterpartyKey');
+  if (participantKey === counterpartyKey) throw new TypeError('participants must be distinct');
+  if (role !== 'debtor' && role !== 'creditor') throw new TypeError('role must be debtor or creditor');
+  const seed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  const publicKey = publicKeyFromSeed(seed);
+  seed.fill(0);
+  if (publicKey !== participantKey) throw new Error('private signing key does not match participantKey');
+  const statement = Object.freeze({
+    version: 1,
+    commitment: Object.freeze({ version: commitment.version, algorithm: commitment.algorithm, context: commitment.context, digest: commitment.digest }),
+    ...binding,
+    participantKey,
+    counterpartyKey,
+    role,
+  });
+  const payload = Buffer.from(`${SIGNING_DOMAIN}\0${canonicalizeJson(statement)}`, 'utf8');
+  const signature = signBytes(null, payload, signingKeyFromSeed(decodeBase64Url(privateSeed, 'privateSeed', 32))).toString('base64url');
+  return Object.freeze({ statement, signature });
+}
+
+/** Verify the matching debtor and creditor signatures for one exact statement. */
+export function verifyBilateralAcceptance({ debtor, creditor, currentLedger }) {
+  try {
+    if (!debtor?.statement || !creditor?.statement || typeof currentLedger !== 'number' || !Number.isSafeInteger(currentLedger) || currentLedger < 1) return false;
+    const d = debtor.statement;
+    const c = creditor.statement;
+    const acceptanceKeys = ['version', 'commitment', 'networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger', 'participantKey', 'counterpartyKey', 'role'];
+    if (!hasExactKeys(d, acceptanceKeys) || !hasExactKeys(c, acceptanceKeys)
+      || !hasExactKeys(d.commitment, ['version', 'algorithm', 'context', 'digest'])
+      || !hasExactKeys(c.commitment, ['version', 'algorithm', 'context', 'digest'])) return false;
+    if (d.role !== 'debtor' || c.role !== 'creditor' || d.participantKey !== c.counterpartyKey || d.counterpartyKey !== c.participantKey) return false;
+    const { participantKey: debtorKey, counterpartyKey: debtorCounterparty, role: debtorRole, ...dComparable } = d;
+    const { participantKey: creditorKey, counterpartyKey: creditorCounterparty, role: creditorRole, ...cComparable } = c;
+    if (canonicalizeJson(dComparable) !== canonicalizeJson(cComparable)) return false;
+    if (debtorKey !== creditorCounterparty || debtorCounterparty !== creditorKey || debtorRole !== 'debtor' || creditorRole !== 'creditor') return false;
+    validateRoundBinding(d);
+    validateRoundBinding(c);
+    validateObligationCommitment(d.commitment);
+    validateObligationCommitment(c.commitment);
+    if (d.commitment.context !== `${d.networkPassphrase}/${d.contractId}/${d.roundId}/${d.roundEpoch}`) return false;
+    if (d.validUntilLedger < currentLedger) return false;
+    for (const [entry, name] of [[debtor, 'debtor'], [creditor, 'creditor']]) {
+      const signature = decodeBase64Url(entry.signature, `${name} signature`, 64);
+      const key = publicSigningKey(decodeBase64Url(entry.statement.participantKey, `${name} participant key`, 32));
+      const payload = Buffer.from(`${SIGNING_DOMAIN}\0${canonicalizeJson(entry.statement)}`, 'utf8');
+      if (!verifyBytes(null, payload, key, signature)) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Sign a participant's complete declared accepted-obligation inventory for a round. */
+export function signAcceptedSetInventory({ binding, participantKey, obligationCommitmentDigests, privateSeed }) {
+  if (!hasExactKeys(binding, ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'])) {
+    throw new TypeError('binding has missing or unexpected fields');
+  }
+  validateRoundBinding(binding);
+  validateParticipantKey(participantKey);
+  const { sorted, root } = inventoryRoot(obligationCommitmentDigests);
+  const seed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  const derivedKey = publicKeyFromSeed(seed);
+  seed.fill(0);
+  if (derivedKey !== participantKey) throw new Error('private signing key does not match participantKey');
+  const statement = Object.freeze({ version: 1, ...binding, participantKey, count: sorted.length, root, obligationCommitmentDigests: sorted });
+  const payload = Buffer.from(`${INVENTORY_DOMAIN}\0${canonicalizeJson(statement)}`, 'utf8');
+  const signature = signBytes(null, payload, signingKeyFromSeed(decodeBase64Url(privateSeed, 'privateSeed', 32))).toString('base64url');
+  return Object.freeze({ statement, signature });
+}
+
+/** Verify signature, root, duplicate rejection, and exact coverage of the supplied accepted pairs. */
+export function verifyRoundInventory({ acceptances, inventories, currentLedger }) {
+  try {
+    if (!Array.isArray(acceptances) || !Array.isArray(inventories) || inventories.length === 0) return false;
+    if (!Number.isSafeInteger(currentLedger) || currentLedger < 1) return false;
+    const participantDigests = new Map();
+    const seenObligations = new Set();
+    const bindingFields = ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'];
+    let expectedBinding;
+    for (const pair of acceptances) {
+      if (!verifyBilateralAcceptance({ ...pair, currentLedger })) return false;
+      const { debtor, creditor } = pair;
+      const roundBinding = Object.fromEntries(bindingFields.map((field) => [field, debtor.statement[field]]));
+      if (expectedBinding === undefined) expectedBinding = roundBinding;
+      else if (canonicalizeJson(expectedBinding) !== canonicalizeJson(roundBinding)) return false;
+      const id = debtor.statement.commitment.digest;
+      if (seenObligations.has(id)) return false;
+      seenObligations.add(id);
+      for (const party of [debtor.statement.participantKey, creditor.statement.participantKey]) {
+        const values = participantDigests.get(party) ?? [];
+        values.push(id);
+        participantDigests.set(party, values);
+      }
+    }
+    const seenParticipants = new Set();
+    for (const inventory of inventories) {
+      const s = inventory?.statement;
+      const inventoryKeys = ['version', 'networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger', 'participantKey', 'count', 'root', 'obligationCommitmentDigests'];
+      if (!hasExactKeys(s, inventoryKeys)) return false;
+      if (!s || s.version !== 1 || seenParticipants.has(s.participantKey)) return false;
+      const inventoryBinding = Object.fromEntries(bindingFields.map((field) => [field, s[field]]));
+      if (expectedBinding === undefined || canonicalizeJson(expectedBinding) !== canonicalizeJson(inventoryBinding)) return false;
+      validateRoundBinding(s);
+      validateParticipantKey(s.participantKey);
+      const { sorted, root } = inventoryRoot(s.obligationCommitmentDigests);
+      if (s.count !== sorted.length || s.root !== root || canonicalizeJson(sorted) !== canonicalizeJson(s.obligationCommitmentDigests)) return false;
+      if (s.validUntilLedger < currentLedger) return false;
+      const expected = [...(participantDigests.get(s.participantKey) ?? [])].sort();
+      if (canonicalizeJson(expected) !== canonicalizeJson(sorted)) return false;
+      const signature = decodeBase64Url(inventory.signature, 'inventory signature', 64);
+      const key = publicSigningKey(decodeBase64Url(s.participantKey, 'participant key', 32));
+      const payload = Buffer.from(`${INVENTORY_DOMAIN}\0${canonicalizeJson(s)}`, 'utf8');
+      if (!verifyBytes(null, payload, key, signature)) return false;
+      seenParticipants.add(s.participantKey);
+    }
+    return seenParticipants.size === participantDigests.size;
+  } catch {
+    return false;
+  }
 }
 
 /** Create a randomized digest commitment. Keep `salt` private; it opens the commitment. */

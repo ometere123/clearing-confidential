@@ -1,0 +1,771 @@
+{
+  "schema_version": 1,
+  "source": "Mathematical planning fixtures, not network evidence",
+  "cases": [
+    {
+      "name": "cycle_receipt_floors",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "20",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "10"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "10"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "80",
+          "70",
+          "60"
+        ],
+        "net_positions": {
+          "A": "20",
+          "B": "-10",
+          "C": "-10"
+        },
+        "gross_discharge": "210",
+        "cash_moved": "20",
+        "residual": "30"
+      }
+    },
+    {
+      "name": "cycle_infeasible",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "20",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "15"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "15"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "INFEASIBLE"
+      }
+    },
+    {
+      "name": "acyclic_path",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "D",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e4",
+          "debtor": "D",
+          "creditor": "E",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "25",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "D": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "E": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "Sequential payments can reuse the same 25; fewer transfers and atomicity are the key advantages.",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "25",
+          "25",
+          "25",
+          "25"
+        ],
+        "net_positions": {
+          "A": "25",
+          "B": "0",
+          "C": "0",
+          "D": "0",
+          "E": "-25"
+        },
+        "gross_discharge": "100",
+        "cash_moved": "25",
+        "residual": "300"
+      }
+    },
+    {
+      "name": "fan_in",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "C",
+          "amount": "40",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "30",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "40",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "30",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "No gross movement savings.",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "40",
+          "30"
+        ],
+        "net_positions": {
+          "A": "40",
+          "B": "30",
+          "C": "-70"
+        },
+        "gross_discharge": "70",
+        "cash_moved": "70",
+        "residual": "0"
+      }
+    },
+    {
+      "name": "frontier_0",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "60",
+          "60",
+          "60"
+        ],
+        "net_positions": {
+          "A": "0",
+          "B": "0",
+          "C": "0"
+        },
+        "gross_discharge": "180",
+        "cash_moved": "0",
+        "residual": "60"
+      }
+    },
+    {
+      "name": "frontier_10",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "10",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "70",
+          "70",
+          "60"
+        ],
+        "net_positions": {
+          "A": "10",
+          "B": "0",
+          "C": "-10"
+        },
+        "gross_discharge": "200",
+        "cash_moved": "10",
+        "residual": "40"
+      }
+    },
+    {
+      "name": "frontier_20",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "20",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "80",
+          "80",
+          "60"
+        ],
+        "net_positions": {
+          "A": "20",
+          "B": "0",
+          "C": "-20"
+        },
+        "gross_discharge": "220",
+        "cash_moved": "20",
+        "residual": "20"
+      }
+    },
+    {
+      "name": "frontier_30",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "30",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "90",
+          "80",
+          "60"
+        ],
+        "net_positions": {
+          "A": "30",
+          "B": "-10",
+          "C": "-20"
+        },
+        "gross_discharge": "230",
+        "cash_moved": "30",
+        "residual": "10"
+      }
+    },
+    {
+      "name": "frontier_40",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "100",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "B",
+          "creditor": "C",
+          "amount": "80",
+          "weight": 1,
+          "partial_allowed": true
+        },
+        {
+          "id": "e3",
+          "debtor": "C",
+          "creditor": "A",
+          "amount": "60",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "40",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "1000",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "100",
+          "80",
+          "60"
+        ],
+        "net_positions": {
+          "A": "40",
+          "B": "-20",
+          "C": "-20"
+        },
+        "gross_discharge": "240",
+        "cash_moved": "40",
+        "residual": "0"
+      }
+    },
+    {
+      "name": "priority_choice",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "10",
+          "weight": 3,
+          "partial_allowed": true
+        },
+        {
+          "id": "e2",
+          "debtor": "A",
+          "creditor": "C",
+          "amount": "10",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "10",
+          "reserve": "0",
+          "max_debit": "10",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "0",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "0",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "Same raw discharge possible on either edge, but signed priority requires B first.",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "10",
+          "0"
+        ],
+        "net_positions": {
+          "A": "10",
+          "B": "-10",
+          "C": "0"
+        },
+        "gross_discharge": "10",
+        "weighted_discharge": "30",
+        "cash_moved": "10",
+        "residual": "10"
+      }
+    },
+    {
+      "name": "indivisible_invoice",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "7",
+          "weight": 1,
+          "partial_allowed": false
+        },
+        {
+          "id": "e2",
+          "debtor": "A",
+          "creditor": "C",
+          "amount": "6",
+          "weight": 1,
+          "partial_allowed": false
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "10",
+          "reserve": "0",
+          "max_debit": "10",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "0",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        },
+        "C": {
+          "balance": "0",
+          "reserve": "0",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "Both cannot be discharged under cap 10; exact branch optimum 7; plain partial flow could incorrectly report 10.",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "7",
+          "0"
+        ],
+        "net_positions": {
+          "A": "7",
+          "B": "-7",
+          "C": "0"
+        },
+        "gross_discharge": "7",
+        "weighted_discharge": "7",
+        "cash_moved": "7",
+        "residual": "6"
+      }
+    },
+    {
+      "name": "reserve_restoration",
+      "unit": "whole illustrative units; scale to actual base units for tests",
+      "edges": [
+        {
+          "id": "e1",
+          "debtor": "A",
+          "creditor": "B",
+          "amount": "20",
+          "weight": 1,
+          "partial_allowed": true
+        }
+      ],
+      "policies": {
+        "A": {
+          "balance": "20",
+          "reserve": "5",
+          "max_debit": "20",
+          "min_receipt": "0"
+        },
+        "B": {
+          "balance": "0",
+          "reserve": "10",
+          "max_debit": "0",
+          "min_receipt": "0"
+        }
+      },
+      "notes": "A reserve limits net debit to 15; B begins below reserve and its receipt restores it.",
+      "expected": {
+        "status": "OPTIMAL",
+        "discharge_by_edge": [
+          "15"
+        ],
+        "net_positions": {
+          "A": "15",
+          "B": "-15"
+        },
+        "gross_discharge": "15",
+        "weighted_discharge": "15",
+        "cash_moved": "15",
+        "residual": "5"
+      }
+    }
+  ]
+}

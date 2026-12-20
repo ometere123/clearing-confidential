@@ -1,13 +1,21 @@
 {
   "name": "clearing-confidential",
-  "version": "0.1.0-research.0",
   "private": true,
-  "description": "Independent research baseline for privacy-preserving clearing on Stellar",
+  "version": "0.1.0-research.0",
+  "license": "MIT",
+  "description": "Confidential clearing research and extension on the Clearing application foundation",
+  "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test packages/privacy-core/test/*.test.mjs packages/clearing-math/test/*.test.mjs",
+    "demo": "pnpm --filter @clearing-confidential/web build && pnpm --filter @clearing-confidential/web start",
+    "docs:gen": "tsx scripts/gen-docs.ts",
+    "docs:check": "tsx scripts/docs-check.ts",
+    "build:solver": "bash scripts/build-solver-wasm.sh",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
     "test:privacy-core": "node --test packages/privacy-core/test/*.test.mjs",
     "test:clearing-math": "node --test packages/clearing-math/test/*.test.mjs",
     "clear:reference": "node scripts/clear-round.mjs",
@@ -15,6 +23,16 @@
     "wallets:testnet": "node scripts/create-testnet-wallets.mjs"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "@types/node": "^22.0.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "@clearing-confidential/fixtures": "workspace:*",
+    "@clearing-confidential/baselines": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*",
+    "@clearing-confidential/schema": "workspace:*",
     "@stellar/stellar-sdk": "17.5.0"
   }
 }

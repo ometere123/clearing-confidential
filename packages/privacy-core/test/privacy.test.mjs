@@ -7,7 +7,12 @@ import {
   createRecipientKeyPair,
   openForRecipient,
   sealForRecipient,
+  createParticipantSigningKeyPair,
+  signAcceptedSetInventory,
+  signObligationAcceptance,
+  verifyBilateralAcceptance,
   verifyObligationCommitment,
+  verifyRoundInventory,
 } from '../src/index.mjs';
 
 const fixture = Object.freeze({
@@ -80,4 +85,73 @@ test('wrong recipient and modified authenticated metadata are rejected', () => {
   const envelope = sealForRecipient(fixture, sender.publicKeyPem, 'testnet/demo/round-1');
   assert.throws(() => openForRecipient(envelope, other.privateKeyPem));
   assert.throws(() => openForRecipient({ ...envelope, ephemeralPublicKey: other.publicKeyPem }, sender.privateKeyPem));
+});
+
+const round = Object.freeze({
+  networkPassphrase: 'Test SDF Network ; September 2015',
+  contractId: 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4',
+  assetId: 'CCLAB:CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4',
+  roundId: 'ab'.repeat(32),
+  roundEpoch: '7',
+  obligationVersion: 2,
+  policyVersion: 3,
+  validUntilLedger: 900,
+});
+
+function makeAcceptedObligation(value, debtor, creditor, idSuffix, binding = round) {
+  const context = `${binding.networkPassphrase}/${binding.contractId}/${binding.roundId}/${binding.roundEpoch}`;
+  const commitment = createObligationCommitment({ ...value, idSuffix }, context);
+  return {
+    debtor: signObligationAcceptance({
+      commitment, binding, participantKey: debtor.publicKey, counterpartyKey: creditor.publicKey,
+      role: 'debtor', privateSeed: debtor.privateSeed,
+    }),
+    creditor: signObligationAcceptance({
+      commitment, binding, participantKey: creditor.publicKey, counterpartyKey: debtor.publicKey,
+      role: 'creditor', privateSeed: creditor.privateSeed,
+    }),
+  };
+}
+
+test('bilateral acceptance signatures bind both parties, commitment, and exact round', () => {
+  const debtor = createParticipantSigningKeyPair();
+  const creditor = createParticipantSigningKeyPair();
+  const pair = makeAcceptedObligation(fixture, debtor, creditor, 'a');
+  assert.equal(verifyBilateralAcceptance({ ...pair, currentLedger: 800 }), true);
+  assert.equal(verifyBilateralAcceptance({ ...pair, currentLedger: 901 }), false);
+  const changedAmount = { ...pair, creditor: { ...pair.creditor, statement: { ...pair.creditor.statement, assetId: 'OTHER' } } };
+  assert.equal(verifyBilateralAcceptance({ ...changedAmount, currentLedger: 800 }), false);
+  const changedSignature = { ...pair, debtor: { ...pair.debtor, signature: creditor.privateSeed } };
+  assert.equal(verifyBilateralAcceptance({ ...changedSignature, currentLedger: 800 }), false);
+  assert.throws(() => signObligationAcceptance({
+    commitment: createObligationCommitment(fixture, `${round.networkPassphrase}/${round.contractId}/${round.roundId}/${round.roundEpoch}`),
+    binding: round, participantKey: debtor.publicKey, counterpartyKey: creditor.publicKey,
+    role: 'debtor', privateSeed: creditor.privateSeed,
+  }), /does not match/);
+});
+
+test('signed participant inventories cover exactly the accepted obligations in one round', () => {
+  const alice = createParticipantSigningKeyPair();
+  const bob = createParticipantSigningKeyPair();
+  const carol = createParticipantSigningKeyPair();
+  const first = makeAcceptedObligation({ amount: '17', asset: 'CCLAB', debtor: 'alice', creditor: 'bob' }, alice, bob, 'first');
+  const second = makeAcceptedObligation({ amount: '8', asset: 'CCLAB', debtor: 'carol', creditor: 'alice' }, carol, alice, 'second');
+  const firstDigest = first.debtor.statement.commitment.digest;
+  const secondDigest = second.debtor.statement.commitment.digest;
+  const inventories = [
+    signAcceptedSetInventory({ binding: round, participantKey: alice.publicKey, obligationCommitmentDigests: [firstDigest, secondDigest], privateSeed: alice.privateSeed }),
+    signAcceptedSetInventory({ binding: round, participantKey: bob.publicKey, obligationCommitmentDigests: [firstDigest], privateSeed: bob.privateSeed }),
+    signAcceptedSetInventory({ binding: round, participantKey: carol.publicKey, obligationCommitmentDigests: [secondDigest], privateSeed: carol.privateSeed }),
+  ];
+  const acceptances = [first, second];
+  assert.equal(verifyRoundInventory({ acceptances, inventories, currentLedger: 800 }), true);
+  const otherRound = Object.freeze({ ...round, roundId: 'cd'.repeat(32), roundEpoch: '8' });
+  const crossRound = makeAcceptedObligation({ amount: '1', asset: 'CCLAB', debtor: 'bob', creditor: 'carol' }, bob, carol, 'cross-round', otherRound);
+  assert.equal(verifyRoundInventory({ acceptances: [first, crossRound], inventories, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories: inventories.slice(1), currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories: [inventories[0], inventories[1], { ...inventories[2], statement: { ...inventories[2].statement, root: '00'.repeat(32) } }], currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances: [first, first, second], inventories, currentLedger: 800 }), false);
+  const altered = { ...inventories[0], statement: { ...inventories[0].statement, obligationCommitmentDigests: [firstDigest] } };
+  assert.equal(verifyRoundInventory({ acceptances, inventories: [altered, ...inventories.slice(1)], currentLedger: 800 }), false);
+  assert.throws(() => signAcceptedSetInventory({ binding: round, participantKey: alice.publicKey, obligationCommitmentDigests: [firstDigest, firstDigest], privateSeed: alice.privateSeed }), /duplicate/);
 });

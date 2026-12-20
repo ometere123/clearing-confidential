@@ -1,0 +1,29 @@
+name: workspace-runtimes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: workspace-runtimes
+  cancel-in-progress: true
+jobs:
+  source-workspace:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10.28.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}", cache: pnpm }
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with: { targets: wasm32-unknown-unknown }
+      - run: pnpm install --frozen-lockfile
+      - name: Build the Worker solver artifact used by package tests
+        run: bash scripts/build-solver-wasm.sh
+      - run: pnpm -r --if-present typecheck
+      - run: pnpm -r --if-present test

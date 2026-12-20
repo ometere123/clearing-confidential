@@ -1,0 +1,58 @@
+{
+  "name": "@clearing-confidential/baselines",
+  "version": "0.1.0-testnet.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
+  },
+  "dependencies": {
+    "@clearing-confidential/schema": "workspace:*",
+    "@clearing-confidential/verifier": "workspace:*"
+  },
+  "devDependencies": {
+    "@clearing-confidential/fixtures": "workspace:*",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "description": "Exact comparators and baseline settlement strategies used to benchmark Clearing honestly (Stellar Testnet research release).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing-confidential.git",
+    "directory": "packages/baselines"
+  },
+  "homepage": "http://localhost:3000/developers",
+  "keywords": [
+    "stellar",
+    "clearing",
+    "netting",
+    "benchmark"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    }
+  }
+}

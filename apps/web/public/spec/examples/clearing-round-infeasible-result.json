@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "roundId": "synthetic-round-infeasible-001",
+  "status": "INFEASIBLE",
+  "inputDigest": "e599ff09f982ac9ce81574efc3060c9714d28b9ec0f45218792f8a0d81d2ce9e",
+  "selectedDischarges": [],
+  "participantSettlement": [],
+  "objective": null,
+  "certificate": {
+    "algorithm": "bounded-integer-enumeration/v1",
+    "complete": true,
+    "searchSpace": "210",
+    "evaluatedAssignments": "210",
+    "feasibleAssignments": "0"
+  },
+  "independentlyVerified": true
+}

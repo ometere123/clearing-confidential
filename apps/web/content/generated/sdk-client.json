@@ -1,0 +1,113 @@
+{
+  "health": {
+    "params": [],
+    "optional": []
+  },
+  "config": {
+    "params": [],
+    "optional": []
+  },
+  "solve": {
+    "params": [
+      "snapshot"
+    ],
+    "optional": []
+  },
+  "verifyCertificate": {
+    "params": [
+      "snapshot",
+      "result"
+    ],
+    "optional": []
+  },
+  "verifyReceipt": {
+    "params": [
+      "batchId"
+    ],
+    "optional": []
+  },
+  "frontier": {
+    "params": [
+      "snapshot",
+      "party",
+      "caps"
+    ],
+    "optional": []
+  },
+  "receipt": {
+    "params": [
+      "batchId"
+    ],
+    "optional": []
+  },
+  "transaction": {
+    "params": [
+      "hash"
+    ],
+    "optional": []
+  },
+  "events": {
+    "params": [
+      "after",
+      "limit"
+    ],
+    "optional": [
+      "after",
+      "limit"
+    ]
+  },
+  "obligations": {
+    "params": [
+      "party"
+    ],
+    "optional": []
+  },
+  "createSnapshot": {
+    "params": [
+      "org",
+      "obligationIds",
+      "key"
+    ],
+    "optional": []
+  },
+  "createProposal": {
+    "params": [
+      "org",
+      "snapshotId",
+      "key"
+    ],
+    "optional": []
+  },
+  "proposal": {
+    "params": [
+      "org",
+      "id"
+    ],
+    "optional": []
+  },
+  "prepareAuth": {
+    "params": [
+      "org",
+      "id",
+      "key"
+    ],
+    "optional": []
+  },
+  "approve": {
+    "params": [
+      "org",
+      "id",
+      "a",
+      "key"
+    ],
+    "optional": []
+  },
+  "execute": {
+    "params": [
+      "org",
+      "id",
+      "key"
+    ],
+    "optional": []
+  }
+}

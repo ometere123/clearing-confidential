@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = ["crates/optimizer", "crates/reference"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+
+[profile.release-wasm]
+inherits = "release"
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+# Used for tests and lints. `release` keeps panic = "abort" (required for the contract WASM, whose hash is recorded in
+# Testnet wasm profile uses panic=abort; the test harness needs unwinding, and mixing the two fails on a fresh build.
+[profile.ci]
+inherits = "release"
+panic = "unwind"
+lto = false
+codegen-units = 16

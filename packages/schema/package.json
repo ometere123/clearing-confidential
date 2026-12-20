@@ -1,0 +1,59 @@
+{
+  "name": "@clearing-confidential/schema",
+  "version": "0.1.0-testnet.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.2",
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "description": "Canonical snapshot, result and certificate types with exact-integer money parsing and commitment hashing for Clearing (Stellar Testnet research release).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing-confidential.git",
+    "directory": "packages/schema"
+  },
+  "homepage": "http://localhost:3000/developers",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "clearing",
+    "netting",
+    "testnet",
+    "obligations"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    }
+  }
+}
