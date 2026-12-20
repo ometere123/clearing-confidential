@@ -1,0 +1,14 @@
+{
+  "description": "Synthetic BLS12-381 Groth16 proof of the same fixed weighted-subset clearing relation. No real obligation, participant or asset.",
+  "publicInputOrder": [
+    "domain_tag",
+    "obligation_commitment",
+    "policy_commitment",
+    "selected_high",
+    "selected_low"
+  ],
+  "domainTag": "10444918786403757436549151292774804838834598935104664157168313079373052613539",
+  "limits": "Same bounded financial constraints and private witness shape as the BN254 weighted-subset fixture: three indexed participants, two indivisible obligations, weights 2/1, amounts and policies ≤200. BLS12-381 commitments use a pinned Poseidon2 width-3 BLS Fr parameter set with separate obligation and policy domains.",
+  "curve": "BLS12-381",
+  "commitment": "Poseidon2 width 3 over BLS12-381 Fr; sponge rate 2; obligation domain 1; policy domain 2; input length bound in initial state."
+}

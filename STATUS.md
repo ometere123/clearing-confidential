@@ -2,7 +2,12 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Latest continuation checkpoint — 2026-12-20 20:49 UTC
+## Latest continuation checkpoint — V2 positive proof
+
+- Recovered the external V1 proving key by its recorded SHA-256 and deployed a separate V2 gate `CCWS7G7PMQ2V4H4KNGUMVM7TFT24VOSWHYQISIKCICU2ZL6ISSNLAML2` using the matching V1 verifier and the V2 inventory. The previous V2 gate and all earlier artifacts remain intact. A context-bound fixed-statement proof was accepted at ledger 6356827, transaction `4b26902779177348f97d88fba63aa9e727894b8d0eb7f798335bfd50b27a839c`; a second valid proof for the same roots was rejected as replay in simulation, then that round was cancelled by the participants. See `deployments/testnet-confidential-proof-gate-v2-key-v1.json`.
+- This is an experimental synthetic 3-party/2-obligation proof with a trusted local prover and a one-contributor setup. Its witness is not tied to the inventory records, and it does not bind financial outputs, establish operator privacy, or authorize settlement. Settlement remains disabled. Next: implement a bounded relation linking accepted records and participant policies to exact canonical outputs; continue distributed proving separately.
+
+## Earlier continuation checkpoint — 2026-12-20 20:49 UTC
 
 - Commit `d3e4f942161709c51d9a197eef4a7f4ea105cce9` passed hosted run `50674053719`; commit `298c77ab7e699969aada60cc3a3285b633a44bcb` passed `50675557560`; implementation commit `02587a6404198e52502f78a5c9c826a350529135` passed all eight jobs in `50676942250`. The later `bc45361` update only records that CI result in Markdown; `.github/workflows/ci.yml` ignores Markdown-only pushes, so the last full run remains the code validation for the multi-edge oracle and source. No contract source changed, so no contract redeployment was needed.
 - The independently deployed CCC Worker `clearing-confidential-api` now runs version `9774388c-1ac6-4d35-bde6-c0433951a5e0` from release `870dd02899671497ac877bb30b12df13c9203269`, deployed at `2026-12-20T19:56:43.981422Z`. Live Cloudflare settings show only the CCC D1/DO bindings, Testnet RPC, empty contract and token IDs, `execute:false`, invocation logs off, query-string redaction on, and 1% persistent trace sampling.

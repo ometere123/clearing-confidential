@@ -809,15 +809,161 @@
       "fee_source": "successful Stellar Testnet Horizon transaction records",
       "confirmed_fee_total_stroops": "14933161",
       "sealed_state": 1
+    },
+    {
+      "round_id": "46e7efb7551f1931c224d8eb607f42ba7ac9ce3077c70627e44574115f1b434a",
+      "expires_ledger": 6357811,
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "inventory_root": "579a5b62d09e7ada9dbb6d8c2602787cce23ad5940ff6ba483e1618c571f1583",
+      "accepted_root": "e3f177ec8875803408fbea21a4284f9f6354fe4ce680c439b80dd3675fb5c2a9",
+      "harness_source_commit": "29bb786e88dcf94fc5c7a619e297d89579b776b7",
+      "harness_source_dirty": false,
+      "policy_root": "ea48afa9ad41613cdb72734ee4d4526beee864ea007c40ccde4a14d00871a14d",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "evidence_kind": "encrypted-synthetic-obligations-with-ephemeral-openings",
+      "obligations": [
+        {
+          "id": "cdc7bbddeb83ded8dd870fdeef1de3ede06c26b2bf17df9c7a88dcd758472633",
+          "debtor": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+          "creditor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "2296bc875c3ddab4cd7148e88dcaeaddbf7e1fbf8789513454c040599b2f6e59",
+          "ciphertext_sha256": "484fcb93e15451dcd2e7143c4c80a324f1ee462137aa0e618976ff2ba53f474a",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "ae1965ea499a2924dcb703d5dbdd8a16894bf756e8a6a256928719ae7482bd2d",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "duplicate_registration_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 10,
+            "submitted": false
+          },
+          "stale_acceptance_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 12,
+            "submitted": false
+          },
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        },
+        {
+          "id": "ac71f5497b48f7070c3ca899d27bab49aa0dbe0af339abbafc697888aefeabfb",
+          "debtor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "creditor": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "6f16a3f039d211d4a86dc44bc9f6761214dcd7023d801c2ad5ee259fd0c23069",
+          "ciphertext_sha256": "d3b4de63c8e5051abccf76b27f3588fc33cba5068f285900ebf2c36389624967",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "583299fffaa536288184d42d0c0f9b58bfcd0726e9a60e0f76e38b237f609822",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "duplicate_registration_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 10,
+            "submitted": false
+          },
+          "stale_acceptance_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 12,
+            "submitted": false
+          },
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        }
+      ],
+      "inventory_page_read": {
+        "method": "get_inventory_page",
+        "page_size_limit": 32,
+        "returned_record_count": 2,
+        "accepted_record_count": 2,
+        "duplicate_ids": false,
+        "all_declared_records_read": true,
+        "sealed_counts_checked": true,
+        "local_policy_root_recomputed": true,
+        "local_inventory_roots_recomputed": true,
+        "preview_roots_match_sealed_roots": true,
+        "accepted_openings_reconstructed_canonical_clearing": true,
+        "preview_source": "same v2 inventory contract; local recomputation independently matched sealed roots, then trusted local openings were checked and passed to the inherited optimizer/verifier"
+      },
+      "canonical_clearing": {
+        "engine": "inherited Clearing optimizer and independent certificate verifier",
+        "privacy_mode": "trusted-openings",
+        "operator_has_all_openings": true,
+        "accepted_obligation_openings_verified": true,
+        "participant_policy_openings_verified": true,
+        "proof_generated": false,
+        "soroban_proof_verifier_invoked": false,
+        "settlement_submitted": false,
+        "certificate_status": "OPTIMAL",
+        "certificate_verified": true,
+        "snapshot_hash": "d2c5049b892c286573f4cbda907e46199f441bb6b37c72f22f6587bd213da324",
+        "weighted_discharge": "323000000",
+        "cash_moved_stroops": "125000000",
+        "total_discharged_stroops": "198000000",
+        "discharge_count": 2,
+        "plaintext_persisted": false,
+        "opening_material_persisted": false,
+        "run_location": "single local Testnet harness process; this is not an operator-private configuration"
+      },
+      "wrong_root_rejected": true,
+      "wrong_root_rejection": {
+        "stage": "simulation",
+        "contract_error": 16,
+        "submitted": false
+      },
+      "transactions": {
+        "open_round": {
+          "tx_hash": "940e0a7678b5b5d296c004345d69a4dcc02664be6839d8ed204e9e55278856ed",
+          "ledger": 6356812,
+          "fee_charged_stroops": "6163645"
+        },
+        "obligation_1": {
+          "register_tx_hash": "d44419b07bf5d22c5c3542275481a3472e16d6f9e719432e6714d9231fc5499e",
+          "register_ledger": 6356813,
+          "accept_tx_hash": "486a5681561f00bec3b7d6a753fe83d8ad02ff4ac7474bafd834ed8530302212",
+          "accept_ledger": 6356814,
+          "register_fee_charged_stroops": "4693490",
+          "accept_fee_charged_stroops": "8873"
+        },
+        "obligation_2": {
+          "register_tx_hash": "6c3f9194b353156decb2c23947ffeee7f837ba04ebc1c62daa86bcc3e6505614",
+          "register_ledger": 6356815,
+          "accept_tx_hash": "23ebea4ad34e31891b6d5d0e3aff0a074d12719efaabbe73776cbb1837c5b1e4",
+          "accept_ledger": 6356816,
+          "register_fee_charged_stroops": "3761946",
+          "accept_fee_charged_stroops": "8873"
+        },
+        "seal_round": {
+          "tx_hash": "17bd66ef3a483a2ce61b6afde8deb243580392540580401132d07bdac42926ad",
+          "ledger": 6356818,
+          "fee_charged_stroops": "498228"
+        }
+      },
+      "fee_source": "successful Stellar Testnet Horizon transaction records",
+      "confirmed_fee_total_stroops": "15135055",
+      "sealed_state": 1
     }
   ],
   "source_note": "This deployment history includes synthetic inventory rounds. The latest v2 harness round may reconstruct policy and obligation openings in local process memory and run the inherited Clearing optimizer plus independent verifier. All inputs are synthetic; the harness process sees all openings, which are not persisted. The contract stores only participant addresses, commitments and authenticated-envelope digests. No clearing proof, token transfer or settlement is submitted.",
   "wallet_manifest_product": "clearing-confidential",
   "source_commit": "34eaaef8db1d076e13a595b8f025b4d3fcfbe2a0",
-  "updated_at": "2026-12-20T19:37:11.626Z",
+  "updated_at": "2026-12-20T23:02:31.000Z",
   "deployed_at": "2026-12-20T16:51:46Z",
   "verified_at": "2026-12-20T17:40:54.642Z",
   "confirmed_fee_total_stroops": "1160331662",
-  "latest_harness_source_commit": "792e087de20437b379d3cd317915d67c92379dfb",
+  "latest_harness_source_commit": "29bb786e88dcf94fc5c7a619e297d89579b776b7",
   "latest_harness_source_dirty": false
 }

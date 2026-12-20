@@ -34,7 +34,7 @@
     },
     {
       "id": "TESTNET-GATE-V2",
-      "status": "deployed_negative_path_and_binding_verified",
+      "status": "separate_v2_positive_candidate_and_replay_verified",
       "depends_on": [
         "GATE-INVENTORY-V2"
       ],
@@ -42,9 +42,10 @@
       "evidence": [
         "scripts/testnet-confidential-proof-gate.ts",
         "deployments/testnet-confidential-proof-gate-v2.json",
+        "deployments/testnet-confidential-proof-gate-v2-key-v1.json",
         "DEPLOYMENT_MANIFEST.md"
       ],
-      "next_action": "Generate a positive context-specific candidate only when matching external proving material is available; then extend the relation to accepted-set completeness and canonical public outputs before any settlement integration."
+      "next_action": "Extend the relation to accepted-set completeness and canonical public outputs, with exact arithmetic and adversarial tests, before any settlement integration. The positive V2 candidate used a separate gate bound to the recovered exact-key verifier, not the earlier V2 gate."
     },
     {
       "id": "CF-CRON-5M",
