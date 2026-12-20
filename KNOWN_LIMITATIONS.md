@@ -5,7 +5,7 @@ This repository now inherits the Clearing application as its shared product foun
 ## Implemented scope
 
 - A local browser commitment demonstration hashes a domain-separated obligation preimage with a random salt. It uses synthetic values, sends nothing to an API, and proves no consent, truth, completeness, feasibility, optimality or settlement.
-- A local X25519/HKDF-SHA-256/AES-256-GCM recipient-envelope prototype has round-trip/tamper tests. It is not sender-authenticated and has no production key lifecycle.
+- A local X25519/HKDF-SHA-256/AES-256-GCM recipient envelope and an Ed25519-authenticated single-recipient wrapper have tamper, sender, recipient and context tests. They have no production key lifecycle or service integration; old ciphertext can be exposed if a recipient's long-term key is later compromised.
 - A Circom/Groth16 amount-cap statement proves that a private synthetic integer is within 64-bit range, no greater than a public cap, and opens a public Poseidon commitment. Its local single-operator setup has no production ceremony claim.
 - A stateless Soroban BN254 verifier experiment is deployed on Stellar Testnet. Valid proof succeeds; wrong cap, a changed valid-curve proof point and non-canonical field encodings fail. It contains no obligation state, replay protection, authorization, asset transfer, clearing logic or settlement receipt.
 - A separate stateless BLS12-381 verifier for the same bounded weighted-subset experiment is also deployed on CCC Testnet. Its valid proof succeeds and altered proof/statement calls fail. One-run measurements put its simulated transaction budget at 63.393M instructions versus 34.009M for BN254. This remains a fixed-statement experiment, not a clearing protocol or a final architecture choice.
@@ -26,9 +26,10 @@ This repository now inherits the Clearing application as its shared product foun
 
 - No complete confidential round state machine, multi-party authorization, replay/nullifier handling, cancellation, dispute, expiry, recovery, selective disclosure or independently verifiable confidential receipt exists.
 - Most specified hostile cases remain open: omitted/fabricated obligations, stale policy, unauthorized consent, duplicate discharge, balance manipulation, integer/field boundary faults, state replay, collusion, timing/linkage leakage and interrupted settlement.
-- Candidate cryptography has not been benchmarked equivalently. There are no repeated p50/p95 measurements, prover peak-memory data, MPC communication costs, actual VM instruction-consumption measurements or settlement throughput results.
+- Candidate comparisons currently cover only fixed bounded statements. Groth16/BN254 and BLS12-381, and the UltraHonk experiment, do not yet establish a complete operator-private clearing statement. There are no repeated full-protocol p50/p95 measurements, independent-node communication results, proved peak-memory distributions or settlement throughput measurements. The Testnet budgets are simulated declared budgets, not actual VM instruction consumption.
 - Local responsive QA and home-page upstream pixel comparison pass. The inherited authenticated app accessibility journey was not run because its upstream journey-wallet fixture is absent; no CCC-specific auth fixture has yet been created.
 - The local Stellar Quickstart integration attempt failed before startup because Docker could not register an image layer due to storage exhaustion. No localnet integration result is claimed.
+- The selected task environment has only one administrator/host and no second outbound identity or compute executor. A local container would still share the host and operator; an independent MPC trust boundary cannot be demonstrated here without separately administered, no-cost compute.
 - No external cryptographic/security audit, legal assessment, clean-room reproduction, institutional interviews, pilot, revenue or validated pricing exists. No global novelty, anonymity, privacy, scale or market-adoption claim is made.
 
 ## Infrastructure limits

@@ -15,6 +15,7 @@ import {
 import { canonicalizeJson, obligationCommitmentPreimage } from './commitment-format.mjs';
 
 const ENVELOPE_DOMAIN = 'clearing-confidential/recipient-envelope/v1';
+const AUTHENTICATED_ENVELOPE_DOMAIN = 'clearing-confidential/authenticated-recipient-envelope/v1';
 const SIGNING_DOMAIN = 'clearing-confidential/accepted-obligation/v1';
 const INVENTORY_DOMAIN = 'clearing-confidential/accepted-set-inventory/v1';
 const ED25519_PRIVATE_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
@@ -368,6 +369,63 @@ export function openForRecipient(envelope, recipientPrivateKey, expectedContext 
   } finally {
     plaintext.fill(0);
   }
+}
+
+/** Encrypt to one recipient and authenticate the exact ciphertext/context with an Ed25519 sender key. */
+export function sealAuthenticatedForRecipient({ value, recipientPublicKey, context, senderPrivateSeed }) {
+  validateContext(context);
+  const recipientKey = createPublicKey(recipientPublicKey);
+  if (recipientKey.asymmetricKeyType !== 'x25519') throw new TypeError('recipient key must be X25519');
+  const recipientKeyFingerprint = digest(Buffer.concat([
+    Buffer.from('clearing-confidential/x25519-recipient-key/v1\0', 'utf8'),
+    recipientKey.export({ type: 'spki', format: 'der' }).subarray(-32),
+  ]));
+  const senderSeed = decodeBase64Url(senderPrivateSeed, 'senderPrivateSeed', 32);
+  const senderPublicKey = publicKeyFromSeed(senderSeed);
+  senderSeed.fill(0);
+  const envelope = sealForRecipient(value, recipientPublicKey, context);
+  const statement = Object.freeze({ version: 1, senderPublicKey, recipientKeyFingerprint, envelope });
+  const signingSeed = decodeBase64Url(senderPrivateSeed, 'senderPrivateSeed', 32);
+  const payload = Buffer.from(`${AUTHENTICATED_ENVELOPE_DOMAIN}\0${canonicalizeJson(statement)}`, 'utf8');
+  const signature = signBytes(null, payload, signingKeyFromSeed(signingSeed)).toString('base64url');
+  signingSeed.fill(0);
+  return Object.freeze({ ...statement, signature });
+}
+
+/** Verify sender authentication before decrypting a ciphertext bound to an exact context. */
+export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext = envelope?.envelope?.context) {
+  const fields = ['version', 'senderPublicKey', 'recipientKeyFingerprint', 'envelope', 'signature'];
+  const innerFields = ['version', 'algorithm', 'context', 'ephemeralPublicKey', 'salt', 'nonce', 'ciphertext', 'tag'];
+  if (!hasExactKeys(envelope, fields) || envelope.version !== 1 || !hasExactKeys(envelope.envelope, innerFields)) {
+    throw new TypeError('malformed authenticated envelope');
+  }
+  validateParticipantKey(envelope.senderPublicKey, 'senderPublicKey');
+  validateParticipantKey(expectedSenderPublicKey, 'expectedSenderPublicKey');
+  if (envelope.senderPublicKey !== expectedSenderPublicKey) throw new Error('authenticated envelope sender mismatch');
+  decodeHex(envelope.recipientKeyFingerprint, 'recipientKeyFingerprint');
+  const recipientPrivate = typeof recipientPrivateKey === 'string'
+    ? createPrivateKey(recipientPrivateKey)
+    : createPrivateKey(recipientPrivateKey);
+  if (recipientPrivate.asymmetricKeyType !== 'x25519') throw new TypeError('recipient key must be X25519');
+  const recipientPublic = createPublicKey(recipientPrivate).export({ type: 'spki', format: 'der' });
+  const actualRecipientKeyFingerprint = digest(Buffer.concat([
+    Buffer.from('clearing-confidential/x25519-recipient-key/v1\0', 'utf8'),
+    recipientPublic.subarray(-32),
+  ]));
+  if (envelope.recipientKeyFingerprint !== actualRecipientKeyFingerprint) throw new Error('authenticated envelope recipient mismatch');
+  validateContext(expectedContext);
+  if (envelope.envelope.context !== expectedContext) throw new Error('envelope context mismatch');
+  const signature = decodeBase64Url(envelope.signature, 'envelope signature', 64);
+  const payload = Buffer.from(`${AUTHENTICATED_ENVELOPE_DOMAIN}\0${canonicalizeJson({
+    version: envelope.version,
+    senderPublicKey: envelope.senderPublicKey,
+    recipientKeyFingerprint: envelope.recipientKeyFingerprint,
+    envelope: envelope.envelope,
+  })}`, 'utf8');
+  if (!verifyBytes(null, payload, publicSigningKey(decodeBase64Url(envelope.senderPublicKey, 'senderPublicKey', 32)), signature)) {
+    throw new Error('authenticated envelope signature is invalid');
+  }
+  return openForRecipient(envelope.envelope, recipientPrivateKey, expectedContext);
 }
 
 /** Make an in-memory recipient keypair. Persist/protect private PEM outside this package. */

@@ -7,6 +7,8 @@ import {
   createRecipientKeyPair,
   openForRecipient,
   sealForRecipient,
+  sealAuthenticatedForRecipient,
+  openAuthenticatedForRecipient,
   createParticipantSigningKeyPair,
   signAcceptedSetInventory,
   signObligationAcceptance,
@@ -85,6 +87,30 @@ test('wrong recipient and modified authenticated metadata are rejected', () => {
   const envelope = sealForRecipient(fixture, sender.publicKeyPem, 'testnet/demo/round-1');
   assert.throws(() => openForRecipient(envelope, other.privateKeyPem));
   assert.throws(() => openForRecipient({ ...envelope, ephemeralPublicKey: other.publicKeyPem }, sender.privateKeyPem));
+});
+
+test('signed recipient envelopes authenticate the sender before disclosing plaintext', () => {
+  const recipient = createRecipientKeyPair();
+  const sender = createParticipantSigningKeyPair();
+  const otherSender = createParticipantSigningKeyPair();
+  const context = 'testnet/demo/round-1/obligation-001';
+  const envelope = sealAuthenticatedForRecipient({
+    value: fixture, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: sender.privateSeed,
+  });
+  assert.equal(JSON.stringify(envelope).includes(fixture.amount), false);
+  assert.deepEqual(openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey, context), fixture);
+  assert.throws(() => openAuthenticatedForRecipient(envelope, createRecipientKeyPair().privateKeyPem, sender.publicKey, context), /recipient mismatch/);
+  assert.throws(() => openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, otherSender.publicKey, context), /sender mismatch/);
+  assert.throws(() => openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey, 'testnet/demo/round-2'), /context mismatch/);
+  const changedCiphertext = {
+    ...envelope,
+    envelope: { ...envelope.envelope, ciphertext: Buffer.alloc(4, 0).toString('base64') },
+  };
+  assert.throws(() => openAuthenticatedForRecipient(changedCiphertext, recipient.privateKeyPem, sender.publicKey, context), /signature is invalid/);
+  assert.throws(() => openAuthenticatedForRecipient({ ...envelope, recipientKeyFingerprint: '00'.repeat(32) }, recipient.privateKeyPem, sender.publicKey, context), /recipient mismatch/);
+  const changedSignature = { ...envelope, signature: Buffer.alloc(64, 0).toString('base64url') };
+  assert.throws(() => openAuthenticatedForRecipient(changedSignature, recipient.privateKeyPem, sender.publicKey, context), /signature is invalid/);
+  assert.throws(() => openAuthenticatedForRecipient({ ...envelope, extra: true }, recipient.privateKeyPem, sender.publicKey, context), /malformed/);
 });
 
 const round = Object.freeze({
