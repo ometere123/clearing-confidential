@@ -16,8 +16,8 @@
     "confidential_route": "experimental status and browser-only commitment lab integrated",
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; production API origin is configured to the CCC Worker",
-    "independent_api_deployment": "Worker and D1 deployed on Cloudflare; Testnet health passes; no settlement contract or asset configured; Cron disabled because the account has no free trigger slot",
-    "latest_validation": "GitHub Actions run 50658955205 passed every job on 21105680c6be86e6df3f8b8a453a717c5c6640ac. Current source changes add a versioned canonical statement envelope and proof-gate v2 full-inventory-root/count binding. Local full workspace suite passed 338 tests, TypeScript typecheck/docs/isolation passed, proof-gate Rust tests passed 7/7, Rust formatting passed and the Stellar SDK package passed 113/113; new source still needs hosted full CI. Latest Vercel deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for 2110568, and stable /v1/config returns 200 with Testnet, execute=false and demo_live=false. The canonical Testnet solver run used trusted local openings; no ZK proof or settlement ran."
+    "independent_api_deployment": "Cloudflare Worker release c33c4c8, separate D1/DO, Cron */5 configured only on CCC API; first scheduled telemetry pending; no settlement contract/token; execution and live demo disabled",
+    "latest_validation": "Hosted CI run 50663146288 passed all eight jobs for c33c4c82260c5a0af9eb95c968806728e1b7b500, including generated docs, Rust/Clippy, contracts, TypeScript/API/SDK, localnet and browser checks. Proof-gate V2 is separately deployed on Testnet and passed inventory binding/invalid-proof/cancellation checks, but no positive V2 proof or settlement ran. Canonical statement V2 local tests passed 8 Node + 11 Vitest plus typecheck; changes after c33c4c8 still need hosted CI. Vercel remains READY for 2110568 and stable /v1/config reaches the CCC Worker with Testnet and execute=false."
   },
   "confidential_capabilities": {
     "trusted_openings_bridge": "unit and clean Testnet harness evidence: verifies participant policies, accepted obligation openings, roots, versions and expiry; calls the inherited optimizer and independent verifier on a canonical snapshot; latest synthetic three-participant/two-obligation result is OPTIMAL (weighted discharge 323000000, total discharge 198000000, cash moved 125000000 stroops); local operator sees every opening; not MPC, zero knowledge or settlement",
@@ -28,11 +28,11 @@
     "groth16_soroban_verifier": "narrow amount-cap proof experiment deployed to Stellar Testnet; not a clearing proof",
     "confidential_multilateral_clearing": "not implemented",
     "confidential_settlement": "not implemented",
-    "independent_authorized_round": "deployed proof gate remains v1; un-deployed source v2 binds full inventory root and declared/accepted counts into its domain tag, state recheck and replay nullifier. Existing v1 accepted one exact-key BLS context-specific synthetic candidate after three participant authorization entries; same-root fresh-context replay rejected in RPC simulation and replay round cancelled; no accepted-record linkage or asset settlement",
-    "canonical_statement_envelope": "versioned CC-CANONICAL-CLEARING-STATEMENT-V1 built from sealed roots plus trusted openings after inherited independent verification; reconstructs discharge, residuals, net positions, deterministic transfers and output hashes; explicitly not proven, not settled and not operator-private"
+    "independent_authorized_round": "V2 gate deployed as CBMCUPYYQIL4X5DJIK6M245OHP7MBJYW62Z67EQVCPKVM6TYMLT3U5XF and bound to a sealed V2 inventory; exact roots/counts/expiry read back, context-altered proof rejected before submission, round remained Open and three participant wallets cancelled on chain. Matching external V2 proving-key material unavailable. No accepted-record-to-witness linkage or settlement.",
+    "canonical_statement_envelope": "CC-CANONICAL-CLEARING-STATEMENT-V2 binds context and sealed roots, marks result as locally verified, and includes only public transfer plan data. Omits per-obligation IDs/discharges/residuals, policy values, private snapshot hash and certificate hash. Public addresses and transfer amounts remain inferentially revealing. NOT_PROVEN and NOT_SUBMITTED; trusted-opening process sees every opening."
   },
   "infrastructure": {
-    "network": "Stellar Testnet only; local Quickstart attempt blocked before startup by Docker storage exhaustion",
+    "network": "Stellar Testnet for live operations; hosted CI localnet integration passed on commit c33c4c8",
     "independent_wallets": "five existing confidential Testnet wallets preserved",
     "experimental_stateful_proof_gate": {
       "contract_id": "CBL7QNPINAGWK3735J4IIZHUDCBP45T2LG7K3GVCE344YIG3YO6V77FP",
@@ -42,8 +42,8 @@
       "settlement": "none; gate is proof-authorization state only"
     },
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
-    "cloudflare": "clearing-confidential-api Worker, clearing-confidential D1 (e988dd2b-e849-4a14-890e-69112d8921df), and SQLite ProposalCoordinator namespace deployed; live Worker settings confirm independent D1/DO IDs; health is Testnet, migrations through 0009, and there is no contract, token, or Cron trigger; subscription-plan read returned 403 due to missing Billing Read, and no paid plan/resource was created",
-    "vercel": "production-only CLEARING_CONFIDENTIAL_API_ORIGIN points to the independent CCC Worker; deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for 2110568; API release remains pinned to 4c02d38444ba64b26bfba4ef06e822add2a17989",
+    "cloudflare": "clearing-confidential-api Worker version a8db8407-35a1-44b8-bee9-0f625956d9cd from release c33c4c8; independent D1 e988dd2b-e849-4a14-890e-69112d8921df and SQLite ProposalCoordinator namespace; only CCC API has Cron */5; live invocation metadata logging remains enabled pending the next CCC-only deploy with invocation logs disabled, query redaction and 1% trace sampling; /v1/config is Testnet and execute=false; first scheduled telemetry pending; billing read 403 and no paid resources",
+    "vercel": "production-only CLEARING_CONFIDENTIAL_API_ORIGIN points to the independent CCC Worker; deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for 2110568; stable /v1/config reaches CCC Worker release c33c4c8",
     "deployment_guard": "scripts/deploy-cloudflare-testnet.mjs requires Testnet RPC, the exact CCC Worker/D1 names and IDs, disabled live demo, empty contract/asset IDs, and the isolation guard",
     "exact_key_bls381_verifier": {
       "contract_id": "CBQTQZVZVBSZWN3FPN4WNSTPNE2Q26YW75QTRKQMYQZ4EDJUIPSWEACY",
@@ -65,6 +65,15 @@
       "replay_rejection": "error 9 in RPC simulation, not submitted; state stayed Open with no statement/nullifier and was then participant-cancelled",
       "video": "evidence/video/confidential-proof-gate-testnet-recording.json",
       "settlement": "none; fixed synthetic relation is not linked to accepted inventory records or canonical Clearing outputs"
+    },
+    "experimental_stateful_proof_gate_v2": {
+      "contract_id": "CBMCUPYYQIL4X5DJIK6M245OHP7MBJYW62Z67EQVCPKVM6TYMLT3U5XF",
+      "network": "Stellar Testnet",
+      "manifest": "deployments/testnet-confidential-proof-gate-v2.json",
+      "wasm_sha256": "6b2f1aaebff756b2ef5e22e5e2b236074ecbaa5d151e98da4c960777370622ec",
+      "evidence": "opened against sealed V2 inventory; exact inventory/accepted/policy roots, counts and expiry read back; altered-context proof rejected in RPC simulation without changing state; all three wallets cancelled on chain",
+      "valid_proof": "not generated; matching external proving key was not configured",
+      "settlement": "none; not a clearing proof or settlement contract"
     }
   },
   "assurance": {
@@ -73,12 +82,12 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "validate and push the current canonical-statement and proof-gate v2 source changes, then fix any hosted CI failure",
+    "verify persisted telemetry from the first scheduled invocation and assess the five-minute cadence against actual duration and aggregate work counts",
+    "run hosted CI for the post-c33c4c8 public-statement V2 privacy projection",
     "extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing output constraints",
     "derive a supported exact mathematical optimality relation and differential fixtures while preserving inherited semantics",
-    "continue distributed proving/MPC experiments and independently administered domains when available; retain one-operator limitation",
+    "continue distributed proving/MPC experiments and independently administered domains when available; retain the one-operator limitation",
     "implement proof-bound participant-authorized atomic Testnet settlement, residual obligations, cancellation/dispute recovery and receipts only after sound input linkage",
-    "integrate functional Confidential mode workflows into the inherited application/API/SDK/CLI without changing Standard mode",
-    "continue workload, privacy-leakage, contract resource and integration testing; add no Cron until a free account slot becomes available"
+    "integrate functional Confidential mode workflows into the inherited application/API/SDK/CLI without changing Standard mode"
   ]
 }

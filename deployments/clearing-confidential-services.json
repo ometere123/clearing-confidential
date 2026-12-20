@@ -1,20 +1,31 @@
 {
   "product": "clearing-confidential",
-  "source_commit": "4c02d38444ba64b26bfba4ef06e822add2a17989",
+  "source_commit": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
   "cloudflare": {
     "account_id": "ee6e81060aab737063fa178982e86d4f",
     "worker": {
       "name": "clearing-confidential-api",
       "url": "https://clearing-confidential-api.delealufejoel.workers.dev",
-      "version_id": "8a689cbc-9cbc-4f39-86a1-a7bd1ef63673",
-      "release_sha": "4c02d38444ba64b26bfba4ef06e822add2a17989",
+      "version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
+      "release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
       "network": "testnet",
       "health": "ok",
       "execution_enabled": false,
       "demo_live_enabled": false,
       "contract_id": null,
       "settlement_token_id": null,
-      "cron_triggers": []
+      "cron_triggers": [
+        "*/5 * * * *"
+      ],
+      "last_deployed_at": "2026-12-20T18:44:52.378Z",
+      "observability": {
+        "enabled": true,
+        "persistent_logs": true,
+        "invocation_logs": true,
+        "persistent_traces": true,
+        "trace_sample_rate": 0.1,
+        "first_scheduled_execution_verified": false
+      }
     },
     "d1": {
       "name": "clearing-confidential",
@@ -34,9 +45,18 @@
       "d1_id": "e988dd2b-e849-4a14-890e-69112d8921df",
       "durable_object_name": "PROPOSAL_COORDINATOR",
       "durable_object_class": "ProposalCoordinator",
-      "cron_schedules": []
+      "cron_schedules": [
+        "*/5 * * * *"
+      ],
+      "release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500"
     },
-    "cron_limitation": "Cloudflare rejected the initial schedule with error 10072 because the account's five Workers Free Cron trigger slots are occupied. No paid upgrade was made."
+    "cron_limitation": "An account Cron slot became available. Only clearing-confidential-api was configured with */5 * * * *; billing plan and remaining account headroom remain unverified because Billing Read is unavailable. No paid add-on or plan change was made.",
+    "cron_telemetry": {
+      "status": "awaiting_first_scheduled_execution",
+      "schedule": "*/5 * * * *",
+      "worker_version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
+      "configured_at": "2026-12-20T18:44:52.378Z"
+    }
   },
   "vercel": {
     "project": "clearing-confidential-web",
@@ -58,8 +78,8 @@
         "network": "testnet",
         "execute": false,
         "demo_live": false,
-        "source_release_sha": "4c02d38444ba64b26bfba4ef06e822add2a17989",
-        "verification_note": "Vercel deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for commit 21105680c6be86e6df3f8b8a453a717c5c6640ac; the stable route reaches the separately deployed Worker pinned to 4c02d38. The proof-gate/math source changes in this workspace are not deployed by this Worker."
+        "source_release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
+        "verification_note": "Vercel deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for commit 21105680c6be86e6df3f8b8a453a717c5c6640ac; the stable route reaches the separately deployed Worker at release c33c4c8. The proof-gate/math source changes in this workspace are not deployed by this Worker."
       }
     ]
   },
@@ -70,7 +90,7 @@
   "limitations": [
     "The Worker is the inherited Standard API surface and is not confidential computation.",
     "No confidential settlement contract or settlement asset is configured.",
-    "No scheduled indexer or reconciliation runs because no Cron slot is available."
+    "Cron is configured on clearing-confidential-api; first persisted scheduled-execution telemetry is still pending. Indexing and reconciliation skip while the independent contract ID is unset."
   ],
-  "verified_at": "2026-12-20T18:01:36Z"
+  "verified_at": "2026-12-20T18:44:52.378Z"
 }

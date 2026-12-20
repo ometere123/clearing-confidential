@@ -1,0 +1,56 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "status": "deployed-experimental-proof-authorization-only",
+  "gate_protocol_version": 2,
+  "contract_id": "CBMCUPYYQIL4X5DJIK6M245OHP7MBJYW62Z67EQVCPKVM6TYMLT3U5XF",
+  "inventory_contract_id": "CC4LX2C65H4OFMSSNTDNRWHXANSOWWMGJZG3SQUYRHSP2J3MQBPOVTFH",
+  "verifier_contract_id": "CDGDQ47CLFVMFHUPZSSVOQPZOULT5U6TU3ZSM26SKHDJ7QXZ5SFUCBAT",
+  "wasm_sha256": "6b2f1aaebff756b2ef5e22e5e2b236074ecbaa5d151e98da4c960777370622ec",
+  "wasm_bytes": 18513,
+  "deployer_public_key": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "deployment": {
+    "upload_tx_hash": "ba104da7d185e4926495b9d8f2e0704895b87b91a3e28118fb11e2850b0a9711",
+    "upload_ledger": 6353664,
+    "deploy_tx_hash": "a2202ced3bf822d3a97f50f4e82c5a840fbc304713ba6e388849d28a389081f5",
+    "deploy_ledger": 6353665
+  },
+  "rounds": [
+    {
+      "gate_round_id": "03fb96233d5a61b1aacc0f9ddb445783083166c7ca2a356580faadf9ee5908db",
+      "source_inventory_round_id": "dbe432966fe88d9325ecbace4ac69074f5d58586e213e4bd5adecc632f8e3533",
+      "opened_domain_tag_hex": "3535b713bb7da0f6c1511866ff5ee8dc4bc7c7e7cecf5210298519430ef65ada",
+      "gate_open_tx_hash": "404cb74d92c8c89991b332b24bc75803f13e37309830dc9d811ce2825fc20e89",
+      "gate_open_ledger": 6353666,
+      "inventory_binding_verified": true,
+      "inventory_root_hex": "d954ff3b94fb467c270b9e238914b72135a47725c6dbdd463fccec952bd0a703",
+      "accepted_root_hex": "780e2acb73081dcc2e18bc627a10a5cc86c27fd27ea0dd70548823702fb321dd",
+      "policy_root_hex": "388e0f999b0e7087139322ed7903163050fc51e582dabc70936b455afe68f075",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "expires_ledger": 6353870,
+      "status": "negative-proof-rejected-and-round-cancelled",
+      "private_witness_used": false,
+      "asset_transfer_attempted": false,
+      "altered_public_statement_rejected": {
+        "rejected": true,
+        "stage": "Testnet RPC simulation",
+        "submitted": false,
+        "contract_error": 10
+      },
+      "round_state_after_rejection": 0,
+      "statement_hash_after_rejection": null,
+      "nullifier_after_rejection": null,
+      "cancelled_tx_hash": "8483278f55c4783dd42e2d977975673092e979c744f7432df13a58adea52b377",
+      "cancelled_ledger": 6353668,
+      "final_state": 2,
+      "scope": "Real CCC Testnet contract calls and all three participant authorizations. The existing fixed proof was used with a context-altered public input and was rejected; no valid proof for the gate-derived domain tag was generated. No clearing or settlement claim."
+    }
+  ],
+  "source_commit": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
+  "deployed_at": "2026-12-20T18:39:41.821Z",
+  "purpose": "Candidate stateful proof authorization and failure-path validation. No financial output or asset settlement.",
+  "last_open_round_at": "2026-12-20T18:39:48.146Z",
+  "last_verified_at": "2026-12-20T18:39:57.664Z"
+}

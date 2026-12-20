@@ -152,18 +152,20 @@ describe("canonical Clearing adapter", () => {
   it("builds and independently rechecks a versioned statement bound to sealed roots and canonical outputs", () => {
     const fixture = makeAcceptedInventoryFixture();
     const statement = buildCanonicalClearingStatement(fixture);
-    expect(statement.statement_type).toBe("CC-CANONICAL-CLEARING-STATEMENT-V1");
+    expect(statement.statement_type).toBe("CC-CANONICAL-CLEARING-STATEMENT-V2");
     expect(statement.privacy_mode).toBe("trusted-openings");
     expect(statement.binding.round_id).toBe(Buffer.from(fixture.inventory.round.id).toString("hex"));
     expect(statement.inventory.accepted_root).toBe(Buffer.from(fixture.inventory.round.accepted_root).toString("hex"));
-    expect(statement.canonical.status).toBe("OPTIMAL");
-    expect(statement.canonical.optimality_claimed).toBe(true);
-    expect(statement.canonical.discharge).toEqual([{ obligation_id: fixture.obligationId, amount: "60", residual_liability: "0" }]);
-    expect(statement.canonical.weighted_discharge).toBe("120");
-    expect(statement.canonical.total_discharged).toBe("60");
-    expect(statement.canonical.cash_moved).toBe("60");
+    expect(statement.local_verification.status).toBe("OPTIMAL");
+    expect(statement.local_verification.optimality_claimed_locally).toBe(true);
+    expect(statement.public_settlement.transfers).toHaveLength(1);
+    expect(statement.public_settlement.transfers_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(statement.proof_status).toBe("NOT_PROVEN");
     expect(statement.settlement_status).toBe("NOT_SUBMITTED");
+    const publicStatement = JSON.stringify(statement);
+    for (const privateField of ["obligation_id", "residual_liability", "snapshot_hash", "certificate_hash", "weighted_discharge", "total_discharged", "max_debit", "min_receipt"]) {
+      expect(publicStatement).not.toContain(privateField);
+    }
     expect(verifyCanonicalClearingStatement({ ...fixture, statement })).toEqual({
       verified: true,
       statement_hash: statement.statement_hash,
@@ -171,24 +173,22 @@ describe("canonical Clearing adapter", () => {
     });
   });
 
-  it("rejects tampered context, accepted roots, certificate and settlement outputs in a statement", () => {
+  it("rejects tampered context, accepted roots and public settlement outputs in a statement", () => {
     const fixture = makeAcceptedInventoryFixture();
     const statement = buildCanonicalClearingStatement(fixture);
     const mutations = [
       { ...statement, binding: { ...statement.binding, asset_id: "native:OTHER:stellar-testnet" } },
       { ...statement, inventory: { ...statement.inventory, accepted_root: "00".repeat(32) } },
-      { ...statement, canonical: { ...statement.canonical, snapshot_hash: "00".repeat(32) } },
-      { ...statement, canonical: { ...statement.canonical, certificate_hash: "00".repeat(32) } },
-      { ...statement, canonical: { ...statement.canonical, discharge: [{ ...statement.canonical.discharge[0]!, amount: "59" }] } },
-      { ...statement, canonical: { ...statement.canonical, transfers: [] } },
-      { ...statement, canonical: { ...statement.canonical, cash_moved: "0" } },
+      { ...statement, local_verification: { ...statement.local_verification, status: "FEASIBLE_ONLY" as const } },
+      { ...statement, public_settlement: { ...statement.public_settlement, transfers: [] } },
+      { ...statement, public_settlement: { ...statement.public_settlement, transfers_hash: "00".repeat(32) } },
       { ...statement, proof_status: "PROVEN" as const },
       { ...statement, settlement_status: "SUBMITTED" as const },
     ];
     for (const mutated of mutations) {
       expect(() => verifyCanonicalClearingStatement({ ...fixture, statement: mutated as typeof statement })).toThrow(/hash does not match/);
     }
-    const forgedHash = { ...statement, canonical: { ...statement.canonical, cash_moved: "0" }, statement_hash: statement.statement_hash };
+    const forgedHash = { ...statement, public_settlement: { ...statement.public_settlement, transfers: [] }, statement_hash: statement.statement_hash };
     expect(() => verifyCanonicalClearingStatement({ ...fixture, statement: forgedHash })).toThrow(/hash does not match/);
   });
 

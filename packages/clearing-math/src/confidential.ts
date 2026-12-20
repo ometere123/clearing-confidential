@@ -49,9 +49,9 @@ export interface AcceptedInventoryOpenings {
   obligations: ConfidentialOpening<ConfidentialObligationValue>[];
 }
 
-export interface CanonicalClearingStatementV1 {
-  schema_version: 1;
-  statement_type: "CC-CANONICAL-CLEARING-STATEMENT-V1";
+export interface CanonicalClearingStatementV2 {
+  schema_version: 2;
+  statement_type: "CC-CANONICAL-CLEARING-STATEMENT-V2";
   privacy_mode: "trusted-openings";
   binding: {
     network_passphrase: string;
@@ -71,17 +71,12 @@ export interface CanonicalClearingStatementV1 {
     accepted_count: number;
     participant_count: number;
   };
-  canonical: {
+  local_verification: {
     status: "OPTIMAL" | "INFEASIBLE" | "FEASIBLE_ONLY";
-    optimality_claimed: boolean;
-    snapshot_hash: string;
-    certificate_hash: string | null;
-    weighted_discharge: string | null;
-    total_discharged: string | null;
-    cash_moved: string | null;
-    residual: string | null;
-    discharge: Array<{ obligation_id: string; amount: string; residual_liability: string }>;
-    net_positions: Array<{ participant: string; net: string }>;
+    optimality_claimed_locally: boolean;
+  };
+  /** Only values that must be public to execute ordinary Stellar transfers. */
+  public_settlement: {
     transfers: Array<{ from: string; to: string; amount: string }>;
     transfers_hash: string | null;
   };
@@ -306,7 +301,7 @@ export function buildCanonicalClearingStatement(input: {
   binding: ConfidentialRoundBinding;
   inventory: ConfidentialSealedInventory;
   openings: AcceptedInventoryOpenings;
-}): CanonicalClearingStatementV1 {
+}): CanonicalClearingStatementV2 {
   const checked = solveAndVerifyAcceptedInventory(input);
   if (!checked.verification.verified || !checked.verification.snapshotHash) {
     throw new Error("canonical verifier did not verify the accepted-inventory result");
@@ -320,57 +315,35 @@ export function buildCanonicalClearingStatement(input: {
   const inventoryRoot = bytesToHex(input.inventory.round.inventory_root, "inventory root");
   const acceptedRoot = bytesToHex(input.inventory.round.accepted_root, "accepted root");
   const result = checked.result as Record<string, unknown>;
-  const certificateHash = checked.verification.certificateHash
-    ?? (typeof result.certificate_hash === "string" ? result.certificate_hash : null);
-
-  const discharge = status === "INFEASIBLE" ? [] : (() => {
+  const transfers = status === "INFEASIBLE" ? [] : (() => {
     const raw = result.discharge;
     if (!Array.isArray(raw) || raw.length !== checked.snapshot.edges.length) {
       throw new Error("canonical discharge vector does not cover the accepted snapshot");
     }
-    return checked.snapshot.edges.map((edge, index) => {
+    const net = checked.snapshot.parties.map(() => 0n);
+    checked.snapshot.edges.forEach((edge, index) => {
       const item = raw[index] as { id?: unknown; amount?: unknown };
       if (item.id !== edge.id || typeof item.amount !== "string" || !/^(0|[1-9][0-9]*)$/.test(item.amount)) {
         throw new Error(`canonical discharge entry ${index} is malformed or out of order`);
       }
       const amount = BigInt(item.amount);
-      const remaining = BigInt(edge.amount) - amount;
-      if (remaining < 0n) throw new Error(`canonical discharge exceeds obligation ${edge.id}`);
-      return { obligation_id: edge.id, amount: amount.toString(), residual_liability: remaining.toString() };
-    });
-  })();
-  const net = checked.snapshot.parties.map(() => 0n);
-  if (status !== "INFEASIBLE") {
-    checked.snapshot.edges.forEach((edge, index) => {
-      const amount = BigInt(discharge[index]!.amount);
+      if (amount < 0n || amount > BigInt(edge.amount)) throw new Error(`canonical discharge exceeds obligation ${edge.id}`);
       const debtor = checked.snapshot.parties.findIndex((party) => party.address === edge.debtor);
       const creditor = checked.snapshot.parties.findIndex((party) => party.address === edge.creditor);
       if (debtor < 0 || creditor < 0) throw new Error(`canonical edge ${edge.id} has an unknown participant`);
       net[debtor] = net[debtor]! + amount;
       net[creditor] = net[creditor]! - amount;
     });
-  }
-  const netPositions = status === "INFEASIBLE" ? [] : checked.snapshot.parties.map((party, index) => ({
-    participant: party.address,
-    net: net[index]!.toString(),
-  }));
-  const transferEntries = status === "INFEASIBLE" ? [] : transferPlan(checked.snapshot.parties.map((party) => party.address), net);
-  const transfers = transferEntries.map((item) => ({ from: item.from, to: item.to, amount: item.amount }));
-  const weightedDischarge = status === "INFEASIBLE" ? null : checked.snapshot.edges.reduce(
-    (sum, edge, index) => sum + BigInt(edge.weight) * BigInt(discharge[index]!.amount), 0n,
-  ).toString();
-  const totalDischarged = status === "INFEASIBLE" ? null : discharge.reduce((sum, item) => sum + BigInt(item.amount), 0n).toString();
-  const cashMoved = status === "INFEASIBLE" ? null : transferEntries.reduce((sum, item) => sum + BigInt(item.amount), 0n).toString();
-  const residual = status === "INFEASIBLE" ? null : discharge.reduce((sum, item) => sum + BigInt(item.residual_liability), 0n).toString();
-  const computedTransfersHash = status === "INFEASIBLE" ? null : transfersHash(transferEntries);
-  if (status === "OPTIMAL" && (result.W !== weightedDischarge || result.D !== totalDischarged
-    || result.cash_moved !== cashMoved || result.residual !== residual
-    || result.transfers_hash !== computedTransfersHash)) {
-    throw new Error("independent canonical output reconstruction disagrees with the verified result");
+    return transferPlan(checked.snapshot.parties.map((party) => party.address), net)
+      .map((item) => ({ from: item.from, to: item.to, amount: item.amount }));
+  })();
+  const computedTransfersHash = status === "INFEASIBLE" ? null : transfersHash(transfers);
+  if (status === "OPTIMAL" && result.transfers_hash !== computedTransfersHash) {
+    throw new Error("independent canonical transfer reconstruction disagrees with the verified result");
   }
   const body = {
-    schema_version: 1 as const,
-    statement_type: "CC-CANONICAL-CLEARING-STATEMENT-V1" as const,
+    schema_version: 2 as const,
+    statement_type: "CC-CANONICAL-CLEARING-STATEMENT-V2" as const,
     privacy_mode: "trusted-openings" as const,
     binding: {
       network_passphrase: input.binding.networkPassphrase,
@@ -390,17 +363,11 @@ export function buildCanonicalClearingStatement(input: {
       accepted_count: input.inventory.round.accepted_count,
       participant_count: input.inventory.round.participants.length,
     },
-    canonical: {
+    local_verification: {
       status,
-      optimality_claimed: status === "OPTIMAL",
-      snapshot_hash: checked.verification.snapshotHash,
-      certificate_hash: certificateHash,
-      weighted_discharge: weightedDischarge,
-      total_discharged: totalDischarged,
-      cash_moved: cashMoved,
-      residual,
-      discharge,
-      net_positions: netPositions,
+      optimality_claimed_locally: status === "OPTIMAL",
+    },
+    public_settlement: {
       transfers,
       transfers_hash: computedTransfersHash,
     },
@@ -415,7 +382,7 @@ export function verifyCanonicalClearingStatement(input: {
   binding: ConfidentialRoundBinding;
   inventory: ConfidentialSealedInventory;
   openings: AcceptedInventoryOpenings;
-  statement: CanonicalClearingStatementV1;
+  statement: CanonicalClearingStatementV2;
 }): { verified: true; statement_hash: string; privacy_mode: "trusted-openings" } {
   if (!input.statement || typeof input.statement !== "object" || Array.isArray(input.statement)) {
     throw new TypeError("canonical clearing statement must be an object");
