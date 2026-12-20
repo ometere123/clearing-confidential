@@ -20,6 +20,8 @@ CC_GROTH16_TOOLS=/path/to/isolated/groth16-tools \
   node experiments/groth16-bls381/build-and-prove.mjs
 ```
 
+For an additional candidate run, `CC_GROTH16_BLS381_DOMAIN_TAG` accepts a canonical decimal BLS Fr value or `0x`-prefixed 32-byte lowercase hex, and `CC_GROTH16_BLS381_FIXTURE_DIR` selects a new directory beneath `experiments/groth16-bls381/fixtures`. Each run performs a fresh one-contributor setup, so the resulting verification key differs from any existing deployment and must be used to build/deploy a matching verifier. The script does not fetch a gate response or prove that private obligations/policies correspond to accepted inventory records.
+
 The host verifier support is documented in Stellar [CAP-0059](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0059.md). BLS12-381 pairing support predates the BN254 extensions: CAP-0059 requires Protocol 22, while CAP-0080's BN254 MSM/scalar arithmetic and curve membership extensions require Protocol 26. Protocol 30 supports both.
 
 ## Historical BLS verifier and Testnet evidence

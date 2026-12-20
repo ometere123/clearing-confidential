@@ -9,6 +9,8 @@ export type { Snapshot, Verdict };
 export { buildPlan, obligationId, planId, Chain, TESTNET } from "@clearing-confidential/soroban";
 export { ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION } from "@clearing-confidential/soroban";
 export type { ConfidentialParticipantPolicy, ConfidentialObligationRegistration, ConfidentialInventoryPreview } from "@clearing-confidential/soroban";
+export { ConfidentialProofGateClient, CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION, CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS } from "@clearing-confidential/soroban";
+export type { CandidateGroth16ProofBls381, ConfidentialProofGateRound, ConfidentialInventoryRoundForGate } from "@clearing-confidential/soroban";
 
 export class ClearingApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown) { super(message); }

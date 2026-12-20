@@ -91,6 +91,8 @@ jobs:
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --locked
       - name: Confidential round inventory contract tests
         run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-round --locked
+      - name: Confidential proof gate contract tests
+        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-proof-gate --locked
       - run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/clearing/Cargo.toml --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/smart-account/Cargo.toml --all-targets --release --locked -- -D warnings
@@ -102,6 +104,8 @@ jobs:
         run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --all-targets --release --locked -- -D warnings
       - name: Clippy confidential round inventory contract
         run: cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-round --all-targets --release --locked -- -D warnings
+      - name: Clippy confidential proof gate contract
+        run: cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-proof-gate --all-targets --release --locked -- -D warnings
       - name: Build solver WASM and record hash
         run: |
           bash scripts/build-solver-wasm.sh
@@ -137,6 +141,8 @@ jobs:
           sha256sum target-bls381-poseidon2/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
           (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-round" stellar contract build --package clearing-confidential-round)
           sha256sum target-confidential-round/wasm32v1-none/release/clearing_confidential_round.wasm
+          (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-proof-gate" stellar contract build --package clearing-confidential-proof-gate)
+          sha256sum target-confidential-proof-gate/wasm32v1-none/release/clearing_confidential_proof_gate.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: weighted-groth16-verifier-wasm
@@ -151,6 +157,11 @@ jobs:
         with:
           name: weighted-groth16-bls381-poseidon2-verifier-wasm
           path: target-bls381-poseidon2/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confidential-proof-gate-wasm
+          path: target-confidential-proof-gate/wasm32v1-none/release/clearing_confidential_proof_gate.wasm
           if-no-files-found: error
 
   ultrahonk:

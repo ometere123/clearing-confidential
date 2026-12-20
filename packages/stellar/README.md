@@ -19,3 +19,18 @@ await rounds.sealRound(relayer, roundId, inventoryRootHex, acceptedRootHex, part
 ```
 
 This interface submits only participant/policy commitments, obligation IDs, commitment digests, ciphertext digests, roots and lifecycle calls. It has no settlement method, proof verifier, private optimizer, nullifier, token transfer or receipt. The implementation is an unaudited Testnet research API; do not treat a sealed inventory as a clearing certificate or use it for production funds.
+
+## Experimental confidential-proof-gate interface (v1)
+
+`ConfidentialProofGateClient` exposes typed open/verify/cancel/expire/read calls for the local proof-authorization contract. Opening fetches the gate's configured inventory contract, reads the selected round and requires the exact participant signer set. Verification checks five 32-byte public inputs, checks input zero against the gate's context-derived BLS Fr tag, validates the 96/192/96-byte proof encoding and requires all stored participants to authorize the exact proof call.
+
+```ts
+import { ConfidentialProofGateClient, TESTNET, Chain } from "@clearing-confidential/soroban";
+
+const gate = new ConfidentialProofGateClient(new Chain(TESTNET), proofGateContractId);
+await gate.openRound(relayer, gateRoundIdHex, sealedInventoryRoundIdHex, participantSigners);
+// After a proof has been generated for the returned gate domain tag:
+await gate.verifyRound(relayer, gateRoundIdHex, proof, publicInputs, participantSigners);
+```
+
+This package is not deployed. The SDK wrapper has tests against mocked RPC/client calls; its Soroban gate has separate local tests against the actual inventory contract with a test verifier. The candidate circuit still does not prove its private obligation and policy commitments derive from accepted records in the inventory root. The gate stores proof authorization only and does not transfer assets, verify financial outputs or issue a settlement receipt. Do not represent it as complete confidential clearing.

@@ -1,6 +1,6 @@
 # Threat model
 
-This model covers limited artifacts: a local recipient-encrypted envelope/commitment prototype, an off-chain bilateral acceptance and signed inventory prototype, a synthetic amount-bound Groth16 experiment with a stateless Soroban verifier, a synthetic two-obligation weighted-optimality circuit, and co-located MP-SPDZ runs. It does not describe a deployed clearing protocol.
+This model covers limited artifacts: a local recipient-encrypted envelope/commitment prototype, an off-chain bilateral acceptance and signed inventory prototype, a synthetic amount-bound Groth16 experiment with a stateless Soroban verifier, a synthetic two-obligation weighted-optimality circuit, co-located MP-SPDZ runs, and an un-deployed Soroban proof-authorization gate. It does not describe a deployed clearing protocol.
 
 ## Assets
 
@@ -30,6 +30,8 @@ The envelope prototype provides authenticated ciphertext to a holder of the reci
 The amount-bound proof establishes only that a synthetic amount is a 64-bit field value, is no greater than a public cap, and hashes with a private blinding value to a public Poseidon commitment. The separate weighted-subset proof establishes feasibility and lexicographic optimality only across four fixed subsets of two all-or-nothing obligations, three fixed participant slots, fixed weights 2 and 1, and values bounded at 200. The proof generator sees every witness. The weighted proof has not been verified on Soroban or Testnet. Neither circuit proves accepted-set completeness, legal participant identity, state freshness, settlement authorization, full Clearing parity, or asset movement.
 
 The MP-SPDZ experiments establish only that three-party processes can evaluate one bounded feasibility relation under two framework protocols and a two-obligation weighted subset search under Rep3. The latter matched one canonical inherited optimizer fixture and revealed feasibility plus selected-edge bits. All input files and processes were on the same host; an operator with host access can inspect every input. No independent organizations, network separation, identity authentication, accepted-set protocol, ZK output proof, state transition or Testnet settlement was exercised. These results do not support an operator-confidentiality claim.
+
+The new proof gate reads the sealed round from an inventory-contract address fixed at construction, requires its participants to authorize the exact proof invocation, derives the circuit's BLS Fr domain input from network id, gate/verifier/inventory addresses, gate and inventory round ids, declared roots, ordered participants and expiry, then calls a configured verifier. It rechecks that the inventory remains sealed with the same roots and participants before verification. Its one-time nullifier is keyed by the declared accepted root and policy root and records a proof-authorization transition only. The gate still does not prove that the candidate witness corresponds to each accepted record; authorized participants are responsible for checking that relation in this experiment. No asset or balance state is mutated. A host test calls the actual inventory contract, while the verifier is a test double. This is local integration evidence only, not operator privacy, accepted-set completeness, verified discharge or settlement.
 
 ## Evidence required for a future tier
 

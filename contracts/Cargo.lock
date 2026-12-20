@@ -312,6 +312,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "clearing-confidential-proof-gate"
+version = "0.1.0"
+dependencies = [
+ "clearing-confidential-round",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "clearing-confidential-round"
 version = "0.1.0"
 dependencies = [

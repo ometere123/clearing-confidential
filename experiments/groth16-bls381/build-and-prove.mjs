@@ -17,7 +17,10 @@ if (!tools) throw new Error("Set CC_GROTH16_TOOLS to an isolated directory conta
 const circom = path.join(tools, "node_modules/.bin/circom2");
 const snarkjs = path.join(tools, "node_modules/.bin/snarkjs");
 const circomlib = path.join(tools, "node_modules/circomlib");
-const fixtureDir = path.join(repo, "experiments/groth16-bls381/fixtures/poseidon2");
+const fixtureRoot = path.join(repo, "experiments/groth16-bls381/fixtures");
+const fixtureDir = process.env.CC_GROTH16_BLS381_FIXTURE_DIR
+  ? path.resolve(repo, process.env.CC_GROTH16_BLS381_FIXTURE_DIR)
+  : path.join(fixtureRoot, "poseidon2");
 const baseCircuitPath = path.join(repo, "experiments/groth16/weighted_subset.circom");
 const paramsPath = path.join(repo, "experiments/groth16-bls381/parameters/poseidon2-bls381-width3.json");
 const tempDir = mkdtempSync(path.join(os.tmpdir(), "cc-groth16-bls381-"));
@@ -27,6 +30,15 @@ const snarkjsApi = toolRequire("snarkjs");
 const { getCurveFromName } = toolRequire("ffjavascript");
 const timingsMs = {};
 const BLS12_381_FP_MODULUS = BigInt("0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab");
+const BLS12_381_FR_MODULUS = BigInt("0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001");
+
+function requestedDomainTag() {
+  const raw = process.env.CC_GROTH16_BLS381_DOMAIN_TAG ?? "52225";
+  const decimal = /^0x[0-9a-f]{64}$/.test(raw) ? BigInt(raw).toString() : raw;
+  if (!/^(0|[1-9][0-9]*)$/.test(decimal)) throw new Error("CC_GROTH16_BLS381_DOMAIN_TAG must be canonical decimal or 0x-prefixed 32-byte lowercase hex.");
+  if (BigInt(decimal) >= BLS12_381_FR_MODULUS) throw new Error("CC_GROTH16_BLS381_DOMAIN_TAG is not a canonical BLS12-381 Fr element.");
+  return decimal;
+}
 
 function timed(name, action) {
   const start = performance.now();
@@ -76,6 +88,10 @@ function g2Bytes(point) {
 }
 let exitCode = 0;
 try {
+  const fixtureRelative = path.relative(fixtureRoot, fixtureDir);
+  if (!fixtureRelative || fixtureRelative.startsWith(`..${path.sep}`) || path.isAbsolute(fixtureRelative)) {
+    throw new Error(`Refusing to write BLS12-381 fixtures outside a product-specific subdirectory of ${fixtureRoot}.`);
+  }
   for (const dependency of [circom, snarkjs, circomlib]) {
     if (!existsSync(dependency)) throw new Error(`Missing pinned Groth16 tool dependency: ${dependency}`);
   }
@@ -134,7 +150,7 @@ try {
   const wires = Number(r1csSummary.match(/Wires:\s*(\d+)/i)?.[1]);
   if (!Number.isSafeInteger(constraints) || !Number.isSafeInteger(wires)) throw new Error("Could not parse the BLS12-381 R1CS resource counts.");
 
-  const domainTag = "52225";
+  const domainTag = requestedDomainTag();
   const blindingHigh = "13";
   const blindingLow = "17";
   const blindingPolicy = "19";
@@ -256,6 +272,7 @@ try {
   writeFileSync(path.join(fixtureDir, "public-statement.json"), `${JSON.stringify({
     description: "Synthetic BLS12-381 Groth16 proof of the same fixed weighted-subset clearing relation. No real obligation, participant or asset.",
     publicInputOrder: ["domain_tag", "obligation_commitment", "policy_commitment", "selected_high", "selected_low"],
+    domainTag,
     limits: "Same bounded financial constraints and private witness shape as the BN254 weighted-subset fixture: three indexed participants, two indivisible obligations, weights 2/1, amounts and policies ≤200. BLS12-381 commitments use a pinned Poseidon2 width-3 BLS Fr parameter set with separate obligation and policy domains.",
     curve: "BLS12-381",
     commitment: "Poseidon2 width 3 over BLS12-381 Fr; sponge rate 2; obligation domain 1; policy domain 2; input length bound in initial state.",
@@ -300,6 +317,14 @@ try {
       partialRounds: 56,
       parameterSha256: sha256(readFileSync(paramsPath)),
       warning: "The field-specific parameters follow the pinned implementation and Poseidon2 design. This is still an unaudited experimental commitment construction; parameter provenance does not establish security review.",
+    },
+    contextDomainTag: {
+      field: "BLS12-381 Fr",
+      decimal: domainTag,
+      source: process.env.CC_GROTH16_BLS381_DOMAIN_TAG ? "explicit CLI/environment input" : "fixed candidate baseline fixture",
+      binding: process.env.CC_GROTH16_BLS381_DOMAIN_TAG
+        ? "The caller is responsible for sourcing this value from the matching confidential-proof-gate open_round return value. The proof relation still does not bind accepted records or settlement outputs."
+        : "Not tied to any live round.",
     },
     scopeWarning: "Fixed synthetic 3-party/2-obligation relation only; no accepted-set completeness, identity binding, operator-private computation, stateful contract or settlement.",
   };

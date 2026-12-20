@@ -11,6 +11,7 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Deploy the inherited app through the separate Vercel project and verify representative inherited/confidential routes. Current verified deployment is `dpl_7zLvRFDSbmUa9VddezEC6A542Ni3` for commit `3adc6d47f443d5718c79324a31403de1fe00ed9d`.
 - [x] Finish hosted CI for the weighted verifier changes. Run `50603112456` passed contract, guards, actionlint, Rust tests/Clippy, TypeScript/API, localnet, same-runner upstream parity, accessibility and docs UI.
 - [x] Record the bounded full-ZK UltraHonk/Noir experiment with five valid proofs and three negative cases. Its off-chain EVM-target evidence keeps it in the candidate set but does not establish Soroban compatibility or select an architecture.
+- [x] Add a modular stateful proof gate that reads and rechecks a sealed inventory round, binds the BLS Fr context tag, requires all participant proof-call authorizations, and consumes a one-time root/policy nullifier. Seven local Soroban host tests pass, including invocation of the actual inventory contract. It remains un-deployed and does not establish accepted-record-to-proof linkage or settlement.
 
 ## 1. Upstream alignment and isolated operations
 
@@ -50,6 +51,7 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 - [x] Preserve the stateless Groth16 amount-cap verifier experiment and its positive and negative Testnet evidence.
 - [x] Build and deploy the experimental confidential-round WASM to Testnet under independent CCC wallets. Four participant-authorized rounds are recorded with Horizon-confirmed transactions, exact roots and fees; the latest two register encrypted synthetic obligation envelopes after recipient opening and signature checks.
+- [x] Add a stateful verifier-composition contract and verify its inventory-contract call path with local Soroban integration tests. It stays a proof-authorization research component; no Testnet proof-gate deployment or asset transfer has occurred.
 - [ ] Bind verified Clearing outputs to the stateful round's exact roots, policy versions, network, asset, participants and expiry; the current contract only seals declared roots and does not move assets.
 - [ ] Enforce participant authorization, stale-version rejection, nullifier/replay protection, duplicate discharge prevention and fail-closed cancellation/recovery.
 - [ ] Test proof and authorization failures against unchanged financial state on a disposable local Stellar network.
@@ -90,4 +92,4 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 1. Extend the canonical proof statement and compare verifier options on Soroban; independently review UltraHonk SRS provenance and verify through an independent implementation.
 2. Extend MPC/proof generation across separately administered hosts so the operator does not learn the complete witness; measure collusion, dropout, communication and output leakage.
-3. Build and deploy the new CCC inventory contract on Testnet, then bind verified outputs and add replay-safe settlement; demonstrate multi-wallet negative and positive cases.
+3. Bind circuit commitments and verified financial outputs to the exact accepted inventory and canonical Clearing policies; replace the test verifier with a real candidate proof and execute the modular proof gate against CCC Testnet before adding atomic asset settlement.

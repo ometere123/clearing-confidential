@@ -12,6 +12,32 @@
           "signature": "(opts: { snapshot: Snapshot; result: any; contractId: string; token: string; expiresLedger: number; }): BuiltPlan"
         },
         {
+          "name": "CandidateGroth16ProofBls381",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "a",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 96-byte G1 point as lowercase hex."
+            },
+            {
+              "name": "b",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 192-byte G2 point as lowercase hex."
+            },
+            {
+              "name": "c",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 96-byte G1 point as lowercase hex."
+            }
+          ]
+        },
+        {
           "name": "Chain",
           "kind": "class",
           "doc": "",
@@ -237,6 +263,18 @@
           ]
         },
         {
+          "name": "CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
           "name": "CONFIDENTIAL_ROUND_INTERFACE_VERSION",
           "kind": "const",
           "doc": "",
@@ -275,6 +313,32 @@
             {
               "name": "unresolved_count",
               "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialInventoryRoundForGate",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "state",
+              "type": "unknown",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "{ address: string; }[]",
               "optional": false,
               "doc": ""
             }
@@ -346,6 +410,113 @@
               "name": "commitment",
               "type": "string",
               "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialProofGateClient",
+          "kind": "class",
+          "doc": "Versioned client for the experimental stateful verifier-authorization gate.\nIt does not imply that the candidate proof is a general Clearing proof or that\nan authorized proof has settled assets.",
+          "signature": "",
+          "methods": [
+            {
+              "name": "openRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, inventoryRoundId: string, signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "verifyRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, proof: CandidateGroth16ProofBls381, publicInputs: string[], signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "cancelRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "expireRound",
+              "signature": "(relayer: Keypair, gateRoundId: string): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "getRound",
+              "signature": "<T = unknown>(source: string, gateRoundId: string): Promise<T>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialProofGateRound",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "state",
+              "type": "unknown",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_contract",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "domain_tag",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "statement_hash",
+              "type": "Uint8Array<ArrayBufferLike> | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "nullifier",
+              "type": "Uint8Array<ArrayBufferLike> | undefined",
+              "optional": true,
               "doc": ""
             }
           ]
@@ -1377,6 +1548,32 @@
           "signature": "(hex: string): ScValBytes"
         },
         {
+          "name": "CandidateGroth16ProofBls381",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "a",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 96-byte G1 point as lowercase hex."
+            },
+            {
+              "name": "b",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 192-byte G2 point as lowercase hex."
+            },
+            {
+              "name": "c",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 96-byte G1 point as lowercase hex."
+            }
+          ]
+        },
+        {
           "name": "Chain",
           "kind": "class",
           "doc": "",
@@ -1475,6 +1672,18 @@
           ]
         },
         {
+          "name": "CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
           "name": "CONFIDENTIAL_ROUND_INTERFACE_VERSION",
           "kind": "const",
           "doc": "",
@@ -1519,6 +1728,32 @@
             {
               "name": "unresolved_count",
               "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialInventoryRoundForGate",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "state",
+              "type": "unknown",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "{ address: string; }[]",
               "optional": false,
               "doc": ""
             }
@@ -1590,6 +1825,113 @@
               "name": "commitment",
               "type": "string",
               "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialProofGateClient",
+          "kind": "class",
+          "doc": "Versioned client for the experimental stateful verifier-authorization gate.\nIt does not imply that the candidate proof is a general Clearing proof or that\nan authorized proof has settled assets.",
+          "signature": "",
+          "methods": [
+            {
+              "name": "openRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, inventoryRoundId: string, signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "verifyRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, proof: CandidateGroth16ProofBls381, publicInputs: string[], signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "cancelRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "expireRound",
+              "signature": "(relayer: Keypair, gateRoundId: string): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "getRound",
+              "signature": "<T = unknown>(source: string, gateRoundId: string): Promise<T>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialProofGateRound",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "state",
+              "type": "unknown",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_contract",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "domain_tag",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "statement_hash",
+              "type": "Uint8Array<ArrayBufferLike> | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "nullifier",
+              "type": "Uint8Array<ArrayBufferLike> | undefined",
+              "optional": true,
               "doc": ""
             }
           ]

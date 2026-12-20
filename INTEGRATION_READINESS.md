@@ -12,8 +12,10 @@ The imported MIT-licensed application includes the Next.js app and component sys
 - A selector in the inherited workspace header and sign-in screen leads to the experimental confidential information route. The public site header remains visually aligned with upstream. The selector does not imply that private clearing or settlement is available.
 - Research-only commitment demonstrations remain under the inherited lab navigation.
 - Confidential commitments/envelopes, optimization, proofs, verification, authorization, settlement, receipts, and user experience must remain separate modules with versioned interfaces.
+- The experimental `confidential-proof-gate` is an isolated contract module with constructor-fixed verifier and inventory addresses. It reads and rechecks the sealed inventory round, then requires all participants to authorize one exact proof call. A local contract test exercises the seam against the actual `confidential-round` package, but the gate is not deployed or wired to the SDK/API/UI.
 - API rewrites have no hosted Clearing default. Local API access is explicit, and active Worker configuration uses the `clearing-confidential` name and local-only D1 binding.
 - The product manifest has no independent clearing settlement contract or token yet. Existing stateless Groth16 verifier deployments are research evidence only and cannot authorize clearing.
+- A local-built gate artifact (`1fb1f315…83ec3fd1`) is not a deployment manifest entry. The candidate proof relation still does not establish that its private obligations or policy commitments match the accepted records committed by the inventory root.
 - Remote Worker deployment is disabled until separate free-tier resources and credentials can be verified. No inherited deploy workflow is used to publish to standard Clearing.
 
 ## Compatibility work still required

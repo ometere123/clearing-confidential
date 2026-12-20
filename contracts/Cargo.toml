@@ -1,5 +1,5 @@
 [workspace]
-members = ["groth16-verifier", "groth16-bls381-verifier", "confidential-round"]
+members = ["groth16-verifier", "groth16-bls381-verifier", "confidential-round", "confidential-proof-gate"]
 resolver = "2"
 
 [profile.release]
