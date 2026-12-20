@@ -8,8 +8,8 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Make the inherited Clearing application and workspace the product foundation; add the experimental mode entry using inherited components.
 - [x] Preserve the existing Groth16 verifier experiment, bounded optimizer, research, Testnet wallets and evidence.
 - [x] Add locally tested bilateral acceptance and signed inventory primitives, with their trust and completeness limits documented.
-- [x] Deploy the inherited app through the separate Vercel project. Deployment `dpl_HqCTuqAut46uyCyjsj2BXwt2fJMv` reports `READY` for commit `d532cebff4e14ca482a6580514c0a36ca0e6b732`.
-- [ ] Finish hosted CI. Run `50585809852` passed Rust, TypeScript/API, guard, contract and localnet jobs, but its browser job remained in API startup for 20+ minutes. A detached Wrangler startup fix is committed and awaits rerun.
+- [x] Deploy the inherited app through the separate Vercel project and verify representative inherited/confidential routes. Current verified deployment is `dpl_7zLvRFDSbmUa9VddezEC6A542Ni3` for commit `3adc6d47f443d5718c79324a31403de1fe00ed9d`.
+- [ ] Finish hosted CI. Run `50588478450` passed contract, guard, actionlint, Rust tests/Clippy, TypeScript tests/benchmark, and localnet jobs. Its browser API startup remained active from `2026-12-20T06:02:24Z`; the next workflow revision adds bounded migration/health checks and failure diagnostics.
 
 ## 1. Upstream alignment and isolated operations
 
@@ -80,5 +80,5 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 ## Immediate next actions
 
-1. Verify the new hosted CI run after detached Wrangler startup; diagnose any remaining runner issue.
+1. Verify the instrumented hosted browser API startup and diagnose any remaining runner issue.
 2. Continue with confidential proof/computation and stateful Testnet settlement; do not declare clearing complete based on the existing amount-cap proof.

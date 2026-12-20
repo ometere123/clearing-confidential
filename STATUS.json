@@ -5,6 +5,7 @@
     "repository": "https://github.com/ometere123/clearing",
     "baseline_branch": "main",
     "baseline_commit": "a32bd52984b5949a0da6693bab698ec1acde8084",
+    "latest_reviewed_main_commit": "e650d5c3ae2265a267596f0279a7ee22397b70ea",
     "inspected_work_commit": "9531c61e8f010356fba4b68ffc8b4f766e7f6847",
     "local_product_checkpoint_before_alignment": "51904a8dbfe1d63fca9d3448b6fb8937060c03d6",
     "integration_status": "two-parent application merge b989832c4c5b2c7db860b1867d7e9dd1dbd606fe committed and pushed to the independent product repository"
@@ -16,7 +17,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "300 TypeScript package tests, workspace typecheck, docs check, Rust lint/tests, infrastructure guard, browser visual/accessibility/docs/mutation checks passed; hosted CI run 50585809852 passed Rust/TS/guards/contracts/localnet but its browser job remained stuck in local API startup; detached-session fix added and a new CI run is pending"
+    "latest_validation": "Local TypeScript tests/typecheck, docs check, Rust lint/tests, infrastructure guard, browser visual/accessibility/docs/mutation checks passed. Hosted CI run 50588478450 passed contract build, guards, actionlint, Rust tests/Clippy, TypeScript tests/benchmark, and three-signer localnet; browser job remained at API startup. The next workflow commit adds migration and request timeouts plus failure diagnostics; it is not yet verified in hosted CI."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -44,7 +45,7 @@
     "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
     "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
     "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "verify the new hosted CI run after detaching Wrangler startup; then continue confidential proof/computation, stateful settlement, independent API, and end-to-end Testnet work",
+    "verify the instrumented hosted browser API startup; then continue confidential proof/computation, stateful settlement, independent API, and end-to-end Testnet work",
     "continue independent service provisioning only after free-tier availability can be verified"
   ]
 }

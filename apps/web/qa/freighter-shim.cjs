@@ -2,10 +2,15 @@
 // @stellar/freighter-api uses, signing with a disposable Testnet Keypair held in Node (never in the page).
 const { Keypair, Transaction, hash, xdr } = require("@stellar/stellar-sdk");
 const PASS = "Test SDF Network ; September 2015";
-async function install(page, kp) {
+async function install(page, kp, controls = {}) {
   const pub = kp.publicKey();
   await page.exposeFunction("__clrSign", (type, p) => {
-    if (type === "SUBMIT_TRANSACTION") { const tx = new Transaction(p.transactionXdr, p.networkPassphrase || PASS); tx.sign(kp); return { signedTransaction: tx.toXDR(), signerAddress: pub }; }
+    if (type === "SUBMIT_TRANSACTION") {
+      controls.transactionRequests = (controls.transactionRequests || 0) + 1;
+      const targetedDecline = controls.rejectNextTransaction || controls.rejectAtTransactionRequest === controls.transactionRequests;
+      if (targetedDecline) { controls.rejectNextTransaction = false; controls.rejectAtTransactionRequest = undefined; controls.rejectedTransactions = (controls.rejectedTransactions || 0) + 1; return { error: "Test signer declined this request" }; }
+      const tx = new Transaction(p.transactionXdr, p.networkPassphrase || PASS); tx.sign(kp); controls.signedTransactions = (controls.signedTransactions || 0) + 1; return { signedTransaction: tx.toXDR(), signerAddress: pub };
+    }
     if (type === "SUBMIT_BLOB") { const sig = kp.sign(hash(Buffer.from("Stellar Signed Message:\n" + p.blob))); return { signedBlob: Buffer.from(sig).toString("base64"), signerAddress: pub }; }
     if (type === "SUBMIT_AUTH_ENTRY") { const sig = kp.sign(hash(Buffer.from(p.entryXdr, "base64"))); return { signedAuthEntry: Buffer.from(sig).toString("base64"), signerAddress: pub }; }
     return {};

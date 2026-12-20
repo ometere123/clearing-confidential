@@ -128,6 +128,8 @@ jobs:
         with: { targets: wasm32-unknown-unknown }
       - uses: Swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
+      - name: Test disposable browser signer decline and signature paths
+        run: node apps/web/qa/freighter-shim-selftest.cjs
       - run: bash scripts/build-solver-wasm.sh
       - run: cargo build --release -p clearing-optimizer
       - name: Typecheck
@@ -169,10 +171,21 @@ jobs:
       - name: Start isolated local API
         run: |
           set -euo pipefail
-          pnpm --filter @clearing-confidential/api db:migrate:local
+          echo 'Applying local D1 migrations'
+          timeout --kill-after=10s 90s pnpm --filter @clearing-confidential/api db:migrate:local
+          echo 'Starting detached local Worker'
           nohup setsid pnpm --filter @clearing-confidential/api dev > "$RUNNER_TEMP/clearing-confidential-worker.log" 2>&1 < /dev/null &
-          for _ in $(seq 1 45); do if curl -fsS http://localhost:8787/v1/config >/dev/null; then break; fi; sleep 1; done
-          curl -fsS http://localhost:8787/v1/config >/dev/null
+          healthy=0
+          for _ in $(seq 1 30); do
+            if curl -fsS --connect-timeout 2 --max-time 3 http://localhost:8787/v1/config >/dev/null; then healthy=1; break; fi
+            sleep 1
+          done
+          if [ "$healthy" -ne 1 ]; then
+            echo 'Local API did not become healthy; recent Worker output follows:'
+            tail -n 60 "$RUNNER_TEMP/clearing-confidential-worker.log" || true
+            exit 1
+          fi
+          echo 'Local API health check passed'
       - run: pnpm --filter @clearing-confidential/web build
         env: { CLEARING_CONFIDENTIAL_API_ORIGIN: "http://localhost:8787" }
       - name: Layout, console and verified-chip checks at 390/768/1024/1440

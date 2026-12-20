@@ -1,5 +1,7 @@
-# CLEARING — Stellar Full Orbit master handoff
+# Historical handoff — Stellar Full Orbit (superseded)
 Version 1.0 | Planning baseline: 13 December 2026 | Target: Stellar Testnet only
+
+> **Historical snapshot, not the active product roadmap.** This `docs/spec/` package preserves planning and research prepared for a prior Stellar Full Orbit effort. Its separate-identity/standalone assumptions, event dates, submission checklist, infrastructure plan, and completion marks are not current product evidence. The attached PRD transcript remains [`docs/source/Clearing_Confidential_PRD.txt`](../source/Clearing_Confidential_PRD.txt); the latest alignment instruction makes the inherited Clearing application the foundation. Current execution state is in [`ROADMAP.md`](../../ROADMAP.md), [`STATUS.md`](../../STATUS.md), and [`ACCEPTANCE_MATRIX.md`](../../ACCEPTANCE_MATRIX.md). No hackathon or funding submission is authorized by this historical material.
 
 **Settle more. Keep your business running.**
 
