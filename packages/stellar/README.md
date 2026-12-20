@@ -24,7 +24,7 @@ The opt-in Testnet exercise is `pnpm testnet:confidential-round:v2`. It writes a
 
 ## Experimental confidential-proof-gate interface (v1)
 
-`ConfidentialProofGateClient` v2 exposes typed open/verify/cancel/expire/read calls for the source proof-authorization contract. Its round view includes inventory, accepted and policy roots plus declared/accepted counts; verification validates their shape, checks the first of five 32-byte public inputs against the context-derived BLS Fr tag, validates the 96/192/96-byte proof encoding and requires all stored participants to authorize the exact proof call. Source v2 is not deployed yet; current Testnet gate evidence is for v1. The SDK checks are preflight validation and do not establish that the proof's other public inputs bind a Clearing result.
+`ConfidentialProofGateClient` v2 exposes typed open/verify/cancel/expire/read calls for the deployed experimental proof-authorization contract. Its round view includes inventory, accepted and policy roots plus declared/accepted counts; verification validates their shape, checks the first of five 32-byte public inputs against the context-derived BLS Fr tag, validates the 96/192/96-byte proof encoding and requires all stored participants to authorize the exact proof call. CCC Testnet deployment and negative-path evidence are recorded in [`deployments/testnet-confidential-proof-gate-v2.json`](../../deployments/testnet-confidential-proof-gate-v2.json). No positive proof was generated for its context. The SDK checks are preflight validation and do not establish that the proof's other public inputs bind accepted records to a Clearing result or public transfer plan.
 
 ```ts
 import { ConfidentialProofGateClient, TESTNET, Chain } from "@clearing-confidential/soroban";

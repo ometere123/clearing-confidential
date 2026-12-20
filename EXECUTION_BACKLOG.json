@@ -64,17 +64,17 @@
     },
     {
       "id": "MATH-DIFFERENTIAL-PARITY",
-      "status": "bounded_single_edge_differential_implemented",
+      "status": "bounded_generated_parity_partial",
       "depends_on": [],
       "acceptance": "Generated representative/adversarial workloads agree with the inherited canonical optimizer and independent certificate verifier for weighted discharge, total discharge, cash minimization, net receipt floors, reserves, caps, budgets, deadlines and partial/indivisible obligations.",
       "evidence": [
         "packages/clearing-math/src/canonical.ts",
         "packages/clearing-math/test/canonical.test.ts",
         "MATHEMATICAL_SPECIFICATION.md",
-        "packages/clearing-math/test/canonical.test.ts (64 deterministic generated one-edge cases)",
+        "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)"
       ],
-      "next_action": "Extend the independent oracle to tiny multi-edge workloads with the exact canonical weighted objective, net receipt floors, deterministic cash-movement tie break, reserves, caps, deadlines and indivisible branches; preserve and explain any parity counterexamples. Do not use the legacy tier/gross-incoming solver for semantics outside the single-edge equivalence class."
+      "next_action": "Expand tiny differential coverage to deliberate counterexamples for offsetting cycles, multi-edge net receipt floors, objective ties and all-or-nothing branches, then add range/no-wrap adversarial cases and document every unsupported canonical constraint. Generated coverage currently compares exact W/D/cash movement and feasibility for small balance/reserve/cap/receipt-floor networks; it does not yet establish general semantics, due-date derivation or persistent budgets."
     },
     {
       "id": "ZK-ACCEPTED-SET",

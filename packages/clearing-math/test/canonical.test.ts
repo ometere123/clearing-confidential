@@ -23,6 +23,50 @@ function makeSnapshot(parties: any[], edges: any[]) {
   return { ...snapshot, ledger: 1, parties, edges };
 }
 
+function exhaustiveCanonicalOracle(round: any) {
+  let best: { w: bigint; d: bigint; cash: bigint } | undefined;
+  const flows = new Array<bigint>(round.edges.length).fill(0n);
+  const net = new Map<string, bigint>(round.parties.map((party: any) => [party.address, 0n]));
+
+  const visit = (edgeIndex: number) => {
+    if (edgeIndex < round.edges.length) {
+      const edge = round.edges[edgeIndex];
+      const amount = BigInt(edge.amount);
+      const choices = edge.partial_allowed
+        ? Array.from({ length: Number(amount) + 1 }, (_, value) => BigInt(value))
+        : [0n, amount];
+      for (const value of choices) {
+        flows[edgeIndex] = value;
+        net.set(edge.debtor, net.get(edge.debtor)! + value);
+        net.set(edge.creditor, net.get(edge.creditor)! - value);
+        visit(edgeIndex + 1);
+        net.set(edge.debtor, net.get(edge.debtor)! - value);
+        net.set(edge.creditor, net.get(edge.creditor)! + value);
+      }
+      return;
+    }
+
+    for (const party of round.parties) {
+      const position = net.get(party.address)!;
+      if (position > BigInt(party.max_debit)
+        || BigInt(party.balance) - position < BigInt(party.reserve)
+        || (BigInt(party.min_receipt) > 0n && position > -BigInt(party.min_receipt))) return;
+    }
+
+    const candidate = {
+      w: round.edges.reduce((sum: bigint, edge: any, index: number) => sum + BigInt(edge.weight) * flows[index]!, 0n),
+      d: flows.reduce((sum, value) => sum + value, 0n),
+      cash: [...net.values()].reduce((sum, position) => sum + (position > 0n ? position : 0n), 0n),
+    };
+    if (!best || candidate.w > best.w
+      || (candidate.w === best.w && candidate.d > best.d)
+      || (candidate.w === best.w && candidate.d === best.d && candidate.cash < best.cash)) best = candidate;
+  };
+
+  visit(0);
+  return best;
+}
+
 function makeLegacyRound(canonical: any, { periodBudget = "1000000", priorities = new Map<string, number>() } = {}): ResearchRound {
   return {
     schemaVersion: 1 as const,
@@ -162,6 +206,58 @@ describe("canonical Clearing adapter", () => {
       const canonicalAmount = canonical.result.discharge.find((entry: any) => entry.id === id)?.amount ?? "0";
       const referenceAmount = reference.selectedDischarges.find((entry: any) => entry.obligationId === id)?.discharged ?? "0";
       expect(canonicalAmount, `canonical case ${caseIndex}`).toBe(referenceAmount);
+    }
+  });
+
+  it("matches an independent exact oracle on generated tiny multi-edge networks", () => {
+    let state = 0x1badf00d;
+    const next = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state;
+    };
+
+    for (let caseIndex = 0; caseIndex < 96; caseIndex++) {
+      const parties = [partyA, partyB, partyC].map((address) => {
+        const balance = next() % 9;
+        return {
+          address,
+          balance: String(balance),
+          reserve: String(next() % (balance + 1)),
+          max_debit: String(next() % 10),
+          min_receipt: String(next() % 5),
+          policy_version: 1,
+        };
+      });
+      const edgeCount = 2 + (next() % 3);
+      const edges = Array.from({ length: edgeCount }, (_, edgeIndex) => {
+        const debtorIndex = next() % parties.length;
+        const creditorOffset = 1 + (next() % (parties.length - 1));
+        return {
+          id: (0x1000 + caseIndex * 4 + edgeIndex).toString(16).padStart(64, "0"),
+          debtor: parties[debtorIndex]!.address,
+          creditor: parties[(debtorIndex + creditorOffset) % parties.length]!.address,
+          amount: String(1 + (next() % 4)),
+          version: 1,
+          weight: next() % 5,
+          partial_allowed: next() % 3 !== 0,
+        };
+      });
+      const round = makeSnapshot(parties, edges);
+      const oracle = exhaustiveCanonicalOracle(round);
+      const canonical = solveAndVerifyCanonicalSnapshot(round);
+
+      expect(canonical.verification.verified, `canonical certificate case ${caseIndex}`).toBe(true);
+      if (!oracle) {
+        expect(canonical.result.status, `infeasible case ${caseIndex}`).toBe("INFEASIBLE");
+      } else {
+        expect(canonical.result.status, `optimal case ${caseIndex}`).toBe("OPTIMAL");
+        expect(canonical.result.W, `weighted discharge case ${caseIndex}`).toBe(oracle.w.toString());
+        expect(canonical.result.D, `total discharge case ${caseIndex}`).toBe(oracle.d.toString());
+        expect(canonical.result.cash_moved, `cash movement case ${caseIndex}`).toBe(oracle.cash.toString());
+      }
+
+      const shuffled = makeSnapshot([...parties].reverse(), [...edges].reverse());
+      expect(solveAndVerifyCanonicalSnapshot(shuffled).result, `input-order invariance case ${caseIndex}`).toEqual(canonical.result);
     }
   });
 
