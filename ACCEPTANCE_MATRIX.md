@@ -6,7 +6,7 @@ Status meanings: **Done** means evidence exists and the stated requirement's sco
 
 | PRD requirement | Status | Evidence and remaining gate |
 |---|---|---|
-| 1. Independent repository, pinned read-only reference, license, environment | Partial | Separate checkout, pinned `main` and `origin/work`, reference inspected and no source copied. Independent repository pushes and four successful CI runs are recorded. More systematic component review and clean-room reproduction remain. |
+| 1. Independent repository, pinned read-only reference, license, environment | Partial | Separate checkout, pinned `main` and `origin/work`, reference inspected and no source copied. Independent repository pushes and five successful CI runs are recorded. More systematic component review and clean-room reproduction remain. |
 | 2. Independent Testnet wallets, contract, services, credentials and manifest | Partial | Five new faucet-funded Testnet wallets and independent stateless verifier contract are in the manifest. No cloud, database, queue, proof service, scoped cloud credentials or hosted deployment exists. |
 | 3. Literature, market and originality research | Partial | Full Bottazzi et al. paper, CAP-0080, Sub Rosa/OpenZeppelin/SPP source-level material and initial claim chart recorded. Full IBM/Cao article, PFMI, Rift implementation, broad commercial and legal work remain. No global novelty claim. |
 | 4. Cryptographic evaluation and genuine on-chain proof | Partial | One Groth16 amount-bound circuit and Soroban BN254 verifier were built and exercised on Testnet. Valid proof succeeds; wrong cap, altered valid-curve proof point, non-canonical scalar and non-canonical G1 coordinate fail. No equivalent candidate comparison, independent setup, or full clearing proof. |
@@ -62,7 +62,7 @@ Status meanings: **Done** means evidence exists and the stated requirement's sco
 | B20 workload benchmarks | Partial | Three synthetic network sizes with 64, 4,096 and 262,144 complete assignments plus single proof and Testnet calls are measured; no repeated timing distribution, prover RSS, actual VM instruction count or MPC data. |
 | B21 performance/usability hypotheses | Partial | One proof generated in 0.668 s and verification fits one invocation; one run only, no p95, UX progress/cancel or 12-party envelope. |
 | B22 release gates | Partial | Actual valid and invalid proof transactions exist, including a tampered proof. There is no settlement receipt, independent key review, full security review, clean reproduction or audit. |
-| I01 independent repository and CI | Partial | Independent repository and four passing GitHub Actions runs are recorded; branch protection and signed release are not demonstrated. |
+| I01 independent repository and CI | Partial | Independent repository and five passing GitHub Actions runs are recorded; branch protection and signed release are not demonstrated. |
 | I02 Testnet wallets | Partial | Five unique Testnet wallets funded using official Friendbot and documented. No Test asset or secret-manager-backed deployment workflow. |
 | I03 Cloudflare | Blocked | Connected account can list resources but cannot read subscription/billing state with current scopes. Existing Clearing-named Worker/D1/DO resources were inspected read-only and left untouched; no product resources created. |
 | I04 Vercel/Render | Partial | Distinct Vercel project is linked to `ometere123/clearing-confidential`; deployment reports ready at `clearing-confidential-web.vercel.app`. No Render identity/resource or custom domain. |

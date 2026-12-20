@@ -68,7 +68,7 @@
 - Generated reproducible 6/6, 8/12 and 12/18 participant/obligation workloads with directed ring and skip edges, three priority tiers, indivisible 25-unit discharges, participant reserve/spend/receipt rules and period budgets.
 - Complete solver and separate checker traversals agreed on `OPTIMAL` for all 64, 4,096 and 262,144 candidates, with 57, 3,302 and 199,140 feasible assignments respectively.
 - The reproducible benchmark command on Node 24.22.3 and five available AMD EPYC 9V74 vCPUs measured 4.587/3.340 ms, 54.765/33.681 ms and 1,242.850/915.036 ms for solver/checker across the three cases. These one-run synthetic timings do not establish general throughput: there is no repeated timing distribution, memory measurement or chain settlement. Full scope and artifact hashes are in `BENCHMARKS.md`.
-- GitHub Actions runs `50565726974` and `50566508511` for commits `0dfdae945d5acb4124e80e96b070d30db6928d8b` and `89c489c1d34bbf90fa3d65f05e0cde789c2c41e4` completed successfully, including 15 Node tests, formatting, five Soroban host tests and whitespace checks. Deployment `dpl_9EXAqPRzy7dYziqR3zMhnr37B9vG` for commit `89c489c1d34bbf90fa3d65f05e0cde789c2c41e4` was reported `READY`.
+- GitHub Actions runs `50565726974`, `50566508511` and `50567023787` for commits `0dfdae945d5acb4124e80e96b070d30db6928d8b`, `89c489c1d34bbf90fa3d65f05e0cde789c2c41e4` and `b79e91b4d4693c33dcedfd63e63943dc6043f342` completed successfully, including 15 Node tests, formatting, five Soroban host tests and whitespace checks. Deployment `dpl_Hybz2KPAVY8xDaxiTvoHDAn2dD7p` for commit `b79e91b4d4693c33dcedfd63e63943dc6043f342` was reported `READY`.
 
 ## Open next actions
 
