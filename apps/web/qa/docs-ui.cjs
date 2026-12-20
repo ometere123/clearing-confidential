@@ -2,10 +2,10 @@
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { launchBrowser } = require("./browser.cjs");
 const base = process.env.BASE || "http://localhost:3100";
-// Standalone Next rewrites are not a reliable proxy test from locked-down
-// developer environments. Keep layout checks local, and test the real same-origin
-// API path on the hosted app unless a preview URL is explicitly supplied.
-const liveBase = process.env.LIVE_BASE || (base.startsWith("http://localhost") ? "http://localhost:3000" : base);
+// The playground should use the same-origin API route on whichever app instance
+// is under test. Hosted preview runs may supply LIVE_BASE when they need a
+// separately deployed API; CI exercises the local proxy to its isolated Worker.
+const liveBase = process.env.LIVE_BASE || base;
 const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
 (async () => {
   const b = await launchBrowser(chromium);
