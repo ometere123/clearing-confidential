@@ -19,7 +19,7 @@
 | Groth16 amount and blinding witness | The local circuit/proof operator knows it | Not supplied by the experiment | Not in proof statement | **Yes** | Not revealed by a valid proof under Groth16 assumptions |
 | Weighted subset circuit obligation amounts/policies | The local circuit/proof operator knows them | Not supplied by the experiment | Not in the circuit statement | **Yes** | Not revealed by a valid proof under Groth16 assumptions; fixed participant topology and selected edges remain exposed |
 | Commitment and cap | If generating the proof | Not an envelope function | **Yes** | Yes | **Yes** |
-| Weighted circuit domain tag, obligation/policy commitments, selected bits | Yes | No real obligation exists | Not yet on chain | **Yes** | **Yes** |
+| Weighted circuit domain tag, obligation/policy commitments, selected bits | Yes | No real obligation exists | **Yes** in the Testnet verifier call; selected bits/commitments are public and synthetic | **Yes** | **Yes** |
 | Proof bytes, caller, contract, timing and fee | N/A | N/A | **Yes** | Yes | Yes |
 | Settlement and obligation graph | No such flow exists | No such flow exists | No such flow exists | No such flow exists | No such flow exists |
 

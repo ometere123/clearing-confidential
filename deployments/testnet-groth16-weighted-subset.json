@@ -1,0 +1,193 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CDQGAXV5HIURI7OJPNLBTIQIVLA25F2NVBIPI6BGLTGOOBEZBI2YFIUU",
+  "wasmUploadTransactionHash": "081eb9fc55a93ae97963a3dc1188a119e4af97c5cadb4243b47913e204fbc1ef",
+  "deploymentTransactionHash": "3e1ba62cdab00221f9c4a7a19eec1f9532d90b699bf160f581b86dc2de089696",
+  "deploymentSalt": "d88c55626bc81ba3819299f1b4c48747a5b8ef202f83059cc593fe3b7ba6a445",
+  "wasmSha256": "064d3436cbf96d6c92017153fbdd7d5fab6fb9edcd74a39dc3e6d0f6e5e0791e",
+  "wasmBytes": 13022,
+  "verificationKeyPublicInputs": 5,
+  "verificationKeySha256": "8a954a15de77144e1ae1ccf50021485a6fca7ec61836e2f8e784741c54218e7c",
+  "proofFixtureDirectory": "experiments/groth16/weighted-subset/fixtures",
+  "source": "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Stateless Groth16 proof verification for experiments/groth16/weighted-subset/fixtures only; no obligation registration, authorization, settlement, or production trusted setup.",
+  "deployedAt": "2026-12-20T08:47:37.677Z",
+  "validVerification": {
+    "transactionHash": "9bed4bc5f62f6974614bf69e37d6c423d5360e9012fbad65cba7dd74898012cd",
+    "ledger": 6346562,
+    "returnedTrue": true,
+    "proofBytes": 256,
+    "publicInputBytes": 160,
+    "simulationMs": 238,
+    "endToEndMs": 3187,
+    "resourceBudget": {
+      "instructions": 34009346,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredTransactionFeeStroops": "17653",
+    "chargedFees": {
+      "declared": {
+        "max": "17653",
+        "resource": "17553",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12846",
+        "inclusion": "100",
+        "resource": {
+          "total": "12746",
+          "nonRefundable": "12726",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidVerification": {
+    "transactionHash": "a63fc1a3766e06a1e9598543c4500b05e7757b77af83d766f772fad09c05e92d",
+    "ledger": 6346565,
+    "status": "FAILED",
+    "statement": "same proof with the last public statement field decremented",
+    "endToEndMs": 7907,
+    "proofBytes": 256,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 34010927,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "17658",
+    "chargedFees": {
+      "declared": {
+        "max": "17658",
+        "resource": "17558",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12843",
+        "inclusion": "100",
+        "resource": {
+          "total": "12743",
+          "nonRefundable": "12743",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "invalidProofVerification": {
+    "transactionHash": "07fb13e2bde0d3aec8dee7ea753096c0ff6fb1e80b7a8ae28373bc30cfcd8683",
+    "ledger": 6346567,
+    "status": "FAILED",
+    "statement": "proof point C replaced by a different valid G1 point",
+    "endToEndMs": 5566,
+    "proofBytes": 256,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 34010927,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "17658",
+    "chargedFees": {
+      "declared": {
+        "max": "17658",
+        "resource": "17558",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12843",
+        "inclusion": "100",
+        "resource": {
+          "total": "12743",
+          "nonRefundable": "12743",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "noncanonicalScalarRejection": {
+    "transactionHash": "2d7255f1ab0c4a0d0cd8eb5a176a3cce4fd36dd4664fc544a781858af38f7387",
+    "ledger": 6346569,
+    "status": "FAILED",
+    "statement": "public input equal to the BN254 scalar modulus",
+    "endToEndMs": 5698,
+    "proofBytes": 256,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 34010927,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "17658",
+    "chargedFees": {
+      "declared": {
+        "max": "17658",
+        "resource": "17558",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12843",
+        "inclusion": "100",
+        "resource": {
+          "total": "12743",
+          "nonRefundable": "12743",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "noncanonicalPointRejection": {
+    "transactionHash": "e6028f8e67266cd88ee93c33f807111b4a432667b2a870b04795f6dbb9ece3da",
+    "ledger": 6346571,
+    "status": "FAILED",
+    "statement": "G1 coordinate equal to the BN254 base-field modulus",
+    "endToEndMs": 5769,
+    "proofBytes": 256,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 34010927,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "17658",
+    "chargedFees": {
+      "declared": {
+        "max": "17658",
+        "resource": "17558",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12843",
+        "inclusion": "100",
+        "resource": {
+          "total": "12743",
+          "nonRefundable": "12743",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  }
+}

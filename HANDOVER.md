@@ -10,7 +10,7 @@ Start with [`STATUS.md`](STATUS.md), [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.
 
 ## Independent chain and service state
 
-Five independently generated Stellar Testnet wallets and two stateless Groth16 verifier experiments remain in this repository's deployment manifests. The verifier accepts one bounded amount/commitment statement; it is not an obligation, clearing or settlement proof. Its private setup inputs are not committed. The separate Vercel project is linked only to `ometere123/clearing-confidential`. Local Worker and D1/DO development uses CCC-specific identifiers. No remote Cloudflare resource has been created because the connected account lacks the billing/quota read scope needed to confirm a free path.
+Five independently generated Stellar Testnet wallets and three stateless Groth16 verifier experiments are recorded in this repository's deployment manifests. The newest verifier accepts the synthetic bounded weighted-subset statement and rejects four adversarial Testnet calls, but it is not an obligation registry, authorization contract or settlement. Its private setup inputs are not committed. The separate Vercel project is linked only to `ometere123/clearing-confidential`. Local Worker and D1/DO development uses CCC-specific identifiers. No remote Cloudflare resource has been created because the connected account lacks the billing/quota read scope needed to confirm a free path.
 
 The product's independent clearing contract and settlement asset fields are empty. No confidential settlement has been attempted. The local Stellar Quickstart integration attempt failed before startup because the Docker image layer could not be stored (`no space left on device`); this produced no chain evidence.
 
