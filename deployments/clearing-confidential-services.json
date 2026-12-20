@@ -31,11 +31,11 @@
   "vercel": {
     "project": "clearing-confidential-web",
     "project_id": "prj_MqJgssD6mCPIKCX8Gpuvaw2XXrJQ",
-    "deployment_id": "dpl_9kgTzVLazFQRpTK4juvKtLyfkSwq",
-    "deployment_url": "https://clearing-confidential-ezcbl2fl7-delealufejoel-4184s-projects.vercel.app",
+    "deployment_id": "dpl_G7ioRyQPKos6i3EadWRbENvG9EXs",
+    "deployment_url": "https://clearing-confidential-eu20hht20-delealufejoel-4184s-projects.vercel.app",
     "production_domain": "https://clearing-confidential-web.vercel.app",
     "status": "READY",
-    "source_commit": "4c02d38444ba64b26bfba4ef06e822add2a17989",
+    "source_commit": "34eaaef8db1d076e13a595b8f025b4d3fcfbe2a0",
     "api_origin_env": {
       "name": "CLEARING_CONFIDENTIAL_API_ORIGIN",
       "value": "https://clearing-confidential-api.delealufejoel.workers.dev",
@@ -48,7 +48,8 @@
         "network": "testnet",
         "execute": false,
         "demo_live": false,
-        "source_release_sha": "4c02d38444ba64b26bfba4ef06e822add2a17989"
+        "source_release_sha": "4c02d38444ba64b26bfba4ef06e822add2a17989",
+        "verification_note": "Vercel route reaches the separately deployed Worker; the Worker release remains pinned to 4c02d38 because no API code changed in 34eaaef."
       }
     ]
   },
@@ -61,5 +62,5 @@
     "No confidential settlement contract or settlement asset is configured.",
     "No scheduled indexer or reconciliation runs because no Cron slot is available."
   ],
-  "verified_at": "2026-12-20T16:32:33Z"
+  "verified_at": "2026-12-20T16:55:33Z"
 }

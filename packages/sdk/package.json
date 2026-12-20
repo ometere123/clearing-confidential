@@ -11,6 +11,7 @@
     "prepack": "tsup"
   },
   "dependencies": {
+    "@clearing-confidential/clearing-math-reference": "workspace:*",
     "@clearing-confidential/optimizer": "workspace:*",
     "@clearing-confidential/schema": "workspace:*",
     "@clearing-confidential/soroban": "workspace:*",

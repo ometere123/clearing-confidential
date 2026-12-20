@@ -5,11 +5,14 @@ import {
   CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE,
   CONFIDENTIAL_ROUND_INTERFACE_VERSION,
   ConfidentialRoundClient,
+  computeConfidentialInventoryRoots,
+  computeConfidentialPolicyRoot,
 } from "../src/confidential-round";
 
 const contractId = "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J";
 const roundId = "ab".repeat(32);
 const digest = "cd".repeat(32);
+const passphrase = "Test SDF Network ; September 2015";
 
 function sortedByRawAddress(pairs: Keypair[]) {
   return [...pairs].sort((left, right) => Buffer.compare(Buffer.from(left.rawPublicKey()), Buffer.from(right.rawPublicKey())));
@@ -19,9 +22,32 @@ function harness(participants: Keypair[] = []) {
   const invoke = vi.fn(async () => ({ txHash: "0".repeat(64), ledger: 123 }));
   const read = vi.fn(async (..._args: unknown[]): Promise<any> => ({ participants: sortedByRawAddress(participants).map((pair) => ({ address: pair.publicKey() })) }));
   return {
-    client: new ConfidentialRoundClient({ invoke, read } as unknown as Chain, contractId),
+    client: new ConfidentialRoundClient({ invoke, read, cfg: { passphrase } } as unknown as Chain, contractId),
     invoke,
     read,
+  };
+}
+
+function sealedRound(records: Array<{ id: Uint8Array; debtor: string; creditor: string; commitment: Uint8Array; ciphertext_hash: Uint8Array; version: number; state: number }>) {
+  const participantAddresses = [...new Set(records.flatMap((record) => [record.debtor, record.creditor]))].sort();
+  const participants = participantAddresses.map((address, index) => ({ address, version: 1, commitment: new Uint8Array(32).fill(index + 1) }));
+  const policyRoot = computeConfidentialPolicyRoot({ contractId, networkPassphrase: passphrase, roundId, participants });
+  const expiresLedger = 500;
+  const roots = computeConfidentialInventoryRoots({ contractId, networkPassphrase: passphrase, roundId, policyRoot, expiresLedger, records });
+  return {
+    id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed",
+    participants,
+    policy_root: new Uint8Array(Buffer.from(policyRoot, "hex")), expires_ledger: expiresLedger,
+    inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+    accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+    declared_count: records.length, accepted_count: records.filter((record) => record.state === 1).length,
+  };
+}
+
+function previewFor(round: ReturnType<typeof sealedRound>) {
+  return {
+    inventory_root: round.inventory_root!, accepted_root: round.accepted_root!,
+    declared_count: round.declared_count, accepted_count: round.accepted_count, unresolved_count: 0,
   };
 }
 
@@ -97,20 +123,12 @@ describe("ConfidentialRoundClient v2", () => {
 
   it("reads all sealed inventory pages and checks exact count and stored roots", async () => {
     const { client, read } = harness();
-    const inventoryRoot = new Uint8Array(32).fill(4);
-    const acceptedRoot = new Uint8Array(32).fill(5);
     const record = {
       id: new Uint8Array(32).fill(1), debtor: Keypair.random().publicKey(), creditor: Keypair.random().publicKey(),
       commitment: new Uint8Array(32).fill(2), ciphertext_hash: new Uint8Array(32).fill(3), version: 2, state: 1,
     };
-    const round = {
-      id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed", inventory_root: inventoryRoot, accepted_root: acceptedRoot,
-      declared_count: 1, accepted_count: 1,
-    };
-    const preview = {
-      inventory_root: new Uint8Array(inventoryRoot), accepted_root: new Uint8Array(acceptedRoot),
-      declared_count: 1, accepted_count: 1, unresolved_count: 0,
-    };
+    const round = sealedRound([record]);
+    const preview = previewFor(round);
     read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]).mockResolvedValueOnce(preview);
     const snapshot = await client.getSealedInventory(Keypair.random().publicKey(), roundId);
     expect(snapshot.records).toEqual([record]);
@@ -126,16 +144,8 @@ describe("ConfidentialRoundClient v2", () => {
       id: new Uint8Array(32).fill(index + 1), debtor: participants[0]!.publicKey(), creditor: participants[1]!.publicKey(),
       commitment: new Uint8Array(32).fill(index + 60), ciphertext_hash: new Uint8Array(32).fill(index + 100), version: 2, state: 1,
     }));
-    const inventoryRoot = new Uint8Array(32).fill(4);
-    const acceptedRoot = new Uint8Array(32).fill(5);
-    const round = {
-      id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed", inventory_root: inventoryRoot, accepted_root: acceptedRoot,
-      declared_count: 33, accepted_count: 33,
-    };
-    const preview = {
-      inventory_root: new Uint8Array(inventoryRoot), accepted_root: new Uint8Array(acceptedRoot),
-      declared_count: 33, accepted_count: 33, unresolved_count: 0,
-    };
+    const round = sealedRound(records);
+    const preview = previewFor(round);
     read.mockResolvedValueOnce(round).mockResolvedValueOnce(records.slice(0, 32)).mockResolvedValueOnce(records.slice(32)).mockResolvedValueOnce(preview);
     const snapshot = await client.getSealedInventory(Keypair.random().publicKey(), roundId);
     expect(snapshot.records).toEqual(records);
@@ -151,54 +161,55 @@ describe("ConfidentialRoundClient v2", () => {
 
   it("rejects inconsistent sealed inventory counts and root mismatches", async () => {
     const { client, read } = harness();
-    const inventoryRoot = new Uint8Array(32).fill(4);
-    const acceptedRoot = new Uint8Array(32).fill(5);
-    const round = {
-      id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed", inventory_root: inventoryRoot, accepted_root: acceptedRoot,
-      declared_count: 1, accepted_count: 1,
-    };
     const record = {
       id: new Uint8Array(32).fill(1), debtor: Keypair.random().publicKey(), creditor: Keypair.random().publicKey(),
       commitment: new Uint8Array(32).fill(2), ciphertext_hash: new Uint8Array(32).fill(3), version: 2, state: 1,
     };
-    const mismatch = {
-      inventory_root: new Uint8Array(32).fill(9), accepted_root: new Uint8Array(acceptedRoot),
-      declared_count: 1, accepted_count: 1, unresolved_count: 0,
-    };
+    const round = sealedRound([record]);
+    const mismatch = { ...previewFor(round), inventory_root: new Uint8Array(32).fill(9) };
     read.mockResolvedValueOnce({ ...round, accepted_count: 2 });
     await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/count/);
+    read.mockResolvedValueOnce({ ...round, policy_root: new Uint8Array(32).fill(9) });
+    await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/sealed policy root/);
     read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]).mockResolvedValueOnce(mismatch);
     await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/roots disagree/);
   });
 
-  it("rejects duplicate records across a sealed inventory page", async () => {
+  it("rejects a manipulated page record against independently recomputed sealed roots", async () => {
     const { client, read } = harness();
-    const round = {
-      id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed", inventory_root: new Uint8Array(32).fill(4),
-      accepted_root: new Uint8Array(32).fill(5), declared_count: 2, accepted_count: 2,
-    };
     const record = {
       id: new Uint8Array(32).fill(1), debtor: Keypair.random().publicKey(), creditor: Keypair.random().publicKey(),
       commitment: new Uint8Array(32).fill(2), ciphertext_hash: new Uint8Array(32).fill(3), version: 2, state: 1,
     };
+    const round = sealedRound([record]);
+    const manipulated = { ...record, commitment: new Uint8Array(32).fill(9) };
+    read.mockResolvedValueOnce(round).mockResolvedValueOnce([manipulated]);
+    await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/locally recomputed inventory roots/);
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects duplicate records across a sealed inventory page", async () => {
+    const { client, read } = harness();
+    const record = {
+      id: new Uint8Array(32).fill(1), debtor: Keypair.random().publicKey(), creditor: Keypair.random().publicKey(),
+      commitment: new Uint8Array(32).fill(2), ciphertext_hash: new Uint8Array(32).fill(3), version: 2, state: 1,
+    };
+    const round = { ...sealedRound([record]), declared_count: 2, accepted_count: 2 };
     read.mockResolvedValueOnce(round).mockResolvedValueOnce([record, record]);
     await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/duplicate/);
   });
 
   it("rejects a sealed count that disagrees with record states or contains an unresolved record", async () => {
     const { client, read } = harness();
-    const root = new Uint8Array(32).fill(4);
-    const round = {
-      id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed", inventory_root: root, accepted_root: root,
-      declared_count: 1, accepted_count: 0,
-    };
     const record = {
       id: new Uint8Array(32).fill(1), debtor: Keypair.random().publicKey(), creditor: Keypair.random().publicKey(),
       commitment: new Uint8Array(32).fill(2), ciphertext_hash: new Uint8Array(32).fill(3), version: 2, state: 1,
     };
+    const round = { ...sealedRound([record]), accepted_count: 0 };
     read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]);
     await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/record states/);
-    read.mockResolvedValueOnce({ ...round, accepted_count: 0 }).mockResolvedValueOnce([{ ...record, state: 0 }]);
+    const proposed = { ...record, state: 0 };
+    read.mockResolvedValueOnce(sealedRound([proposed])).mockResolvedValueOnce([proposed]);
     await expect(client.getSealedInventory(Keypair.random().publicKey(), roundId)).rejects.toThrow(/unresolved obligations/);
   });
 });

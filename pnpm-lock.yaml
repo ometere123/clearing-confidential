@@ -179,9 +179,15 @@ importers:
       '@clearing-confidential/optimizer':
         specifier: workspace:*
         version: link:../optimizer
+      '@clearing-confidential/privacy-core':
+        specifier: workspace:*
+        version: link:../privacy-core
       '@clearing-confidential/schema':
         specifier: workspace:*
         version: link:../schema
+      '@clearing-confidential/soroban':
+        specifier: workspace:*
+        version: link:../stellar
       '@clearing-confidential/verifier':
         specifier: workspace:*
         version: link:../verifier
@@ -278,6 +284,9 @@ importers:
 
   packages/sdk:
     dependencies:
+      '@clearing-confidential/clearing-math-reference':
+        specifier: workspace:*
+        version: link:../clearing-math
       '@clearing-confidential/optimizer':
         specifier: workspace:*
         version: link:../optimizer

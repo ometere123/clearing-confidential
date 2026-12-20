@@ -1,0 +1,250 @@
+/**
+ * Trusted-opening bridge from a sealed Soroban inventory to Clearing's
+ * canonical snapshot and optimizer. This verifies commitment openings and
+ * exact accepted-record coverage; the caller sees every opening, so this is
+ * not operator-private computation or a zero-knowledge clearing proof.
+ */
+import { hashCanonicalJson, verifyObligationCommitment, type ObligationCommitment } from "@clearing-confidential/privacy-core";
+import {
+  computeConfidentialInventoryRoots,
+  computeConfidentialPolicyRoot,
+  type ConfidentialSealedInventory,
+} from "@clearing-confidential/soroban";
+import { parseSnapshot, type Edge, type Party, type Snapshot } from "@clearing-confidential/schema";
+import { solveAndVerifyCanonicalSnapshot, type CanonicalClearingResult } from "./canonical";
+
+export interface ConfidentialRoundBinding {
+  networkPassphrase: string;
+  contractId: string;
+  assetId: string;
+  roundEpoch: string;
+  ledger: number;
+  objectiveVersion: number;
+}
+
+export interface ConfidentialPolicyValue extends Party {}
+
+export interface ConfidentialObligationValue {
+  schema_version: 1;
+  obligation_id: string;
+  debtor: string;
+  creditor: string;
+  asset_id: string;
+  amount: string;
+  obligation_version: number;
+  weight: number;
+  partial_allowed: boolean;
+}
+
+export interface ConfidentialOpening<T> {
+  commitment: ObligationCommitment;
+  value: T;
+}
+
+export interface AcceptedInventoryOpenings {
+  policies: ConfidentialOpening<ConfidentialPolicyValue>[];
+  obligations: ConfidentialOpening<ConfidentialObligationValue>[];
+}
+
+const POLICY_FIELDS = ["address", "balance", "max_debit", "min_receipt", "policy_version", "reserve"];
+const OBLIGATION_FIELDS = ["amount", "asset_id", "creditor", "debtor", "obligation_id", "obligation_version", "partial_allowed", "schema_version", "weight"];
+
+function exactObjectFields(value: unknown, fields: string[], label: string): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError(`${label} must be an object`);
+  const actual = Object.keys(value).sort();
+  const expected = [...fields].sort();
+  if (actual.length !== expected.length || actual.some((field, index) => field !== expected[index])) {
+    throw new TypeError(`${label} has missing or unexpected fields`);
+  }
+}
+
+function bytesToHex(value: unknown, label: string): string {
+  if (!(value instanceof Uint8Array) || value.length !== 32) throw new TypeError(`${label} must be 32 bytes`);
+  return Buffer.from(value).toString("hex");
+}
+
+function requireDigest(value: string, label: string): string {
+  if (!/^[0-9a-f]{64}$/.test(value)) throw new TypeError(`${label} must be 32 lowercase hexadecimal bytes`);
+  return value;
+}
+
+function requiredText(value: string, label: string): string {
+  if (typeof value !== "string" || value.trim() === "") throw new TypeError(`${label} must be non-empty`);
+  return value;
+}
+
+/** Versioned context for the policy commitment opening used by this adapter. */
+export function confidentialPolicyCommitmentContext(
+  binding: ConfidentialRoundBinding,
+  roundId: string,
+  participant: string,
+  policyVersion: number,
+): string {
+  requireDigest(roundId, "roundId");
+  if (!Number.isSafeInteger(policyVersion) || policyVersion < 1 || policyVersion > 0xffff_ffff) {
+    throw new TypeError("policyVersion must be a positive u32");
+  }
+  return `CC-POLICY-COMMITMENT-V1/${hashCanonicalJson({
+    networkPassphrase: requiredText(binding.networkPassphrase, "networkPassphrase"),
+    contractId: requiredText(binding.contractId, "contractId"),
+    assetId: requiredText(binding.assetId, "assetId"),
+    roundId,
+    roundEpoch: requiredText(binding.roundEpoch, "roundEpoch"),
+    participant: requiredText(participant, "participant"),
+    policyVersion,
+  })}`;
+}
+
+/**
+ * Open and validate every accepted obligation and every participant policy,
+ * then construct the canonical Clearing snapshot. Rejected inventory records
+ * are deliberately excluded from the clearing edge set.
+ */
+export function buildCanonicalSnapshotFromAcceptedInventory(input: {
+  binding: ConfidentialRoundBinding;
+  inventory: ConfidentialSealedInventory;
+  openings: AcceptedInventoryOpenings;
+}): Snapshot {
+  const { binding, inventory, openings } = input;
+  for (const [value, label] of [
+    [binding.networkPassphrase, "networkPassphrase"],
+    [binding.contractId, "contractId"],
+    [binding.assetId, "assetId"],
+    [binding.roundEpoch, "roundEpoch"],
+  ] as const) requiredText(value, label);
+  if (!/^(0|[1-9][0-9]*)$/.test(binding.roundEpoch)) throw new TypeError("roundEpoch must be a canonical unsigned decimal string");
+  if (!Number.isSafeInteger(binding.ledger) || binding.ledger < 1) throw new TypeError("ledger must be a positive safe integer");
+  if (!Number.isSafeInteger(binding.objectiveVersion) || binding.objectiveVersion < 1) throw new TypeError("objectiveVersion must be a positive safe integer");
+  if (inventory.round.state !== "Sealed" && inventory.round.state !== 1 && inventory.round.state !== "1") {
+    throw new Error("confidential round is not sealed");
+  }
+
+  const roundId = bytesToHex(inventory.round.id, "round id");
+  const policyRoot = computeConfidentialPolicyRoot({
+    contractId: binding.contractId,
+    networkPassphrase: binding.networkPassphrase,
+    roundId,
+    participants: inventory.round.participants,
+  });
+  if (policyRoot !== bytesToHex(inventory.round.policy_root, "policy root")) {
+    throw new Error("participant policies do not reconstruct the sealed policy root");
+  }
+  const root = computeConfidentialInventoryRoots({
+    contractId: binding.contractId,
+    networkPassphrase: binding.networkPassphrase,
+    roundId,
+    policyRoot,
+    expiresLedger: inventory.round.expires_ledger,
+    records: inventory.records,
+  });
+  if (root.inventoryRoot !== bytesToHex(inventory.round.inventory_root, "inventory root")
+    || root.acceptedRoot !== bytesToHex(inventory.round.accepted_root, "accepted root")) {
+    throw new Error("inventory record pages do not reconstruct the sealed roots");
+  }
+  if (root.inventoryRoot !== bytesToHex(inventory.preview.inventory_root, "preview inventory root")
+    || root.acceptedRoot !== bytesToHex(inventory.preview.accepted_root, "preview accepted root")) {
+    throw new Error("inventory record pages do not match the contract preview roots");
+  }
+  if (inventory.records.length !== inventory.round.declared_count
+    || inventory.records.length !== inventory.preview.declared_count
+    || inventory.round.accepted_count !== inventory.preview.accepted_count
+    || inventory.preview.unresolved_count !== 0) {
+    throw new Error("inventory pages and sealed/preview counts disagree");
+  }
+  const unknownState = inventory.records.some((record) => !(
+    record.state === "Accepted" || record.state === 1 || record.state === "1"
+    || record.state === "Rejected" || record.state === 2 || record.state === "2"
+  ));
+  const acceptedRecords = inventory.records.filter((record) => record.state === "Accepted" || record.state === 1 || record.state === "1");
+  const unresolved = inventory.records.some((record) => record.state === "Proposed" || record.state === 0 || record.state === "0");
+  if (unknownState || unresolved || acceptedRecords.length !== inventory.round.accepted_count
+    || acceptedRecords.length !== inventory.computed_accepted_count
+    || acceptedRecords.length !== inventory.preview.accepted_count) {
+    throw new Error("sealed inventory contains unresolved records or a mismatched accepted count");
+  }
+
+  const policyByAddress = new Map<string, ConfidentialPolicyValue>();
+  if (openings.policies.length !== inventory.round.participants.length) throw new Error("policy openings do not cover exactly every round participant");
+  for (const opening of openings.policies) {
+    exactObjectFields(opening.value, POLICY_FIELDS, "policy opening");
+    const value = opening.value as ConfidentialPolicyValue;
+    if (policyByAddress.has(value.address)) throw new Error("policy openings contain a duplicate participant");
+    const committed = inventory.round.participants.find((participant) => participant.address === value.address);
+    if (!committed || committed.version !== Number(value.policy_version)
+      || bytesToHex(committed.commitment, "participant policy commitment") !== opening.commitment.digest) {
+      throw new Error(`policy opening does not match the sealed participant commitment: ${value.address}`);
+    }
+    const context = confidentialPolicyCommitmentContext(binding, roundId, value.address, committed.version);
+    if (!verifyObligationCommitment(opening.commitment, value, context)) throw new Error(`policy commitment opening failed: ${value.address}`);
+    policyByAddress.set(value.address, value);
+  }
+  if (policyByAddress.size !== inventory.round.participants.length) throw new Error("policy openings do not cover every round participant");
+  const parties = inventory.round.participants.map((participant) => {
+    const value = policyByAddress.get(participant.address);
+    if (!value) throw new Error(`missing private policy opening for ${participant.address}`);
+    return { ...value };
+  });
+
+  const openingById = new Map<string, ConfidentialOpening<ConfidentialObligationValue>>();
+  for (const opening of openings.obligations) {
+    exactObjectFields(opening.value, OBLIGATION_FIELDS, "obligation opening");
+    const value = opening.value as ConfidentialObligationValue;
+    requireDigest(value.obligation_id, "obligation_id");
+    if (openingById.has(value.obligation_id)) throw new Error("obligation openings contain a duplicate ID");
+    openingById.set(value.obligation_id, opening);
+  }
+  if (openingById.size !== acceptedRecords.length) throw new Error("obligation openings do not cover exactly every accepted record");
+
+  const edges: Edge[] = acceptedRecords.map((record) => {
+    const id = bytesToHex(record.id, "obligation record ID");
+    const opening = openingById.get(id);
+    if (!opening) throw new Error(`missing private opening for accepted obligation ${id}`);
+    const value = opening.value;
+    if (value.schema_version !== 1 || value.obligation_id !== id || value.debtor !== record.debtor
+      || value.creditor !== record.creditor || value.asset_id !== binding.assetId
+      || opening.commitment.digest !== bytesToHex(record.commitment, "obligation commitment")) {
+      throw new Error(`accepted obligation opening is not bound to its on-chain record: ${id}`);
+    }
+    if (!Number.isSafeInteger(value.obligation_version) || value.obligation_version < 1
+      || !Number.isSafeInteger(value.weight) || value.weight < 0 || value.weight > 1_000_000
+      || typeof value.partial_allowed !== "boolean") {
+      throw new TypeError(`accepted obligation fields are outside canonical Clearing bounds: ${id}`);
+    }
+    const obligationContext = `${binding.networkPassphrase}/${binding.contractId}/${roundId}/${binding.roundEpoch}`;
+    if (!verifyObligationCommitment(opening.commitment, value, obligationContext)) {
+      throw new Error(`accepted obligation commitment opening failed: ${id}`);
+    }
+    return {
+      id,
+      debtor: value.debtor,
+      creditor: value.creditor,
+      amount: value.amount,
+      version: value.obligation_version,
+      weight: value.weight,
+      partial_allowed: value.partial_allowed,
+    };
+  });
+
+  const snapshot: Snapshot = {
+    network: binding.networkPassphrase,
+    contract_id: binding.contractId,
+    token_id: binding.assetId,
+    ledger: binding.ledger,
+    objective_version: binding.objectiveVersion,
+    parties,
+    edges,
+  };
+  parseSnapshot(snapshot);
+  return snapshot;
+}
+
+/** Run the inherited canonical optimizer and independent verifier over the opened inventory. */
+export function solveAndVerifyAcceptedInventory(input: {
+  binding: ConfidentialRoundBinding;
+  inventory: ConfidentialSealedInventory;
+  openings: AcceptedInventoryOpenings;
+}): CanonicalClearingResult & { snapshot: Snapshot; privacy_mode: "trusted-openings" } {
+  const snapshot = buildCanonicalSnapshotFromAcceptedInventory(input);
+  const result = solveAndVerifyCanonicalSnapshot(snapshot);
+  return { ...result, snapshot, privacy_mode: "trusted-openings" };
+}

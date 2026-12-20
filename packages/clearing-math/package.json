@@ -6,7 +6,8 @@
   "description": "Versioned bounded research model plus canonical Clearing optimizer adapter",
   "exports": {
     ".": "./src/index.mjs",
-    "./canonical": "./src/canonical.ts"
+    "./canonical": "./src/canonical.ts",
+    "./confidential": "./src/confidential.ts"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs && vitest run test/canonical.test.ts",
@@ -14,7 +15,9 @@
   },
   "dependencies": {
     "@clearing-confidential/optimizer": "workspace:*",
+    "@clearing-confidential/privacy-core": "workspace:*",
     "@clearing-confidential/schema": "workspace:*",
+    "@clearing-confidential/soroban": "workspace:*",
     "@clearing-confidential/verifier": "workspace:*"
   },
   "devDependencies": {

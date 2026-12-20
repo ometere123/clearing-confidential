@@ -8,9 +8,21 @@ export { parseSnapshot, snapshotHash, verifyResult };
 export type { Snapshot, Verdict };
 export { buildPlan, obligationId, planId, Chain, TESTNET } from "@clearing-confidential/soroban";
 export { ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION } from "@clearing-confidential/soroban";
-export type { ConfidentialParticipantPolicy, ConfidentialObligationRegistration, ConfidentialInventoryPreview } from "@clearing-confidential/soroban";
+export type { ConfidentialParticipantPolicy, ConfidentialInventoryParticipant, ConfidentialObligationRegistration, ConfidentialInventoryPreview, ConfidentialSealedInventory } from "@clearing-confidential/soroban";
 export { ConfidentialProofGateClient, CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION, CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS } from "@clearing-confidential/soroban";
 export type { CandidateGroth16ProofBls381, ConfidentialProofGateRound, ConfidentialInventoryRoundForGate } from "@clearing-confidential/soroban";
+export {
+  buildCanonicalSnapshotFromAcceptedInventory,
+  confidentialPolicyCommitmentContext,
+  solveAndVerifyAcceptedInventory,
+} from "@clearing-confidential/clearing-math-reference/confidential";
+export type {
+  AcceptedInventoryOpenings,
+  ConfidentialObligationValue,
+  ConfidentialOpening,
+  ConfidentialPolicyValue,
+  ConfidentialRoundBinding,
+} from "@clearing-confidential/clearing-math-reference/confidential";
 
 export class ClearingApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown) { super(message); }

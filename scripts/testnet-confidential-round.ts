@@ -147,6 +147,7 @@ async function main() {
   }
   let contractId: string;
   let deployment: Record<string, unknown>;
+  let deployedAt: string | null = existing?.deployed_at ?? null;
   if (existing) {
     contractId = existing.contract_id;
     deployment = existing.deployment;
@@ -160,6 +161,7 @@ async function main() {
       deploy_tx_hash: deployed.txHash,
       deploy_ledger: deployed.ledger,
     };
+    deployedAt = new Date().toISOString();
     writeFileSync(deploymentManifestPath, `${JSON.stringify({
       product: "clearing-confidential",
       network: "stellar-testnet",
@@ -173,7 +175,7 @@ async function main() {
       deployment,
       round_history: [],
       source_commit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-      deployed_at: new Date().toISOString(),
+      deployed_at: deployedAt,
     }, null, 2)}\n`, { flag: "wx", mode: 0o644 });
   }
   const roundId = syntheticDigest("ROUND");
@@ -345,8 +347,10 @@ async function main() {
       duplicate_ids: false,
       all_declared_records_read: true,
       sealed_counts_checked: true,
+      local_policy_root_recomputed: true,
+      local_inventory_roots_recomputed: true,
       preview_roots_match_sealed_roots: true,
-      preview_source: "same v2 inventory contract; this is a consistency check, not an independent witness proof",
+      preview_source: "same v2 inventory contract; local recomputation independently matched sealed roots, but does not prove private witness openings",
     };
   }
 
@@ -385,6 +389,7 @@ async function main() {
     source_note: "This deployment history includes earlier synthetic-digest-only rounds and an encrypted-synthetic-obligation round. The latter used synthetic XLM-denominated invoice values only in process memory; the envelope and opening keys were not persisted. The contract stored only participant addresses, a salted SHA-256 commitment and the hash of an authenticated AES-256-GCM/X25519 envelope. No clearing proof, token transfer, or settlement was submitted.",
     wallet_manifest_product: wallets.product,
     source_commit: existing?.source_commit ?? execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    deployed_at: deployedAt,
     updated_at: new Date().toISOString(),
   };
   writeFileSync(deploymentManifestPath, `${JSON.stringify(result, null, 2)}\n`, { flag: "w", mode: 0o644 });

@@ -1,4 +1,4 @@
-import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { hash, Keypair, StrKey } from "@stellar/stellar-sdk";
 import {
   addr,
   bytes32,
@@ -17,6 +17,12 @@ export interface ConfidentialParticipantPolicy {
   address: string;
   version: number;
   commitment: string;
+}
+
+export interface ConfidentialInventoryParticipant {
+  address: string;
+  version: number;
+  commitment: Uint8Array;
 }
 
 export interface ConfidentialObligationRegistration {
@@ -50,6 +56,9 @@ export interface ConfidentialSealedInventory {
   round: {
     id: Uint8Array;
     state: string | number;
+    participants: ConfidentialInventoryParticipant[];
+    policy_root: Uint8Array;
+    expires_ledger: number;
     inventory_root: Uint8Array | null;
     accepted_root: Uint8Array | null;
     declared_count: number;
@@ -87,6 +96,108 @@ function hex32(value: unknown, field: string): string {
 
 function sameBytes(left: unknown, right: unknown, field: string): boolean {
   return hex32(left, field) === hex32(right, field);
+}
+
+function u32be(value: number, field: string): Buffer {
+  validU32(value, field);
+  const bytes = Buffer.alloc(4);
+  bytes.writeUInt32BE(value);
+  return bytes;
+}
+
+function recordStateCode(state: string | number): number {
+  if (state === "Proposed" || state === 0 || state === "0") return 0;
+  if (state === "Accepted" || state === 1 || state === "1") return 1;
+  if (state === "Rejected" || state === 2 || state === "2") return 2;
+  throw new TypeError("inventory record has an unknown state");
+}
+
+/** Recompute the published CC-ROUND-INVENTORY-V1 byte encoding from sealed state and page records. */
+export function computeConfidentialInventoryRoots(input: {
+  contractId: string;
+  networkPassphrase: string;
+  roundId: string;
+  policyRoot: string;
+  expiresLedger: number;
+  records: ConfidentialObligationRecord[];
+}): { inventoryRoot: string; acceptedRoot: string } {
+  validHex32(input.roundId, "roundId");
+  validHex32(input.policyRoot, "policyRoot");
+  validLedger(input.expiresLedger);
+  if (input.records.length > CONFIDENTIAL_ROUND_MAX_OBLIGATIONS) throw new RangeError("inventory exceeds the contract obligation bound");
+
+  const header = Buffer.concat([
+    Buffer.from("CC-ROUND-INVENTORY-V1", "ascii"),
+    Buffer.from(hash(Buffer.from(input.networkPassphrase, "utf8"))),
+    Buffer.from(addr(input.contractId).toXDR("raw")),
+    Buffer.from(bytes32(input.roundId).toXDR("raw")),
+    Buffer.from(input.policyRoot, "hex"),
+    u32be(input.expiresLedger, "expiresLedger"),
+    u32be(input.records.length, "record count"),
+  ]);
+  const allRecords: Buffer[] = [];
+  const acceptedRecords: Buffer[] = [];
+  const seen = new Set<string>();
+  for (const record of input.records) {
+    const id = hex32(record.id, "obligation id");
+    const commitment = hex32(record.commitment, "obligation commitment");
+    const ciphertextHash = hex32(record.ciphertext_hash, "ciphertext hash");
+    validAccountAddress(record.debtor);
+    validAccountAddress(record.creditor);
+    if (record.debtor === record.creditor) throw new Error("inventory record has identical debtor and creditor");
+    if (seen.has(id)) throw new Error("inventory has a duplicate obligation id");
+    seen.add(id);
+    const state = recordStateCode(record.state);
+    const bytes = Buffer.concat([
+      Buffer.from(id, "hex"),
+      Buffer.from(addr(record.debtor).toXDR("raw")),
+      Buffer.from(addr(record.creditor).toXDR("raw")),
+      Buffer.from(commitment, "hex"),
+      Buffer.from(ciphertextHash, "hex"),
+      u32be(validVersion(record.version, "record version"), "record version"),
+      u32be(state, "record state"),
+    ]);
+    allRecords.push(bytes);
+    if (state === 1) acceptedRecords.push(bytes);
+  }
+  const acceptedHeader = Buffer.concat([header, Buffer.from("ACCEPTED", "ascii")]);
+  return {
+    inventoryRoot: Buffer.from(hash(Buffer.concat([header, ...allRecords]))).toString("hex"),
+    acceptedRoot: Buffer.from(hash(Buffer.concat([acceptedHeader, ...acceptedRecords]))).toString("hex"),
+  };
+}
+
+/** Recompute the contract's CC-POLICY-ROOT-V1 encoding from the returned participant commitments. */
+export function computeConfidentialPolicyRoot(input: {
+  contractId: string;
+  networkPassphrase: string;
+  roundId: string;
+  participants: ConfidentialInventoryParticipant[];
+}): string {
+  validHex32(input.roundId, "roundId");
+  if (input.participants.length < 2 || input.participants.length > CONFIDENTIAL_ROUND_MAX_PARTICIPANTS) {
+    throw new RangeError("participant count must be between 2 and 64");
+  }
+  const seen = new Set<string>();
+  const body = input.participants.map((participant) => {
+    validAccountAddress(participant.address);
+    if (seen.has(participant.address)) throw new Error("policy commitments contain a duplicate participant");
+    seen.add(participant.address);
+    return Buffer.concat([
+      Buffer.from(addr(participant.address).toXDR("raw")),
+      u32be(validVersion(participant.version, "policy version"), "policy version"),
+      Buffer.from(hex32(participant.commitment, "policy commitment"), "hex"),
+    ]);
+  });
+  const preimage = Buffer.concat([
+    Buffer.from("CC-POLICY-ROOT-V1", "ascii"),
+    Buffer.from(hash(Buffer.from(input.networkPassphrase, "utf8"))),
+    Buffer.from(addr(input.contractId).toXDR("raw")),
+    Buffer.from(input.roundId, "hex"),
+    u32be(input.participants.length, "participant count"),
+    ...body,
+  ]);
+  return Buffer.from(hash(preimage)).toString("hex");
 }
 
 function validAccountAddress(value: string): string {
@@ -236,10 +347,10 @@ export class ConfidentialRoundClient {
   }
 
   /**
-   * Read every registered record from a sealed round and cross-check page
-   * coverage/counts and the roots returned by the inventory contract. The
-   * preview root is computed by that same contract and is a consistency check,
-   * not an independent proof of the off-chain obligation witnesses.
+   * Read every registered record from a sealed round, reconstruct the
+   * participant-policy, inventory and accepted roots from returned state, and
+   * compare them with sealed values and the contract preview. This checks
+   * public record integrity, not private witness openings.
    */
   async getSealedInventory(source: string, roundId: string): Promise<ConfidentialSealedInventory> {
     validHex32(roundId, "roundId");
@@ -252,6 +363,13 @@ export class ConfidentialRoundClient {
     if (declared > CONFIDENTIAL_ROUND_MAX_OBLIGATIONS || accepted > declared) {
       throw new Error("sealed inventory counts are outside the contract bounds");
     }
+    const localPolicyRoot = computeConfidentialPolicyRoot({
+      contractId: this.contractId,
+      networkPassphrase: this.chain.cfg.passphrase,
+      roundId,
+      participants: round.participants,
+    });
+    if (localPolicyRoot !== hex32(round.policy_root, "policy_root")) throw new Error("participant policies do not reconstruct the sealed policy root");
 
     const records: ConfidentialObligationRecord[] = [];
     const seen = new Set<string>();
@@ -281,12 +399,25 @@ export class ConfidentialRoundClient {
       throw new Error("record states disagree with sealed accepted counts or include unresolved obligations");
     }
 
+    const locallyComputed = computeConfidentialInventoryRoots({
+      contractId: this.contractId,
+      networkPassphrase: this.chain.cfg.passphrase,
+      roundId,
+      policyRoot: hex32(round.policy_root, "policy_root"),
+      expiresLedger: validLedger(round.expires_ledger),
+      records,
+    });
+    if (!round.inventory_root || !round.accepted_root
+      || locallyComputed.inventoryRoot !== hex32(round.inventory_root, "inventory_root")
+      || locallyComputed.acceptedRoot !== hex32(round.accepted_root, "accepted_root")) {
+      throw new Error("locally recomputed inventory roots disagree with the sealed inventory");
+    }
+
     const preview = await this.previewRoots(source, roundId);
     if (preview.declared_count !== declared || preview.accepted_count !== accepted || preview.unresolved_count !== 0) {
       throw new Error("preview counts disagree with the sealed inventory");
     }
-    if (!round.inventory_root || !round.accepted_root
-      || !sameBytes(preview.inventory_root, round.inventory_root, "inventory root")
+    if (!sameBytes(preview.inventory_root, round.inventory_root, "inventory root")
       || !sameBytes(preview.accepted_root, round.accepted_root, "accepted root")) {
       throw new Error("preview roots disagree with the sealed inventory");
     }

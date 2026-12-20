@@ -17,10 +17,11 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; production API origin is configured to the CCC Worker",
     "independent_api_deployment": "Worker and D1 deployed on Cloudflare; Testnet health passes; no settlement contract or asset configured; Cron disabled because the account has no free trigger slot",
-    "latest_validation": "GitHub Actions run 50650669725 passed all eight jobs for commit 4c02d38444ba64b26bfba4ef06e822add2a17989. Current v2 inventory-page changes pass 111 SDK package tests (ten focused), four Soroban contract tests, typechecks, rustfmt, SDK doc generation and documentation checks; hosted CI is pending."
+    "latest_validation": "GitHub Actions run 50652850251 passed all jobs for source commit 34eaaef8db1d076e13a595b8f025b4d3fcfbe2a0. V2 inventory contract is live on Stellar Testnet; the latest round's participant policy, inventory and accepted roots were independently reconstructed from state. A trusted-openings adapter unit test constructs and independently verifies a canonical Clearing result from a sealed inventory fixture. Vercel deployment dpl_G7ioRyQPKos6i3EadWRbENvG9EXs is READY; stable /v1/config returns HTTP 200 from the independent Worker pinned to 4c02d38444ba64b26bfba4ef06e822add2a17989."
   },
   "confidential_capabilities": {
-    "inventory_paging_v2": "locally implemented in the contract and SDK; bounded pages and complete sealed-inventory reads; ten focused SDK cases and four contract tests pass; not deployed and not a proof of private witness linkage",
+    "trusted_openings_bridge": "unit-tested adapter verifies participant policy and accepted-obligation commitment openings against reconstructed sealed roots, builds the inherited canonical Clearing snapshot and runs the inherited optimizer plus independent verifier; process sees every opening; not MPC, ZK or settlement",
+    "inventory_paging_v2": "deployed as experimental inventory-only v2 on Stellar Testnet; three two-record accepted synthetic rounds were enumerated and the latest read independently reconstructed sealed policy, inventory and accepted roots; 11 focused SDK cases, 112 SDK tests and four contract tests pass; no proof linkage or settlement",
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
     "bilateral_acceptance_and_inventory": "off-chain Ed25519 signature and Merkle inventory prototype; 9 local tests passed; not identity-authenticated, service-wired, on-chain, or a proof of real-world inventory completeness",
     "reference_optimizer": "inherited bounded optimizer; differential tests passed within recorded scope",

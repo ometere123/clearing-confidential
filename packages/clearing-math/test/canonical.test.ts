@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { Keypair } from "@stellar/stellar-sdk";
+import { createObligationCommitment } from "@clearing-confidential/privacy-core";
 import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
+import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from "@clearing-confidential/soroban";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
+import {
+  buildCanonicalSnapshotFromAcceptedInventory,
+  confidentialPolicyCommitmentContext,
+  solveAndVerifyAcceptedInventory,
+} from "../src/confidential";
 import { solveClearingRound, type ResearchRound } from "../src/index.mjs";
 
 const snapshot = JSON.parse(readFileSync(new URL("../../../examples/flagship-snapshot.json", import.meta.url), "utf8"));
@@ -121,4 +129,125 @@ describe("canonical Clearing adapter", () => {
     expect(solveAndVerifyCanonicalSnapshot(partial).result.discharge[0]?.amount).toBe("50");
     expect(solveAndVerifyCanonicalSnapshot(indivisible).result.discharge[0]?.amount).toBe("0");
   });
+
+  it("opens a complete sealed inventory into canonical Clearing semantics and verifies the result", () => {
+    const fixture = makeAcceptedInventoryFixture();
+    const checked = solveAndVerifyAcceptedInventory(fixture);
+    expect(checked.privacy_mode).toBe("trusted-openings");
+    expect(checked.snapshot.edges).toEqual([{
+      id: fixture.obligationId,
+      debtor: fixture.parties[0]!.address,
+      creditor: fixture.parties[1]!.address,
+      amount: "60",
+      version: 3,
+      weight: 2,
+      partial_allowed: true,
+    }]);
+    expect(checked.result.status).toBe("OPTIMAL");
+    expect(checked.verification.verified).toBe(true);
+  });
+
+  it("rejects missing or altered accepted obligation openings and root-mismatched records", () => {
+    const fixture = makeAcceptedInventoryFixture();
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({
+      ...fixture,
+      openings: { ...fixture.openings, obligations: [] },
+    })).toThrow(/cover exactly/);
+    const opening = fixture.openings.obligations[0]!;
+    const altered = { ...opening, value: { ...opening.value, amount: "61" } };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({
+      ...fixture,
+      openings: { ...fixture.openings, obligations: [altered] },
+    })).toThrow(/commitment opening failed/);
+    const record = fixture.inventory.records[0]!;
+    const manipulated = { ...fixture.inventory, records: [{ ...record, debtor: Keypair.random().publicKey() }] };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({ ...fixture, inventory: manipulated })).toThrow(/reconstruct the sealed roots/);
+    const badPreview = { ...fixture.inventory, preview: { ...fixture.inventory.preview, accepted_root: new Uint8Array(32).fill(0) } };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({ ...fixture, inventory: badPreview })).toThrow(/contract preview roots/);
+    const policy = fixture.openings.policies[0]!;
+    const changedPolicy = { ...policy, value: { ...policy.value, max_debit: "99" } };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({
+      ...fixture,
+      openings: { ...fixture.openings, policies: [changedPolicy, fixture.openings.policies[1]!] },
+    })).toThrow(/policy commitment opening failed/);
+  });
 });
+
+function makeAcceptedInventoryFixture() {
+  const networkPassphrase = "Test SDF Network ; September 2015";
+  const contractId = "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J";
+  const assetId = "native:XLM:stellar-testnet";
+  const roundId = "91".repeat(32);
+  const roundEpoch = "7";
+  const keys = [Keypair.random(), Keypair.random()];
+  const parties = [
+    { address: keys[0]!.publicKey(), balance: "100", reserve: "0", max_debit: "100", min_receipt: "0", policy_version: 1 },
+    { address: keys[1]!.publicKey(), balance: "0", reserve: "0", max_debit: "0", min_receipt: "50", policy_version: 1 },
+  ];
+  const binding = { networkPassphrase, contractId, assetId, roundEpoch, ledger: 10, objectiveVersion: 1 };
+  const policyOpenings = parties.map((value) => ({
+    value,
+    commitment: createObligationCommitment(value, confidentialPolicyCommitmentContext(binding, roundId, value.address, 1)),
+  }));
+  const participants = parties.map((party) => ({
+    address: party.address,
+    version: 1,
+    commitment: new Uint8Array(Buffer.from(policyOpenings.find((opening) => opening.value.address === party.address)!.commitment.digest, "hex")),
+  }));
+  const debtor = parties[0]!.address;
+  const creditor = parties[1]!.address;
+  const obligationId = "a1".repeat(32);
+  const obligationValue = {
+    schema_version: 1 as const,
+    obligation_id: obligationId,
+    debtor,
+    creditor,
+    asset_id: assetId,
+    amount: "60",
+    obligation_version: 3,
+    weight: 2,
+    partial_allowed: true,
+  };
+  const obligationContext = `${networkPassphrase}/${contractId}/${roundId}/${roundEpoch}`;
+  const obligationCommitment = createObligationCommitment(obligationValue, obligationContext);
+  const record = {
+    id: new Uint8Array(Buffer.from(obligationId, "hex")),
+    debtor,
+    creditor,
+    commitment: new Uint8Array(Buffer.from(obligationCommitment.digest, "hex")),
+    ciphertext_hash: new Uint8Array(32).fill(8),
+    version: 2,
+    state: 1,
+  };
+  const policyRoot = computeConfidentialPolicyRoot({ contractId, networkPassphrase, roundId, participants });
+  const expiresLedger = 1_000;
+  const roots = computeConfidentialInventoryRoots({ contractId, networkPassphrase, roundId, policyRoot, expiresLedger, records: [record] });
+  const inventory = {
+    round: {
+      id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed" as const,
+      participants,
+      policy_root: new Uint8Array(Buffer.from(policyRoot, "hex")),
+      expires_ledger: expiresLedger,
+      inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+      accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+      declared_count: 1,
+      accepted_count: 1,
+    },
+    records: [record],
+    computed_accepted_count: 1,
+    preview: {
+      inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+      accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+      declared_count: 1,
+      accepted_count: 1,
+      unresolved_count: 0,
+    },
+  };
+  return {
+    binding,
+    inventory,
+    openings: { policies: policyOpenings, obligations: [{ commitment: obligationCommitment, value: obligationValue }] },
+    obligationId,
+    parties,
+  };
+}
