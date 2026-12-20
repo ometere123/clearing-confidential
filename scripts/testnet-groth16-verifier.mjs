@@ -20,9 +20,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicManifestPath = path.join(root, "deployments/testnet-wallets.json");
 const requestedManifest = process.env.CC_VERIFIER_MANIFEST ?? "deployments/testnet-groth16-verifier.json";
 const deploymentManifestPath = path.resolve(root, requestedManifest);
+const requestedFixtureDir = process.env.CC_VERIFIER_FIXTURE_DIR ?? "experiments/groth16/fixtures";
+const verifierFixtureDir = path.resolve(root, requestedFixtureDir);
 const manifestRelativePath = path.relative(root, deploymentManifestPath);
 if (manifestRelativePath.startsWith("..") || path.isAbsolute(manifestRelativePath) || !manifestRelativePath.startsWith("deployments/") || !manifestRelativePath.endsWith(".json")) {
   throw new Error("CC_VERIFIER_MANIFEST must name a JSON file inside this repository's deployments directory.");
+}
+const fixtureRelativePath = path.relative(root, verifierFixtureDir);
+if (fixtureRelativePath.startsWith("..") || path.isAbsolute(fixtureRelativePath) || !fixtureRelativePath.startsWith("experiments/groth16/")) {
+  throw new Error("CC_VERIFIER_FIXTURE_DIR must name a proof fixture directory inside experiments/groth16.");
 }
 const contractWasm = process.env.CC_VERIFIER_WASM;
 const rpcUrl = "https://soroban-testnet.stellar.org";
@@ -59,6 +65,15 @@ function installProxyAwareFetch() {
 }
 function sha256(data) {
   return createHash("sha256").update(data).digest("hex");
+}
+function loadProofFixture() {
+  const verificationKeyBytes = readFileSync(path.join(verifierFixtureDir, "verification-key.json"));
+  const verificationKey = JSON.parse(verificationKeyBytes.toString("utf8"));
+  const proof = readFileSync(path.join(verifierFixtureDir, "valid-proof.bin"));
+  const publicInputs = readFileSync(path.join(verifierFixtureDir, "public-inputs.bin"));
+  if (verificationKey.protocol !== "groth16" || verificationKey.curve !== "bn128") fail("Fixture verification key must be Groth16 BN254.");
+  if (proof.length !== 256 || publicInputs.length !== Number(verificationKey.nPublic) * 32) fail("Proof and public-input fixtures do not match the verification key.");
+  return { verificationKey, verificationKeyBytes, proof, publicInputs };
 }
 function fieldElementBytes32(value) {
   let number = BigInt(value);
@@ -107,16 +122,16 @@ function privateDeployerKeypair() {
 }
 
 function contractArgs(proofBytes, inputBytes) {
-  if (proofBytes.length !== 256 || inputBytes.length !== 64) fail("Expected a 256-byte Groth16 proof and two 32-byte public inputs.");
+  if (proofBytes.length !== 256 || inputBytes.length < 64 || inputBytes.length % 32 !== 0) fail("Expected a 256-byte Groth16 proof and one or more 32-byte public inputs.");
   const proof = xdr.ScVal.scvMap([
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("a"), val: xdr.ScVal.scvBytes(proofBytes.subarray(0, 64)) }),
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("b"), val: xdr.ScVal.scvBytes(proofBytes.subarray(64, 192)) }),
     new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("c"), val: xdr.ScVal.scvBytes(proofBytes.subarray(192, 256)) }),
   ]);
-  const publicInputs = xdr.ScVal.scvVec([
-    xdr.ScVal.scvBytes(inputBytes.subarray(0, 32)),
-    xdr.ScVal.scvBytes(inputBytes.subarray(32, 64)),
-  ]);
+  const publicInputs = xdr.ScVal.scvVec(Array.from(
+    { length: inputBytes.length / 32 },
+    (_, index) => xdr.ScVal.scvBytes(inputBytes.subarray(index * 32, (index + 1) * 32)),
+  ));
   return [proof, publicInputs];
 }
 
@@ -163,18 +178,22 @@ async function invoke(mode) {
   if (!existsSync(deploymentManifestPath)) fail("Deploy the isolated verifier first with --deploy.");
   const deployment = JSON.parse(readFileSync(deploymentManifestPath, "utf8"));
   if (deployment.product !== "clearing-confidential" || deployment.network !== "stellar-testnet") fail("Refusing to invoke a contract from another product or network.");
+  const fixture = loadProofFixture();
+  if (deployment.verificationKeySha256 && deployment.verificationKeySha256 !== sha256(fixture.verificationKeyBytes)) fail("Fixture verification key does not match the deployed contract manifest.");
+  if (deployment.proofFixtureDirectory && deployment.proofFixtureDirectory !== fixtureRelativePath) fail("Proof fixture directory does not match the deployed contract manifest.");
   const { keypair } = privateDeployerKeypair();
-  const validProof = Buffer.from(readFileSync(path.join(root, "experiments/groth16/fixtures/valid-proof.bin")));
+  const validProof = Buffer.from(fixture.proof);
+  const verificationKey = fixture.verificationKey;
   let proof = Buffer.from(validProof);
   if (mode === "--verify-invalid-proof") {
-    const verificationKey = JSON.parse(readFileSync(path.join(root, "experiments/groth16/fixtures/verification-key.json"), "utf8"));
     // Replace C with another well-formed G1 point, so this tests the pairing
     // equation rather than only malformed point decoding.
     proof = Buffer.concat([proof.subarray(0, 192), g1Bytes(verificationKey.vk_alpha_1)]);
   }
-  const correctInputs = readFileSync(path.join(root, "experiments/groth16/fixtures/public-inputs.bin"));
+  const correctInputs = fixture.publicInputs;
   const badInputs = Buffer.from(correctInputs);
-  for (let i = 63; i >= 32; i -= 1) {
+  const lastInputStart = badInputs.length - 32;
+  for (let i = badInputs.length - 1; i >= lastInputStart; i -= 1) {
     if (badInputs[i] !== 0) { badInputs[i] -= 1; break; }
     badInputs[i] = 0xff;
   }
@@ -261,7 +280,7 @@ async function invoke(mode) {
   if (mode === "--verify-invalid") {
     invalidOp = contract.call("require_valid", validProofArg, badArg);
     evidenceKey = "invalidVerification";
-    statement = "same proof with public cap decremented by one";
+    statement = "same proof with the last public statement field decremented";
   } else if (mode === "--verify-invalid-proof") {
     invalidOp = contract.call("require_valid", proofArg, goodArg);
     evidenceKey = "invalidProofVerification";
@@ -318,6 +337,8 @@ async function deploy() {
   installProxyAwareFetch();
   const server = new rpc.Server(rpcUrl);
   const wasm = readFileSync(contractWasm);
+  const fixture = loadProofFixture();
+  const verificationKey = fixture.verificationKey;
   const wasmHash = createHash("sha256").update(wasm).digest();
   const network = execFileSync("curl", ["--silent", "--show-error", "--max-time", "20", "-X", "POST", "-H", "content-type: application/json", "--data", '{"jsonrpc":"2.0","id":1,"method":"getNetwork","params":{}}', rpcUrl], { encoding: "utf8" });
   const networkInfo = JSON.parse(network).result;
@@ -343,9 +364,11 @@ async function deploy() {
     deploymentSalt: salt.toString("hex"),
     wasmSha256: sha256(wasm),
     wasmBytes: wasm.length,
-    verificationKeySha256: sha256(readFileSync(path.join(root, "experiments/groth16/fixtures/verification-key.json"))),
+    verificationKeyPublicInputs: Number(verificationKey.nPublic),
+    verificationKeySha256: sha256(fixture.verificationKeyBytes),
+    proofFixtureDirectory: fixtureRelativePath,
     source: "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
-    purpose: "Stateless local-circuit Groth16 verification experiment only; no obligation registration, authorization, settlement, or production trusted setup.",
+    purpose: `Stateless Groth16 proof verification for ${fixtureRelativePath} only; no obligation registration, authorization, settlement, or production trusted setup.`,
     deployedAt: new Date().toISOString(),
   };
   writeFileSync(deploymentManifestPath, `${JSON.stringify(record, null, 2)}\n`, { flag: "wx", mode: 0o644 });
@@ -356,8 +379,12 @@ const mode = process.argv[2];
 try {
   installProxyAwareFetch();
   if (mode === "--deploy") await deploy();
+  else if (mode === "--check-fixture") {
+    const fixture = loadProofFixture();
+    process.stdout.write(`${JSON.stringify({ fixtureDirectory: fixtureRelativePath, curve: fixture.verificationKey.curve, publicInputs: fixture.verificationKey.nPublic, proofBytes: fixture.proof.length, publicInputBytes: fixture.publicInputs.length, verificationKeySha256: sha256(fixture.verificationKeyBytes) }, null, 2)}\n`);
+  }
   else if (["--verify-valid", "--verify-invalid", "--verify-invalid-proof", "--verify-noncanonical-scalar", "--verify-noncanonical-point"].includes(mode)) await invoke(mode);
-  else fail("Use --deploy, --verify-valid, --verify-invalid, --verify-invalid-proof, --verify-noncanonical-scalar or --verify-noncanonical-point.");
+  else fail("Use --check-fixture, --deploy, --verify-valid, --verify-invalid, --verify-invalid-proof, --verify-noncanonical-scalar or --verify-noncanonical-point.");
 } catch (error) {
   process.stderr.write(`${error.message}\n`);
   process.exitCode = 1;

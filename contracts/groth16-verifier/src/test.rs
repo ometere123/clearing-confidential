@@ -23,8 +23,10 @@ fn public_inputs(env: &Env) -> Vec<BytesN<32>> {
         include_bytes!("../../../experiments/groth16/weighted-subset/fixtures/public-inputs.bin")
     };
     let mut inputs = Vec::new(env);
-    for chunk in raw.chunks_exact(32) {
-        inputs.push_back(BytesN::from_array(env, chunk.try_into().unwrap()));
+    let (chunks, remainder) = raw.as_chunks::<32>();
+    assert!(remainder.is_empty(), "public-input fixture must contain whole scalars");
+    for chunk in chunks {
+        inputs.push_back(BytesN::from_array(env, chunk));
     }
     inputs
 }

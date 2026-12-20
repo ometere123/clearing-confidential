@@ -122,6 +122,11 @@ jobs:
           sha256sum target/wasm32v1-none/release/clearing.wasm target/wasm32v1-none/release/smart_account.wasm target/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
           (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-weighted" stellar contract build --package clearing-confidential-groth16-verifier)
           sha256sum target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weighted-groth16-verifier-wasm
+          path: target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+          if-no-files-found: error
 
   ts:
     runs-on: ubuntu-24.04
@@ -136,6 +141,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Test disposable browser signer decline and signature paths
         run: node apps/web/qa/freighter-shim-selftest.cjs
+      - name: Validate Groth16 public fixtures and statement arities
+        run: |
+          node scripts/testnet-groth16-verifier.mjs --check-fixture
+          CC_VERIFIER_FIXTURE_DIR=experiments/groth16/weighted-subset/fixtures node scripts/testnet-groth16-verifier.mjs --check-fixture
       - run: bash scripts/build-solver-wasm.sh
       - run: cargo build --release -p clearing-optimizer
       - name: Typecheck
