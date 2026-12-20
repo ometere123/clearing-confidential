@@ -53,7 +53,9 @@ export function createApp() {
     if (e instanceof ApiError) return c.json({ error: { code: e.code, message: e.message, details: e.details } }, e.status as any);
     if (e instanceof ConflictError) return c.json({ error: { code: "STALE_VERSION", message: e.message } }, 409);
     if (e instanceof SolverInputError || e instanceof SchemaError) return c.json({ error: { code: "BAD_REQUEST", message: e.message } }, 400);
-    console.error("unhandled", e instanceof Error ? e.message : "non-error");   // never log request bodies or secrets
+    // Error messages may include values supplied by a request or an upstream provider. Keep
+    // request handling telemetry constant so a future confidential route cannot leak them.
+    console.error(JSON.stringify({ event: "ccc_api_unhandled_error" }));
     return c.json({ error: { code: "INTERNAL", message: "internal error" } }, 500);
   });
   app.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "no such route" } }, 404));

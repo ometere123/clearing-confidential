@@ -1,5 +1,5 @@
 import { env, exports } from "cloudflare:workers";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
 import { sha256Hex } from "@clearing-confidential/schema";
 import { FakeChain } from "./fake-chain";
@@ -653,6 +653,22 @@ describe("crash-consistent projection (durable pending queue)", () => {
 });
 
 describe("misc surface", () => {
+  it("does not log exception text from unexpected API failures", async () => {
+    const secret = "witness-sensitive-provider-detail";
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    setChainOverride({ health: async () => { throw new Error(secret); } } as any);
+    try {
+      const response = await (exports as any).default.fetch(new Request("http://x/v1/health"));
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({ error: { code: "INTERNAL", message: "internal error" } });
+      expect(log).toHaveBeenCalledWith(JSON.stringify({ event: "ccc_api_unhandled_error" }));
+      expect(log.mock.calls.flat().join(" ")).not.toContain(secret);
+    } finally {
+      log.mockRestore();
+      setChainOverride(chain);
+    }
+  });
+
   it("health reports degraded when the RPC is down; unimplemented prepare endpoints say so explicitly", async () => {
     const c = new Client(Keypair.random());
     chain.down = true;

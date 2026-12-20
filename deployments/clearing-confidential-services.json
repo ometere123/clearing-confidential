@@ -24,7 +24,7 @@
         "invocation_logs": true,
         "persistent_traces": true,
         "trace_sample_rate": 0.1,
-        "first_scheduled_execution_verified": false
+        "first_scheduled_execution_verified": true
       }
     },
     "d1": {
@@ -50,12 +50,46 @@
       ],
       "release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500"
     },
-    "cron_limitation": "An account Cron slot became available. Only clearing-confidential-api was configured with */5 * * * *; billing plan and remaining account headroom remain unverified because Billing Read is unavailable. No paid add-on or plan change was made.",
+    "cron_limitation": "A read-only account inventory at 2026-12-20T19:10:56Z found 18 Worker scripts and 5 active Cron triggers across 5 Workers, including exactly one trigger on clearing-confidential-api. The available slot described by the owner is assigned only to this CCC Worker; Billing Read is unavailable, so plan and remaining account headroom are unverified. No paid add-on or plan change was made.",
+    "account_schedule_inventory": {
+      "observed_at": "2026-12-20T19:10:56Z",
+      "worker_count": 18,
+      "scheduled_worker_count": 5,
+      "cron_trigger_count": 5,
+      "clearing_confidential_api_trigger_count": 1,
+      "clearing_confidential_api_schedule": "*/5 * * * *",
+      "billing_headroom_verified": false
+    },
     "cron_telemetry": {
-      "status": "awaiting_first_scheduled_execution",
+      "status": "verified_idle_runs_workload_unmeasured",
       "schedule": "*/5 * * * *",
       "worker_version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
-      "configured_at": "2026-12-20T18:44:52.378Z"
+      "configured_at": "2026-12-20T18:44:52.378Z",
+      "observed_runs": [
+        {
+          "scheduled_time": "2026-12-20T18:55:22.000Z",
+          "observed_at": "2026-12-20T18:55:22.902Z",
+          "outcome": "ok",
+          "indexer": "skipped_contract_unconfigured",
+          "reconcile": "not_scheduled",
+          "housekeeping": "not_scheduled",
+          "worker_duration_ms": 0,
+          "cpu_ms": 1,
+          "wall_ms": 1
+        },
+        {
+          "scheduled_time": "2026-12-20T19:00:22.000Z",
+          "observed_at": "2026-12-20T19:00:23.566Z",
+          "outcome": "ok",
+          "indexer": "skipped_contract_unconfigured",
+          "reconcile": "skipped_contract_unconfigured",
+          "housekeeping": "completed_zero_rows_deleted",
+          "worker_duration_ms": 742,
+          "cpu_ms": 3,
+          "wall_ms": 747
+        }
+      ],
+      "interpretation": "Genuine scheduled execution and bounded idle handler telemetry are verified. No clearing contract is configured, so indexing and reconciliation were not measured against live inventory events; these runs do not establish workload capacity or a measured cadence optimum."
     }
   },
   "vercel": {
@@ -90,7 +124,7 @@
   "limitations": [
     "The Worker is the inherited Standard API surface and is not confidential computation.",
     "No confidential settlement contract or settlement asset is configured.",
-    "Cron is configured on clearing-confidential-api; first persisted scheduled-execution telemetry is still pending. Indexing and reconciliation skip while the independent contract ID is unset."
+    "Cron scheduled executions are confirmed on clearing-confidential-api. Indexing and reconciliation skip while the independent contract ID is unset; the measured events cover only the idle handler and D1 cleanup."
   ],
-  "verified_at": "2026-12-20T18:44:52.378Z"
+  "verified_at": "2026-12-20T19:10:56Z"
 }

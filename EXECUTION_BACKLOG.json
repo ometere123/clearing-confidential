@@ -48,7 +48,7 @@
     },
     {
       "id": "CF-CRON-5M",
-      "status": "deployed_pending_first_telemetry",
+      "status": "deployed_idle_telemetry_verified_workload_unmeasured",
       "depends_on": [],
       "acceptance": "Only clearing-confidential-api receives a five-minute Cron trigger; its bounded indexer/reconciler and hourly D1 cleanup emit aggregate-only structured telemetry, automatic request invocation logs are disabled and query values redacted, deployed bindings remain independent, and real Cloudflare telemetry confirms execution.",
       "evidence": [
@@ -58,7 +58,7 @@
         "scripts/deploy-cloudflare-testnet.mjs",
         "deployments/clearing-confidential-services.json"
       ],
-      "next_action": "After hosted CI, deploy the CCC-only invocation-log/query-redaction update and verify live settings; then query persisted Worker telemetry after a scheduled invocation, record outcome/duration/aggregate work counts, and revisit the five-minute baseline against actual workload."
+      "next_action": "Commit and pass hosted CI for the pending API error-log redaction, then deploy only the CCC Worker and verify invocation_logs=false, redact_query_string=true and traces sampling=0.01; keep five-minute cadence provisional until a Testnet clearing contract and representative events permit measured index/reconcile benchmarking."
     },
     {
       "id": "MATH-DIFFERENTIAL-PARITY",
