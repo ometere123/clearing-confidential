@@ -15,7 +15,8 @@ import { ConfidentialProofGateClient } from "../packages/stellar/src/confidentia
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
-const inventoryManifestPath = path.join(root, "deployments/testnet-confidential-round.json");
+const inventoryManifestPath = path.resolve(root, process.env.CC_CONFIDENTIAL_GATE_INVENTORY_MANIFEST
+  ?? "deployments/testnet-confidential-round.json");
 const verifierManifestPath = path.resolve(root, process.env.CC_CONFIDENTIAL_GATE_VERIFIER_MANIFEST
   ?? "deployments/testnet-groth16-bls381-poseidon2-verifier.json");
 const deploymentManifestPath = path.resolve(root, process.env.CC_CONFIDENTIAL_GATE_DEPLOYMENT_MANIFEST
@@ -154,11 +155,17 @@ async function main() {
     "testnet-confidential-proof-gate-v1.json",
     "testnet-confidential-proof-gate-v2.json",
   ];
+  const approvedInventoryManifests = [
+    "testnet-confidential-round.json",
+    "testnet-confidential-round-v2.json",
+  ];
   if (path.dirname(verifierManifestPath) !== path.join(root, "deployments")
       || !approvedVerifierManifests.includes(path.basename(verifierManifestPath))
       || path.dirname(deploymentManifestPath) !== path.join(root, "deployments")
-      || !approvedGateManifests.includes(path.basename(deploymentManifestPath))) {
-    fail("Proof-gate manifests must use approved Clearing Confidential filenames inside deployments/.");
+      || !approvedGateManifests.includes(path.basename(deploymentManifestPath))
+      || path.dirname(inventoryManifestPath) !== path.join(root, "deployments")
+      || !approvedInventoryManifests.includes(path.basename(inventoryManifestPath))) {
+    fail("Proof-gate, inventory and verifier manifests must use approved Clearing Confidential filenames inside deployments/.");
   }
   if (!existsSync(wasmPath)) fail(`Build the gate with Stellar CLI before deployment: ${wasmPath}`);
   const wasm = readFileSync(wasmPath);
