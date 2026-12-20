@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T18:10:26Z",
+  "updated_at": "2026-12-20T18:24:20Z",
   "branch": "work",
   "baseline_commit": "21105680c6be86e6df3f8b8a453a717c5c6640ac",
   "items": [
@@ -19,6 +19,22 @@
       "acceptance": "Soroban round state, context domain and nullifier bind the complete inventory root and declared/accepted counts; mutated roots/counts fail before any state transition; SDK v2 shape checks pass.",
       "evidence": ["contracts/confidential-proof-gate/src/lib.rs", "contracts/confidential-proof-gate/src/test.rs", "packages/stellar/src/confidential-proof-gate.ts", "packages/stellar/test/confidential-proof-gate.test.ts"],
       "next_action": "Run full hosted Rust, TypeScript, contract and browser CI; deploy a separate v2 Testnet instance only after green builds and record the old v1 as historical."
+    },
+    {
+      "id": "TESTNET-GATE-V2",
+      "status": "driver_ready_pending_ci_and_deploy",
+      "depends_on": ["GATE-INVENTORY-V2"],
+      "acceptance": "Deploy a distinct version-2 proof-gate contract on Stellar Testnet, read back its exact sealed roots/counts/expiry, reject a context-altered proof without state mutation, and record transaction and fee evidence. This does not authorize settlement or establish accepted-set proof completeness.",
+      "evidence": ["scripts/testnet-confidential-proof-gate.ts", "deployments/testnet-confidential-proof-gate-v2.json"],
+      "next_action": "Wait for all hosted CI jobs to pass, build the current source WASM, then run the v2 testnet driver with the v2 manifest path."
+    },
+    {
+      "id": "CF-CRON-5M",
+      "status": "implementation_ready_pending_hosted_ci_and_remote_deploy",
+      "depends_on": [],
+      "acceptance": "Only clearing-confidential-api receives a five-minute Cron trigger; its bounded indexer/reconciler and hourly D1 cleanup emit aggregate-only structured telemetry, deployed binding IDs remain independent, and real Cloudflare telemetry confirms execution.",
+      "evidence": ["apps/api/wrangler.jsonc", "apps/api/src/index.ts", "apps/api/src/reconcile.ts", "scripts/deploy-cloudflare-testnet.mjs"],
+      "next_action": "Push and pass full CI, deploy through the guarded CCC-only script, read back the Cron schedule and Worker settings, then query persisted telemetry after propagation."
     },
     {
       "id": "MATH-DIFFERENTIAL-PARITY",

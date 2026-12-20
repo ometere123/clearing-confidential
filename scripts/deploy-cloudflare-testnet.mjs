@@ -18,7 +18,9 @@ if (config.name !== "clearing-confidential-api") fail("unexpected Worker name");
 if (config.vars?.STELLAR_NETWORK !== "testnet") fail("only Stellar Testnet is allowed");
 if (config.vars?.STELLAR_RPC_URL !== "https://soroban-testnet.stellar.org") fail("unexpected Stellar RPC URL");
 if (config.vars?.DEMO_LIVE_ENABLED !== "false") fail("live demonstration mode must remain disabled until independent acceptance");
-if (config.triggers?.crons?.length) fail("CCC cron triggers are unavailable under this account's five-trigger free-tier limit");
+if (!Array.isArray(config.triggers?.crons) || config.triggers.crons.length !== 1 || config.triggers.crons[0] !== "*/5 * * * *") {
+  fail("the independent CCC Worker must use its reviewed five-minute Cron trigger");
+}
 if (config.d1_databases?.length !== 1) fail("expected exactly one D1 binding");
 const [db] = config.d1_databases;
 if (db.binding !== "DB") fail("unexpected D1 binding name");

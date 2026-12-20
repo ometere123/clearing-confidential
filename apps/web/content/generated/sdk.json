@@ -674,6 +674,12 @@
               "doc": ""
             },
             {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
               "name": "accepted_root",
               "type": "Uint8Array<ArrayBufferLike>",
               "optional": false,
@@ -682,6 +688,18 @@
             {
               "name": "policy_root",
               "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
               "optional": false,
               "doc": ""
             },
@@ -2281,6 +2299,12 @@
               "doc": ""
             },
             {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
               "name": "accepted_root",
               "type": "Uint8Array<ArrayBufferLike>",
               "optional": false,
@@ -2289,6 +2313,18 @@
             {
               "name": "policy_root",
               "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
               "optional": false,
               "doc": ""
             },

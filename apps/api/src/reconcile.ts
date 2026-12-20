@@ -287,11 +287,18 @@ export async function resolveInFlight(env: Env, chain: ChainClient, now = nowS()
 
 export async function housekeeping(env: Env, now = nowS()) {
   const q = (sql: string, ...b: unknown[]) => env.DB.prepare(sql).bind(...b);
-  await env.DB.batch([
+  const results = await env.DB.batch([
     q("DELETE FROM challenges WHERE expires_at < ?", now - 3600),
     q("DELETE FROM sessions WHERE expires_at < ?", now),
     q("DELETE FROM approvals WHERE expires_at < ?", now),          // signed auth entries are deleted on expiry
     q("DELETE FROM idempotency_keys WHERE created_at < ?", now - 7 * 86400),
     q("DELETE FROM rate_limits WHERE window_start < ?", now - 3600),
   ]);
+  return {
+    expired_challenges: results[0]?.meta.changes ?? 0,
+    expired_sessions: results[1]?.meta.changes ?? 0,
+    expired_approvals: results[2]?.meta.changes ?? 0,
+    expired_idempotency_keys: results[3]?.meta.changes ?? 0,
+    expired_rate_limits: results[4]?.meta.changes ?? 0,
+  };
 }

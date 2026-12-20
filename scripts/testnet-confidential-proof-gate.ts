@@ -152,6 +152,7 @@ async function main() {
   const approvedGateManifests = [
     "testnet-confidential-proof-gate.json",
     "testnet-confidential-proof-gate-v1.json",
+    "testnet-confidential-proof-gate-v2.json",
   ];
   if (path.dirname(verifierManifestPath) !== path.join(root, "deployments")
       || !approvedVerifierManifests.includes(path.basename(verifierManifestPath))
@@ -177,9 +178,13 @@ async function main() {
   }
   const inventoryManifest = JSON.parse(readFileSync(inventoryManifestPath, "utf8"));
   const verifierManifest = JSON.parse(readFileSync(verifierManifestPath, "utf8"));
+  const gateProtocolVersion = path.basename(deploymentManifestPath) === "testnet-confidential-proof-gate-v2.json" ? 2 : 1;
   if (inventoryManifest.product !== "clearing-confidential" || inventoryManifest.network !== "stellar-testnet"
       || verifierManifest.product !== "clearing-confidential" || verifierManifest.network !== "stellar-testnet") {
     fail("Refusing to use a non-CCC or non-Testnet dependency manifest.");
+  }
+  if (gateProtocolVersion === 2 && existing?.gate_protocol_version !== undefined && existing.gate_protocol_version !== 2) {
+    fail("The v2 deployment manifest contains another proof-gate protocol version.");
   }
   if (positive) {
     const keyFixtureDirectory = path.resolve(root, verifierManifest.proofFixtureDirectory);
@@ -236,6 +241,7 @@ async function main() {
       network: "stellar-testnet",
       network_passphrase: TESTNET.passphrase,
       status: "deployed-experimental-proof-authorization-only",
+      gate_protocol_version: gateProtocolVersion,
       contract_id: contractId,
       inventory_contract_id: inventoryContractId,
       verifier_contract_id: verifierContractId,
@@ -259,6 +265,32 @@ async function main() {
   const opened = await gate.openRound(relayer, gateRoundId, inventoryRoundId, participants);
   const domainTag = Buffer.from(opened.returnValue as Uint8Array).toString("hex");
   if (!/^[0-9a-f]{64}$/.test(domainTag)) fail("Gate open_round returned a malformed BLS Fr domain tag.");
+  let inventoryBindingEvidence: Record<string, unknown> = {};
+  if (gateProtocolVersion === 2) {
+    const [gateRound, sourceRound] = await Promise.all([
+      gate.getRound<any>(relayer.publicKey(), gateRoundId),
+      chain.read<any>(relayer.publicKey(), inventoryContractId, "get_round", [bytes32(inventoryRoundId)]),
+    ]);
+    const sameBytes = (left: unknown, right: unknown) => left instanceof Uint8Array && right instanceof Uint8Array
+      && left.length === 32 && right.length === 32 && Buffer.from(left).equals(Buffer.from(right));
+    if (!sameBytes(gateRound.inventory_root, sourceRound.inventory_root)
+        || !sameBytes(gateRound.accepted_root, sourceRound.accepted_root)
+        || !sameBytes(gateRound.policy_root, sourceRound.policy_root)
+        || gateRound.declared_count !== sourceRound.declared_count
+        || gateRound.accepted_count !== sourceRound.accepted_count
+        || gateRound.expires_ledger !== sourceRound.expires_ledger) {
+      fail("Proof-gate v2 did not persist the exact sealed inventory root, counts, policy root and expiry.");
+    }
+    inventoryBindingEvidence = {
+      inventory_binding_verified: true,
+      inventory_root_hex: Buffer.from(gateRound.inventory_root).toString("hex"),
+      accepted_root_hex: Buffer.from(gateRound.accepted_root).toString("hex"),
+      policy_root_hex: Buffer.from(gateRound.policy_root).toString("hex"),
+      declared_count: gateRound.declared_count,
+      accepted_count: gateRound.accepted_count,
+      expires_ledger: gateRound.expires_ledger,
+    };
+  }
 
   // Persist the round ID as soon as the open transaction is confirmed. A
   // later RPC or verifier failure must leave enough public state to recover.
@@ -269,6 +301,7 @@ async function main() {
     opened_domain_tag_hex: domainTag,
     gate_open_tx_hash: opened.txHash,
     gate_open_ledger: opened.ledger,
+    ...inventoryBindingEvidence,
     status: positive ? "open-awaiting-context-bound-proof-generation" : "open-awaiting-negative-proof-check-and-participant-cancellation",
     private_witness_used: false,
     asset_transfer_attempted: false,
