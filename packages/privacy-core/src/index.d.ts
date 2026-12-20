@@ -112,6 +112,7 @@ export declare function sealAuthenticatedForRecipient(input: {
   senderPrivateSeed: string;
 }): AuthenticatedRecipientEnvelope;
 export declare function openAuthenticatedForRecipient<T = unknown>(envelope: AuthenticatedRecipientEnvelope, recipientPrivateKey: string, expectedSenderPublicKey: string, expectedContext: string): T;
+export declare function verifyAuthenticatedRecipientEnvelope(envelope: AuthenticatedRecipientEnvelope, expectedSenderPublicKey: string, expectedContext: string): boolean;
 export declare function createParticipantSigningKeyPair(): ParticipantSigningKeyPair;
 export declare function signObligationAcceptance(input: {
   commitment: ObligationCommitment;

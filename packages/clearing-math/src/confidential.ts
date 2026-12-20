@@ -4,7 +4,8 @@
  * exact accepted-record coverage; the caller sees every opening, so this is
  * not operator-private computation or a zero-knowledge clearing proof.
  */
-import { hashCanonicalJson, verifyObligationCommitment, type ObligationCommitment } from "@clearing-confidential/privacy-core";
+import { hashCanonicalJson, verifyAuthenticatedRecipientEnvelope, verifyObligationCommitment, type AuthenticatedRecipientEnvelope, type ObligationCommitment } from "@clearing-confidential/privacy-core";
+import { StrKey } from "@stellar/stellar-sdk";
 import {
   computeConfidentialInventoryRoots,
   computeConfidentialPolicyRoot,
@@ -46,8 +47,10 @@ export interface ConfidentialOpening<T> {
 
 export interface AcceptedInventoryOpenings {
   policies: ConfidentialOpening<ConfidentialPolicyValue>[];
-  obligations: ConfidentialOpening<ConfidentialObligationValue>[];
+  obligations: Array<ConfidentialOpening<ConfidentialObligationValue> & { ciphertextEnvelope: AuthenticatedRecipientEnvelope }>;
 }
+
+type AcceptedObligationOpening = AcceptedInventoryOpenings["obligations"][number];
 
 export interface CanonicalClearingStatementV2 {
   schema_version: 2;
@@ -225,7 +228,7 @@ export function buildCanonicalSnapshotFromAcceptedInventory(input: {
     return { ...value };
   });
 
-  const openingById = new Map<string, ConfidentialOpening<ConfidentialObligationValue>>();
+  const openingById = new Map<string, AcceptedObligationOpening>();
   for (const opening of openings.obligations) {
     exactObjectFields(opening.value, OBLIGATION_FIELDS, "obligation opening");
     const value = opening.value as ConfidentialObligationValue;
@@ -255,6 +258,11 @@ export function buildCanonicalSnapshotFromAcceptedInventory(input: {
     const obligationContext = `${binding.networkPassphrase}/${binding.contractId}/${roundId}/${binding.roundEpoch}`;
     if (!verifyObligationCommitment(opening.commitment, value, obligationContext)) {
       throw new Error(`accepted obligation commitment opening failed: ${id}`);
+    }
+    const senderPublicKey = Buffer.from(StrKey.decodeEd25519PublicKey(value.debtor)).toString("base64url");
+    if (!verifyAuthenticatedRecipientEnvelope(opening.ciphertextEnvelope, senderPublicKey, obligationContext)
+      || hashCanonicalJson(opening.ciphertextEnvelope) !== bytesToHex(record.ciphertext_hash, "ciphertext hash")) {
+      throw new Error("accepted obligation ciphertext is not authenticated or does not match its sealed hash");
     }
     return {
       id,

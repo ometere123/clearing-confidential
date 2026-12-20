@@ -18,7 +18,8 @@
     "@clearing-confidential/privacy-core": "workspace:*",
     "@clearing-confidential/schema": "workspace:*",
     "@clearing-confidential/soroban": "workspace:*",
-    "@clearing-confidential/verifier": "workspace:*"
+    "@clearing-confidential/verifier": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {
     "vitest": "^3.2.0"

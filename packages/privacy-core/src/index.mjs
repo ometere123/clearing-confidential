@@ -448,8 +448,8 @@ export function sealAuthenticatedForRecipient({ value, recipientPublicKey, conte
   return Object.freeze({ ...statement, signature });
 }
 
-/** Verify sender authentication before decrypting a ciphertext bound to an exact context. */
-export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext) {
+/** Verify sender authentication for an exact ciphertext/context without decrypting the payload. */
+export function verifyAuthenticatedRecipientEnvelope(envelope, expectedSenderPublicKey, expectedContext) {
   const fields = ['version', 'senderPublicKey', 'recipientKeyFingerprint', 'envelope', 'signature'];
   const innerFields = ['version', 'algorithm', 'context', 'ephemeralPublicKey', 'salt', 'nonce', 'ciphertext', 'tag'];
   if (!hasExactKeys(envelope, fields) || envelope.version !== 1 || !hasExactKeys(envelope.envelope, innerFields)) {
@@ -459,6 +459,33 @@ export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, exp
   validateParticipantKey(expectedSenderPublicKey, 'expectedSenderPublicKey');
   if (envelope.senderPublicKey !== expectedSenderPublicKey) throw new Error('authenticated envelope sender mismatch');
   decodeHex(envelope.recipientKeyFingerprint, 'recipientKeyFingerprint');
+  if (envelope.envelope.version !== 1 || envelope.envelope.algorithm !== 'x25519-hkdf-sha256-aes-256-gcm') {
+    throw new TypeError('unsupported encrypted envelope version or algorithm');
+  }
+  validateContext(expectedContext);
+  if (envelope.envelope.context !== expectedContext) throw new Error('envelope context mismatch');
+  const ephemeralDer = decodeBase64(envelope.envelope.ephemeralPublicKey, 'ephemeral public key');
+  const ephemeralPublic = createPublicKey({ key: ephemeralDer, format: 'der', type: 'spki' });
+  if (ephemeralPublic.asymmetricKeyType !== 'x25519') throw new TypeError('ephemeral public key must be X25519');
+  decodeBase64(envelope.envelope.salt, 'salt', 32);
+  decodeBase64(envelope.envelope.nonce, 'nonce', 12);
+  decodeBase64(envelope.envelope.ciphertext, 'ciphertext');
+  decodeBase64(envelope.envelope.tag, 'tag', 16);
+  const signature = decodeBase64Url(envelope.signature, 'envelope signature', 64);
+  const payload = Buffer.from(`${AUTHENTICATED_ENVELOPE_DOMAIN}\0${canonicalizeJson({
+    version: envelope.version,
+    senderPublicKey: envelope.senderPublicKey,
+    recipientKeyFingerprint: envelope.recipientKeyFingerprint,
+    envelope: envelope.envelope,
+  })}`, 'utf8');
+  return verifyBytes(null, payload, publicSigningKey(decodeBase64Url(envelope.senderPublicKey, 'senderPublicKey', 32)), signature);
+}
+
+/** Verify sender authentication before decrypting a ciphertext bound to an exact context. */
+export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext) {
+  if (!verifyAuthenticatedRecipientEnvelope(envelope, expectedSenderPublicKey, expectedContext)) {
+    throw new Error('authenticated envelope signature is invalid');
+  }
   const recipientPrivate = typeof recipientPrivateKey === 'string'
     ? createPrivateKey(recipientPrivateKey)
     : createPrivateKey(recipientPrivateKey);
@@ -469,18 +496,6 @@ export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, exp
     recipientPublic.subarray(-32),
   ]));
   if (envelope.recipientKeyFingerprint !== actualRecipientKeyFingerprint) throw new Error('authenticated envelope recipient mismatch');
-  validateContext(expectedContext);
-  if (envelope.envelope.context !== expectedContext) throw new Error('envelope context mismatch');
-  const signature = decodeBase64Url(envelope.signature, 'envelope signature', 64);
-  const payload = Buffer.from(`${AUTHENTICATED_ENVELOPE_DOMAIN}\0${canonicalizeJson({
-    version: envelope.version,
-    senderPublicKey: envelope.senderPublicKey,
-    recipientKeyFingerprint: envelope.recipientKeyFingerprint,
-    envelope: envelope.envelope,
-  })}`, 'utf8');
-  if (!verifyBytes(null, payload, publicSigningKey(decodeBase64Url(envelope.senderPublicKey, 'senderPublicKey', 32)), signature)) {
-    throw new Error('authenticated envelope signature is invalid');
-  }
   return openForRecipient(envelope.envelope, recipientPrivateKey, expectedContext);
 }
 

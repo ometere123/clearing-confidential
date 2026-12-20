@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Keypair } from "@stellar/stellar-sdk";
-import { createObligationCommitment } from "@clearing-confidential/privacy-core";
+import { Keypair, StrKey } from "@stellar/stellar-sdk";
+import { createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, hashCanonicalJson, sealAuthenticatedForRecipient } from "@clearing-confidential/privacy-core";
 import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
 import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from "@clearing-confidential/soroban";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
@@ -204,6 +204,17 @@ describe("canonical Clearing adapter", () => {
       ...fixture,
       openings: { ...fixture.openings, obligations: [altered] },
     })).toThrow(/commitment opening failed/);
+    const alteredCiphertext = {
+      ...opening,
+      ciphertextEnvelope: {
+        ...opening.ciphertextEnvelope,
+        envelope: { ...opening.ciphertextEnvelope.envelope, ciphertext: Buffer.alloc(4, 0).toString("base64") },
+      },
+    };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({
+      ...fixture,
+      openings: { ...fixture.openings, obligations: [alteredCiphertext] },
+    })).toThrow(/ciphertext is not authenticated or does not match its sealed hash/);
     const record = fixture.inventory.records[0]!;
     const manipulated = { ...fixture.inventory, records: [{ ...record, debtor: Keypair.random().publicKey() }] };
     expect(() => buildCanonicalSnapshotFromAcceptedInventory({ ...fixture, inventory: manipulated })).toThrow(/reconstruct the sealed roots/);
@@ -259,10 +270,11 @@ function makeAcceptedInventoryFixture() {
   const assetId = "native:XLM:stellar-testnet";
   const roundId = "91".repeat(32);
   const roundEpoch = "7";
-  const keys = [Keypair.random(), Keypair.random()];
+  const sender = createParticipantSigningKeyPair();
+  const recipient = createRecipientKeyPair();
   const parties = [
-    { address: keys[0]!.publicKey(), balance: "100", reserve: "0", max_debit: "100", min_receipt: "0", policy_version: 1 },
-    { address: keys[1]!.publicKey(), balance: "0", reserve: "0", max_debit: "0", min_receipt: "50", policy_version: 1 },
+    { address: StrKey.encodeEd25519PublicKey(Buffer.from(sender.publicKey, "base64url")), balance: "100", reserve: "0", max_debit: "100", min_receipt: "0", policy_version: 1 },
+    { address: Keypair.random().publicKey(), balance: "0", reserve: "0", max_debit: "0", min_receipt: "50", policy_version: 1 },
   ];
   const binding = { networkPassphrase, contractId, assetId, roundEpoch, ledger: 10, objectiveVersion: 1 };
   const policyOpenings = parties.map((value) => ({
@@ -291,12 +303,18 @@ function makeAcceptedInventoryFixture() {
   };
   const obligationContext = `${networkPassphrase}/${contractId}/${roundId}/${roundEpoch}`;
   const obligationCommitment = createObligationCommitment(obligationValue, obligationContext);
+  const ciphertextEnvelope = sealAuthenticatedForRecipient({
+    value: obligationValue,
+    recipientPublicKey: recipient.publicKeyPem,
+    context: obligationContext,
+    senderPrivateSeed: sender.privateSeed,
+  });
   const record = {
     id: new Uint8Array(Buffer.from(obligationId, "hex")),
     debtor,
     creditor,
     commitment: new Uint8Array(Buffer.from(obligationCommitment.digest, "hex")),
-    ciphertext_hash: new Uint8Array(32).fill(8),
+    ciphertext_hash: new Uint8Array(Buffer.from(hashCanonicalJson(ciphertextEnvelope), "hex")),
     version: 2,
     state: 1,
   };
@@ -327,7 +345,7 @@ function makeAcceptedInventoryFixture() {
   return {
     binding,
     inventory,
-    openings: { policies: policyOpenings, obligations: [{ commitment: obligationCommitment, value: obligationValue }] },
+    openings: { policies: policyOpenings, obligations: [{ commitment: obligationCommitment, value: obligationValue, ciphertextEnvelope }] },
     obligationId,
     parties,
   };

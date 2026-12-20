@@ -9,6 +9,7 @@ import {
   sealForRecipient,
   sealAuthenticatedForRecipient,
   openAuthenticatedForRecipient,
+  verifyAuthenticatedRecipientEnvelope,
   createParticipantSigningKeyPair,
   signAcceptedSetInventory,
   signObligationAcceptance,
@@ -135,6 +136,8 @@ test('signed recipient envelopes authenticate the sender before disclosing plain
     value: fixture, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: sender.privateSeed,
   });
   assert.equal(JSON.stringify(envelope).includes(fixture.amount), false);
+  assert.equal(verifyAuthenticatedRecipientEnvelope(envelope, sender.publicKey, context), true);
+  assert.equal(verifyAuthenticatedRecipientEnvelope({ ...envelope, signature: Buffer.alloc(64, 0).toString('base64url') }, sender.publicKey, context), false);
   assert.deepEqual(openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey, context), fixture);
   assert.throws(() => openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey), /context/);
   assert.throws(() => openAuthenticatedForRecipient(envelope, createRecipientKeyPair().privateKeyPem, sender.publicKey, context), /recipient mismatch/);
@@ -145,7 +148,7 @@ test('signed recipient envelopes authenticate the sender before disclosing plain
     envelope: { ...envelope.envelope, ciphertext: Buffer.alloc(4, 0).toString('base64') },
   };
   assert.throws(() => openAuthenticatedForRecipient(changedCiphertext, recipient.privateKeyPem, sender.publicKey, context), /signature is invalid/);
-  assert.throws(() => openAuthenticatedForRecipient({ ...envelope, recipientKeyFingerprint: '00'.repeat(32) }, recipient.privateKeyPem, sender.publicKey, context), /recipient mismatch/);
+  assert.throws(() => openAuthenticatedForRecipient({ ...envelope, recipientKeyFingerprint: '00'.repeat(32) }, recipient.privateKeyPem, sender.publicKey, context), /signature is invalid/);
   const changedSignature = { ...envelope, signature: Buffer.alloc(64, 0).toString('base64url') };
   assert.throws(() => openAuthenticatedForRecipient(changedSignature, recipient.privateKeyPem, sender.publicKey, context), /signature is invalid/);
   assert.throws(() => openAuthenticatedForRecipient({ ...envelope, extra: true }, recipient.privateKeyPem, sender.publicKey, context), /malformed/);

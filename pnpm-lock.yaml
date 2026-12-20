@@ -191,6 +191,9 @@ importers:
       '@clearing-confidential/verifier':
         specifier: workspace:*
         version: link:../verifier
+      '@stellar/stellar-sdk':
+        specifier: 17.5.0
+        version: 17.5.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
     devDependencies:
       vitest:
         specifier: ^3.2.0
