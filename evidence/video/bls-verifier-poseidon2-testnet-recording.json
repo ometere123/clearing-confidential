@@ -1,0 +1,50 @@
+{
+  "evidence_id": "E-VIDEO-BLS-POSEIDON2-TESTNET-01",
+  "recorded_at_utc": "2026-12-20T14:51:36.233Z",
+  "verifier_deployment_commit": "a9bec547a7b9066f113c3be1d0cb0a32c44bf708",
+  "capture_driver_sha256": "331db2a2f4a93cd8063bd5d6daef6ec7ebeee9e1814adb9adf158387fe650746",
+  "capture": {
+    "tool": "Playwright Chromium recordVideo",
+    "resolution": "1920x1080",
+    "duration_seconds": 9,
+    "source": "live public Horizon Testnet transaction records",
+    "records": [
+      {
+        "label": "Valid proof",
+        "hash": "f268bc581ec63cc89ed06a1ff383bf893f3cbe3351d84a806c9cd9e68db289fa",
+        "ledger": 6350829,
+        "successful": true,
+        "created_at": "2026-12-20T14:43:21Z"
+      },
+      {
+        "label": "Altered proof point",
+        "hash": "fc71845b67ca957c1f6ff3f62d8b79ee2b15e4e77cf673ab4516799aee523a24",
+        "ledger": 6350831,
+        "successful": false,
+        "created_at": "2026-12-20T14:43:31Z"
+      },
+      {
+        "label": "Altered public statement",
+        "hash": "078d54a1cf58c8f5aa56222a0c411c4d71fa4ed520c491279312b7db84803224",
+        "ledger": 6350833,
+        "successful": false,
+        "created_at": "2026-12-20T14:43:41Z"
+      }
+    ]
+  },
+  "scope_note": "This video shows live ledger outcomes for the fixed synthetic statement and stateless verifier. It is not confidential clearing or asset settlement. No secrets or private witnesses are shown.",
+  "artifacts": {
+    "original": {
+      "path": "bls-verifier-poseidon2-testnet-original.webm",
+      "sha256": "adfe5cefa9faa61f493f44f29f19cacfaa8fcc05620987493331bdce9b2979fd"
+    },
+    "sanitized": {
+      "path": "bls-verifier-poseidon2-testnet-sanitized.mp4",
+      "sha256": "b4f80c595cf59096c6579945b277ba1fbf9a545911583cfaab70170a9838cdb1"
+    },
+    "captions": {
+      "path": "bls-verifier-poseidon2-testnet-captions.vtt",
+      "sha256": "6cd1c8fa013597bfa11b044c742bbf52e797b5e99b419834bb0f64c7264d89ed"
+    }
+  }
+}

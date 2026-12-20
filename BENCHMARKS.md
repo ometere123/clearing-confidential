@@ -80,7 +80,19 @@ Repeated measurements now exist for the exact same synthetic three-party/two-obl
 
 These measurements were run on the same managed x86_64 AMD EPYC 9V74 workspace (5 visible vCPUs, 4-vCPU cgroup quota, 16 GiB memory), Node.js 24.22.3, Circom 2.2.3, circomlib 2.0.5, snarkjs 0.8.1 and pinned local tools. Each candidate used a separate one-contributor Powers-of-Tau/zkey setup, then reused its circuit and setup for five valid proof/verification samples. They are not a ceremony comparison and do not normalize source-hash cost away. Artifacts, timings and SHA-256 values are in `experiments/groth16/weighted-subset/fixtures/repeated-benchmark/experiment-results.json` and `experiments/groth16-bls381/fixtures/poseidon2/experiment-results.json`.
 
-Both contracts have passed their respective local host tests. The older BLS12-381 verifier deployment demonstrates that Protocol 30 supports BLS pairings, but it embeds the legacy key. The exact-parameter Poseidon2 key requires its own Testnet deployment before any on-chain cost claim can be made. BN254 and legacy-BLS Testnet instruction and fee observations are separate one-run historical samples; see their deployment manifests. No full stateful settlement resource estimate exists. The results do not select an architecture: prover witness access, accepted-inventory completeness, setup trust, soundness, key governance, operator privacy and settlement binding remain unresolved.
+Reproduce each local candidate with the isolated Groth16 tool directory from `experiments/groth16/toolchain.json`. The BN254 command writes a new nested fixture directory; the BLS command requires explicit permission to replace its generated public candidate artifacts:
+
+```sh
+CC_GROTH16_TOOLS=/path/to/isolated/groth16-tools \
+CC_GROTH16_WEIGHTED_FIXTURE_DIR="$PWD/experiments/groth16/weighted-subset/fixtures/repeated-benchmark" \
+  node experiments/groth16/scripts/build-weighted-subset-proof.mjs
+
+CC_GROTH16_TOOLS=/path/to/isolated/groth16-tools \
+CC_GROTH16_BLS381_POSEIDON2_REPLACE_FIXTURES=1 \
+  node experiments/groth16-bls381/build-and-prove.mjs
+```
+
+The exact-parameter Poseidon2 verifier was separately deployed at `CDGDQ47CLFVMFHUPZSSVOQPZOULT5U6TU3ZSM26SKHDJ7QXZ5SFUCBAT` on CCC Testnet Protocol 30. Its Wasm is 14,564 B (`11e7f59d39e4a492aa25a447f6f91f82aec658b47805d06c2ff62af0ca88a029`). The valid proof returned `true` with a 63,357,089 simulated instruction budget and 21,929 stroops charged. Replacing proof C with another well-formed subgroup point and decrementing a public selection field both failed closed at 63,358,669 simulated instructions and 21,927 stroops each. Transactions, ledgers, resource details, fees, proof/VK hashes and deployment toolchain are in `deployments/testnet-groth16-bls381-poseidon2-verifier.json`. These are one valid plus two negative calls, not a repeated chain-cost benchmark. No full stateful settlement resource estimate exists. The results do not select an architecture: prover witness access, accepted-inventory completeness, setup trust, soundness, key governance, operator privacy and settlement binding remain unresolved.
 
 ## Local privacy-core tests
 

@@ -78,7 +78,7 @@ async function main() {
   await browser.close();
 
   const captionPath = path.join(output, `${prefix}-captions.vtt`);
-  await fs.writeFile(captionPath, `WEBVTT\n\n00:00:00.000 --> 00:00:09.000\nSynthetic proof. Stateless verifier. No asset transfer.\n\n`);
+  await fs.writeFile(captionPath, `WEBVTT\n\n00:00:00.000 --> 00:00:09.000\nSynthetic proof. Stateless verifier. No asset transfer.\n`);
   const sanitizedPath = path.join(output, `${prefix}-sanitized.mp4`);
   const ffmpeg = spawnSync('ffmpeg', ['-y', '-i', originalPath, '-vf', `subtitles=${captionPath}:force_style=FontSize=18\\,Outline=2\\,Shadow=0\\,Alignment=2\\,MarginV=20`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-an', sanitizedPath], { encoding: 'utf8' });
   if (ffmpeg.status !== 0) throw new Error(`ffmpeg caption render failed: ${ffmpeg.stderr}`);

@@ -1,0 +1,126 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CDGDQ47CLFVMFHUPZSSVOQPZOULT5U6TU3ZSM26SKHDJ7QXZ5SFUCBAT",
+  "deployerPublicKey": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "wasmUploadTransactionHash": "8e70564c75ad8b63ac273ddc18d59b48194d77789ae32342e1b125ad74fbef5f",
+  "deploymentTransactionHash": "56a8bb17fc14b507ce50a241c12c6bdcd4a479619284bb26a341fd1d0f842ca2",
+  "deploymentSalt": "a66ff30b69f05cc1ad0868eb0cc39cbb8c2ca180329948b84afc9da57c56332a",
+  "wasmSha256": "11e7f59d39e4a492aa25a447f6f91f82aec658b47805d06c2ff62af0ca88a029",
+  "wasmBytes": 14564,
+  "verificationKeySha256": "16429696036897ef766eb9f212fdaf340c3200536e507e1bc3199dbb5764c146",
+  "proofFixtureDirectory": "experiments/groth16-bls381/fixtures/poseidon2",
+  "proofSha256": "cca43b1b371943cf7815e0b7b5440cc213528789e0dc61e851ac813ff0895296",
+  "publicInputsSha256": "6e2153950789f9099701eddb845f9988a0c1db5513e306f5362ceb1285855940",
+  "sourceCommit": "a9bec547a7b9066f113c3be1d0cb0a32c44bf708",
+  "source": "contracts/groth16-bls381-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Research-only, stateless verification of one bounded weighted-clearing statement. It does not register obligations, enforce authorization, maintain nullifiers, or settle assets.",
+  "deployedAt": "2026-12-20T14:43:13.080Z",
+  "validVerification": {
+    "transactionHash": "f268bc581ec63cc89ed06a1ff383bf893f3cbe3351d84a806c9cd9e68db289fa",
+    "ledger": 6350829,
+    "returnedTrue": true,
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "endToEndMs": 5521,
+    "resourceBudget": {
+      "instructions": 63357089,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26736",
+        "resource": "26636",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21929",
+        "inclusion": "100",
+        "resource": {
+          "total": "21829",
+          "nonRefundable": "21809",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidProofRejection": {
+    "transactionHash": "fc71845b67ca957c1f6ff3f62d8b79ee2b15e4e77cf673ab4516799aee523a24",
+    "ledger": 6350831,
+    "status": "FAILED",
+    "statement": "proof C replaced with the verification key's well-formed alpha G1 point",
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 63358669,
+      "diskReadBytes": 0,
+      "writeBytes": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26742",
+        "resource": "26642",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21927",
+        "inclusion": "100",
+        "resource": {
+          "total": "21827",
+          "nonRefundable": "21827",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "invalidStatementRejection": {
+    "transactionHash": "078d54a1cf58c8f5aa56222a0c411c4d71fa4ed520c491279312b7db84803224",
+    "ledger": 6350833,
+    "status": "FAILED",
+    "statement": "same proof with the final public selection field decremented",
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "resourceBudget": {
+      "instructions": 63358669,
+      "diskReadBytes": 0,
+      "writeBytes": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26742",
+        "resource": "26642",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21927",
+        "inclusion": "100",
+        "resource": {
+          "total": "21827",
+          "nonRefundable": "21827",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "buildToolchain": {
+    "stellarCliVersion": "30.0.1",
+    "stellarCliSourceCommit": "f2a7b74175c34585f3b30a1abf42a2d41cbcc390",
+    "stellarCliReleaseAsset": "https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz",
+    "stellarCliReleaseAssetId": 703999921,
+    "stellarCliReleaseAssetSha256": "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f",
+    "rustToolchain": "1.100.1",
+    "sorobanSdk": "30.1.0",
+    "verifierKeySha256": "16429696036897ef766eb9f212fdaf340c3200536e507e1bc3199dbb5764c146"
+  }
+}
