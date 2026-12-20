@@ -79,7 +79,7 @@ test('context mismatch and ciphertext tampering fail closed', () => {
   const envelope = sealForRecipient(fixture, keys.publicKeyPem, 'testnet/demo/round-1');
   assert.throws(() => openForRecipient(envelope, keys.privateKeyPem, 'testnet/demo/round-2'), /context mismatch/);
   const tampered = { ...envelope, ciphertext: Buffer.alloc(Buffer.from(envelope.ciphertext, 'base64').length, 0).toString('base64') };
-  assert.throws(() => openForRecipient(tampered, keys.privateKeyPem));
+  assert.throws(() => openForRecipient(tampered, keys.privateKeyPem, 'testnet/demo/round-1'));
 });
 
 test('wrong recipient and modified authenticated metadata are rejected', () => {
