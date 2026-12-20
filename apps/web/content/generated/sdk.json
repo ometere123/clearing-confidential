@@ -19,7 +19,7 @@
             },
             {
               "name": "obligations",
-              "type": "ConfidentialOpening<ConfidentialObligationValue>[]",
+              "type": "(ConfidentialOpening<ConfidentialObligationValue> & { ciphertextEnvelope: AuthenticatedRecipientEnvelope; })[]",
               "optional": false,
               "doc": ""
             }
