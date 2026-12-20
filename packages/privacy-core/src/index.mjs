@@ -499,6 +499,31 @@ export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, exp
   return openForRecipient(envelope.envelope, recipientPrivateKey, expectedContext);
 }
 
+/** Encrypt a value and its commitment opening together for a single recipient. */
+export function sealCommittedObligationForRecipient({ value, recipientPublicKey, context, senderPrivateSeed }) {
+  const commitment = createObligationCommitment(value, context);
+  const envelope = sealAuthenticatedForRecipient({
+    value: { version: 1, value, salt: commitment.salt }, recipientPublicKey, context, senderPrivateSeed,
+  });
+  return {
+    commitment: { version: commitment.version, algorithm: commitment.algorithm, context, digest: commitment.digest },
+    envelope,
+    ciphertextHash: hashCanonicalJson(envelope),
+  };
+}
+
+/** Open only the authenticated ciphertext whose hash and commitment were independently obtained. */
+export function openCommittedObligationForRecipient({ envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext, expectedCommitmentDigest, expectedCiphertextHash }) {
+  const ciphertextHash = decodeHex(expectedCiphertextHash, 'expectedCiphertextHash');
+  decodeHex(expectedCommitmentDigest, 'expectedCommitmentDigest');
+  if (!timingSafeEqual(Buffer.from(hashCanonicalJson(envelope), 'hex'), ciphertextHash)) throw new Error('ciphertext hash mismatch');
+  const opening = openAuthenticatedForRecipient(envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext);
+  if (!hasExactKeys(opening, ['version', 'value', 'salt']) || opening.version !== 1) throw new TypeError('malformed committed obligation opening');
+  const commitment = { version: 1, algorithm: 'sha-256-random-salt', context: expectedContext, digest: expectedCommitmentDigest, salt: opening.salt };
+  if (!verifyObligationCommitment(commitment, opening.value, expectedContext)) throw new Error('commitment opening mismatch');
+  return { value: opening.value, commitment };
+}
+
 /** Make an in-memory recipient keypair. Persist/protect private PEM outside this package. */
 export function createRecipientKeyPair() {
   const { publicKey, privateKey } = generateKeyPairSync('x25519');

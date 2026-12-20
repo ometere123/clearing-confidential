@@ -20,6 +20,8 @@ import {
   fingerprintRecipientEncryptionKey,
   signRecipientKeyBinding,
   verifyRecipientKeyBinding,
+  sealCommittedObligationForRecipient,
+  openCommittedObligationForRecipient,
 } from '../src/index.mjs';
 
 const fixture = Object.freeze({
@@ -152,6 +154,27 @@ test('signed recipient envelopes authenticate the sender before disclosing plain
   const changedSignature = { ...envelope, signature: Buffer.alloc(64, 0).toString('base64url') };
   assert.throws(() => openAuthenticatedForRecipient(changedSignature, recipient.privateKeyPem, sender.publicKey, context), /signature is invalid/);
   assert.throws(() => openAuthenticatedForRecipient({ ...envelope, extra: true }, recipient.privateKeyPem, sender.publicKey, context), /malformed/);
+});
+
+test('recipient checks encrypted opening against independently supplied commitment and ciphertext hashes', () => {
+  const recipient = createRecipientKeyPair();
+  const sender = createParticipantSigningKeyPair();
+  const context = 'testnet/round/obligation';
+  const sealed = sealCommittedObligationForRecipient({ value: fixture, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: sender.privateSeed });
+  assert.equal('salt' in sealed.commitment, false);
+  assert.equal(JSON.stringify(sealed).includes(fixture.amount), false);
+  const input = { envelope: sealed.envelope, recipientPrivateKey: recipient.privateKeyPem, expectedSenderPublicKey: sender.publicKey,
+    expectedContext: context, expectedCommitmentDigest: sealed.commitment.digest, expectedCiphertextHash: sealed.ciphertextHash };
+  const opened = openCommittedObligationForRecipient(input);
+  assert.deepEqual(opened.value, fixture);
+  assert.equal(verifyObligationCommitment(opened.commitment, fixture, context), true);
+  assert.throws(() => openCommittedObligationForRecipient({ ...input, expectedCommitmentDigest: '00'.repeat(32) }), /commitment opening mismatch/);
+  assert.throws(() => openCommittedObligationForRecipient({ ...input, expectedCiphertextHash: '00'.repeat(32) }), /ciphertext hash mismatch/);
+  assert.throws(() => openCommittedObligationForRecipient({ ...input, expectedContext: 'different-round' }), /context mismatch/);
+  assert.throws(() => openCommittedObligationForRecipient({ ...input, expectedSenderPublicKey: createParticipantSigningKeyPair().publicKey }), /sender mismatch/);
+  assert.throws(() => openCommittedObligationForRecipient({ ...input, recipientPrivateKey: createRecipientKeyPair().privateKeyPem }), /recipient mismatch/);
+  const forged = sealAuthenticatedForRecipient({ value: { version: 1, value: fixture, salt: Buffer.alloc(32).toString('base64') }, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: sender.privateSeed });
+  assert.throws(() => openCommittedObligationForRecipient({ ...input, envelope: forged, expectedCiphertextHash: hashCanonicalJson(forged) }), /commitment opening mismatch/);
 });
 
 const round = Object.freeze({

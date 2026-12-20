@@ -113,6 +113,13 @@ export declare function sealAuthenticatedForRecipient(input: {
 }): AuthenticatedRecipientEnvelope;
 export declare function openAuthenticatedForRecipient<T = unknown>(envelope: AuthenticatedRecipientEnvelope, recipientPrivateKey: string, expectedSenderPublicKey: string, expectedContext: string): T;
 export declare function verifyAuthenticatedRecipientEnvelope(envelope: AuthenticatedRecipientEnvelope, expectedSenderPublicKey: string, expectedContext: string): boolean;
+export declare function sealCommittedObligationForRecipient(input: {
+  value: unknown; recipientPublicKey: string; context: string; senderPrivateSeed: string;
+}): { commitment: Omit<ObligationCommitment, 'salt'>; envelope: AuthenticatedRecipientEnvelope; ciphertextHash: string };
+export declare function openCommittedObligationForRecipient<T = unknown>(input: {
+  envelope: AuthenticatedRecipientEnvelope; recipientPrivateKey: string; expectedSenderPublicKey: string;
+  expectedContext: string; expectedCommitmentDigest: string; expectedCiphertextHash: string;
+}): { value: T; commitment: ObligationCommitment };
 export declare function createParticipantSigningKeyPair(): ParticipantSigningKeyPair;
 export declare function signObligationAcceptance(input: {
   commitment: ObligationCommitment;

@@ -16,7 +16,9 @@ import {
   createRecipientKeyPair,
   hashCanonicalJson,
   openAuthenticatedForRecipient,
+  openCommittedObligationForRecipient,
   sealAuthenticatedForRecipient,
+  sealCommittedObligationForRecipient,
   signObligationAcceptance,
   signRecipientKeyBinding,
   verifyBilateralAcceptance,
@@ -304,7 +306,6 @@ async function main() {
       synthetic: true,
     };
     const value = useV2 ? confidentialValue : legacyValue;
-    const commitment = createObligationCommitment(value, context);
     const recipient = createRecipientKeyPair();
     const debtorRaw = rawPublic(item.debtor);
     const creditorRaw = rawPublic(item.creditor);
@@ -317,14 +318,20 @@ async function main() {
     if (!verifyRecipientKeyBinding({ signedBinding: recipientKeyBinding, encryptionPublicKey: recipient.publicKeyPem, currentLedger: await chain.latestLedger() })) {
       fail(`Creditor recipient-key binding failed for obligation ${index + 1}.`);
     }
-    const envelope = sealAuthenticatedForRecipient({
-      value,
-      recipientPublicKey: recipient.publicKeyPem,
-      context,
-      senderPrivateSeed: rawSecret(item.debtor),
+    const sealed = useV2 ? sealCommittedObligationForRecipient({
+      value, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: rawSecret(item.debtor),
+    }) : null;
+    const envelope = sealed?.envelope ?? sealAuthenticatedForRecipient({
+      value, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: rawSecret(item.debtor),
     });
+    const legacyCommitment = sealed ? null : createObligationCommitment(value, context);
+    const opening = sealed ? openCommittedObligationForRecipient({
+      envelope, recipientPrivateKey: recipient.privateKeyPem, expectedSenderPublicKey: debtorRaw,
+      expectedContext: context, expectedCommitmentDigest: sealed.commitment.digest, expectedCiphertextHash: sealed.ciphertextHash,
+    }) : null;
+    const commitment = opening?.commitment ?? legacyCommitment!;
     if (useV2) obligationOpenings.push({ value: confidentialValue, commitment, ciphertextEnvelope: envelope });
-    const openedValue = openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, debtorRaw, context);
+    const openedValue = opening?.value ?? openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, debtorRaw, context);
     if (hashCanonicalJson(openedValue) !== hashCanonicalJson(value) || !verifyObligationCommitment(commitment, openedValue, context)) {
       fail(`Recipient opening or commitment check failed for obligation ${index + 1}.`);
     }
@@ -352,6 +359,19 @@ async function main() {
       bytes32(roundId), bytes32(item.id), addr(item.debtor.publicKey()), addr(item.creditor.publicKey()),
       bytes32(commitment.digest), bytes32(ciphertextHash),
     ], [item.debtor]);
+    if (sealed) {
+      const proposed = await chain.read<Record<string, unknown>>(relayer.publicKey(), contractId, "get_obligation", [bytes32(roundId), bytes32(item.id)]);
+      if (Number(proposed.state) !== 0 || Number(proposed.version) !== 1
+        || proposed.debtor !== item.debtor.publicKey() || proposed.creditor !== item.creditor.publicKey()) {
+        fail(`Registered obligation parties or state did not match for obligation ${index + 1}.`);
+      }
+      const checked = openCommittedObligationForRecipient({
+        envelope, recipientPrivateKey: recipient.privateKeyPem, expectedSenderPublicKey: debtorRaw, expectedContext: context,
+        expectedCommitmentDigest: Buffer.from(proposed.commitment as Uint8Array).toString("hex"),
+        expectedCiphertextHash: Buffer.from(proposed.ciphertext_hash as Uint8Array).toString("hex"),
+      });
+      if (hashCanonicalJson(checked.value) !== hashCanonicalJson(value)) fail(`Registered obligation opening differs for obligation ${index + 1}.`);
+    }
     const accepted = await chain.invoke(relayer, contractId, "accept_obligation", [bytes32(roundId), bytes32(item.id), u32(1)], [item.creditor]);
     const duplicateRegistration = await expectContractError(() => chain.invoke(relayer, contractId, "register_obligation", [
       bytes32(roundId), bytes32(item.id), addr(item.debtor.publicKey()), addr(item.creditor.publicKey()),
