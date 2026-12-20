@@ -1,0 +1,7 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:50.000
+One local prover generates a bounded proof using synthetic inputs.
+
+00:00:50.000 --> 00:01:12.800
+Proof generation and local verification completed. The recording stopped before separate verification because the recorder's own file made the repository appear dirty.

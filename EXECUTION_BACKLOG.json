@@ -97,11 +97,13 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "research_local_only",
+      "status": "local_semi_honest_sha_compression_proof_verified",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
         "experiments/mp-spdz",
+        "experiments/co-noir-sha/fixtures-v1/result.json",
+        "experiments/co-noir-sha/reproduce.sh",
         "RESEARCH_REGISTER.md#R33",
         "CRYPTOGRAPHIC_ARCHITECTURE.md"
       ],

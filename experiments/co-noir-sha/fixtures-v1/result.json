@@ -1,0 +1,57 @@
+{
+  "status": "local_collaborative_sha_compression_proof_verified",
+  "source_repository": "https://github.com/TaceoLabs/co-snarks",
+  "release_tag": "co-noir-v0.7.0",
+  "release_commit": "97adcc06afc0d506c2d6aa9f81b2e342fd8108c0",
+  "binary_sha256": "76de77ebf02bb432559a13ef4425b837a5a5907ad937c7cd820dfb2903868da7",
+  "download_archive_sha256": "f93cc4529ab9cba2153a94b8f9746b0d8e686972be267ff42c1c5726e36ad406",
+  "protocol": "REP3; three local processes; semi-honest",
+  "proof_mode": "UltraHonk Keccak with --zk",
+  "witness_generation": "synthetic public upstream fixture split by one local process",
+  "proof_seconds_per_party": [
+    187,
+    187,
+    187
+  ],
+  "proof_timing_scope": "one measured run; excludes initial input splitting, witness generation, verification-key creation and verification",
+  "peak_memory": "not measured",
+  "network_traffic": "not measured",
+  "valid_proof_verified": true,
+  "altered_public_input_rejected": true,
+  "proofs_identical_across_parties": true,
+  "g1_crs_sha256": "a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec",
+  "g2_crs_sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f",
+  "fixture_prover_toml_sha256": "a4dc098b6e7ac12022d021567c850e0b81b1e7a914945a2bc98b1b6709f23b07",
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpus": 5,
+  "cgroup_cpu_max": "400000 100000",
+  "cgroup_memory_max_bytes": "17179869184",
+  "artifacts": {
+    "proof.bin": {
+      "bytes": 9024,
+      "sha256": "8cef41c544c06c981dacead536cafbb998ac02563e9b63c9726d001dc0389983"
+    },
+    "verification-key.bin": {
+      "bytes": 1888,
+      "sha256": "a49d4d619d8a18e5a335b6b64882d9f844d3169afc2da1050df7eb9af5f5d893"
+    },
+    "circuit.json": {
+      "bytes": 1554,
+      "sha256": "58afa5e67ec4bca6f6f190a08db4437f699cece41bf520430dc530e01e595aea"
+    },
+    "public-input.bin": {
+      "bytes": 256,
+      "sha256": "f86cc6d58072b8cdb09c180e4e2e7880d7bbef8703d55333742c347bdadfe33e"
+    }
+  },
+  "limitations": [
+    "single-host laboratory with one administrator and public test TLS keys",
+    "semi-honest security assumptions; no malicious-party guarantees",
+    "public upstream synthetic input was split by a single local process",
+    "one SHA-256 compression block only, not the clearing relation",
+    "Noir beta.14 release binary cannot parse current Noir 1.0 artifact",
+    "no independent administrative boundaries, chain verifier, obligation authorization or settlement",
+    "no complete witness proof composition or end-to-end privacy claim"
+  ]
+}

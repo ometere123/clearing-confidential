@@ -1,0 +1,27 @@
+{
+  "evidence_id": "E-VIDEO-INVENTORY-LINK-DIRTY-RECORDING",
+  "source_commit": "4aae4c96e08a81f1f6bdd22bfa5d9a5bd2b84178",
+  "source_dirty": true,
+  "dirty_reason": "The recording output file itself was untracked inside the repository when the proof runner checked Git status; no proof source was modified.",
+  "proof_status": "local_zk_proof_verified",
+  "proof_sha256": "cf54dea67afe3c1f5e9c17960f21f3cd2bceb923023472554eb5d362a0fcaac5",
+  "recorded_duration_seconds": 72.84,
+  "scope": "The recording shows the synthetic local proof generation stage. The recorder aborted before its separate public verification step due to its clean-source check. After recording, a fresh verifier process accepted the public proof and rejected an altered public input; this later verification is not shown. One local prover saw the entire synthetic witness; no chain state or settlement is proved.",
+  "artifacts": [
+    {
+      "path": "evidence/video/inventory-link-local-proof-dirty-original.webm",
+      "sha256": "a6894c60d5f8193d2107fd4af7db716c3552d9b051cc22eafcda2372fd2c2cd4",
+      "bytes": 3970567
+    },
+    {
+      "path": "evidence/video/inventory-link-local-proof-dirty-sanitized.mp4",
+      "sha256": "f9baa70c10c47c1ffdf34a80666e02b48d2a625185ceafb008e731cf2584793b",
+      "bytes": 1688633
+    },
+    {
+      "path": "evidence/video/inventory-link-local-proof-dirty-captions.vtt",
+      "sha256": "4cdc04958ba662faeac7d9414c6b3a7bc97772257c71c8c6f7068f56bf6e28fc",
+      "bytes": 304
+    }
+  ]
+}

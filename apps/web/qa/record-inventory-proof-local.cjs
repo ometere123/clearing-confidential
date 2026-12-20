@@ -6,9 +6,12 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '../../..');
 const out = path.join(root, 'evidence/video');
-const fixtureName = 'fixtures-video-v1';
+const fixtureName = 'fixtures-video-v2';
 const outputFixture = path.join(root, 'experiments/ultrahonk/inventory-link', fixtureName);
-const stem = 'inventory-link-local-proof-v1';
+const stem = 'inventory-link-local-proof-v2';
+// Keep the recorder's in-progress file outside Git so it cannot make the
+// proof runner's clean-source check fail. Move the finished recording below.
+const recordingDir = path.resolve(root, '..', '.cc-proof-work', 'recordings');
 const hash = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const t = (seconds) => { const millis = Math.max(0, Math.floor(seconds * 1000)); const h = Math.floor(millis / 3600000); const m = Math.floor(millis / 60000) % 60; const s = Math.floor(millis / 1000) % 60; const ms = millis % 1000; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(ms).padStart(3,'0')}`; };
 async function run(args, env, onChunk) {
@@ -23,11 +26,12 @@ async function run(args, env, onChunk) {
 }
 async function main() {
   await fs.mkdir(out,{recursive:true});
+  await fs.mkdir(recordingDir,{recursive:true,mode:0o700});
   for (const p of [outputFixture, ...['original.webm','sanitized.mp4','captions.vtt','recording.json'].map(s=>path.join(out,`${stem}-${s}`))]) {
     try { await fs.access(p); throw new Error(`Refusing to overwrite ${p}`); } catch(e) { if(e.code!=='ENOENT') throw e; }
   }
   const browser=await chromium.launch({headless:true});
-  const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:1,recordVideo:{dir:out,size:{width:1920,height:1080}}});
+  const context=await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:1,recordVideo:{dir:recordingDir,size:{width:1920,height:1080}}});
   const page=await context.newPage(); const start=Date.now(); const events=[];
   const update=async (stage,message)=>{ events.push({stage,at:(Date.now()-start)/1000}); await page.evaluate(({stage,message})=>{document.querySelector('#stage').textContent=stage;document.querySelector('#message').textContent=message;},{stage,message}); };
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>body{background:#0b1320;color:#f4f7fb;font:30px Arial,sans-serif;margin:0}main{width:1500px;margin:105px auto}.tag{font-size:20px;letter-spacing:.15em;color:#84ccff}h1{font-size:66px;margin:18px 0}.card{background:#18263a;border:1px solid #42566e;border-radius:16px;padding:35px;margin:25px 0}#stage{color:#64dfab;font-size:40px}#message{color:#dce8f2;font-size:28px;line-height:1.5}.note{color:#ffdf9a;font-size:24px;line-height:1.5}</style></head><body><main><div class="tag">CLEARING CONFIDENTIAL · LOCAL RESEARCH</div><h1>Bounded inventory proof</h1><div class="card"><div id="stage">Preparing</div><p id="message">The recording will run proof generation and public verification on synthetic inputs.</p></div><p class="note">Fixed three-party / two-obligation research circuit. One local prover sees the synthetic witness. This does not authenticate on-chain state or authorize settlement.</p></main></body></html>`);
