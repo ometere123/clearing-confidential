@@ -31,9 +31,9 @@ Command: `npm run test:privacy-core`, Node.js 24.22.3 on 2026-12-20. Result: **7
 
 ## Bounded clearing reference
 
-The synthetic example `examples/clearing-round.json` has three participants and three obligations. The complete discrete search space has 210 assignments; 44 satisfy the implemented balance, reserve, debit cap, budget, receipt and conservation rules. Both the solver and separate checker examine all 210 and agree on priority-tier discharges 60, 50 and 0. The result is saved in `examples/clearing-round-result.json`.
+The feasible synthetic example `examples/clearing-round.json` has three participants and three obligations. The complete discrete search space has 210 assignments; 44 satisfy the implemented balance, reserve, debit cap, budget, receipt and conservation rules. Both the solver and separate checker examine all 210 and agree on priority-tier discharges 60, 50 and 0. The result is saved in `examples/clearing-round-result.json`. `examples/clearing-round-infeasible.json` checks all 210 assignments and finds none feasible; its result is saved alongside it.
 
-`npm test` includes 1,000 seeded, small, two-obligation rounds (xorshift32 seed `0x5eed1234`). After a clean `npm ci`, the solver/checker comparison case took 99.2 ms; all 14 package tests completed in 202.4 ms. This tests small arithmetic instances only. It is not a participant-count or workload-scale benchmark; the solver rejects search spaces over 1,000,000 candidate assignments.
+`npm test` includes 1,000 seeded, small, two-obligation rounds (xorshift32 seed `0x5eed1234`). The latest run took 99.3 ms for those comparisons and 281.4 ms for all 15 package tests. The preceding clean-`npm ci` run completed 14 tests in 202.4 ms. This tests small arithmetic instances only. It is not a participant-count or workload-scale benchmark; the solver rejects search spaces over 1,000,000 candidate assignments.
 
 ## Local Soroban verifier tests
 

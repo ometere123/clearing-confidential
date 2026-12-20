@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { solveClearingRound, verifyClearingRoundCertificate } from '../src/index.mjs';
 
 const round = {
@@ -128,5 +129,16 @@ test('1,000 seeded small cases agree with the separate exhaustive checker', () =
     if (result.status === 'OPTIMAL') {
       assert.equal(result.participantSettlement.reduce((sum, item) => sum + BigInt(item.netDebit), 0n), 0n);
     }
+  }
+});
+
+test('checked-in feasible and infeasible fixtures reproduce their recorded certificates', () => {
+  for (const name of ['clearing-round', 'clearing-round-infeasible']) {
+    const input = JSON.parse(readFileSync(new URL(`../../../examples/${name}.json`, import.meta.url), 'utf8'));
+    const recordedWithFlag = JSON.parse(readFileSync(new URL(`../../../examples/${name}-result.json`, import.meta.url), 'utf8'));
+    const { independentlyVerified, ...recorded } = recordedWithFlag;
+    assert.equal(independentlyVerified, true);
+    assert.deepEqual(solveClearingRound(input), recorded);
+    assert.equal(verifyClearingRoundCertificate(input, recorded).valid, true);
   }
 });

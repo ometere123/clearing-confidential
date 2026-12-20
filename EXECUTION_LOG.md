@@ -51,6 +51,8 @@
 - Committed the initial independent research baseline as `0541b95631d315b1a185b6f8e96612cbd5130df4` and pushed `work` to `ometere123/clearing-confidential`. The original Clearing repository was not modified.
 - GitHub Actions run `50563250514` completed successfully: npm install, seven privacy-core tests, Rust formatting, five Soroban host tests and whitespace check passed.
 - Created Vercel project `clearing-confidential-web` (`prj_MqJgssD6mCPIKCX8Gpuvaw2XXrJQ`) linked to only this repository, root `apps/web`, branch `work`. Deployment `dpl_HZayEQoTxLqVB4GVxbzsEmABDU2F` reports `READY` at https://clearing-confidential-web.vercel.app for commit `0541b95631d315b1a185b6f8e96612cbd5130df4`. No custom domain or paid add-on was configured.
+- The source push `11a2511b6fbd551452e1073e95c628fdf00869d2` triggered a separate ready Vercel deployment `dpl_Ghs8ZUcsVdEcLF2pVihs8bHqRZrF` at the same stable URL. The project continues to track the independent repository only.
+- GitHub Actions run `50565387743` for `11a2511b6fbd551452e1073e95c628fdf00869d2` passed all 14 package tests, formatting, Soroban host tests and whitespace checks.
 - No Cloudflare resource was created because the available account view cannot confirm billing/quota scope. Existing Clearing resources remain untouched.
 
 ## 2026-12-20 — bounded exact clearing reference
@@ -58,6 +60,7 @@
 - Added `packages/clearing-math` with canonical integer inputs, a complete bounded enumeration solver, deterministic priority-tier objective, residual liabilities, net settlement positions, and a separate exhaustive checking traversal. The checker shares schema normalization but implements its own feasibility/objective enumeration. This is not a succinct cryptographic optimality proof.
 - Added three-party synthetic input and a recorded result. Both traversals covered the full 210-assignment space, found 44 feasible assignments and agreed on discharges 60 / 50 / 0 for priority tiers 3 / 2 / 1.
 - Added `npm test` coverage with 1,000 deterministic small two-obligation cases; all **14 tests passed**. After clean `npm ci`, the full suite completed in 202.4 ms and the 1,000 solver/checker comparisons took 99.2 ms. CLI output was independently checked with `npm run clear:reference`.
+- Added checked-in feasible and infeasible fixture reproduction to the Node suite. Latest local run: **15 passed / 0 failed**, 281.4 ms overall; the 1,000 fixed-seed solver/checker comparisons took 99.3 ms. Both sample CLI outputs match the recorded machine-readable certificates.
 - Scope boundary: 1,000,000 candidate default ceiling; one supplied network/asset; step-sized discrete discharges; caller-supplied acceptance/authorization/liveness flags and balances; no signatures, completeness, freshness, privacy, fees, contract settlement or production scaling claim.
 
 ## Open next actions
