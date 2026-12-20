@@ -6,6 +6,32 @@
       "source": "https://github.com/ometere123/clearing-confidential/blob/work/packages/sdk/src/index.ts",
       "exports": [
         {
+          "name": "AcceptedInventoryOpenings",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "policies",
+              "type": "ConfidentialOpening<ConfidentialPolicyValue>[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligations",
+              "type": "ConfidentialOpening<ConfidentialObligationValue>[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "buildCanonicalSnapshotFromAcceptedInventory",
+          "kind": "function",
+          "doc": "Open and validate every accepted obligation and every participant policy,\nthen construct the canonical Clearing snapshot. Rejected inventory records\nare deliberately excluded from the clearing edge set.",
+          "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; openings: AcceptedInventoryOpenings; }): Snapshot"
+        },
+        {
           "name": "buildPlan",
           "kind": "function",
           "doc": "Turn a verified solver result into a contract `Plan`. Refuses unless the independent TS verifier accepts the result\nOnly OPTIMAL results with a positive discharge are planned. FEASIBLE_ONLY carries no certificate commitment the contract can bind, so it is never executable;\na zero-discharge optimum needs no settlement and builds no empty batch.",
@@ -281,6 +307,32 @@
           "signature": ""
         },
         {
+          "name": "ConfidentialInventoryParticipant",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "ConfidentialInventoryPreview",
           "kind": "interface",
           "doc": "",
@@ -389,6 +441,94 @@
           ]
         },
         {
+          "name": "ConfidentialObligationValue",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "schema_version",
+              "type": "1",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligation_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "asset_id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "amount",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligation_version",
+              "type": "number",
+              "optional": false,
+              "doc": "Clearing's business obligation revision."
+            },
+            {
+              "name": "inventory_record_version",
+              "type": "number",
+              "optional": false,
+              "doc": "Inventory contract lifecycle version (2 after bilateral acceptance in v2)."
+            },
+            {
+              "name": "weight",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "partial_allowed",
+              "type": "boolean",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpening",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "commitment",
+              "type": "ObligationCommitment",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "value",
+              "type": "T",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "ConfidentialParticipantPolicy",
           "kind": "interface",
           "doc": "",
@@ -409,6 +549,56 @@
             {
               "name": "commitment",
               "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "confidentialPolicyCommitmentContext",
+          "kind": "function",
+          "doc": "Versioned context for the policy commitment opening used by this adapter.",
+          "signature": "(binding: ConfidentialRoundBinding, roundId: string, participant: string, policyVersion: number): string"
+        },
+        {
+          "name": "ConfidentialPolicyValue",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "balance",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "reserve",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "max_debit",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "min_receipt",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_version",
+              "type": "string | number",
               "optional": false,
               "doc": ""
             }
@@ -522,6 +712,50 @@
           ]
         },
         {
+          "name": "ConfidentialRoundBinding",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "networkPassphrase",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "assetId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundEpoch",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "objectiveVersion",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "ConfidentialRoundClient",
           "kind": "class",
           "doc": "Versioned client for the inventory-only confidential-round Soroban ABI.",
@@ -580,7 +814,39 @@
             {
               "name": "getSealedInventory",
               "signature": "(source: string, roundId: string): Promise<ConfidentialSealedInventory>",
-              "doc": "Read every registered record from a sealed round and cross-check page\ncoverage/counts and the roots returned by the inventory contract. The\npreview root is computed by that same contract and is a consistency check,\nnot an independent proof of the off-chain obligation witnesses."
+              "doc": "Read every registered record from a sealed round, reconstruct the\nparticipant-policy, inventory and accepted roots from returned state, and\ncompare them with sealed values and the contract preview. This checks\npublic record integrity, not private witness openings."
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialSealedInventory",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "round",
+              "type": "{ id: Uint8Array<ArrayBufferLike>; state: string | number; participants: ConfidentialInventoryParticipant[]; policy_root: Uint8Array<ArrayBufferLike>; expires_ledger: number; inventory_root: Uint8Array<ArrayBufferLike> | null; accepted_root: Uint8Array<ArrayBufferLike> | null; declared_count: number; accepted_count: number; }",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "records",
+              "type": "ConfidentialObligationRecord[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "computed_accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "preview",
+              "type": "ConfidentialInventoryPreview",
+              "optional": false,
+              "doc": ""
             }
           ]
         },
@@ -737,6 +1003,12 @@
           "kind": "const",
           "doc": "",
           "signature": "(s: Snapshot): string"
+        },
+        {
+          "name": "solveAndVerifyAcceptedInventory",
+          "kind": "function",
+          "doc": "Run the inherited canonical optimizer and independent verifier over the opened inventory.",
+          "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; openings: AcceptedInventoryOpenings; }): CanonicalClearingResult & { snapshot: Snapshot; privacy_mode: \"trusted-openings\"; }"
         },
         {
           "name": "SolverInputError",
@@ -1682,6 +1954,18 @@
           ]
         },
         {
+          "name": "computeConfidentialInventoryRoots",
+          "kind": "function",
+          "doc": "Recompute the published CC-ROUND-INVENTORY-V1 byte encoding from sealed state and page records.",
+          "signature": "(input: { contractId: string; networkPassphrase: string; roundId: string; policyRoot: string; expiresLedger: number; records: ConfidentialObligationRecord[]; }): { inventoryRoot: string; acceptedRoot: string; }"
+        },
+        {
+          "name": "computeConfidentialPolicyRoot",
+          "kind": "function",
+          "doc": "Recompute the contract's CC-POLICY-ROOT-V1 encoding from the returned participant commitments.",
+          "signature": "(input: { contractId: string; networkPassphrase: string; roundId: string; participants: ConfidentialInventoryParticipant[]; }): string"
+        },
+        {
           "name": "CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION",
           "kind": "const",
           "doc": "",
@@ -1716,6 +2000,32 @@
           "kind": "const",
           "doc": "",
           "signature": ""
+        },
+        {
+          "name": "ConfidentialInventoryParticipant",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "ConfidentialInventoryPreview",
@@ -2067,7 +2377,7 @@
             {
               "name": "getSealedInventory",
               "signature": "(source: string, roundId: string): Promise<ConfidentialSealedInventory>",
-              "doc": "Read every registered record from a sealed round and cross-check page\ncoverage/counts and the roots returned by the inventory contract. The\npreview root is computed by that same contract and is a consistency check,\nnot an independent proof of the off-chain obligation witnesses."
+              "doc": "Read every registered record from a sealed round, reconstruct the\nparticipant-policy, inventory and accepted roots from returned state, and\ncompare them with sealed values and the contract preview. This checks\npublic record integrity, not private witness openings."
             }
           ]
         },
@@ -2079,7 +2389,7 @@
           "fields": [
             {
               "name": "round",
-              "type": "{ id: Uint8Array<ArrayBufferLike>; state: string | number; inventory_root: Uint8Array<ArrayBufferLike> | null; accepted_root: Uint8Array<ArrayBufferLike> | null; declared_count: number; accepted_count: number; }",
+              "type": "{ id: Uint8Array<ArrayBufferLike>; state: string | number; participants: ConfidentialInventoryParticipant[]; policy_root: Uint8Array<ArrayBufferLike>; expires_ledger: number; inventory_root: Uint8Array<ArrayBufferLike> | null; accepted_root: Uint8Array<ArrayBufferLike> | null; declared_count: number; accepted_count: number; }",
               "optional": false,
               "doc": ""
             },

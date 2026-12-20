@@ -17,11 +17,11 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; production API origin is configured to the CCC Worker",
     "independent_api_deployment": "Worker and D1 deployed on Cloudflare; Testnet health passes; no settlement contract or asset configured; Cron disabled because the account has no free trigger slot",
-    "latest_validation": "GitHub Actions run 50652850251 passed all jobs for source commit 34eaaef8db1d076e13a595b8f025b4d3fcfbe2a0. V2 inventory contract is live on Stellar Testnet; the latest round's participant policy, inventory and accepted roots were independently reconstructed from state. A trusted-openings adapter unit test constructs and independently verifies a canonical Clearing result from a sealed inventory fixture. Vercel deployment dpl_G7ioRyQPKos6i3EadWRbENvG9EXs is READY; stable /v1/config returns HTTP 200 from the independent Worker pinned to 4c02d38444ba64b26bfba4ef06e822add2a17989."
+    "latest_validation": "GitHub Actions run 50657359462 for b2e43fc completed with failure only at localnet generated-doc freshness because apps/web/content/generated/sdk.json was stale. Contract, Rust/Clippy, guards, UltraHonk, TypeScript/API/SDK, and browser accessibility/docs/playground jobs passed. pnpm docs:gen refreshed the SDK reference; local docs, workspace typecheck and clearing-math tests (8 Node + 9 Vitest) pass. Push and rerun hosted CI. Vercel dpl_DexUC92uugTj9KS21BRdmMKPWht4 is READY. The clean b2e43fc Testnet harness produced a canonical OPTIMAL result from sealed roots using trusted local openings; no ZK proof or settlement ran."
   },
   "confidential_capabilities": {
-    "trusted_openings_bridge": "unit-tested adapter verifies participant policy and accepted-obligation commitment openings against reconstructed sealed roots, builds the inherited canonical Clearing snapshot and runs the inherited optimizer plus independent verifier; process sees every opening; not MPC, ZK or settlement",
-    "inventory_paging_v2": "deployed as experimental inventory-only v2 on Stellar Testnet; three two-record accepted synthetic rounds were enumerated and the latest read independently reconstructed sealed policy, inventory and accepted roots; 11 focused SDK cases, 112 SDK tests and four contract tests pass; no proof linkage or settlement",
+    "trusted_openings_bridge": "unit and clean Testnet harness evidence: verifies participant policies, accepted obligation openings, roots, versions and expiry; calls the inherited optimizer and independent verifier on a canonical snapshot; latest synthetic three-participant/two-obligation result is OPTIMAL (weighted discharge 323000000, total discharge 198000000, cash moved 125000000 stroops); local operator sees every opening; not MPC, zero knowledge or settlement",
+    "inventory_paging_v2": "deployed on Stellar Testnet; five two-record synthetic rounds were enumerated and latest read independently reconstructed sealed policy, inventory and accepted roots; five-round history includes exact Horizon fees; no on-chain clearing proof, transfer or receipt",
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
     "bilateral_acceptance_and_inventory": "off-chain Ed25519 signature and Merkle inventory prototype; 9 local tests passed; not identity-authenticated, service-wired, on-chain, or a proof of real-world inventory completeness",
     "reference_optimizer": "inherited bounded optimizer; differential tests passed within recorded scope",
@@ -42,7 +42,7 @@
     },
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
     "cloudflare": "clearing-confidential-api Worker, clearing-confidential D1 (e988dd2b-e849-4a14-890e-69112d8921df), and SQLite ProposalCoordinator namespace deployed; health ok on Testnet; D1 migrations through 0009; no contract, token, or Cron trigger; all five Workers Free Cron slots are occupied; no paid plan/upgrade",
-    "vercel": "production-only CLEARING_CONFIDENTIAL_API_ORIGIN points to CCC Worker; recent work deployments are canceled by the existing ignored-build rule; next [deploy] push will rebuild and verify the app",
+    "vercel": "production-only CLEARING_CONFIDENTIAL_API_ORIGIN points to the independent CCC Worker; production deployment dpl_DexUC92uugTj9KS21BRdmMKPWht4 is READY for b2e43fc; API release remains pinned to 4c02d38444ba64b26bfba4ef06e822add2a17989",
     "deployment_guard": "scripts/deploy-cloudflare-testnet.mjs requires Testnet RPC, the exact CCC Worker/D1 names and IDs, disabled live demo, empty contract/asset IDs, and the isolation guard",
     "exact_key_bls381_verifier": {
       "contract_id": "CBQTQZVZVBSZWN3FPN4WNSTPNE2Q26YW75QTRKQMYQZ4EDJUIPSWEACY",
@@ -72,8 +72,8 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "run hosted CI for the local v2 inventory paging and SDK changes",
-    "trigger and verify a Vercel production build with the CCC Worker API origin",
+    "commit and push regenerated SDK reference plus verified Testnet evidence; inspect the follow-up hosted CI run and fix any failure",
+    "extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing output constraints",
     "extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing output constraints",
     "derive a supported exact mathematical optimality relation and differential fixtures while preserving inherited semantics",
     "continue distributed proving/MPC experiments and independently administered domains when available; retain one-operator limitation",

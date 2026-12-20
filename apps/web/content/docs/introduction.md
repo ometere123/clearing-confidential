@@ -4,7 +4,7 @@ group: Getting started
 order: 1
 summary: The inherited application foundation and the current Clearing Confidential research scope.
 ---
-Clearing Confidential inherits the **Clearing** application, optimizer, verifier, SDK, CLI and Soroban source as its shared foundation. The confidential extension is still research-stage: it does not yet accept confidential obligations, privately compute a clearing round, prove an optimized result, or settle a confidential round on Stellar.
+Clearing Confidential inherits the **Clearing** application, optimizer, verifier, SDK, CLI and Soroban source as its shared foundation. Its research harness registers encrypted synthetic obligations and accepted commitments on Stellar Testnet, reconstructs a sealed inventory, and can run the inherited optimizer and independent verifier using temporary local openings. That computation is trusted: one process sees the full commercial witness. The system does not yet provide operator-private computation, a proof that binds every accepted commitment to the canonical result, or asset settlement.
 
 > **Network and settlement status:** The inherited API is deployed to an independent CCC Worker and D1 on Cloudflare; it is pinned to Stellar Testnet but has no clearing settlement contract or asset configured. Existing optimizer examples are synthetic. The inherited Standard-mode Testnet lab can submit public transactions using disposable test accounts; those transactions do not use confidential computation and are not evidence of Clearing Confidential settlement.
 
@@ -22,11 +22,11 @@ Alice owes Bob 100, Bob owes Carol 80, and Carol owes Alice 60. In a synthetic r
 | Worker + D1 API | Inherited API source with independent CCC configuration | Worker and D1 are deployed; no settlement contract or asset configured; periodic cron is unavailable under the account's five-slot free limit |
 | Web app and documentation | Inherited Clearing interface with CCC mode selector and experimental routes | Separate Vercel project is linked to CCC; production API origin is configured; the next `[deploy]` push will build the updated app |
 | CLI and SDK | Inherited typed API, optimizer and chain tools | Source and local tests present |
-| Confidential protocol | Commitment lab and research packages | Experimental; no confidential clearing round implemented |
+| Confidential protocol | Testnet inventory plus local trusted-opening adapter | Experimental; no operator-private clearing proof or asset settlement |
 
 ## What Clearing does not claim
 
-- No confidential obligation registration, accepted-set completeness proof, private optimization, confidential settlement or selective disclosure workflow is implemented yet.
+- Obligation commitments and encrypted synthetic envelopes are registered and accepted in an experimental Testnet inventory. The participant-declared inventory does not prove enterprise-wide completeness, and the local optimizer run does not hide inputs from its operator. No accepted-set-complete zero-knowledge proof, confidential settlement or selective disclosure workflow is implemented.
 - The existing commitment demo is a browser-side commitment format experiment. It does not encrypt the obligation workflow or prove a clearing result.
 - Public Stellar transfer amounts, addresses and timing are visible. No settlement privacy claim is made.
 - Standard-mode optimizer and contract code are inherited, and their existing tests do not establish CCC confidential-protocol security.
