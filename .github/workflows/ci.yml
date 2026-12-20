@@ -216,6 +216,15 @@ jobs:
       - name: Cloudflare Worker Testnet deploy dry-run (no remote writes)
         run: pnpm --filter @clearing-confidential/api run deploy:dry-run
       - run: cargo build --release -p clearing-optimizer
+      - name: Check bounded inventory relation and public proof fixture
+        env:
+          CC_INVENTORY_WORK_DIR: ${{ runner.temp }}/cc-inventory-proof
+          CC_ULTRAHONK_CRS_DIR: ${{ runner.temp }}/cc-inventory-proof/crs
+        run: |
+          npm ci --prefix experiments/ultrahonk --ignore-scripts
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
+          CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests

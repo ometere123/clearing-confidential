@@ -7,7 +7,7 @@ import { Noir } from '@noir-lang/noir_js';
 import { compile_program, createFileManager } from '@noir-lang/noir_wasm';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const helper=readFileSync(path.join(root,'experiments/ultrahonk/inventory-link/fixed-sha256.nr'),'utf8');
-const project=path.resolve(root,'..','.cc-proof-work','sha256-vectors');
+const project=path.join(process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root,'..','.cc-proof-work'),'sha256-vectors');
 const lengths=[1,55,56,63,64,65,128,512];
 mkdirSync(path.join(project,'src'),{recursive:true,mode:0o700});
 writeFileSync(path.join(project,'Nargo.toml'),'[package]\nname = "cc_hash_vectors"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n');
