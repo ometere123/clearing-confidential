@@ -32,7 +32,7 @@
     "independent_wallets": "five existing confidential Testnet wallets preserved",
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
     "cloudflare": "no product resources provisioned; billing read scope unavailable",
-    "vercel": "separate project deployment dpl_HqCTuqAut46uyCyjsj2BXwt2fJMv is READY at the stable alias for d532cebff4e14ca482a6580514c0a36ca0e6b732; unauthenticated stable-alias route check returned 404 and deployment URL redirected to Vercel auth, so protected routes remain unverified without an authorized access path",
+    "vercel": "dpl_2tFiFjCUqoZ1r6eCZNMpANi3sNMG is READY for commit 421bce9469bab86e421f420b7accc97f79f7199f but five route checks returned Vercel platform 404; framework preset changed from null to nextjs only, SSO unchanged, redeployment pending",
     "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed"
   },
   "assurance": {
@@ -44,7 +44,7 @@
     "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
     "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
     "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "record final hosted CI result and verify protected Vercel routes through an authorized access path without changing deployment protection",
+    "redeploy the inherited app after the Next.js framework preset correction, verify routes, and record final hosted CI result",
     "continue independent service provisioning only after free-tier availability can be verified"
   ]
 }
