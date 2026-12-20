@@ -81,14 +81,14 @@ export declare function createObligationCommitment(value: unknown, context: stri
 export declare function verifyObligationCommitment(commitment: ObligationCommitment, value: unknown, context?: string): boolean;
 export declare function createRecipientKeyPair(): RecipientKeyPair;
 export declare function sealForRecipient(value: unknown, recipientPublicKey: string, context: string): RecipientEnvelope;
-export declare function openForRecipient<T = unknown>(envelope: RecipientEnvelope, recipientPrivateKey: string, expectedContext?: string): T;
+export declare function openForRecipient<T = unknown>(envelope: RecipientEnvelope, recipientPrivateKey: string, expectedContext: string): T;
 export declare function sealAuthenticatedForRecipient(input: {
   value: unknown;
   recipientPublicKey: string;
   context: string;
   senderPrivateSeed: string;
 }): AuthenticatedRecipientEnvelope;
-export declare function openAuthenticatedForRecipient<T = unknown>(envelope: AuthenticatedRecipientEnvelope, recipientPrivateKey: string, expectedSenderPublicKey: string, expectedContext?: string): T;
+export declare function openAuthenticatedForRecipient<T = unknown>(envelope: AuthenticatedRecipientEnvelope, recipientPrivateKey: string, expectedSenderPublicKey: string, expectedContext: string): T;
 export declare function createParticipantSigningKeyPair(): ParticipantSigningKeyPair;
 export declare function signObligationAcceptance(input: {
   commitment: ObligationCommitment;

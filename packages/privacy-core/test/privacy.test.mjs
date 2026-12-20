@@ -70,7 +70,8 @@ test('recipient envelope round-trips without exposing the payload in ciphertext'
   const keys = createRecipientKeyPair();
   const envelope = sealForRecipient(fixture, keys.publicKeyPem, 'testnet/demo/round-1');
   assert.equal(JSON.stringify(envelope).includes(fixture.amount), false);
-  assert.deepEqual(openForRecipient(envelope, keys.privateKeyPem), fixture);
+  assert.deepEqual(openForRecipient(envelope, keys.privateKeyPem, 'testnet/demo/round-1'), fixture);
+  assert.throws(() => openForRecipient(envelope, keys.privateKeyPem), /context/);
 });
 
 test('context mismatch and ciphertext tampering fail closed', () => {
@@ -85,8 +86,9 @@ test('wrong recipient and modified authenticated metadata are rejected', () => {
   const sender = createRecipientKeyPair();
   const other = createRecipientKeyPair();
   const envelope = sealForRecipient(fixture, sender.publicKeyPem, 'testnet/demo/round-1');
-  assert.throws(() => openForRecipient(envelope, other.privateKeyPem));
-  assert.throws(() => openForRecipient({ ...envelope, ephemeralPublicKey: other.publicKeyPem }, sender.privateKeyPem));
+  assert.throws(() => openForRecipient(envelope, other.privateKeyPem, 'testnet/demo/round-1'));
+  assert.throws(() => openForRecipient({ ...envelope, ephemeralPublicKey: other.publicKeyPem }, sender.privateKeyPem, 'testnet/demo/round-1'));
+  assert.throws(() => openForRecipient({ ...envelope, extra: true }, sender.privateKeyPem, 'testnet/demo/round-1'), /unsupported envelope/);
 });
 
 test('signed recipient envelopes authenticate the sender before disclosing plaintext', () => {
@@ -99,6 +101,7 @@ test('signed recipient envelopes authenticate the sender before disclosing plain
   });
   assert.equal(JSON.stringify(envelope).includes(fixture.amount), false);
   assert.deepEqual(openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey, context), fixture);
+  assert.throws(() => openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey), /context/);
   assert.throws(() => openAuthenticatedForRecipient(envelope, createRecipientKeyPair().privateKeyPem, sender.publicKey, context), /recipient mismatch/);
   assert.throws(() => openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, otherSender.publicKey, context), /sender mismatch/);
   assert.throws(() => openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, sender.publicKey, 'testnet/demo/round-2'), /context mismatch/);

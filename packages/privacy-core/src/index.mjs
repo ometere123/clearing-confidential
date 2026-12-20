@@ -333,8 +333,9 @@ export function sealForRecipient(value, recipientPublicKey, context) {
 }
 
 /** Decrypt an envelope only for its matching recipient key and exact context. */
-export function openForRecipient(envelope, recipientPrivateKey, expectedContext = envelope?.context) {
-  if (!envelope || envelope.version !== 1 || envelope.algorithm !== 'x25519-hkdf-sha256-aes-256-gcm') {
+export function openForRecipient(envelope, recipientPrivateKey, expectedContext) {
+  if (!hasExactKeys(envelope, ['version', 'algorithm', 'context', 'ephemeralPublicKey', 'salt', 'nonce', 'ciphertext', 'tag'])
+    || envelope.version !== 1 || envelope.algorithm !== 'x25519-hkdf-sha256-aes-256-gcm') {
     throw new TypeError('unsupported envelope version or algorithm');
   }
   validateContext(expectedContext);
@@ -393,7 +394,7 @@ export function sealAuthenticatedForRecipient({ value, recipientPublicKey, conte
 }
 
 /** Verify sender authentication before decrypting a ciphertext bound to an exact context. */
-export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext = envelope?.envelope?.context) {
+export function openAuthenticatedForRecipient(envelope, recipientPrivateKey, expectedSenderPublicKey, expectedContext) {
   const fields = ['version', 'senderPublicKey', 'recipientKeyFingerprint', 'envelope', 'signature'];
   const innerFields = ['version', 'algorithm', 'context', 'ephemeralPublicKey', 'salt', 'nonce', 'ciphertext', 'tag'];
   if (!hasExactKeys(envelope, fields) || envelope.version !== 1 || !hasExactKeys(envelope.envelope, innerFields)) {
