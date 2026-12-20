@@ -1,5 +1,7 @@
 # Cryptographic architecture and selection gate
 
+The mandatory pass/fail criteria and minimum comparable-evidence protocol are recorded in [`ARCHITECTURE_SELECTION_GATE.md`](ARCHITECTURE_SELECTION_GATE.md). A candidate table entry or successful isolated proof is not a pass.
+
 ## Current status
 
 No production proof-system architecture has been selected. A Groth16 experiment is built and deployed only to test whether a genuine BN254 proof can be checked by Soroban. It is not a clearing protocol and does not establish which architecture should be used.

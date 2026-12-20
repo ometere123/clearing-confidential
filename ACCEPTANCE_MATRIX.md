@@ -38,7 +38,7 @@ Status meanings: **Done** means evidence exists and the stated requirement's sco
 | C03 Pedersen/Bulletproofs | Open | No vetted construction or experiment. |
 | C04 MPC | Partial | MP-SPDZ v0.4.4 Rep3 and MASCOT ran the same bounded 3-party feasibility predicate; Rep3 also ran a two-obligation weighted subset search matching one canonical fixture. Valid and invalid-cap/floor cases were distinguished. Parties were co-located as local processes, not independent nodes. No general optimizer, authenticated inputs, public proof, dropout, operator privacy, or settlement was demonstrated. |
 | C05 TEE/FHE | Open | No experiment; exclusions require documented comparison and cost/privacy basis. |
-| Selection gate | Open | No comparative raw measurements or justified selected production architecture. |
+| Selection gate | Open | [`ARCHITECTURE_SELECTION_GATE.md`](ARCHITECTURE_SELECTION_GATE.md) now defines mandatory privacy, math, statement-binding, settlement and security conditions plus comparable-evidence requirements. No current architecture passes; repeated same-statement trials, standard BLS-field hash parameters, independent MPC compute domains and the full confidential-settlement path remain absent. |
 
 ## Detailed build, security, infrastructure and commercial gates
 
