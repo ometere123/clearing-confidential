@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+The clean Testnet harness opened two synthetic accepted obligations and three participant policies against the sealed roots.
+
+00:00:04.000 --> 00:00:08.000
+Clearing’s inherited optimizer returned OPTIMAL and its independent verifier accepted the certificate.
+
+00:00:08.000 --> 00:00:12.000
+One process saw every opening. No ZK verifier or asset settlement was used.

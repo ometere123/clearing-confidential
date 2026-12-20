@@ -1,0 +1,110 @@
+{
+  "evidence_id": "E-VIDEO-CONFIDENTIAL-CANONICAL-TESTNET-V2-01",
+  "recorded_at_utc": "2026-12-20T20:02:05.558Z",
+  "network": "stellar-testnet",
+  "source_commit": "792e087de20437b379d3cd317915d67c92379dfb",
+  "contract_id": "CC4LX2C65H4OFMSSNTDNRWHXANSOWWMGJZG3SQUYRHSP2J3MQBPOVTFH",
+  "wasm_sha256": "07bb649b56e859849d1d7fb1b5048bfcabb7133d30b33b1ed25eccab6dca1f37",
+  "round_id": "a22d99180bdee15da07bf254184f1319379f43a4ab6b377174705e6fcfac3520",
+  "roots": {
+    "policy": "0169ce4a9d61dad7dad76446d18911b67be1186bce822e405cc3822ae53e1a1e",
+    "inventory": "c31092e0a27c941082918435f003e1526205c2927336f62d4390567a4a266843",
+    "accepted": "598721392a647086be9c370a2911837f04811bd4d358ad2cf25692497c1bb315"
+  },
+  "canonical_clearing": {
+    "engine": "inherited Clearing optimizer and independent certificate verifier",
+    "privacy_mode": "trusted-openings",
+    "operator_has_all_openings": true,
+    "accepted_obligation_openings_verified": true,
+    "participant_policy_openings_verified": true,
+    "proof_generated": false,
+    "soroban_proof_verifier_invoked": false,
+    "settlement_submitted": false,
+    "certificate_status": "OPTIMAL",
+    "certificate_verified": true,
+    "snapshot_hash": "2b9bbf0a6ef629c756d3bb9a62068d5d4eb2444930689b025f9d4c4049ebd5d4",
+    "weighted_discharge": "323000000",
+    "cash_moved_stroops": "125000000",
+    "total_discharged_stroops": "198000000",
+    "discharge_count": 2,
+    "plaintext_persisted": false,
+    "opening_material_persisted": false,
+    "run_location": "single local Testnet harness process; this is not an operator-private configuration"
+  },
+  "transactions": [
+    {
+      "label": "open round tx hash",
+      "hash": "21372f7558e9039396cc0b6c72e0d719e5049bdcf2646587e5e08f420e9d12a8",
+      "ledger": 6354348,
+      "fee_charged_stroops": "6081249",
+      "successful": true
+    },
+    {
+      "label": "obligation 1 register",
+      "hash": "0de0c43cabcd1ca4b5ef5effdabb9ee2cc70d8680ae40a28876fe283b861c021",
+      "ledger": 6354349,
+      "fee_charged_stroops": "4630714",
+      "successful": true
+    },
+    {
+      "label": "obligation 1 accept",
+      "hash": "e61b70a38a746630e939920edaf23ba7cd7eb6f931a91877cad8a5897989f30b",
+      "ledger": 6354350,
+      "fee_charged_stroops": "8871",
+      "successful": true
+    },
+    {
+      "label": "obligation 2 register",
+      "hash": "a6a7c34ec32499ed56f252f4a31e49b4b1948bb629452d0767a2ab78dedc9397",
+      "ledger": 6354352,
+      "fee_charged_stroops": "3711653",
+      "successful": true
+    },
+    {
+      "label": "obligation 2 accept",
+      "hash": "c87f9b6f0ccf63a5c3ab81a8fe886e4e80a0a76c63b122a531a201e488cdd160",
+      "ledger": 6354353,
+      "fee_charged_stroops": "8871",
+      "successful": true
+    },
+    {
+      "label": "seal round tx hash",
+      "hash": "c300f2a41f06eca0a02f552419b7d1f485b58ce11f879eb0d6c54e451a3b5d9b",
+      "ledger": 6354354,
+      "fee_charged_stroops": "491803",
+      "successful": true
+    }
+  ],
+  "rejected_simulations": [
+    {
+      "case": "wrong inventory root",
+      "contract_error": 16,
+      "submitted": false
+    }
+  ],
+  "capture": {
+    "tool": "Playwright Chromium recordVideo; Horizon checked by curl",
+    "resolution": "1920x1080",
+    "duration_seconds": 12,
+    "source": "public Horizon Testnet receipts and a verified source manifest"
+  },
+  "scope_note": "Synthetic obligations only. The local harness process saw every private opening. This records root reconstruction and inherited optimizer/certificate verification, not operator-private computation, a zero-knowledge clearing proof, asset transfer, or settlement. No wallet secrets or private witnesses were recorded.",
+  "artifacts": {
+    "original": {
+      "path": "confidential-canonical-testnet-v2-original.webm",
+      "sha256": "9e81c1df62c5f8821407de1772d6d493302586eeb598f159f409984d8e651652"
+    },
+    "sanitized": {
+      "path": "confidential-canonical-testnet-v2-sanitized.mp4",
+      "sha256": "f843cb9492eac9d2ff4c1417261416c55e1a5ba83b0e668c6daa361c0cb906f5"
+    },
+    "captions": {
+      "path": "confidential-canonical-testnet-v2-captions.vtt",
+      "sha256": "820e8f8a91b85bfb52db2624ecf986e7430d8665140347a4ac905e9c36bad5ff"
+    },
+    "driver": {
+      "path": "apps/web/qa/record-confidential-canonical-testnet-v2.cjs",
+      "sha256": "6e9da182b0590788086d2651a0beb60fc7b9055894376fce0d0e153bdbf492ba"
+    }
+  }
+}

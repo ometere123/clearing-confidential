@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T19:00:34Z",
+  "updated_at": "2026-12-20T20:06:07Z",
   "branch": "work",
-  "baseline_commit": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
+  "baseline_commit": "870dd02899671497ac877bb30b12df13c9203269",
   "items": [
     {
       "id": "MATH-STATEMENT-V2",
@@ -48,7 +48,7 @@
     },
     {
       "id": "CF-CRON-5M",
-      "status": "deployed_idle_telemetry_verified_workload_unmeasured",
+      "status": "deployed_current_version_telemetry_verified_workload_unmeasured",
       "depends_on": [],
       "acceptance": "Only clearing-confidential-api receives a five-minute Cron trigger; its bounded indexer/reconciler and hourly D1 cleanup emit aggregate-only structured telemetry, automatic request invocation logs are disabled and query values redacted, deployed bindings remain independent, and real Cloudflare telemetry confirms execution.",
       "evidence": [
@@ -56,9 +56,11 @@
         "apps/api/src/index.ts",
         "apps/api/src/reconcile.ts",
         "scripts/deploy-cloudflare-testnet.mjs",
-        "deployments/clearing-confidential-services.json"
+        "deployments/clearing-confidential-services.json",
+        "Cloudflare Observability events 2026-12-20T20:00:22Z and 2026-12-20T20:05:22Z on Worker version 9774388c-1ac6-4d35-bde6-c0433951a5e0",
+        "GitHub Actions run 50671244434 passed all eight jobs for source 870dd02899671497ac877bb30b12df13c9203269"
       ],
-      "next_action": "Commit and pass hosted CI for the pending API error-log redaction, then deploy only the CCC Worker and verify invocation_logs=false, redact_query_string=true and traces sampling=0.01; keep five-minute cadence provisional until a Testnet clearing contract and representative events permit measured index/reconcile benchmarking."
+      "next_action": "Keep */5 provisional. Once an independent Testnet clearing contract is configured with representative inventory events, measure indexer lag, event volume, reconciliation latency, CPU and wall duration before revisiting cadence. The current successful runs are idle-path only; no other Worker or Cron may be changed."
     },
     {
       "id": "MATH-DIFFERENTIAL-PARITY",

@@ -1,13 +1,13 @@
 {
   "product": "clearing-confidential",
-  "source_commit": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
+  "source_commit": "870dd02899671497ac877bb30b12df13c9203269",
   "cloudflare": {
     "account_id": "ee6e81060aab737063fa178982e86d4f",
     "worker": {
       "name": "clearing-confidential-api",
       "url": "https://clearing-confidential-api.delealufejoel.workers.dev",
-      "version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
-      "release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
+      "version_id": "9774388c-1ac6-4d35-bde6-c0433951a5e0",
+      "release_sha": "870dd02899671497ac877bb30b12df13c9203269",
       "network": "testnet",
       "health": "ok",
       "execution_enabled": false,
@@ -17,13 +17,14 @@
       "cron_triggers": [
         "*/5 * * * *"
       ],
-      "last_deployed_at": "2026-12-20T18:44:52.378Z",
+      "last_deployed_at": "2026-12-20T19:56:43.981422Z",
       "observability": {
         "enabled": true,
         "persistent_logs": true,
-        "invocation_logs": true,
+        "invocation_logs": false,
         "persistent_traces": true,
-        "trace_sample_rate": 0.1,
+        "trace_sample_rate": 0.01,
+        "redact_query_string": true,
         "first_scheduled_execution_verified": true
       }
     },
@@ -48,7 +49,7 @@
       "cron_schedules": [
         "*/5 * * * *"
       ],
-      "release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500"
+      "release_sha": "870dd02899671497ac877bb30b12df13c9203269"
     },
     "cron_limitation": "A read-only account inventory at 2026-12-20T19:10:56Z found 18 Worker scripts and 5 active Cron triggers across 5 Workers, including exactly one trigger on clearing-confidential-api. The available slot described by the owner is assigned only to this CCC Worker; Billing Read is unavailable, so plan and remaining account headroom are unverified. No paid add-on or plan change was made.",
     "account_schedule_inventory": {
@@ -63,12 +64,13 @@
     "cron_telemetry": {
       "status": "verified_idle_runs_workload_unmeasured",
       "schedule": "*/5 * * * *",
-      "worker_version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
-      "configured_at": "2026-12-20T18:44:52.378Z",
+      "worker_version_id": "9774388c-1ac6-4d35-bde6-c0433951a5e0",
+      "configured_at": "2026-12-20T19:56:43.981422Z",
       "observed_runs": [
         {
           "scheduled_time": "2026-12-20T18:55:22.000Z",
           "observed_at": "2026-12-20T18:55:22.902Z",
+          "worker_version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
           "outcome": "ok",
           "indexer": "skipped_contract_unconfigured",
           "reconcile": "not_scheduled",
@@ -80,6 +82,7 @@
         {
           "scheduled_time": "2026-12-20T19:00:22.000Z",
           "observed_at": "2026-12-20T19:00:23.566Z",
+          "worker_version_id": "a8db8407-35a1-44b8-bee9-0f625956d9cd",
           "outcome": "ok",
           "indexer": "skipped_contract_unconfigured",
           "reconcile": "skipped_contract_unconfigured",
@@ -87,9 +90,33 @@
           "worker_duration_ms": 742,
           "cpu_ms": 3,
           "wall_ms": 747
+        },
+        {
+          "scheduled_time": "2026-12-20T20:00:22.000Z",
+          "observed_at": "2026-12-20T20:00:23.398Z",
+          "worker_version_id": "9774388c-1ac6-4d35-bde6-c0433951a5e0",
+          "outcome": "ok",
+          "indexer": "skipped_contract_unconfigured",
+          "reconcile": "skipped_contract_unconfigured",
+          "housekeeping": "completed_all_expiry_counts_zero",
+          "worker_duration_ms": 612,
+          "cpu_ms": null,
+          "wall_ms": null
+        },
+        {
+          "scheduled_time": "2026-12-20T20:05:22.000Z",
+          "observed_at": "2026-12-20T20:05:22.775Z",
+          "worker_version_id": "9774388c-1ac6-4d35-bde6-c0433951a5e0",
+          "outcome": "ok",
+          "indexer": "skipped_contract_unconfigured",
+          "reconcile": "not_scheduled",
+          "housekeeping": "not_scheduled",
+          "worker_duration_ms": 0,
+          "cpu_ms": null,
+          "wall_ms": null
         }
       ],
-      "interpretation": "Genuine scheduled execution and bounded idle handler telemetry are verified. No clearing contract is configured, so indexing and reconciliation were not measured against live inventory events; these runs do not establish workload capacity or a measured cadence optimum."
+      "interpretation": "Genuine five-minute scheduled execution on the current Worker version is verified at 20:00 and 20:05 UTC. The 20:00 idle handler completed bounded D1 expiry checks in 612 ms; 20:05 completed the scheduled indexer dispatch in 0 ms because the independent contract ID is unset. CPU and wall metrics were not exposed in these current-version log events. Indexing and reconciliation on live inventory, workload capacity and cadence optimization remain unmeasured. The five-minute cadence is provisional and reflects the bounded indexer poll; reconciliation is every 10 minutes and expiry housekeeping is hourly."
     }
   },
   "vercel": {
@@ -112,8 +139,8 @@
         "network": "testnet",
         "execute": false,
         "demo_live": false,
-        "source_release_sha": "c33c4c82260c5a0af9eb95c968806728e1b7b500",
-        "verification_note": "Vercel deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP is READY for commit 21105680c6be86e6df3f8b8a453a717c5c6640ac; the stable route reaches the separately deployed Worker at release c33c4c8. The proof-gate/math source changes in this workspace are not deployed by this Worker."
+        "source_release_sha": "870dd02899671497ac877bb30b12df13c9203269",
+        "verification_note": "The READY Vercel deployment dpl_Eo9Ezt3eSRndX1Jjq21EZRGv6GQP serves its stable route through the separate CCC Worker at release 870dd02899671497ac877bb30b12df13c9203269. The proof-gate/math source changes in this workspace are not deployed by this Worker."
       }
     ]
   },
@@ -126,5 +153,5 @@
     "No confidential settlement contract or settlement asset is configured.",
     "Cron scheduled executions are confirmed on clearing-confidential-api. Indexing and reconciliation skip while the independent contract ID is unset; the measured events cover only the idle handler and D1 cleanup."
   ],
-  "verified_at": "2026-12-20T19:10:56Z"
+  "verified_at": "2026-12-20T20:06:07Z"
 }
