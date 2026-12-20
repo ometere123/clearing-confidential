@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Stellar Testnet, guarded verifier, synthetic proof only. Source commit and contract are shown.
+
+00:00:04.000 --> 00:00:08.000
+The authentic Groth16 proof returns a successful verification on ledger.
+
+00:00:08.000 --> 00:00:15.000
+The same proof with a changed public cap is rejected as a failed transaction.
+
+00:00:15.000 --> 00:00:21.000
+A different valid G1 point replaces proof point C; the pairing check rejects it.
+
+00:00:21.000 --> 00:00:26.000
+A public scalar equal to the BN254 scalar modulus is rejected by the canonical-range guard.
+
+00:00:26.000 --> 00:00:31.000
+A G1 coordinate equal to the BN254 base-field modulus is rejected.
+
+00:00:31.000 --> 00:00:35.000
+All five outcomes are recorded. The verifier has no clearing or settlement state.

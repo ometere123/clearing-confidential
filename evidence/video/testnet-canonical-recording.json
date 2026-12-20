@@ -1,0 +1,50 @@
+{
+  "evidenceId": "E-VIDEO-CANONICAL-01",
+  "capturedDate": "2026-12-20",
+  "sourceRepository": "ometere123/clearing-confidential",
+  "sourceCommit": "0541b95631d315b1a185b6f8e96612cbd5130df4",
+  "network": "Stellar Testnet",
+  "contractId": "CDLXSLGYSOBAC6WHWBHG6DEUQDBFU44VSUJE7GELSUHD4L3K23SWSVVA",
+  "original": {
+    "file": "testnet-canonical-live-original.mp4",
+    "durationSeconds": 89.666667,
+    "sha256": "9237cfaa1b30c7bed35894bad44d7207426f57e978471a31051cf1193ef98912",
+    "description": "Continuous X11 desktop recording of real SDK calls to Stellar Testnet. Includes all results and 5 seconds of the previous terminal view before the new capture window appears."
+  },
+  "sanitized": {
+    "file": "testnet-canonical-sanitized.mp4",
+    "durationSeconds": 35,
+    "sha256": "955f6e988f11b596a2ab72292311a36e0f059a4dc5a197249782da657b30d8c0",
+    "captions": "testnet-canonical-captions.vtt",
+    "processing": "Trimmed to the guarded-contract run, cropped to terminal content, and container metadata removed."
+  },
+  "transactions": {
+    "valid": {
+      "hash": "a72c5d67b429806418e88d096efa23841dafe0854d6c37a48b9e21c0a05aed4d",
+      "ledger": 6341099,
+      "result": "returned true"
+    },
+    "wrongCap": {
+      "hash": "a3a721d37b4ba79e176ea43fae91a623ca1bdae650533c9083e59b988568761e",
+      "ledger": 6341100,
+      "result": "FAILED"
+    },
+    "alteredValidCurvePoint": {
+      "hash": "4c231561ae77d218ad498e4b98f55c74304e3d659d1f680581fb81d65d1f5241",
+      "ledger": 6341101,
+      "result": "FAILED"
+    },
+    "noncanonicalScalar": {
+      "hash": "38f1ffde188175133434ce761183d6638537d550edccc900ad0b5614cb7747f2",
+      "ledger": 6341102,
+      "result": "FAILED"
+    },
+    "noncanonicalPointCoordinate": {
+      "hash": "e5850b514bccfc58ac88d25be3beda9df21735dc34fc4a15a840da3506e0996e",
+      "ledger": 6341103,
+      "result": "FAILED"
+    }
+  },
+  "privateWitnessOrCredentialsShown": false,
+  "scope": "Narrow verifier demonstration only; no obligation registration, settlement, recovery, performance benchmark, or multi-wallet authorization is demonstrated."
+}

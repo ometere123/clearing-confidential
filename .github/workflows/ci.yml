@@ -19,8 +19,8 @@ jobs:
       - run: npm ci
       - name: Set up pinned Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
-      - name: Run local primitive tests
-        run: node --test packages/privacy-core/test/*.test.mjs
+      - name: Run product package tests
+        run: npm test
       - name: Check Rust formatting
         run: cargo fmt --manifest-path contracts/Cargo.toml --all -- --check
       - name: Check the product Groth16 verifier on Soroban host

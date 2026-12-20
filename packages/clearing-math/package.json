@@ -1,0 +1,7 @@
+{
+  "name": "@clearing-confidential/clearing-math-reference",
+  "version": "0.1.0-research.0",
+  "private": true,
+  "type": "module",
+  "description": "Bounded exact integer clearing reference solver and independent checker"
+}

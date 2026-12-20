@@ -14,13 +14,13 @@
   "purpose": "Stateless local-circuit Groth16 verification experiment only; no obligation registration, authorization, settlement, or production trusted setup.",
   "deployedAt": "2026-12-20T01:02:28.470Z",
   "validVerification": {
-    "transactionHash": "ff492ee0de8beb57407a13bb8b61517ccd775c5456d7475d862be759946fb7ca",
-    "ledger": 6340980,
+    "transactionHash": "a72c5d67b429806418e88d096efa23841dafe0854d6c37a48b9e21c0a05aed4d",
+    "ledger": 6341099,
     "returnedTrue": true,
     "proofBytes": 256,
     "publicInputBytes": 64,
-    "simulationMs": 212,
-    "endToEndMs": 3091,
+    "simulationMs": 596,
+    "endToEndMs": 3930,
     "resourceBudget": {
       "instructions": 29122492,
       "diskReadBytes": 0,
@@ -49,11 +49,11 @@
     }
   },
   "invalidVerification": {
-    "transactionHash": "c2a1de0e8927c8b84d8bc4291b888e6514a56e6019722aeabed98a0e9989ac51",
-    "ledger": 6340982,
+    "transactionHash": "a3a721d37b4ba79e176ea43fae91a623ca1bdae650533c9083e59b988568761e",
+    "ledger": 6341100,
     "status": "FAILED",
     "statement": "same proof with public cap decremented by one",
-    "endToEndMs": 5492,
+    "endToEndMs": 5860,
     "proofBytes": 256,
     "publicInputBytes": 64,
     "resourceBudget": {
@@ -84,11 +84,11 @@
     }
   },
   "invalidProofVerification": {
-    "transactionHash": "aa9b6daea879294d82dd2a3dfe5775343ab384b9c096de5b66a79e68824d54f7",
-    "ledger": 6340986,
+    "transactionHash": "4c231561ae77d218ad498e4b98f55c74304e3d659d1f680581fb81d65d1f5241",
+    "ledger": 6341101,
     "status": "FAILED",
     "statement": "proof point C replaced by a different valid G1 point",
-    "endToEndMs": 7808,
+    "endToEndMs": 3661,
     "proofBytes": 256,
     "publicInputBytes": 64,
     "resourceBudget": {
@@ -119,11 +119,11 @@
     }
   },
   "noncanonicalScalarRejection": {
-    "transactionHash": "dfb683b29f755214f591ae1a703f3fd8a12d6c197469c7defa1cc320e7a169ee",
-    "ledger": 6340988,
+    "transactionHash": "38f1ffde188175133434ce761183d6638537d550edccc900ad0b5614cb7747f2",
+    "ledger": 6341102,
     "status": "FAILED",
     "statement": "public input equal to the BN254 scalar modulus",
-    "endToEndMs": 7713,
+    "endToEndMs": 3675,
     "proofBytes": 256,
     "publicInputBytes": 64,
     "resourceBudget": {
@@ -154,11 +154,11 @@
     }
   },
   "noncanonicalPointRejection": {
-    "transactionHash": "5ff31416c2811d480394f03af693068269ea747a15a5ef4eee1ce905511539ce",
-    "ledger": 6340990,
+    "transactionHash": "e5850b514bccfc58ac88d25be3beda9df21735dc34fc4a15a840da3506e0996e",
+    "ledger": 6341103,
     "status": "FAILED",
     "statement": "G1 coordinate equal to the BN254 base-field modulus",
-    "endToEndMs": 5652,
+    "endToEndMs": 5608,
     "proofBytes": 256,
     "publicInputBytes": 64,
     "resourceBudget": {

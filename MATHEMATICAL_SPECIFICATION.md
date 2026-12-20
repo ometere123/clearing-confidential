@@ -1,6 +1,6 @@
 # Mathematical specification (research draft)
 
-This document states a candidate clearing model, not an implemented optimizer. Money is integer base units for one asset and one settlement epoch. Never use floating point for amounts. A separate proof experiment constrains a synthetic amount and cap; it does not implement or validate this clearing model.
+This document states a broader candidate clearing model and an implemented bounded reference subset. Money is integer base units for one asset and one settlement epoch. Never use floating point for amounts. A separate proof experiment constrains a synthetic amount and cap; it does not implement or validate the reference solver or clearing model.
 
 ## Inputs and state
 
@@ -10,11 +10,29 @@ For round `t`, choose discharge `x_e ∈ Z`, residual `r'_e = r_e - x_e`, and ne
 
 ## Feasibility constraints
 
-For each edge: `0 ≤ x_e ≤ r_e`; if partial discharge is forbidden, `x_e ∈ {0,r_e}`; only accepted, authorized, unexpired obligations of the specified asset/network may be selected. For each participant: `Σ_i p_i = 0` exactly; payer debit `max(p_i,0) ≤ C_i`; `B_i - max(p_i,0) ≥ R_i`; `max(p_i,0) ≤ Q_i` when a period budget is active; receipt floor is satisfied according to the explicit policy predicate (for example, if participating in a batch, positive incoming receipts must be ≥ `F_i`, with zero participation semantics stated). Never silently switch among these receipt-floor meanings.
+For each edge: `0 ≤ x_e ≤ r_e`; if partial discharge is forbidden, `x_e ∈ {0,r_e}`; only accepted, authorized, unexpired obligations of the specified asset/network may be selected. For each participant: `Σ_i p_i = 0` exactly; payer debit `max(p_i,0) ≤ C_i`; `B_i - p_i ≥ R_i`; `max(p_i,0) ≤ Q_i` when a period budget is active; receipt floor is satisfied according to the explicit policy predicate (for example, if participating in a batch, positive incoming receipts must be ≥ `F_i`, with zero participation semantics stated). Never silently switch among these receipt-floor meanings.
 
 Residual conservation is edgewise `r_e = x_e + r'_e`, with `r'_e ≥ 0`; clearing changes liability by consented discharge and does not create value. Any token transfers are a separate settlement relation that must bind exact signed net positions and fee treatment. Fees cannot be silently netted against obligation discharge.
 
-Priority objective candidate: lexicographically maximize total discharge at each approved priority tier, or use a formally bounded scalarization whose weights cannot overflow or collide. Exact choice and its meaning must be consented and versioned. If only feasibility is certified, label it feasibility, not optimality.
+## Implemented bounded reference subset
+
+`packages/clearing-math` implements a deliberately narrow single-asset, single-network discrete model for a frozen caller-supplied round snapshot. Each obligation has integer `remaining`, integer `step` dividing that remainder, integer priority, and required `accepted=true`, `authorized=true`, and `live=true` flags. A full indivisible obligation is represented by `step=remaining`; a partially dischargeable obligation is represented by its agreed unit `step`. These flags are data assertions only: this package does not verify signatures, ledger balances, participant consent, obligation completeness, or freshness.
+
+The implemented variables are `x_e ∈ {0, step_e, 2 step_e, …, r_e}`. With participant net debit `p_i = grossOutgoing_i - grossIncoming_i`, the checked policy is:
+
+- `Σ_e x_e ≤ periodDischargeBudget` for the batch.
+- `max(p_i,0) ≤ spendCap_i` and `max(p_i,0) ≤ periodBudgetRemaining_i`.
+- `balance_i - p_i ≥ protectedReserve_i` after the hypothetical net settlement.
+- If `grossIncoming_i=0`, `allowZeroReceipt_i` must be true. If incoming is positive, it must be at least `minimumReceipt_i`.
+- `Σ_i p_i = 0` exactly. Amounts are canonical unsigned decimal strings parsed as arbitrary-precision integers; no floating point or fixed-width arithmetic is used.
+
+The objective is lexicographic: maximize total discharge at each distinct priority tier, highest first; then maximize total discharge; then maximize the discharge vector in ascending obligation-ID order. The tie-break is deterministic. The implementation enumerates the complete discrete Cartesian product and supports at most 1,000,000 candidate assignments by default. Above that limit, it throws an explicit unsupported-size error. It never returns `OPTIMAL` or `INFEASIBLE` unless all assignments were evaluated.
+
+`verifyClearingRoundCertificate` performs a separate full enumeration with its own feasibility and objective traversal and checks every output, count, digest, and status against the solver result. This is an exact bounded certificate checker, not a succinct cryptographic proof; it shares the input normalizer and is in the same unaudited package. The synthetic three-participant fixture contains 210 possible assignments; the solver checked all 210, found 44 feasible, and the separate traversal reproduced the lexicographic optimum (`O-1=60`, `O-2=50`, `O-3=0`). See `examples/clearing-round.json`, `scripts/clear-round.mjs`, and `npm run clear:reference`.
+
+This subset does not prove that flags or balances are true, bind an accepted-set root, implement private computation, model fees, perform transfers, or establish participant authorization. It does not scale as a general optimizer. The exact supported scope is an engineering reference for small integer cases only.
+
+The bounded reference uses the lexicographic priority objective defined above. Any product policy must still version and obtain consent for priority ordering. If only feasibility is certified, label it feasibility, not optimality.
 
 ## Optimality and infeasibility claims
 
