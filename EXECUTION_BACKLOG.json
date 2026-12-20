@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:54:15Z",
+  "updated_at": "2026-12-20T23:55:53Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -169,6 +169,20 @@
         "deployments/testnet-confidential-proof-gate-v1.json"
       ],
       "next_action": "Continue with distributed proof composition and proof/output linkage; current evidence stops at local canonical solver output and an unrelated synthetic proof gate."
+    },
+    {
+      "id": "AUDITOR-DISCLOSURE",
+      "status": "experimental_local_bilateral_consent_sdk_exports",
+      "depends_on": [],
+      "acceptance": "Authorized selective disclosure of committed private data using independently authenticated owners, auditor identity, current ledger, scoped consent and confidential delivery; integrated lifecycle, revocation and recovery with adversarial evidence.",
+      "evidence": [
+        "packages/privacy-core/src/index.mjs",
+        "packages/privacy-core/test/disclosure.test.mjs",
+        "packages/privacy-core/README.md",
+        "packages/sdk/src/index.ts",
+        "packages/sdk/test/sdk.test.ts"
+      ],
+      "next_action": "Integrate only after binding owner identities and state to authenticated records and trusted ledger; add durable privacy-preserving consent and revocation policy, safe participant/auditor key management, UI/API workflows and external review. Consent expiry cannot revoke already disclosed plaintext. Do not publish or log packet metadata."
     }
   ]
 }

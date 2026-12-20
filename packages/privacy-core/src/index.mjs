@@ -18,6 +18,7 @@ const ENVELOPE_DOMAIN = 'clearing-confidential/recipient-envelope/v1';
 const AUTHENTICATED_ENVELOPE_DOMAIN = 'clearing-confidential/authenticated-recipient-envelope/v1';
 const SIGNING_DOMAIN = 'clearing-confidential/accepted-obligation/v1';
 const INVENTORY_DOMAIN = 'clearing-confidential/accepted-set-inventory/v1';
+const DISCLOSURE_DOMAIN = 'clearing-confidential/selective-disclosure-consent/v1';
 const ED25519_PRIVATE_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
 const ED25519_PUBLIC_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 const MAX_CONTEXT_BYTES = 256;
@@ -521,6 +522,103 @@ export function openCommittedObligationForRecipient({ envelope, recipientPrivate
   if (!hasExactKeys(opening, ['version', 'value', 'salt']) || opening.version !== 1) throw new TypeError('malformed committed obligation opening');
   const commitment = { version: 1, algorithm: 'sha-256-random-salt', context: expectedContext, digest: expectedCommitmentDigest, salt: opening.salt };
   if (!verifyObligationCommitment(commitment, opening.value, expectedContext)) throw new Error('commitment opening mismatch');
+  return { value: opening.value, commitment };
+}
+
+const DISCLOSURE_BINDING_FIELDS = ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'];
+const DISCLOSURE_FIELDS = ['version', ...DISCLOSURE_BINDING_FIELDS, 'commitmentDigest', 'commitmentContext', 'recipientKey', 'recipientKeyFingerprint', 'purpose', 'disclosureId'];
+
+function validateDisclosureStatement(statement) {
+  if (!hasExactKeys(statement, DISCLOSURE_FIELDS) || statement.version !== 1) throw new TypeError('malformed disclosure statement');
+  validateRoundBinding(statement);
+  decodeHex(statement.commitmentDigest, 'commitmentDigest');
+  decodeHex(statement.recipientKeyFingerprint, 'recipientKeyFingerprint');
+  decodeHex(statement.disclosureId, 'disclosureId');
+  validateParticipantKey(statement.recipientKey, 'recipientKey');
+  if (statement.commitmentContext !== `${statement.networkPassphrase}/${statement.contractId}/${statement.roundId}/${statement.roundEpoch}`) {
+    throw new TypeError('disclosure commitment context does not match the round');
+  }
+  validateContext(statement.commitmentContext);
+  if (typeof statement.purpose !== 'string' || !statement.purpose.trim() || Buffer.byteLength(statement.purpose, 'utf8') > 128) {
+    throw new TypeError('disclosure purpose must be a non-empty string of at most 128 UTF-8 bytes');
+  }
+  return statement;
+}
+
+/** Sign an explicit disclosure statement. The caller must determine the actual obligation owners. */
+export function signDisclosureConsent({ statement, ownerKey, privateSeed }) {
+  validateDisclosureStatement(statement);
+  validateParticipantKey(ownerKey, 'ownerKey');
+  const seed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  try {
+    if (publicKeyFromSeed(seed) !== ownerKey) throw new Error('private signing key does not match ownerKey');
+    const signedStatement = Object.freeze({ ...statement });
+    const payload = Buffer.from(`${DISCLOSURE_DOMAIN}\0${canonicalizeJson({ statement: signedStatement, ownerKey })}`, 'utf8');
+    return Object.freeze({ statement: signedStatement, ownerKey, signature: signBytes(null, payload, signingKeyFromSeed(seed)).toString('base64url') });
+  } finally { seed.fill(0); }
+}
+
+/** Verify both independently supplied owner identities against an exact disclosure statement. */
+export function verifyDisclosureConsents({ statement, consents, requiredOwners, currentLedger }) {
+  try {
+    validateDisclosureStatement(statement);
+    if (!Number.isSafeInteger(currentLedger) || currentLedger < 1 || currentLedger > statement.validUntilLedger) return false;
+    if (!Array.isArray(requiredOwners) || requiredOwners.length !== 2 || new Set(requiredOwners).size !== 2
+      || !Array.isArray(consents) || consents.length !== 2) return false;
+    for (const owner of requiredOwners) validateParticipantKey(owner, 'required owner');
+    const seen = new Set();
+    for (const consent of consents) {
+      if (!hasExactKeys(consent, ['statement', 'ownerKey', 'signature']) || !requiredOwners.includes(consent.ownerKey)
+        || seen.has(consent.ownerKey) || canonicalizeJson(consent.statement) !== canonicalizeJson(statement)) return false;
+      const signature = decodeBase64Url(consent.signature, 'disclosure signature', 64);
+      const payload = Buffer.from(`${DISCLOSURE_DOMAIN}\0${canonicalizeJson({ statement, ownerKey: consent.ownerKey })}`, 'utf8');
+      if (!verifyBytes(null, payload, publicSigningKey(decodeBase64Url(consent.ownerKey, 'ownerKey', 32)), signature)) return false;
+      seen.add(consent.ownerKey);
+    }
+    return seen.size === 2;
+  } catch { return false; }
+}
+
+function validateDisclosureRecipient(statement, recipientPublicKey, recipientKeyBinding, currentLedger) {
+  if (!verifyRecipientKeyBinding({ signedBinding: recipientKeyBinding, encryptionPublicKey: recipientPublicKey, currentLedger })) return false;
+  const signed = recipientKeyBinding.statement;
+  const expectedBinding = Object.fromEntries(DISCLOSURE_BINDING_FIELDS.map((field) => [field, statement[field]]));
+  const actualBinding = Object.fromEntries(DISCLOSURE_BINDING_FIELDS.map((field) => [field, signed[field]]));
+  return signed.participantKey === statement.recipientKey
+    && signed.encryptionKeyFingerprint === statement.recipientKeyFingerprint
+    && canonicalizeJson(expectedBinding) === canonicalizeJson(actualBinding);
+}
+
+const disclosureEnvelopeContext = (statement) => `CC-SELECTIVE-DISCLOSURE-V1/${hashCanonicalJson(statement)}`;
+
+/** Encrypt one existing opening for an auditor after both owners explicitly consent. */
+export function sealSelectiveDisclosure({ statement, consents, requiredOwners, currentLedger, recipientPublicKey, recipientKeyBinding, ownerPrivateSeed, value, commitment }) {
+  if (!verifyDisclosureConsents({ statement, consents, requiredOwners, currentLedger })) throw new Error('disclosure consents are invalid');
+  if (!validateDisclosureRecipient(statement, recipientPublicKey, recipientKeyBinding, currentLedger)) throw new Error('disclosure recipient binding is invalid');
+  if (!commitment || commitment.digest !== statement.commitmentDigest || commitment.context !== statement.commitmentContext
+    || !verifyObligationCommitment(commitment, value, statement.commitmentContext)) throw new Error('disclosed opening does not match its commitment');
+  const seed = decodeBase64Url(ownerPrivateSeed, 'ownerPrivateSeed', 32);
+  try { if (!requiredOwners.includes(publicKeyFromSeed(seed))) throw new Error('disclosure sender is not an authorized owner'); }
+  finally { seed.fill(0); }
+  const envelope = sealAuthenticatedForRecipient({ value: { version: 1, value, salt: commitment.salt }, recipientPublicKey,
+    context: disclosureEnvelopeContext(statement), senderPrivateSeed: ownerPrivateSeed });
+  return { version: 1, statement: { ...statement }, consents, recipientPublicKey, recipientKeyBinding, envelope };
+}
+
+/** Open an authorized packet using independently obtained statement and owner identities. */
+export function openSelectiveDisclosure({ packet, expectedStatement, requiredOwners, currentLedger, recipientPrivateKey }) {
+  if (!hasExactKeys(packet, ['version', 'statement', 'consents', 'recipientPublicKey', 'recipientKeyBinding', 'envelope']) || packet.version !== 1
+    || canonicalizeJson(packet.statement) !== canonicalizeJson(expectedStatement)
+    || !verifyDisclosureConsents({ statement: expectedStatement, consents: packet.consents, requiredOwners, currentLedger })) {
+    throw new Error('disclosure statement or consents are invalid');
+  }
+  if (!validateDisclosureRecipient(expectedStatement, packet.recipientPublicKey, packet.recipientKeyBinding, currentLedger)) throw new Error('disclosure recipient binding is invalid');
+  if (!requiredOwners.includes(packet.envelope?.senderPublicKey)) throw new Error('disclosure sender is not an authorized owner');
+  const opening = openAuthenticatedForRecipient(packet.envelope, recipientPrivateKey, packet.envelope.senderPublicKey, disclosureEnvelopeContext(expectedStatement));
+  if (!hasExactKeys(opening, ['version', 'value', 'salt']) || opening.version !== 1) throw new TypeError('malformed disclosure opening');
+  const commitment = { version: 1, algorithm: 'sha-256-random-salt', context: expectedStatement.commitmentContext,
+    digest: expectedStatement.commitmentDigest, salt: opening.salt };
+  if (!verifyObligationCommitment(commitment, opening.value, expectedStatement.commitmentContext)) throw new Error('disclosure commitment opening mismatch');
   return { value: opening.value, commitment };
 }
 

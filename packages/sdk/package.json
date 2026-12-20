@@ -13,6 +13,7 @@
   "dependencies": {
     "@clearing-confidential/clearing-math-reference": "workspace:*",
     "@clearing-confidential/optimizer": "workspace:*",
+    "@clearing-confidential/privacy-core": "workspace:*",
     "@clearing-confidential/schema": "workspace:*",
     "@clearing-confidential/soroban": "workspace:*",
     "@clearing-confidential/verifier": "workspace:*"

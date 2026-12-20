@@ -11,6 +11,16 @@ export { ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION } from "@
 export type { ConfidentialParticipantPolicy, ConfidentialInventoryParticipant, ConfidentialObligationRegistration, ConfidentialInventoryPreview, ConfidentialSealedInventory } from "@clearing-confidential/soroban";
 export { ConfidentialProofGateClient, CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION, CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS } from "@clearing-confidential/soroban";
 export type { CandidateGroth16ProofBls381, ConfidentialProofGateRound, ConfidentialInventoryRoundForGate } from "@clearing-confidential/soroban";
+// Experimental off-chain primitives only. Callers must authenticate identities,
+// current state and ledger; these functions do not authorize settlement.
+export {
+  createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
+  signRecipientKeyBinding, signDisclosureConsent, verifyDisclosureConsents, sealSelectiveDisclosure, openSelectiveDisclosure,
+} from "@clearing-confidential/privacy-core";
+export type {
+  DisclosureStatement, SignedDisclosureConsent, SelectiveDisclosurePacket, SignedRecipientKeyBinding,
+  ObligationCommitment, ParticipantSigningKeyPair, RecipientKeyPair, RoundBinding,
+} from "@clearing-confidential/privacy-core";
 export {
   buildCanonicalSnapshotFromAcceptedInventory,
   confidentialPolicyCommitmentContext,

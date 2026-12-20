@@ -1,10 +1,33 @@
 import { describe, it, expect } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
 import { existsSync } from "node:fs";
-import { loadSolver, parseObligationCsv, verifyResult, ClearingClient, ClearingApiError } from "../src/index";
+import { loadSolver, parseObligationCsv, verifyResult, ClearingClient, ClearingApiError,
+  createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
+  signRecipientKeyBinding, signDisclosureConsent, sealSelectiveDisclosure, openSelectiveDisclosure } from "../src/index";
 import { fixtureToSnapshot, loadReferenceCases } from "@clearing-confidential/fixtures";
 
 const WASM = new URL("../../../apps/api/src/solver/clearing_optimizer.wasm", import.meta.url).pathname;
+
+describe("experimental local disclosure exports", () => {
+  it("exposes a consented encrypted opening without sending it to the API", () => {
+    const owners = [createParticipantSigningKeyPair(), createParticipantSigningKeyPair()];
+    const auditor = createParticipantSigningKeyPair(), recipient = createRecipientKeyPair();
+    const binding = { networkPassphrase: "synthetic", contractId: "contract", assetId: "asset", roundId: "ab".repeat(32),
+      roundEpoch: "1", obligationVersion: 1, policyVersion: 1, validUntilLedger: 100 };
+    const context = `${binding.networkPassphrase}/${binding.contractId}/${binding.roundId}/${binding.roundEpoch}`;
+    const value = { amount: "123" }, commitment = createObligationCommitment(value, context);
+    const statement = { version: 1 as const, ...binding, commitmentDigest: commitment.digest, commitmentContext: context,
+      recipientKey: auditor.publicKey, recipientKeyFingerprint: fingerprintRecipientEncryptionKey(recipient.publicKeyPem),
+      purpose: "synthetic audit", disclosureId: "cd".repeat(32) };
+    const requiredOwners = owners.map((owner) => owner.publicKey);
+    const consents = owners.map((owner) => signDisclosureConsent({ statement, ownerKey: owner.publicKey, privateSeed: owner.privateSeed }));
+    const recipientKeyBinding = signRecipientKeyBinding({ binding, participantKey: auditor.publicKey, encryptionPublicKey: recipient.publicKeyPem, privateSeed: auditor.privateSeed });
+    const packet = sealSelectiveDisclosure({ statement, consents, requiredOwners, currentLedger: 99, recipientPublicKey: recipient.publicKeyPem,
+      recipientKeyBinding, ownerPrivateSeed: owners[0]!.privateSeed, value, commitment });
+    expect(openSelectiveDisclosure({ packet, expectedStatement: statement, requiredOwners, currentLedger: 99, recipientPrivateKey: recipient.privateKeyPem }).value).toEqual(value);
+    expect(JSON.stringify(packet)).not.toContain(commitment.salt);
+  });
+});
 
 describe("local WASM solver", () => {
   it.skipIf(!existsSync(WASM))("solves every reference fixture and the independent verifier accepts", () => {

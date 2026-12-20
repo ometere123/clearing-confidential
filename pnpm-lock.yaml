@@ -296,6 +296,9 @@ importers:
       '@clearing-confidential/optimizer':
         specifier: workspace:*
         version: link:../optimizer
+      '@clearing-confidential/privacy-core':
+        specifier: workspace:*
+        version: link:../privacy-core
       '@clearing-confidential/schema':
         specifier: workspace:*
         version: link:../schema

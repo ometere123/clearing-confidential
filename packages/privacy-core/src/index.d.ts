@@ -86,6 +86,31 @@ export interface SignedRecipientKeyBinding {
   signature: string;
 }
 
+export interface DisclosureStatement extends RoundBinding {
+  version: 1;
+  commitmentDigest: string;
+  commitmentContext: string;
+  recipientKey: string;
+  recipientKeyFingerprint: string;
+  purpose: string;
+  disclosureId: string;
+}
+
+export interface SignedDisclosureConsent {
+  statement: DisclosureStatement;
+  ownerKey: string;
+  signature: string;
+}
+
+export interface SelectiveDisclosurePacket {
+  version: 1;
+  statement: DisclosureStatement;
+  consents: SignedDisclosureConsent[];
+  recipientPublicKey: string;
+  recipientKeyBinding: SignedRecipientKeyBinding;
+  envelope: AuthenticatedRecipientEnvelope;
+}
+
 export declare function hashCanonicalJson(value: unknown): string;
 export declare function fingerprintRecipientEncryptionKey(publicKeyPem: string): string;
 export declare function signRecipientKeyBinding(input: {
@@ -121,6 +146,21 @@ export declare function openCommittedObligationForRecipient<T = unknown>(input: 
   expectedContext: string; expectedCommitmentDigest: string; expectedCiphertextHash: string;
 }): { value: T; commitment: ObligationCommitment };
 export declare function createParticipantSigningKeyPair(): ParticipantSigningKeyPair;
+export declare function signDisclosureConsent(input: {
+  statement: DisclosureStatement; ownerKey: string; privateSeed: string;
+}): SignedDisclosureConsent;
+export declare function verifyDisclosureConsents(input: {
+  statement: DisclosureStatement; consents: SignedDisclosureConsent[]; requiredOwners: string[]; currentLedger: number;
+}): boolean;
+export declare function sealSelectiveDisclosure(input: {
+  statement: DisclosureStatement; consents: SignedDisclosureConsent[]; requiredOwners: string[]; currentLedger: number;
+  recipientPublicKey: string; recipientKeyBinding: SignedRecipientKeyBinding; ownerPrivateSeed: string;
+  value: unknown; commitment: ObligationCommitment;
+}): SelectiveDisclosurePacket;
+export declare function openSelectiveDisclosure<T = unknown>(input: {
+  packet: SelectiveDisclosurePacket; expectedStatement: DisclosureStatement; requiredOwners: string[];
+  currentLedger: number; recipientPrivateKey: string;
+}): { value: T; commitment: ObligationCommitment };
 export declare function signObligationAcceptance(input: {
   commitment: ObligationCommitment;
   binding: RoundBinding;
