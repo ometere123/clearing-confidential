@@ -62,25 +62,25 @@ The pinned Noir 1.0.0 / bb.js 5.3.0 benchmark used the single-threaded WASM back
 
 Groth16 on the same financial fixture produced a 256-byte proof, with one 523 ms proving and 283 ms off-chain verification measurement; its valid Soroban call used 34,009,346 instructions. Those numbers do not establish a winner: the Groth16 sample is one run, the UltraHonk sample is five, commitment hashes differ, verifier paths differ, and UltraHonk has no measured Soroban implementation. Both use BN254, so there is no curve-security-margin improvement. UltraHonk replaces the per-circuit Groth16 setup with a universal KZG SRS; its source bytes are hash-pinned in `experiments/ultrahonk/fixtures/experiment-results.json`, while ceremony provenance and the trust assumption remain unreviewed.
 
-## Groth16 BLS12-381 equivalent-statement experiment
+## Groth16 equivalent weighted-clearing statement
 
-`experiments/groth16-bls381` compiled the same fixed 3-party/two-obligation weighted-clearing circuit source as the BN254 experiment. Both have 3,987 constraints, 17 private inputs and five public inputs, and prove the same integer fixture and selected subset. The BLS circuit uses Circom's BLS12-381 scalar field. To preserve constraint structure, the experiment reduces circomlib Poseidon's BN254-generated constants into the BLS field; that hash parameterization is unreviewed and unsuitable for product use without correct field-specific generation and security review.
+Repeated measurements now exist for the exact same synthetic three-party/two-obligation weighted-clearing relation on BN254 and BLS12-381. Both circuits have 17 private and five public inputs and prove the same integer fixture, feasibility rules and selected subset. The BLS candidate uses the exact BLS12-381 Fr Poseidon2 width-3 parameters from pinned HorizenLabs source; the independent Rust known-answer test passed. This correct-field hash adds circuit work, so this is an end-to-end candidate comparison, not a curve-only microbenchmark. The older deployed BLS verifier that uses reduced BN254 Poseidon constants remains historical evidence and is excluded from this comparison.
 
-| Measurement | Groth16 / BN254 | Groth16 / BLS12-381 | Scope |
+| Measurement | Groth16 / BN254 | Groth16 / BLS12-381 Poseidon2 | Scope |
 |---|---:|---:|---|
-| Proof bytes | 256 | 384 | Same five public fields |
-| Local witness/check | 523 ms | 684 ms | One synthetic run each |
-| Local proof generation | 523 ms | 1,281 ms | One run each; not a p50/p95 comparison |
-| Local proof verification | 283 ms | 526 ms | One run each |
-| Local single-contributor setup | 48.924 s | 86.105 s | Neither is production ceremony evidence |
-| Soroban host-model CPU / memory | 32,171,360 / 202,732 | 60,378,633 / 301,341 | Native test-host cost; SDK warns this can understate Wasm VM cost |
-| Testnet simulated instruction budget | 34,009,346 | 63,393,425 | One valid Protocol 30 transaction per candidate |
-| Testnet charged fee | 12,846 stroops | 21,940 stroops | Single observations at separate ledgers; not a fee benchmark |
-| Wasm size | 13,022 B | 23,447 B | CLI 30.0.1; optimizer disabled |
+| R1CS constraints / wires | 3,987 / 3,895 | 7,245 / 7,153 | Equivalent financial relation; commitment hash differs |
+| Private / public inputs | 17 / 5 | 17 / 5 | Fixed synthetic statement |
+| Proof / public input bytes | 256 / 160 | 384 / 160 | Same five public fields |
+| Verification key JSON | 3,936 B | 5,395 B | Candidate fixture |
+| Proof generation, 5 runs | median 855.348 ms; p95 951.270 ms | median 1,251.140 ms; p95 1,353.812 ms | Single host, same statement; disposable setup reused |
+| Proof verification, 5 runs | median 392.447 ms; p95 1,023.165 ms | median 348.644 ms; p95 535.753 ms | Same host; BN p95 includes one 1,023 ms sample |
+| Circuit compile / witness check | 8,130.311 / 1,065.334 ms | 2,029.276 / 740.778 ms | Circom and witness input differ by field/hash specialization |
+| Local one-contributor setup | 111.408 s | 408.223 s | Neither is production ceremony evidence |
+| Orchestrator peak RSS | 275,505,152 B | 274,636,800 B | Prover/compile child peak RSS not measured |
 
-The BLS verifier accepted the valid proof at ledger 6347399 (tx `02058b050799c53f4a5900b82b58bcf4038a5482d991413b0436758cc7c9df51`). Replacing C with another valid subgroup point failed at ledger 6347404, and altering the public selection field failed at ledger 6347405. They each used a 63,395,006-instruction simulation budget. The contract has no storage or settlement code. Full hashes, receipts and fees are in `deployments/testnet-groth16-bls381-verifier.json`.
+These measurements were run on the same managed x86_64 AMD EPYC 9V74 workspace (5 visible vCPUs, 4-vCPU cgroup quota, 16 GiB memory), Node.js 24.22.3, Circom 2.2.3, circomlib 2.0.5, snarkjs 0.8.1 and pinned local tools. Each candidate used a separate one-contributor Powers-of-Tau/zkey setup, then reused its circuit and setup for five valid proof/verification samples. They are not a ceremony comparison and do not normalize source-hash cost away. Artifacts, timings and SHA-256 values are in `experiments/groth16/weighted-subset/fixtures/repeated-benchmark/experiment-results.json` and `experiments/groth16-bls381/fixtures/poseidon2/experiment-results.json`.
 
-The results demonstrate Soroban support and a larger measured cost for this BLS candidate, not a security or architecture winner. The two curves' soundness targets, pairing attacks, setup quality, circuit hash construction, operator witness access and upgrade governance require separate evaluation. The BLS key and proof are from a local one-contributor setup, and no external review has occurred.
+Both contracts have passed their respective local host tests. The older BLS12-381 verifier deployment demonstrates that Protocol 30 supports BLS pairings, but it embeds the legacy key. The exact-parameter Poseidon2 key requires its own Testnet deployment before any on-chain cost claim can be made. BN254 and legacy-BLS Testnet instruction and fee observations are separate one-run historical samples; see their deployment manifests. No full stateful settlement resource estimate exists. The results do not select an architecture: prover witness access, accepted-inventory completeness, setup trust, soundness, key governance, operator privacy and settlement binding remain unresolved.
 
 ## Local privacy-core tests
 

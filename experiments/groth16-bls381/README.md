@@ -1,8 +1,17 @@
 # Groth16 / BLS12-381 bounded clearing experiment
 
-This curve candidate compiles the existing weighted two-obligation clearing circuit unchanged with Circom's `--prime bls12381`, then proves and verifies the same 3-party/2-obligation relation with snarkjs. It keeps the financial constraints, values, fixed weights and public-input order identical to the BN254 fixture. The `circomlib` Poseidon constants were originally parameterized for BN254 and are reduced in the BLS12-381 scalar field here; that commitment variant is experimental and is not a recommended production hash parameter set. The experiment compares the Groth16 curve/backend path, not a deployable confidential protocol.
+This experiment compares Groth16 over BLS12-381 on the same bounded 3-party/2-obligation weighted-subset financial relation used by the BN254 fixture. The original run reused BN254-generated Circomlib Poseidon constants in BLS12-381 Fr. Those artifacts remain as historical evidence under `fixtures/`; they are not an acceptable BLS-field commitment construction and are not used by the new candidate run.
+
+The current candidate uses the Poseidon2 width-3 parameter set for BLS12-381 Fr from the pinned [HorizenLabs/poseidon2](https://github.com/HorizenLabs/poseidon2/tree/055bde3f4782731ba5f5ce5888a440a94327eaf3) source. The parameter file stores exact canonical decimal strings, and the local implementation matches the pinned upstream Rust known-answer test for permutation input `[0, 1, 2]`. A rate-2 field sponge binds input length and distinct obligation/policy domain tags before absorbing the same private inputs. A separate JavaScript field-arithmetic implementation is cross-checked against the Circom circuit. An earlier lossy parameter import was rejected; its artifacts remain under [`fixtures/poseidon2-rounded-constants-invalid`](fixtures/poseidon2-rounded-constants-invalid). This is still an unaudited candidate commitment, not a final architectural selection.
 
 The local Powers-of-Tau and zkey ceremonies each have one contributor. All witness, setup and entropy data are transient and excluded from the repository. Only synthetic public proof/key fixtures and measurements are recorded. Never use this single-contributor setup for financial assets.
+
+To regenerate the parameter JSON from a checkout of the exact upstream commit, pass its `poseidon2_instance_bls12.rs` path to the importer. It checks both the upstream blob ID and SHA-256 before writing exact decimal strings:
+
+```sh
+node experiments/groth16-bls381/scripts/import-poseidon2-params.mjs \
+  /path/to/poseidon2/plain_implementations/src/poseidon2/poseidon2_instance_bls12.rs
+```
 
 To reproduce with the pinned Groth16 tools described in [`../groth16/toolchain.json`](../groth16/toolchain.json):
 
@@ -13,9 +22,9 @@ CC_GROTH16_TOOLS=/path/to/isolated/groth16-tools \
 
 The host verifier support is documented in Stellar [CAP-0059](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0059.md). BLS12-381 pairing support predates the BN254 extensions: CAP-0059 requires Protocol 22, while CAP-0080's BN254 MSM/scalar arithmetic and curve membership extensions require Protocol 26. Protocol 30 supports both.
 
-## Soroban verifier and Testnet evidence
+## Historical BLS verifier and Testnet evidence
 
-`contracts/groth16-bls381-verifier` embeds the fixed BLS verification key and uses the Soroban SDK 30.1.0 BLS G1/G2 and pairing host functions. Five focused host tests plus one cost probe pass. The valid proof was accepted on CCC Stellar Testnet Protocol 30; replacing proof C with another well-formed subgroup point and decrementing the final public selection input both failed closed. This is a stateless verifier test, not a clearing state transition or settlement.
+`contracts/groth16-bls381-verifier` embeds the fixed BLS verification key and uses the Soroban SDK 30.1.0 BLS G1/G2 and pairing host functions. The historical key below uses BN254-derived Poseidon constants reduced into BLS Fr. Five focused host tests plus one cost probe passed for that configuration. The valid proof was accepted on CCC Stellar Testnet Protocol 30; replacing proof C with another well-formed subgroup point and decrementing the final public selection input both failed closed. This is a stateless verifier test, not a clearing state transition or settlement.
 
 | Measurement | Recorded result | Scope / limit |
 |---|---:|---|
@@ -28,10 +37,14 @@ The host verifier support is documented in Stellar [CAP-0059](https://github.com
 | Testnet invalid calls | Both failed, each at 63,395,006 simulated instructions | Well-formed wrong proof and altered public statement; receipts in the deployment manifest |
 | Wasm | 23,447 bytes; SHA-256 `0671662855b1735f190ff4eb2d45e91d82b1b97d72b1ef14a47f9f2387f5bfda` | Stellar CLI 30.0.1, optimize disabled |
 
-The five Soroban host tests reject wrong statements, invalid points, noncanonical inputs and wrong arity. The exact deployed contract, transactions, resource budgets and fees are recorded in [`deployments/testnet-groth16-bls381-verifier.json`](../../deployments/testnet-groth16-bls381-verifier.json). Reproduction of the prover and host tests is separate from the Testnet deployment script, [`scripts/testnet-groth16-bls381-verifier.mjs`](../../scripts/testnet-groth16-bls381-verifier.mjs).
+The five Soroban host tests reject wrong statements, invalid points, noncanonical inputs and wrong arity. The exact deployed contract, transactions, resource budgets and fees are recorded in [`deployments/testnet-groth16-bls381-verifier.json`](../../deployments/testnet-groth16-bls381-verifier.json). That deployment embeds the historical BN254-derived commitment fixture's verification key. The new Poseidon2 proof fixture is generated into `fixtures/poseidon2/` and has not yet been verified by a separately deployed Soroban contract. Reproduction of the prover and host tests is separate from the Testnet deployment script, [`scripts/testnet-groth16-bls381-verifier.mjs`](../../scripts/testnet-groth16-bls381-verifier.mjs).
 
-The comparable BN254 host probe reports 32,171,360 CPU instructions and 202,732 memory bytes for this same weighted-subset statement. The weighted BN254 verifier used 34,009,346 Testnet instructions, versus 63,393,425 for BLS12-381. These are one-run results, and the live resource figures are network simulation estimates, not a controlled fee benchmark. BLS12-381's stronger commonly cited pairing security target is relevant but not a system security guarantee; circuit soundness, setup, implementation, key governance, and the operator seeing the witness remain separate concerns.
+The comparable legacy BN254 host probe reports 32,171,360 CPU instructions and 202,732 memory bytes for its weighted-subset statement. That verifier used 34,009,346 Testnet instructions, versus 63,393,425 for this legacy BLS verifier. These are one-run results and are not controlled fee benchmarks. The exact-parameter Poseidon2 circuit and verifier are a separate candidate; do not use this legacy deployment's host or chain costs as its result.
 
-The benchmark intentionally does **not** recommend the experimental Poseidon parameterization: Circomlib's BN254 constants are reduced into BLS12-381 Fr to preserve the constraint structure. This needs independently reviewed parameter generation before any product use. The Groth16 setup also has one contributor and is not production trusted-setup evidence.
+The exact-parameter candidate uses BLS12-381 Fr Poseidon2 constants from the pinned upstream Rust implementation. Its exact importer and external known-answer test are described above. The candidate has 7,245 constraints versus 3,987 in BN254's Circomlib-Poseidon circuit. Five-run proof generation was median/p95 1.251/1.354 s; verification was 0.349/0.536 s; one-contributor setup took 408.223 s. The controlled same-host BN254 comparison is in [`BENCHMARKS.md`](../../BENCHMARKS.md). Six Soroban host tests passed against the candidate key and fixture. Until the candidate fixture is verified by its own deployed contract, no candidate Testnet resource or settlement claim applies. The candidate Groth16 setup still has one contributor and is not production trusted-setup evidence.
+
+## Parameter provenance and limits
+
+The parameter source is the MIT/Apache-2.0 licensed `plain_implementations/src/poseidon2/poseidon2_instance_bls12.rs` at commit `055bde3f4782731ba5f5ce5888a440a94327eaf3`, blob `67ccd0a96278a6c64677fd77f4c0fbe76bb7ca82`. The local JSON preserves the width-3, degree-5, 8-full-round, 56-partial-round values and their field elements. This provenance supports reproducibility, not an independent cryptographic audit. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 See [`fixtures/experiment-results.json`](fixtures/experiment-results.json) for exact pins, setup warnings, proof sizes, timing, memory scope and hashes.

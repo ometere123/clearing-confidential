@@ -17,16 +17,30 @@ const circom = path.join(tools, "node_modules/.bin/circom2");
 const snarkjs = path.join(tools, "node_modules/.bin/snarkjs");
 const circomlib = path.join(tools, "node_modules/circomlib");
 const circuitDir = path.join(repo, "experiments/groth16");
-const fixtureDir = path.join(circuitDir, "weighted-subset/fixtures");
+const defaultFixtureDir = path.join(circuitDir, "weighted-subset/fixtures");
+const fixtureDir = path.resolve(process.env.CC_GROTH16_WEIGHTED_FIXTURE_DIR ?? defaultFixtureDir);
+const fixtureRelative = path.relative(defaultFixtureDir, fixtureDir);
+if (fixtureRelative && (fixtureRelative === ".." || fixtureRelative.startsWith(`..${path.sep}`) || path.isAbsolute(fixtureRelative))) {
+  throw new Error("Weighted-subset benchmark fixture directory must remain inside experiments/groth16/weighted-subset/fixtures.");
+}
 const tempDir = mkdtempSync(path.join(os.tmpdir(), "cc-weighted-subset-"));
 const tempCircomlib = path.join(repo, "node_modules/circomlib");
 const toolRequire = createRequire(path.join(tools, "package.json"));
 const { buildPoseidon } = toolRequire("circomlibjs");
+const snarkjsApi = toolRequire("snarkjs");
 const timingsMs = {};
-function timed(name, action) {
+async function timed(name, action) {
   const start = performance.now();
-  action();
+  await action();
   timingsMs[name] = Number((performance.now() - start).toFixed(3));
+}
+function summarize(samples) {
+  const sorted = [...samples].sort((a, b) => a - b);
+  return {
+    samples_ms: samples,
+    median_ms: Number(sorted[Math.floor(sorted.length / 2)].toFixed(3)),
+    nearest_rank_p95_ms: Number(sorted[Math.ceil(sorted.length * 0.95) - 1].toFixed(3)),
+  };
 }
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -84,7 +98,7 @@ function poseidonDecimal(poseidon, values) {
 try {
   cpSync(circomlib, tempCircomlib, { recursive: true, errorOnExist: true });
   try {
-    timed("circuit_compile_and_inspect", () => must(circom, [
+    await timed("circuit_compile_and_inspect", () => must(circom, [
         "experiments/groth16/weighted_subset.circom", "--r1cs", "--wasm", "--sym", "--inspect",
         "-l", "node_modules", "-o", tempDir,
       ]));
@@ -106,17 +120,23 @@ try {
   const publicPath = path.join(tempDir, "public.json");
 
   // Disposable local setup only. This is not a multiparty ceremony.
-  timed("local_single_contributor_setup", () => {
+  await timed("local_single_contributor_setup", async () => {
     must(snarkjs, ["powersoftau", "new", "bn128", "12", ptau0]);
     let entropy = randomBytes(64).toString("hex");
-    must(snarkjs, ["powersoftau", "contribute", ptau0, ptau1, "--name=CCC weighted subset local experiment", `--entropy=${entropy}`]);
-    entropy = "";
+    try {
+      await snarkjsApi.powersOfTau.contribute(ptau0, ptau1, "CCC weighted subset local experiment", entropy);
+    } finally {
+      entropy = "";
+    }
     must(snarkjs, ["powersoftau", "verify", ptau1]);
     must(snarkjs, ["powersoftau", "prepare", "phase2", ptau1, ptauFinal]);
     must(snarkjs, ["groth16", "setup", r1cs, ptauFinal, zkey0]);
     entropy = randomBytes(64).toString("hex");
-    must(snarkjs, ["zkey", "contribute", zkey0, zkeyFinal, "--name=CCC weighted subset local experiment", `--entropy=${entropy}`]);
-    entropy = "";
+    try {
+      await snarkjsApi.zKey.contribute(zkey0, zkeyFinal, "CCC weighted subset local experiment", entropy);
+    } finally {
+      entropy = "";
+    }
     must(snarkjs, ["zkey", "verify", r1cs, ptauFinal, zkeyFinal]);
     must(snarkjs, ["zkey", "export", "verificationkey", zkeyFinal, vkPath]);
   });
@@ -153,12 +173,22 @@ try {
   };
   const witnessInputPath = path.join(tempDir, "private-witness.json");
   writeFileSync(witnessInputPath, JSON.stringify(input), { mode: 0o600 });
-  timed("witness_generation_and_check", () => {
+  await timed("witness_generation_and_check", () => {
     must(snarkjs, ["wtns", "calculate", wasm, witnessInputPath, witnessPath]);
     must(snarkjs, ["wtns", "check", r1cs, witnessPath]);
   });
-  timed("proof_generation", () => must(snarkjs, ["groth16", "prove", zkeyFinal, witnessPath, proofPath, publicPath]));
-  timed("proof_verification", () => must(snarkjs, ["groth16", "verify", vkPath, publicPath, proofPath]));
+  const proofGenerationSamples = [];
+  const proofVerificationSamples = [];
+  for (let runIndex = 0; runIndex < 5; runIndex += 1) {
+    let started = performance.now();
+    must(snarkjs, ["groth16", "prove", zkeyFinal, witnessPath, proofPath, publicPath]);
+    proofGenerationSamples.push(Number((performance.now() - started).toFixed(3)));
+    started = performance.now();
+    must(snarkjs, ["groth16", "verify", vkPath, publicPath, proofPath]);
+    proofVerificationSamples.push(Number((performance.now() - started).toFixed(3)));
+  }
+  timingsMs.proof_generation_median = summarize(proofGenerationSamples).median_ms;
+  timingsMs.proof_verification_median = summarize(proofVerificationSamples).median_ms;
 
   const wrongSelection = { ...input, selected_high: "1", selected_low: "0" };
   const wrongSelectionPath = path.join(tempDir, "wrong-selection.json");
@@ -224,6 +254,12 @@ try {
     public_input_bytes: publicInputBytes.length,
     verification_key_bytes: verificationKeyBytes.length,
     timings_ms: timingsMs,
+    repeated_proof_measurements: {
+      runs: proofGenerationSamples.length,
+      generation: summarize(proofGenerationSamples),
+      verification: summarize(proofVerificationSamples),
+      setup_and_circuit_reused: true,
+    },
     orchestrator_peak_rss_bytes: process.resourceUsage().maxRSS * 1024,
     prover_child_peak_rss: "not measured; snarkjs and circom run as child processes",
     sha256: {
@@ -239,3 +275,5 @@ try {
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
 }
+await new Promise((resolve) => process.stdout.write("", resolve));
+process.exit(0);

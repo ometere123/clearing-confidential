@@ -18,7 +18,7 @@ const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
       p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
       p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
       await p.goto(base + path, { waitUntil: path === "/app" ? "domcontentloaded" : "networkidle" }); if (path === "/app") await p.waitForTimeout(2500);
-      if (path === "/app/confidential") await p.waitForSelector("text=No confidential clearing round is available yet.");
+      if (path === "/app/confidential") await p.getByRole("status").waitFor();
       if (path === "/lab/confidential-commitment") {
         await p.getByRole("button", { name: "Create local commitment" }).click();
         await p.getByText("Generated in this page").waitFor();
@@ -36,7 +36,7 @@ const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
       if (path === "/app") {
         await p.getByRole("link", { name: "Confidential", exact: true }).click();
         await p.waitForURL(/\/app\/confidential$/);
-        await p.getByText("No confidential clearing round is available yet.").waitFor();
+        await p.getByRole("status").waitFor();
         await p.getByRole("link", { name: "Standard", exact: true }).click();
         await p.waitForURL(/\/app$/);
       }

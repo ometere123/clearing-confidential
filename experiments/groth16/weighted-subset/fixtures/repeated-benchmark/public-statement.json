@@ -1,0 +1,16 @@
+{
+  "description": "Synthetic two-obligation optimality proof. No real obligation, participant or asset.",
+  "publicInputOrder": [
+    "domain_tag",
+    "obligation_commitment",
+    "policy_commitment",
+    "selected_high",
+    "selected_low"
+  ],
+  "domain_tag": "78053936552756998312363681079561288863023740288963707710448405753937423994",
+  "obligation_commitment": "15048931723462997881945526803820976166626008058141182544894532202965246007222",
+  "policy_commitment": "8913234616930421579766125715714658328930765014652201831212337593385097280553",
+  "selected_high": "0",
+  "selected_low": "1",
+  "limits": "Two fixed indivisible obligations; each amount and policy input is at most 200; weights are fixed in circuit to 2 and 1."
+}

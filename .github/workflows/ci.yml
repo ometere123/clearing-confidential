@@ -132,6 +132,9 @@ jobs:
           sha256sum target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
           (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
           sha256sum target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381-poseidon2" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
+          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381-poseidon2" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
+          sha256sum target-bls381-poseidon2/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
           (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-round" stellar contract build --package clearing-confidential-round)
           sha256sum target-confidential-round/wasm32v1-none/release/clearing_confidential_round.wasm
       - uses: actions/upload-artifact@v4
@@ -143,6 +146,11 @@ jobs:
         with:
           name: weighted-groth16-bls381-verifier-wasm
           path: target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weighted-groth16-bls381-poseidon2-verifier-wasm
+          path: target-bls381-poseidon2/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
           if-no-files-found: error
 
   ultrahonk:
@@ -176,6 +184,9 @@ jobs:
           node scripts/testnet-groth16-verifier.mjs --check-fixture
           CC_VERIFIER_FIXTURE_DIR=experiments/groth16/weighted-subset/fixtures node scripts/testnet-groth16-verifier.mjs --check-fixture
           node scripts/testnet-groth16-bls381-verifier.mjs --check-fixture
+          CC_BLS381_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2" node scripts/testnet-groth16-bls381-verifier.mjs --check-fixture
+      - name: Validate BLS12-381 Poseidon2 parameters and field commitments
+        run: node experiments/groth16-bls381/test-poseidon2-bls381.mjs
       - run: bash scripts/build-solver-wasm.sh
       - run: cargo build --release -p clearing-optimizer
       - name: Typecheck

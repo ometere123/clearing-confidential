@@ -3,9 +3,21 @@ use super::{
     VK_ALPHA,
 };
 use soroban_sdk::{BytesN, Env, Vec};
+use std::{env, path::PathBuf};
+
+fn fixture_path(name: &str) -> PathBuf {
+    let directory = env::var_os("VERIFIER_PROOF_FIXTURE_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../experiments/groth16-bls381/fixtures")
+        });
+    directory.join(name)
+}
 
 fn proof(env: &Env) -> Groth16Proof {
-    let raw = include_bytes!("../../../experiments/groth16-bls381/fixtures/valid-proof.bin");
+    let raw =
+        std::fs::read(fixture_path("valid-proof.bin")).expect("read BLS verifier proof fixture");
     Groth16Proof {
         a: BytesN::from_array(env, raw[0..96].try_into().unwrap()),
         b: BytesN::from_array(env, raw[96..288].try_into().unwrap()),
@@ -14,8 +26,9 @@ fn proof(env: &Env) -> Groth16Proof {
 }
 
 fn public_inputs(env: &Env) -> Vec<BytesN<32>> {
-    let raw = include_bytes!("../../../experiments/groth16-bls381/fixtures/public-inputs.bin");
-    let (chunks, remainder) = raw.as_chunks::<32>();
+    let raw = std::fs::read(fixture_path("public-inputs.bin"))
+        .expect("read BLS verifier public-input fixture");
+    let (chunks, remainder) = raw.as_slice().as_chunks::<32>();
     assert!(remainder.is_empty());
     let mut inputs = Vec::new(env);
     for chunk in chunks {

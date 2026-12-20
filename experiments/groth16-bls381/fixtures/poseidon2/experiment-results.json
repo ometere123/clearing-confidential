@@ -1,0 +1,82 @@
+{
+  "experiment": "BLS12-381 Groth16 bounded weighted-subset curve comparison",
+  "circuit": "experiments/groth16/weighted_subset.circom specialized with experiments/groth16-bls381/poseidon2-bls381.mjs",
+  "baseCircuitSha256": "aff3fa3e8e6da7f74701370c95ab692d0bf16602174086c50dd0dc8251718577",
+  "poseidon2ParametersSha256": "20d39101d5dc6ef7087ae60e01f1ca820f73304e20110851478ceb5fce6f6e43",
+  "specializedCircuitSha256": "57cca4ef258ae43bd3a496768d66c73e638d4cea117d1c21a95b288a824e7e8c",
+  "toolchain": {
+    "circom2": "0.2.23 / compiler 2.2.3",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.1",
+    "ffjavascript": "0.4.0",
+    "sorobanSdk": "30.1.0"
+  },
+  "curve": "BLS12-381",
+  "publicInputs": 5,
+  "privateInputs": 17,
+  "wires": 7153,
+  "constraints": 7245,
+  "proofBytes": 384,
+  "publicInputBytes": 160,
+  "verificationKeyBytes": 5395,
+  "timingsMs": {
+    "circuit_compile": 2029.276,
+    "poseidon_helper_compile": 1082.251,
+    "singleContributorSetup": 408222.657,
+    "commitment_hash_generation": 968.713,
+    "witness_generation_and_check": 740.778,
+    "proof_generation": 1251.14,
+    "proof_verification": 348.644
+  },
+  "repeatedProofMeasurements": {
+    "runs": 5,
+    "generation": {
+      "samplesMs": [
+        1283.153,
+        1068.76,
+        1205.965,
+        1251.14,
+        1353.812
+      ],
+      "medianMs": 1251.14,
+      "nearestRankP95Ms": 1353.812
+    },
+    "verification": {
+      "samplesMs": [
+        348.644,
+        278.154,
+        297.471,
+        416.838,
+        535.753
+      ],
+      "medianMs": 348.644,
+      "nearestRankP95Ms": 535.753
+    },
+    "setupAndCircuitAreReused": true
+  },
+  "orchestratorPeakRssBytes": 274636800,
+  "childPeakRss": "not measured; circom and snarkjs execute as child processes",
+  "validProofVerified": true,
+  "alteredPublicInputRejected": true,
+  "wrongSelectionRejected": true,
+  "infeasibleFloorRejected": true,
+  "sha256": {
+    "proof": "cca43b1b371943cf7815e0b7b5440cc213528789e0dc61e851ac813ff0895296",
+    "publicInputs": "6e2153950789f9099701eddb845f9988a0c1db5513e306f5362ceb1285855940",
+    "verificationKey": "16429696036897ef766eb9f212fdaf340c3200536e507e1bc3199dbb5764c146"
+  },
+  "setupWarning": "Local Powers-of-Tau and zkey each have one contributor. This is not a production or multiparty trusted setup.",
+  "commitmentParameters": {
+    "source": "HorizenLabs/poseidon2",
+    "sourceCommit": "055bde3f4782731ba5f5ce5888a440a94327eaf3",
+    "sourcePath": "plain_implementations/src/poseidon2/poseidon2_instance_bls12.rs",
+    "width": 3,
+    "sboxDegree": 5,
+    "fullRounds": 8,
+    "partialRounds": 56,
+    "parameterSha256": "20d39101d5dc6ef7087ae60e01f1ca820f73304e20110851478ceb5fce6f6e43",
+    "warning": "The field-specific parameters follow the pinned implementation and Poseidon2 design. This is still an unaudited experimental commitment construction; parameter provenance does not establish security review."
+  },
+  "scopeWarning": "Fixed synthetic 3-party/2-obligation relation only; no accepted-set completeness, identity binding, operator-private computation, stateful contract or settlement."
+}

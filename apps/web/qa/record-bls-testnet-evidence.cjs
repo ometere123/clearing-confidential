@@ -6,7 +6,13 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '../../..');
 const output = path.join(root, 'evidence/video');
-const manifestPath = path.join(root, 'deployments/testnet-groth16-bls381-verifier.json');
+const manifestPath = path.resolve(process.env.CC_EVIDENCE_DEPLOYMENT_MANIFEST ?? path.join(root, 'deployments/testnet-groth16-bls381-verifier.json'));
+const prefix = process.env.CC_EVIDENCE_PREFIX ?? 'bls-verifier-testnet';
+const evidenceId = process.env.CC_EVIDENCE_ID ?? (prefix === 'bls-verifier-testnet' ? 'E-VIDEO-BLS-TESTNET-01' : `E-VIDEO-${prefix.toUpperCase()}`);
+if (path.dirname(manifestPath) !== path.join(root, 'deployments') || !['testnet-groth16-bls381-verifier.json', 'testnet-groth16-bls381-poseidon2-verifier.json'].includes(path.basename(manifestPath))) {
+  throw new Error('Evidence manifest must be an approved CCC Testnet verifier manifest in deployments/');
+}
+if (!/^[a-z0-9-]+$/.test(prefix)) throw new Error('Evidence prefix may contain lowercase ASCII letters, digits and hyphens only');
 const deployment = JSON.parse(require('node:fs').readFileSync(manifestPath, 'utf8'));
 if (deployment.product !== 'clearing-confidential' || deployment.network !== 'stellar-testnet' || deployment.protocolVersionObserved !== 30) {
   throw new Error('Deployment manifest is not the expected independent CCC Testnet record');
@@ -56,7 +62,7 @@ async function main() {
       <p class="sub">Public Stellar Testnet transaction records for a fixed synthetic statement</p>
       <section class="facts"><div class="fact"><b>Network</b><br>Stellar Testnet · Protocol 30</div><div class="fact"><b>Verifier</b><br>${escapeHtml(contractId)}</div><div class="fact"><b>Witness</b><br>Synthetic only</div></section>
       <section class="cards">${cards}</section>
-      <footer><span class="pill">No asset transfer</span><span class="pill">Stateless verifier</span><span class="pill">No private witness shown</span><br>Verifier WASM and deployment source commit: efb7410. A valid proof call succeeded; altered proof and statement calls were rejected by the contract.</footer>
+      <footer><span class="pill">No asset transfer</span><span class="pill">Stateless verifier</span><span class="pill">No private witness shown</span><br>Deployment source commit: ${escapeHtml(deployment.sourceCommit ?? 'historical manifest')}. A valid proof call succeeded; altered proof and statement calls were rejected by the contract.</footer>
     </main></body></html>`;
 
   const browser = await chromium.launch({ headless: true });
@@ -67,13 +73,13 @@ async function main() {
   const video = page.video();
   await context.close();
   const tempVideo = await video.path();
-  const originalPath = path.join(output, 'bls-verifier-testnet-original.webm');
+  const originalPath = path.join(output, `${prefix}-original.webm`);
   await fs.rename(tempVideo, originalPath);
   await browser.close();
 
-  const captionPath = path.join(output, 'bls-verifier-testnet-captions.vtt');
+  const captionPath = path.join(output, `${prefix}-captions.vtt`);
   await fs.writeFile(captionPath, `WEBVTT\n\n00:00:00.000 --> 00:00:09.000\nSynthetic proof. Stateless verifier. No asset transfer.\n\n`);
-  const sanitizedPath = path.join(output, 'bls-verifier-testnet-sanitized.mp4');
+  const sanitizedPath = path.join(output, `${prefix}-sanitized.mp4`);
   const ffmpeg = spawnSync('ffmpeg', ['-y', '-i', originalPath, '-vf', `subtitles=${captionPath}:force_style=FontSize=18\\,Outline=2\\,Shadow=0\\,Alignment=2\\,MarginV=20`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-an', sanitizedPath], { encoding: 'utf8' });
   if (ffmpeg.status !== 0) throw new Error(`ffmpeg caption render failed: ${ffmpeg.stderr}`);
 
@@ -81,9 +87,9 @@ async function main() {
   const sanitized = await fs.readFile(sanitizedPath);
   const captions = await fs.readFile(captionPath);
   const manifest = {
-    evidence_id: 'E-VIDEO-BLS-TESTNET-01',
+    evidence_id: evidenceId,
     recorded_at_utc: new Date().toISOString(),
-    verifier_deployment_commit: 'efb7410cbd710a959546fde2a2b267982b2dc52b',
+    verifier_deployment_commit: deployment.sourceCommit ?? 'historical manifest without source commit',
     capture_driver_sha256: sha256(await fs.readFile(__filename)),
     capture: { tool: 'Playwright Chromium recordVideo', resolution: '1920x1080', duration_seconds: 9, source: 'live public Horizon Testnet transaction records', records: observations },
     scope_note: 'This video shows live ledger outcomes for the fixed synthetic statement and stateless verifier. It is not confidential clearing or asset settlement. No secrets or private witnesses are shown.',
@@ -93,7 +99,7 @@ async function main() {
       captions: { path: path.basename(captionPath), sha256: sha256(captions) },
     },
   };
-  await fs.writeFile(path.join(output, 'bls-verifier-testnet-recording.json'), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600 });
+  await fs.writeFile(path.join(output, `${prefix}-recording.json`), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600 });
   process.stdout.write(`${JSON.stringify(manifest, null, 2)}\n`);
 }
 

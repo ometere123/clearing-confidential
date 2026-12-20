@@ -18,13 +18,25 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
-const deploymentManifestPath = path.join(root, "deployments/testnet-groth16-bls381-verifier.json");
-const fixtureDir = path.join(root, "experiments/groth16-bls381/fixtures");
+const deploymentsDir = path.join(root, "deployments");
+const deploymentManifestPath = path.resolve(process.env.CC_BLS381_DEPLOYMENT_MANIFEST ?? path.join(deploymentsDir, "testnet-groth16-bls381-verifier.json"));
+const fixtureDir = path.resolve(process.env.CC_BLS381_FIXTURE_DIR ?? path.join(root, "experiments/groth16-bls381/fixtures"));
 const rpcUrl = "https://soroban-testnet.stellar.org";
 const passphrase = Networks.TESTNET;
 const maxWaitMs = 90_000;
 
 function fail(message) { throw new Error(message); }
+
+function assertCandidatePaths() {
+  const fixtureRelative = path.relative(path.join(root, "experiments"), fixtureDir);
+  if (!fixtureRelative || fixtureRelative === ".." || fixtureRelative.startsWith(`..${path.sep}`) || path.isAbsolute(fixtureRelative)) {
+    fail("BLS verifier fixture directory must remain inside this repository's experiments tree.");
+  }
+  if (path.dirname(deploymentManifestPath) !== deploymentsDir
+      || !["testnet-groth16-bls381-verifier.json", "testnet-groth16-bls381-poseidon2-verifier.json"].includes(path.basename(deploymentManifestPath))) {
+    fail("BLS verifier deployment manifest must use an approved independent Testnet filename inside deployments/.");
+  }
+}
 
 function installProxyAwareFetch() {
   if (!(process.env.HTTPS_PROXY || process.env.https_proxy)) return;
@@ -89,6 +101,7 @@ function privateDeployerKeypair() {
 }
 
 function proofFixture() {
+  assertCandidatePaths();
   const keyBytes = readFileSync(path.join(fixtureDir, "verification-key.json"));
   const key = JSON.parse(keyBytes.toString("utf8"));
   const proof = readFileSync(path.join(fixtureDir, "valid-proof.bin"));
@@ -176,7 +189,10 @@ async function deploy() {
     wasmSha256: sha256(wasm),
     wasmBytes: wasm.length,
     verificationKeySha256: sha256(fixture.keyBytes),
-    proofFixtureDirectory: "experiments/groth16-bls381/fixtures",
+    proofFixtureDirectory: path.relative(root, fixtureDir),
+    proofSha256: sha256(fixture.proof),
+    publicInputsSha256: sha256(fixture.inputs),
+    sourceCommit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     source: "contracts/groth16-bls381-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
     purpose: "Research-only, stateless verification of one bounded weighted-clearing statement. It does not register obligations, enforce authorization, maintain nullifiers, or settle assets.",
     deployedAt: new Date().toISOString(),

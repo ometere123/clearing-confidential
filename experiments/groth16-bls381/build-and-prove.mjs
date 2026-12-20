@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
+import { commitmentHashBls381, renderCircom } from "./poseidon2-bls381.mjs";
 
 process.umask(0o077);
 
@@ -16,11 +17,13 @@ if (!tools) throw new Error("Set CC_GROTH16_TOOLS to an isolated directory conta
 const circom = path.join(tools, "node_modules/.bin/circom2");
 const snarkjs = path.join(tools, "node_modules/.bin/snarkjs");
 const circomlib = path.join(tools, "node_modules/circomlib");
-const fixtureDir = path.join(repo, "experiments/groth16-bls381/fixtures");
-const circuitPath = path.join(repo, "experiments/groth16/weighted_subset.circom");
+const fixtureDir = path.join(repo, "experiments/groth16-bls381/fixtures/poseidon2");
+const baseCircuitPath = path.join(repo, "experiments/groth16/weighted_subset.circom");
+const paramsPath = path.join(repo, "experiments/groth16-bls381/parameters/poseidon2-bls381-width3.json");
 const tempDir = mkdtempSync(path.join(os.tmpdir(), "cc-groth16-bls381-"));
 const repoCircomlib = path.join(repo, "node_modules/circomlib");
 const toolRequire = createRequire(path.join(tools, "package.json"));
+const snarkjsApi = toolRequire("snarkjs");
 const { getCurveFromName } = toolRequire("ffjavascript");
 const timingsMs = {};
 const BLS12_381_FP_MODULUS = BigInt("0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f6241eabfffeb153ffffb9feffffffffaaab");
@@ -33,6 +36,14 @@ function timed(name, action) {
 }
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
+}
+function summarize(samples) {
+  const sorted = [...samples].sort((a, b) => a - b);
+  return {
+    samplesMs: samples,
+    medianMs: Number(sorted[Math.floor(sorted.length / 2)].toFixed(3)),
+    nearestRankP95Ms: Number(sorted[Math.ceil(sorted.length * 0.95) - 1].toFixed(3)),
+  };
 }
 function run(exe, args, options = {}) {
   const result = spawnSync(exe, args, { cwd: tools, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...options });
@@ -63,12 +74,13 @@ function g1Bytes(point) {
 function g2Bytes(point) {
   return Buffer.concat([bytes(point[0][1], 48), bytes(point[0][0], 48), bytes(point[1][1], 48), bytes(point[1][0], 48)]);
 }
+let exitCode = 0;
 try {
   for (const dependency of [circom, snarkjs, circomlib]) {
     if (!existsSync(dependency)) throw new Error(`Missing pinned Groth16 tool dependency: ${dependency}`);
   }
-  if (existsSync(fixtureDir) && process.env.CC_GROTH16_BLS381_REPLACE_FIXTURES !== "1") {
-    throw new Error(`Refusing to overwrite proof fixtures: ${fixtureDir}. Set CC_GROTH16_BLS381_REPLACE_FIXTURES=1 to replace this experiment's generated public fixtures.`);
+  if (existsSync(fixtureDir) && process.env.CC_GROTH16_BLS381_POSEIDON2_REPLACE_FIXTURES !== "1") {
+    throw new Error(`Refusing to overwrite Poseidon2 candidate fixtures: ${fixtureDir}. Set CC_GROTH16_BLS381_POSEIDON2_REPLACE_FIXTURES=1 to replace these generated public fixtures.`);
   }
   if (existsSync(repoCircomlib)) throw new Error(`Refusing to overwrite existing library path: ${repoCircomlib}`);
 
@@ -77,20 +89,34 @@ try {
 
   const poseidonHelperPath = path.join(tempDir, "poseidon_helper.circom");
   const poseidonHelperWasm = path.join(tempDir, "poseidon_helper_js/poseidon_helper.wasm");
+  const circuitPath = path.join(tempDir, "weighted_subset_bls381.circom");
+  const poseidonCircuit = renderCircom();
+  const baseCircuit = readFileSync(baseCircuitPath, "utf8");
+  const specializedCircuit = baseCircuit
+    .replace(
+      'include "circomlib/circuits/poseidon.circom";\ninclude "circomlib/circuits/bitify.circom";\ninclude "circomlib/circuits/comparators.circom";',
+      `include "circomlib/circuits/bitify.circom";\ninclude "circomlib/circuits/comparators.circom";\n${poseidonCircuit}`,
+    )
+    .replace("component obligationHash = Poseidon(5);", "component obligationHash = Poseidon2Bls381Commitment(5, 1);")
+    .replace("component policyHash = Poseidon(14);", "component policyHash = Poseidon2Bls381Commitment(14, 2);");
+  if (specializedCircuit === baseCircuit || specializedCircuit.includes("Poseidon(5)") || specializedCircuit.includes("Poseidon(14)")) {
+    throw new Error("Could not specialize the canonical weighted-subset relation for the BLS12-381 Poseidon2 field commitment.");
+  }
+  writeFileSync(circuitPath, specializedCircuit);
   cpSync(circomlib, repoCircomlib, { recursive: true, errorOnExist: true });
   try {
     timed("circuit_compile", () => must(circom, [
       circuitPath, "--prime", "bls12381", "--r1cs", "--wasm", "--sym", "--inspect",
       "-l", "node_modules", "-o", tempDir,
     ], { cwd: repo }));
-    writeFileSync(poseidonHelperPath, `pragma circom 2.2.0;\ninclude "circomlib/circuits/poseidon.circom";\ntemplate Main() {\n signal input obligation_inputs[5];\n signal input policy_inputs[14];\n signal output obligation_commitment;\n signal output policy_commitment;\n component oh = Poseidon(5);\n component ph = Poseidon(14);\n for (var i = 0; i < 5; i++) { oh.inputs[i] <== obligation_inputs[i]; }\n for (var i = 0; i < 14; i++) { ph.inputs[i] <== policy_inputs[i]; }\n obligation_commitment <== oh.out;\n policy_commitment <== ph.out;\n}\ncomponent main {public [obligation_inputs, policy_inputs]} = Main();\n`);
+    writeFileSync(poseidonHelperPath, `pragma circom 2.2.0;\n${poseidonCircuit}\ntemplate Main() {\n signal input obligation_inputs[5];\n signal input policy_inputs[14];\n signal output obligation_commitment;\n signal output policy_commitment;\n component oh = Poseidon2Bls381Commitment(5, 1);\n component ph = Poseidon2Bls381Commitment(14, 2);\n for (var i = 0; i < 5; i++) { oh.inputs[i] <== obligation_inputs[i]; }\n for (var i = 0; i < 14; i++) { ph.inputs[i] <== policy_inputs[i]; }\n obligation_commitment <== oh.out;\n policy_commitment <== ph.out;\n}\ncomponent main {public [obligation_inputs, policy_inputs]} = Main();\n`);
     timed("poseidon_helper_compile", () => must(circom, [poseidonHelperPath, "--prime", "bls12381", "--r1cs", "--wasm", "-l", "node_modules", "-o", tempDir], { cwd: repo }));
   } finally {
     rmSync(repoCircomlib, { recursive: true, force: true });
   }
 
-  const r1cs = path.join(tempDir, "weighted_subset.r1cs");
-  const wasm = path.join(tempDir, "weighted_subset_js/weighted_subset.wasm");
+  const r1cs = path.join(tempDir, "weighted_subset_bls381.r1cs");
+  const wasm = path.join(tempDir, "weighted_subset_bls381_js/weighted_subset_bls381.wasm");
   const ptau0 = path.join(tempDir, "powersoftau_0000.ptau");
   const ptau1 = path.join(tempDir, "powersoftau_0001.ptau");
   const ptauFinal = path.join(tempDir, "powersoftau_final.ptau");
@@ -101,21 +127,12 @@ try {
   const proofPath = path.join(tempDir, "proof.json");
   const publicPath = path.join(tempDir, "public.json");
 
-  timed("single_contributor_setup", () => {
-    must(snarkjs, ["powersoftau", "new", "bls12381", "12", ptau0]);
-    let entropy = randomBytes(64).toString("hex");
-    must(snarkjs, ["powersoftau", "contribute", ptau0, ptau1, "--name=CCC BLS12-381 weighted subset local experiment", `--entropy=${entropy}`]);
-    entropy = "";
-    must(snarkjs, ["powersoftau", "verify", ptau1]);
-    must(snarkjs, ["powersoftau", "prepare", "phase2", ptau1, ptauFinal]);
-    must(snarkjs, ["groth16", "setup", r1cs, ptauFinal, zkey0]);
-    entropy = randomBytes(64).toString("hex");
-    must(snarkjs, ["zkey", "contribute", zkey0, zkeyFinal, "--name=CCC BLS12-381 weighted subset local experiment", `--entropy=${entropy}`]);
-    entropy = "";
-    must(snarkjs, ["zkey", "verify", r1cs, ptauFinal, zkeyFinal]);
-    must(snarkjs, ["zkey", "export", "verificationkey", zkeyFinal, vkPath]);
-  });
-  must(snarkjs, ["r1cs", "info", r1cs]);
+  const r1csInfo = run(snarkjs, ["r1cs", "info", r1cs]);
+  if (r1csInfo.status !== 0) throw new Error("snarkjs could not read the generated BLS12-381 R1CS.");
+  const r1csSummary = `${r1csInfo.stdout}\n${r1csInfo.stderr}`;
+  const constraints = Number(r1csSummary.match(/Constraints:\s*(\d+)/i)?.[1]);
+  const wires = Number(r1csSummary.match(/Wires:\s*(\d+)/i)?.[1]);
+  if (!Number.isSafeInteger(constraints) || !Number.isSafeInteger(wires)) throw new Error("Could not parse the BLS12-381 R1CS resource counts.");
 
   const domainTag = "52225";
   const blindingHigh = "13";
@@ -140,6 +157,32 @@ try {
   const hashWitness = JSON.parse(readFileSync(hashWitnessJsonPath, "utf8"));
   const obligationCommitment = hashWitness[1];
   const policyCommitment = hashWitness[2];
+  if (BigInt(obligationCommitment) !== commitmentHashBls381(obligationHashInputs, 1)) {
+    throw new Error("The Circom BLS12-381 obligation commitment disagrees with the independent field-arithmetic reference.");
+  }
+  if (BigInt(policyCommitment) !== commitmentHashBls381(policyHashInputs, 2)) {
+    throw new Error("The Circom BLS12-381 policy commitment disagrees with the independent field-arithmetic reference.");
+  }
+  const setupStarted = performance.now();
+  must(snarkjs, ["powersoftau", "new", "bls12381", "14", ptau0]);
+  let entropy = randomBytes(64).toString("hex");
+  try {
+    await snarkjsApi.powersOfTau.contribute(ptau0, ptau1, "CCC BLS12-381 weighted subset local experiment", entropy);
+  } finally {
+    entropy = "";
+  }
+  must(snarkjs, ["powersoftau", "verify", ptau1]);
+  must(snarkjs, ["powersoftau", "prepare", "phase2", ptau1, ptauFinal]);
+  must(snarkjs, ["groth16", "setup", r1cs, ptauFinal, zkey0]);
+  entropy = randomBytes(64).toString("hex");
+  try {
+    await snarkjsApi.zKey.contribute(zkey0, zkeyFinal, "CCC BLS12-381 weighted subset local experiment", entropy);
+  } finally {
+    entropy = "";
+  }
+  must(snarkjs, ["zkey", "verify", r1cs, ptauFinal, zkeyFinal]);
+  must(snarkjs, ["zkey", "export", "verificationkey", zkeyFinal, vkPath]);
+  timingsMs.singleContributorSetup = Number((performance.now() - setupStarted).toFixed(3));
   const input = {
     domain_tag: domainTag,
     obligation_commitment: obligationCommitment,
@@ -162,8 +205,18 @@ try {
     must(snarkjs, ["wtns", "calculate", wasm, witnessInputPath, witnessPath]);
     must(snarkjs, ["wtns", "check", r1cs, witnessPath]);
   });
-  timed("proof_generation", () => must(snarkjs, ["groth16", "prove", zkeyFinal, witnessPath, proofPath, publicPath]));
-  timed("proof_verification", () => must(snarkjs, ["groth16", "verify", vkPath, publicPath, proofPath]));
+  const proofGenerationSamples = [];
+  const proofVerificationSamples = [];
+  for (let runIndex = 0; runIndex < 5; runIndex += 1) {
+    let started = performance.now();
+    must(snarkjs, ["groth16", "prove", zkeyFinal, witnessPath, proofPath, publicPath]);
+    proofGenerationSamples.push(Number((performance.now() - started).toFixed(3)));
+    started = performance.now();
+    must(snarkjs, ["groth16", "verify", vkPath, publicPath, proofPath]);
+    proofVerificationSamples.push(Number((performance.now() - started).toFixed(3)));
+  }
+  timingsMs.proof_generation = summarize(proofGenerationSamples).medianMs;
+  timingsMs.proof_verification = summarize(proofVerificationSamples).medianMs;
 
   const wrongSelectionPath = path.join(tempDir, "wrong-selection.json");
   writeFileSync(wrongSelectionPath, JSON.stringify({ ...input, selected_high: "1", selected_low: "0" }));
@@ -203,23 +256,32 @@ try {
   writeFileSync(path.join(fixtureDir, "public-statement.json"), `${JSON.stringify({
     description: "Synthetic BLS12-381 Groth16 proof of the same fixed weighted-subset clearing relation. No real obligation, participant or asset.",
     publicInputOrder: ["domain_tag", "obligation_commitment", "policy_commitment", "selected_high", "selected_low"],
-    limits: "Same circuit source, fixed three participants/two indivisible obligations, weights 2/1, and values ≤200 as the BN254 weighted-subset fixture. Poseidon constants were originally generated for BN254 and are experimentally reused over BLS12-381 Fr.",
+    limits: "Same bounded financial constraints and private witness shape as the BN254 weighted-subset fixture: three indexed participants, two indivisible obligations, weights 2/1, amounts and policies ≤200. BLS12-381 commitments use a pinned Poseidon2 width-3 BLS Fr parameter set with separate obligation and policy domains.",
     curve: "BLS12-381",
+    commitment: "Poseidon2 width 3 over BLS12-381 Fr; sponge rate 2; obligation domain 1; policy domain 2; input length bound in initial state.",
   }, null, 2)}\n`);
   const experiment = {
     experiment: "BLS12-381 Groth16 bounded weighted-subset curve comparison",
-    circuit: "experiments/groth16/weighted_subset.circom",
-    circuitSha256: sha256(readFileSync(circuitPath)),
+    circuit: "experiments/groth16/weighted_subset.circom specialized with experiments/groth16-bls381/poseidon2-bls381.mjs",
+    baseCircuitSha256: sha256(readFileSync(baseCircuitPath)),
+    poseidon2ParametersSha256: sha256(readFileSync(paramsPath)),
+    specializedCircuitSha256: sha256(Buffer.from(specializedCircuit)),
     toolchain: { circom2: "0.2.23 / compiler 2.2.3", circomlib: "2.0.5", circomlibjs: "0.1.7", snarkjs: "0.8.1", ffjavascript: "0.4.0", sorobanSdk: "30.1.0" },
     curve: "BLS12-381",
     publicInputs: publicInputs.length,
     privateInputs: 17,
-    wires: 3895,
-    constraints: 3987,
+    wires,
+    constraints,
     proofBytes: publicProof.length,
     publicInputBytes: publicInputBytes.length,
     verificationKeyBytes: verificationKeyBytes.length,
     timingsMs,
+    repeatedProofMeasurements: {
+      runs: proofGenerationSamples.length,
+      generation: summarize(proofGenerationSamples),
+      verification: summarize(proofVerificationSamples),
+      setupAndCircuitAreReused: true,
+    },
     orchestratorPeakRssBytes: process.resourceUsage().maxRSS * 1024,
     childPeakRss: "not measured; circom and snarkjs execute as child processes",
     validProofVerified: true,
@@ -228,12 +290,27 @@ try {
     infeasibleFloorRejected: true,
     sha256: { proof: sha256(publicProof), publicInputs: sha256(publicInputBytes), verificationKey: sha256(verificationKeyBytes) },
     setupWarning: "Local Powers-of-Tau and zkey each have one contributor. This is not a production or multiparty trusted setup.",
-    commitmentWarning: "The same circomlib Poseidon constants generated for BN254 were reduced over BLS12-381 Fr to retain the same circuit structure. This parameterization is experimental and not independently reviewed.",
+    commitmentParameters: {
+      source: "HorizenLabs/poseidon2",
+      sourceCommit: "055bde3f4782731ba5f5ce5888a440a94327eaf3",
+      sourcePath: "plain_implementations/src/poseidon2/poseidon2_instance_bls12.rs",
+      width: 3,
+      sboxDegree: 5,
+      fullRounds: 8,
+      partialRounds: 56,
+      parameterSha256: sha256(readFileSync(paramsPath)),
+      warning: "The field-specific parameters follow the pinned implementation and Poseidon2 design. This is still an unaudited experimental commitment construction; parameter provenance does not establish security review.",
+    },
     scopeWarning: "Fixed synthetic 3-party/2-obligation relation only; no accepted-set completeness, identity binding, operator-private computation, stateful contract or settlement.",
   };
   writeFileSync(path.join(fixtureDir, "experiment-results.json"), `${JSON.stringify(experiment, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify(experiment, null, 2)}\n`);
   await curve.terminate();
+} catch (error) {
+  process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  exitCode = 1;
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
 }
+await new Promise((resolve) => process.stdout.write("", () => process.stderr.write("", resolve)));
+process.exit(exitCode);

@@ -1,0 +1,61 @@
+{
+  "experiment": "bounded two-obligation weighted subset proof",
+  "circuit": "experiments/groth16/weighted_subset.circom",
+  "circuit_sha256": "aff3fa3e8e6da7f74701370c95ab692d0bf16602174086c50dd0dc8251718577",
+  "toolchain": {
+    "circom2": "0.2.23 (compiler 2.2.3)",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.1"
+  },
+  "curve": "BN254",
+  "r1cs_constraints": 3987,
+  "wires": 3895,
+  "private_inputs": 17,
+  "public_inputs": 5,
+  "proof_bytes": 256,
+  "public_input_bytes": 160,
+  "verification_key_bytes": 3936,
+  "timings_ms": {
+    "circuit_compile_and_inspect": 8130.311,
+    "local_single_contributor_setup": 111407.719,
+    "witness_generation_and_check": 1065.334,
+    "proof_generation_median": 855.348,
+    "proof_verification_median": 392.447
+  },
+  "repeated_proof_measurements": {
+    "runs": 5,
+    "generation": {
+      "samples_ms": [
+        855.348,
+        951.27,
+        912.634,
+        820.932,
+        801.965
+      ],
+      "median_ms": 855.348,
+      "nearest_rank_p95_ms": 951.27
+    },
+    "verification": {
+      "samples_ms": [
+        392.447,
+        353.907,
+        1023.165,
+        386.513,
+        406.508
+      ],
+      "median_ms": 392.447,
+      "nearest_rank_p95_ms": 1023.165
+    },
+    "setup_and_circuit_reused": true
+  },
+  "orchestrator_peak_rss_bytes": 275505152,
+  "prover_child_peak_rss": "not measured; snarkjs and circom run as child processes",
+  "sha256": {
+    "proof": "9becda8963b939f09d7a2c8f813c5ff4f937d46dbf763a1022cab578d0dc53b1",
+    "public_inputs": "d1d536c1a4c9ee3c338ab128a8caebfc96d691ccdf2186701a0b38b71b5db9be",
+    "verification_key": "85597caf4ada3a6f4ce19c722c9957d310a027ff89bbd494cdbc61290c1a3332"
+  },
+  "setup_warning": "Disposable single-contributor local setup only; not a production or multiparty trusted setup.",
+  "scope_warning": "Synthetic three-party/two-obligation statement only; no operator-private computation, complete inventory, participant authentication, settlement binding, or on-chain verification."
+}
