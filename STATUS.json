@@ -16,7 +16,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "300 TypeScript package tests, workspace typecheck, docs check, Rust lint/tests, infrastructure guard, browser visual/accessibility/docs/mutation checks passed; Docker Quickstart blocked before startup by daemon storage exhaustion"
+    "latest_validation": "300 TypeScript package tests, workspace typecheck, docs check, Rust lint/tests, infrastructure guard, browser visual/accessibility/docs/mutation checks passed; hosted CI run 50585809852 passed Rust/TS/guards/contracts/localnet but its browser job remained stuck in local API startup; detached-session fix added and a new CI run is pending"
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -32,7 +32,7 @@
     "independent_wallets": "five existing confidential Testnet wallets preserved",
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
     "cloudflare": "no product resources provisioned; billing read scope unavailable",
-    "vercel": "dpl_2tFiFjCUqoZ1r6eCZNMpANi3sNMG is READY for commit 421bce9469bab86e421f420b7accc97f79f7199f but five route checks returned Vercel platform 404; framework preset changed from null to nextjs only, SSO unchanged, redeployment pending",
+    "vercel": "dpl_7zLvRFDSbmUa9VddezEC6A542Ni3 is READY for commit 3adc6d47f443d5718c79324a31403de1fe00ed9d with framework nextjs; /, /demo, /developers, /app/confidential, and /lab/confidential-commitment returned 200 through a temporary authenticated link that was revoked; SSO unchanged",
     "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed"
   },
   "assurance": {
@@ -44,7 +44,7 @@
     "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
     "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
     "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "redeploy the inherited app after the Next.js framework preset correction, verify routes, and record final hosted CI result",
+    "verify the new hosted CI run after detaching Wrangler startup; then continue confidential proof/computation, stateful settlement, independent API, and end-to-end Testnet work",
     "continue independent service provisioning only after free-tier availability can be verified"
   ]
 }

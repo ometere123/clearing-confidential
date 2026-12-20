@@ -1,0 +1,33 @@
+{
+  "evidence_id": "E-VERCEL-ROUTES-01",
+  "verified_at_utc": "2026-12-20T05:50:40Z",
+  "project_id": "prj_MqJgssD6mCPIKCX8Gpuvaw2XXrJQ",
+  "project_name": "clearing-confidential-web",
+  "deployment_id": "dpl_7zLvRFDSbmUa9VddezEC6A542Ni3",
+  "product_commit": "3adc6d47f443d5718c79324a31403de1fe00ed9d",
+  "upstream_application_commit": "a32bd52984b5949a0da6693bab698ec1acde8084",
+  "deployment_state": "READY",
+  "framework_preset": "nextjs",
+  "sso_protection": {
+    "enabled": true,
+    "deployment_type": "all_except_custom_domains",
+    "changed": false
+  },
+  "temporary_access": {
+    "used_for_route_checks": true,
+    "revoked_after_checks": true,
+    "url_or_secret_recorded": false
+  },
+  "routes": [
+    { "path": "/", "status": 200, "title": "Clearing, Settle more. Keep your business running.", "response_date": "Sun, 20 Dec 2026 05:50:40 GMT" },
+    { "path": "/demo", "status": 200, "title": "Clearing, Settle more. Keep your business running.", "response_date": "Sun, 20 Dec 2026 05:50:41 GMT" },
+    { "path": "/developers", "status": 200, "title": "Developers · Clearing", "response_date": "Sun, 20 Dec 2026 05:50:43 GMT" },
+    { "path": "/app/confidential", "status": 200, "title": "Confidential mode", "response_date": "Sun, 20 Dec 2026 05:50:44 GMT" },
+    { "path": "/lab/confidential-commitment", "status": 200, "title": "Confidential commitment lab · Clearing", "response_date": "Sun, 20 Dec 2026 05:50:45 GMT" }
+  ],
+  "limitations": [
+    "These route checks establish render responses, not financial workflow correctness or API readiness.",
+    "Unauthenticated requests remain gated by Vercel SSO.",
+    "The separate CCC API is not deployed."
+  ]
+}

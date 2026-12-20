@@ -136,8 +136,9 @@ jobs:
         run: pnpm -r --if-present test
       - name: Start the local API for runnable examples
         run: |
+          set -euo pipefail
           pnpm --filter @clearing-confidential/api db:migrate:local
-          pnpm --filter @clearing-confidential/api dev > "$RUNNER_TEMP/clearing-confidential-worker.log" 2>&1 &
+          nohup setsid pnpm --filter @clearing-confidential/api dev > "$RUNNER_TEMP/clearing-confidential-worker.log" 2>&1 < /dev/null &
           for _ in $(seq 1 45); do if curl -fsS http://localhost:8787/v1/config >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://localhost:8787/v1/config >/dev/null
       - name: Local web build
@@ -167,8 +168,9 @@ jobs:
       - run: pnpm --filter @clearing-confidential/web exec playwright install --with-deps chromium
       - name: Start isolated local API
         run: |
+          set -euo pipefail
           pnpm --filter @clearing-confidential/api db:migrate:local
-          pnpm --filter @clearing-confidential/api dev > "$RUNNER_TEMP/clearing-confidential-worker.log" 2>&1 &
+          nohup setsid pnpm --filter @clearing-confidential/api dev > "$RUNNER_TEMP/clearing-confidential-worker.log" 2>&1 < /dev/null &
           for _ in $(seq 1 45); do if curl -fsS http://localhost:8787/v1/config >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://localhost:8787/v1/config >/dev/null
       - run: pnpm --filter @clearing-confidential/web build
