@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T20:22:40Z",
+  "updated_at": "2026-12-20T23:49:03Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -91,9 +91,12 @@
         "experiments/groth16-bls381/weighted_subset.circom",
         "experiments/ultrahonk/inventory-link/README.md",
         "experiments/ultrahonk/inventory-link/fixtures-v1/result.json",
-        "experiments/ultrahonk/scripts/inventory-link.mts"
+        "experiments/ultrahonk/scripts/inventory-link.mts",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
+        "experiments/ultrahonk/inventory-link/fixtures-video-v2/result.json",
+        "evidence/video/inventory-link-local-proof-v2-recording.json"
       ],
-      "next_action": "Bind a verifier to current on-chain inventory and participant authorization, replace fixed fixture metadata with validated versioned public context, link ciphertext to openings, and preserve exact canonical transfer encoding; prove replay-safe state/output binding before settlement. Expand the bounded fixed-graph domain and perform public-proof verification for invalid witnesses. The current UltraHonk EVM proof is local only and no Soroban verifier exists."
+      "next_action": "Connect a compatible verifier to authenticated current on-chain inventory, context and authorized participant outputs; bind ciphertext to its opening and enforce replay-safe settlement before enabling transfers. The local verifier pins its experimental circuit/key and can compare all 98 public fields to a caller-supplied expectation, but it cannot authenticate that expectation and there is no Soroban UltraHonk verifier. Expand the fixed synthetic graph only with preserved canonical semantics."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -107,7 +110,7 @@
         "RESEARCH_REGISTER.md#R33",
         "CRYPTOGRAPHIC_ARCHITECTURE.md"
       ],
-      "next_action": "Build current TACEO co-noir source f761f0d after restoring disk capacity, then test its SHA-compression handling and the fixed inventory relation across locally isolated nodes. The older v0.7.0 release targets Noir 1.0.0-beta.14 and failed to parse a Noir 1.0 artifact. Current REP3/Shamir are semi-honest; do not claim malicious security or independent administration. The 32-GiB workspace is nearly full."
+      "next_action": "Build current TACEO co-noir source f761f0d when sufficient workspace storage is available; test the exact inventory relation and participant-owned shares with independently administered nodes and malicious-security requirements. The pinned v0.7.0 release uses an older Noir format. A second same-host semi-honest REP3 synthetic SHA-compression proof reproduced in 182 seconds; it is not a clearing proof or independent trust boundary."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

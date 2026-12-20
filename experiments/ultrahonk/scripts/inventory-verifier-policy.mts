@@ -1,0 +1,38 @@
+import { createHash } from 'node:crypto';
+
+// These pins identify this fixed research circuit and its pinned-in-repository
+// verification key. A fixture's own metadata is not a trust anchor.
+export const INVENTORY_RESEARCH_SOURCE_SHA256 = '450b8d5371820c8fa4fef0a79925a7fd2dd21d171bcc05bffc55f4520f313050';
+export const INVENTORY_RESEARCH_VK_SHA256 = '720b18854e31575307f1fba1bbcc3222f532f9550f9d4f6a9293eb301a5bbe6a';
+
+const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
+
+/** Only identifies this local research fixture; it authenticates no chain state. */
+export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verificationKey: Uint8Array, metadata: unknown): void {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) throw new TypeError('Fixture metadata must be an object');
+  const result = metadata as Record<string, unknown>;
+  if (sha256(source) !== INVENTORY_RESEARCH_SOURCE_SHA256 || result.source_sha256 !== INVENTORY_RESEARCH_SOURCE_SHA256) {
+    throw new Error('Fixture is not for the pinned inventory research circuit');
+  }
+  if (sha256(verificationKey) !== INVENTORY_RESEARCH_VK_SHA256 || result.verification_key_sha256 !== INVENTORY_RESEARCH_VK_SHA256) {
+    throw new Error('Fixture does not use the pinned inventory research verification key');
+  }
+}
+
+/** Compare all roots and transfers against an independently supplied expectation.
+ * The caller is responsible for obtaining that expectation from trusted state.
+ */
+export function requireExpectedInventoryPublicInputs(actual: unknown, expected: unknown): void {
+  if (!Array.isArray(actual) || !Array.isArray(expected) || actual.length !== 98 || expected.length !== 98) {
+    throw new TypeError('Both public statements must contain exactly 98 fields');
+  }
+  for (let i = 0; i < 98; i++) {
+    for (const value of [actual[i], expected[i]]) {
+      if (typeof value !== 'string' || !/^0x[0-9a-f]{64}$/.test(value)
+        || BigInt(value) > (i < 96 ? 255n : 65535n)) {
+        throw new TypeError(`Public statement field ${i} is not a canonical bounded integer`);
+      }
+    }
+    if (actual[i] !== expected[i]) throw new Error(`Public statement field ${i} differs from the supplied expectation`);
+  }
+}

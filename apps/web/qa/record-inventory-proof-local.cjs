@@ -49,7 +49,10 @@ async function main() {
     await page.waitForTimeout(4000);
     await context.close(); await browser.close();
     const original=path.join(out,`${stem}-original.webm`); await fs.rename(await video.path(),original);
-    const duration=(Date.now()-start)/1000;
+    const wallElapsed=(Date.now()-start)/1000;
+    const probe=spawnSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',original],{encoding:'utf8'});
+    const duration=Number(probe.stdout.trim());
+    if(probe.status!==0 || !Number.isFinite(duration) || duration<=0) throw new Error('Could not determine the recorded video duration');
     const captions=path.join(out,`${stem}-captions.vtt`);
     const first=events.find(e=>e.stage==='Generating proof')?.at ?? 0;
     const verification=events.find(e=>e.stage==='Verifying public artifacts')?.at ?? duration-5;
@@ -59,7 +62,7 @@ async function main() {
     const ffmpeg=spawnSync('ffmpeg',['-y','-i',original,'-vf',`subtitles=${captions}:force_style=FontSize=18\\,Outline=2\\,Shadow=0\\,Alignment=2\\,MarginV=20`,'-c:v','libx264','-preset','fast','-crf','21','-pix_fmt','yuv420p','-an',sanitized],{encoding:'utf8'});
     if(ffmpeg.status!==0) throw new Error(`Caption render failed: ${ffmpeg.stderr.slice(-1000)}`);
     const artifacts={}; for(const [name,p] of Object.entries({original,sanitized,captions})) artifacts[name]={path:path.relative(root,p),sha256:hash(await fs.readFile(p))};
-    const record={evidence_id:'E-VIDEO-INVENTORY-LINK-LOCAL-V1',recorded_at_utc:new Date().toISOString(),source_commit:result.source_commit,fixture_name:fixtureName,proof_sha256:result.proof_sha256,verification_key_sha256:result.verification_key_sha256,recorded_duration_seconds:duration,events,artifacts,driver:{path:path.relative(root,__filename),sha256:hash(await fs.readFile(__filename))},scope:'Synthetic fixed-shape local proof generation and public verification. One process sees the complete witness; no live inventory authentication, confidential transfer, Soroban verifier or settlement.'};
+    const record={evidence_id:'E-VIDEO-INVENTORY-LINK-LOCAL-V1',recorded_at_utc:new Date().toISOString(),source_commit:result.source_commit,fixture_name:fixtureName,proof_sha256:result.proof_sha256,verification_key_sha256:result.verification_key_sha256,recorded_duration_seconds:duration,wall_elapsed_seconds:wallElapsed,events,artifacts,driver:{path:path.relative(root,__filename),sha256:hash(await fs.readFile(__filename))},scope:'Synthetic fixed-shape local proof generation and public verification. One process sees the complete witness; no live inventory authentication, confidential transfer, Soroban verifier or settlement.'};
     await fs.writeFile(path.join(out,`${stem}-recording.json`),JSON.stringify(record,null,2)+'\n');
     process.stdout.write(JSON.stringify(record,null,2)+'\n');
   } catch(e) { await context.close().catch(()=>{}); await browser.close().catch(()=>{}); throw e; }

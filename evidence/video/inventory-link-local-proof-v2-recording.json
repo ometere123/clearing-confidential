@@ -1,0 +1,47 @@
+{
+  "evidence_id": "E-VIDEO-INVENTORY-LINK-LOCAL-V1",
+  "recorded_at_utc": "2026-12-20T23:48:16.948Z",
+  "source_commit": "d548b8f13b2abf8904d9aa0606895c45aa2d0c85",
+  "fixture_name": "fixtures-video-v2",
+  "proof_sha256": "dbe84309791fa2d774f8d34f55156a679e2186008d3c564c68e1587b5bc91d4a",
+  "verification_key_sha256": "720b18854e31575307f1fba1bbcc3222f532f9550f9d4f6a9293eb301a5bbe6a",
+  "recorded_duration_seconds": 59.8,
+  "events": [
+    {
+      "stage": "Generating proof",
+      "at": 0.011
+    },
+    {
+      "stage": "Proof generated",
+      "at": 37.493
+    },
+    {
+      "stage": "Verifying public artifacts",
+      "at": 50.185
+    },
+    {
+      "stage": "Verified locally",
+      "at": 51.961
+    }
+  ],
+  "artifacts": {
+    "original": {
+      "path": "evidence/video/inventory-link-local-proof-v2-original.webm",
+      "sha256": "42775bc26f93cfa089a485c361081ced674dfa6b68eaf0ab235d2d95ca95981b"
+    },
+    "sanitized": {
+      "path": "evidence/video/inventory-link-local-proof-v2-sanitized.mp4",
+      "sha256": "8bf45e2596b8b02c80f73318586e00f3325c3b0430efe1511f0fcdfde57a9272"
+    },
+    "captions": {
+      "path": "evidence/video/inventory-link-local-proof-v2-captions.vtt",
+      "sha256": "dd864ed62361f536aa7cc0fff086b01fce8074952c563ec783beab44f31dce15"
+    }
+  },
+  "driver": {
+    "path": "apps/web/qa/record-inventory-proof-local.cjs",
+    "sha256": "08da085fb3476752e475c1c8d111412fe5a5acaaefdfa07c622c5ddcd11a4f50"
+  },
+  "scope": "Synthetic fixed-shape local proof generation and public verification. One process sees the complete witness; no live inventory authentication, confidential transfer, Soroban verifier or settlement.",
+  "wall_elapsed_seconds": 79.186
+}
