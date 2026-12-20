@@ -24,7 +24,10 @@ fn public_inputs(env: &Env) -> Vec<BytesN<32>> {
     };
     let mut inputs = Vec::new(env);
     let (chunks, remainder) = raw.as_chunks::<32>();
-    assert!(remainder.is_empty(), "public-input fixture must contain whole scalars");
+    assert!(
+        remainder.is_empty(),
+        "public-input fixture must contain whole scalars"
+    );
     for chunk in chunks {
         inputs.push_back(BytesN::from_array(env, chunk));
     }
