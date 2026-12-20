@@ -3,7 +3,19 @@ import { existsSync, lstatSync, realpathSync, readFileSync, writeFileSync } from
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Keypair } from "@stellar/stellar-sdk";
+import { Keypair, Operation } from "@stellar/stellar-sdk";
+import {
+  createObligationCommitment,
+  createRecipientKeyPair,
+  hashCanonicalJson,
+  openAuthenticatedForRecipient,
+  sealAuthenticatedForRecipient,
+  signObligationAcceptance,
+  signRecipientKeyBinding,
+  verifyBilateralAcceptance,
+  verifyObligationCommitment,
+  verifyRecipientKeyBinding,
+} from "../packages/privacy-core/src/index.mjs";
 import { Chain, ContractCallError, TESTNET, addr, bytes32, struct, u32, vec } from "../packages/stellar/src/client";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -16,6 +28,19 @@ function hash(data: Uint8Array): string { return createHash("sha256").update(dat
 function syntheticDigest(label: string): string {
   return hash(Buffer.concat([Buffer.from(`CC-TESTNET-SYNTHETIC-${label}-V1`), randomBytes(32)]));
 }
+async function expectContractError(run: () => Promise<unknown>, expectedCode: number, label: string) {
+  try {
+    await run();
+  } catch (error) {
+    if (error instanceof ContractCallError && error.code === expectedCode) {
+      return { rejected: true, stage: "Testnet RPC simulation", contract_error: expectedCode, submitted: false };
+    }
+    fail(`${label} returned an unexpected error: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  fail(`${label} was not rejected with contract error ${expectedCode}.`);
+}
+function rawSecret(pair: Keypair): string { return Buffer.from(pair.rawSecretKey()).toString("base64url"); }
+function rawPublic(pair: Keypair): string { return Buffer.from(pair.rawPublicKey()).toString("base64url"); }
 
 function installProxyAwareFetch() {
   if (!(process.env.HTTPS_PROXY || process.env.https_proxy)) return;
@@ -86,7 +111,10 @@ function loadWallets() {
 
 async function main() {
   assertIndependentOrigin();
-  if (existsSync(deploymentManifestPath)) fail("The experimental round contract manifest already exists; refusing a second deployment.");
+  const reuse = process.argv.includes("--reuse");
+  const existing = existsSync(deploymentManifestPath) ? JSON.parse(readFileSync(deploymentManifestPath, "utf8")) : null;
+  if (existing && !reuse) fail("The experimental round contract manifest already exists; use --reuse to append a round to the recorded contract.");
+  if (!existing && reuse) fail("No existing independent round contract manifest is available to reuse.");
   if (!existsSync(wasmPath)) fail(`Testnet-compatible WASM is missing: ${wasmPath}`);
   const wasm = readFileSync(wasmPath);
   const wasmHash = hash(wasm);
@@ -109,10 +137,39 @@ async function main() {
   if (network?.passphrase !== TESTNET.passphrase || Number(network.protocolVersion) < 22) fail("RPC is not Stellar Testnet or lacks required Soroban host support.");
   for (const pair of [deployer, relayer, a, b, c]) await chain.server.getAccount(pair.publicKey());
 
-  const uploaded = await chain.uploadWasm(deployer, wasm);
-  if (uploaded !== wasmHash) fail("Uploaded round-contract WASM hash differs from the local SHA-256.");
-  const deployed = await chain.deploy(deployer, wasmHash, [u32(16)]);
-  const contractId = deployed.contractId;
+  if (existing && (existing.product !== "clearing-confidential" || existing.network !== "stellar-testnet" || existing.wasm_sha256 !== wasmHash)) {
+    fail("Existing contract manifest does not match this product, network and local round-contract WASM.");
+  }
+  let contractId: string;
+  let deployment: Record<string, unknown>;
+  if (existing) {
+    contractId = existing.contract_id;
+    deployment = existing.deployment;
+  } else {
+    const uploaded = await chain.invokeOp(deployer, Operation.uploadContractWasm({ wasm: Buffer.from(wasm) }));
+    const deployed = await chain.deploy(deployer, wasmHash, [u32(16)]);
+    contractId = deployed.contractId;
+    deployment = {
+      upload_tx_hash: uploaded.txHash,
+      upload_ledger: uploaded.ledger,
+      deploy_tx_hash: deployed.txHash,
+      deploy_ledger: deployed.ledger,
+    };
+    writeFileSync(deploymentManifestPath, `${JSON.stringify({
+      product: "clearing-confidential",
+      network: "stellar-testnet",
+      network_passphrase: TESTNET.passphrase,
+      status: "deployed-awaiting-round-evidence",
+      contract_id: contractId,
+      wasm_sha256: wasmHash,
+      wasm_bytes: wasm.length,
+      deployer_public_key: deployer.publicKey(),
+      deployment,
+      round_history: [],
+      source_commit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+      deployed_at: new Date().toISOString(),
+    }, null, 2)}\n`, { flag: "wx", mode: 0o644 });
+  }
   const roundId = syntheticDigest("ROUND");
   const latestLedger = await chain.latestLedger();
   const expiresLedger = latestLedger + 1_000;
@@ -124,32 +181,123 @@ async function main() {
     version: u32(1),
     commitment: bytes32(commitment),
   })));
-  const tx: Record<string, unknown> = {
-    deploy: { tx_hash: deployed.txHash, ledger: deployed.ledger },
-    calls: {},
-  };
-  const calls = tx.calls as Record<string, unknown>;
+  const calls: Record<string, unknown> = {};
   const opened = await chain.invoke(relayer, contractId, "open_round", [bytes32(roundId), participantSet, u32(expiresLedger)], participants.map(({ pair }) => pair));
   calls.open_round = { tx_hash: opened.txHash, ledger: opened.ledger };
 
   const obligations = [
-    { id: syntheticDigest("OBLIGATION-A-B"), debtor: participants[0]!.pair, creditor: participants[1]!.pair },
-    { id: syntheticDigest("OBLIGATION-B-C"), debtor: participants[1]!.pair, creditor: participants[2]!.pair },
+    { id: syntheticDigest("OBLIGATION-A-B"), debtor: participants[0]!.pair, creditor: participants[1]!.pair, amountStroops: "125000000", priorityWeight: 2 },
+    { id: syntheticDigest("OBLIGATION-B-C"), debtor: participants[1]!.pair, creditor: participants[2]!.pair, amountStroops: "73000000", priorityWeight: 1 },
   ];
+  const roundBindingBase = {
+    networkPassphrase: TESTNET.passphrase,
+    contractId,
+    assetId: "native:XLM:stellar-testnet",
+    roundId,
+    roundEpoch: "1",
+    obligationVersion: 1,
+    policyVersion: 1,
+    validUntilLedger: expiresLedger,
+  };
+  const obligationEvidence: Array<Record<string, unknown>> = [];
   for (const [index, item] of obligations.entries()) {
-    const commitment = syntheticDigest(`OPAQUE-COMMITMENT-${index + 1}`);
-    const ciphertextHash = syntheticDigest(`DUMMY-CIPHERTEXT-DIGEST-${index + 1}`);
+    const context = `${TESTNET.passphrase}/${contractId}/${roundId}/${roundBindingBase.roundEpoch}`;
+    const value = {
+      schema_version: 1,
+      obligation_id: item.id,
+      debtor: item.debtor.publicKey(),
+      creditor: item.creditor.publicKey(),
+      asset: roundBindingBase.assetId,
+      amount_stroops: item.amountStroops,
+      priority_weight: item.priorityWeight,
+      due_ledger: expiresLedger - 100,
+      synthetic: true,
+    };
+    const commitment = createObligationCommitment(value, context);
+    const recipient = createRecipientKeyPair();
+    const debtorRaw = rawPublic(item.debtor);
+    const creditorRaw = rawPublic(item.creditor);
+    const recipientKeyBinding = signRecipientKeyBinding({
+      binding: roundBindingBase,
+      participantKey: creditorRaw,
+      encryptionPublicKey: recipient.publicKeyPem,
+      privateSeed: rawSecret(item.creditor),
+    });
+    if (!verifyRecipientKeyBinding({ signedBinding: recipientKeyBinding, encryptionPublicKey: recipient.publicKeyPem, currentLedger: await chain.latestLedger() })) {
+      fail(`Creditor recipient-key binding failed for obligation ${index + 1}.`);
+    }
+    const envelope = sealAuthenticatedForRecipient({
+      value,
+      recipientPublicKey: recipient.publicKeyPem,
+      context,
+      senderPrivateSeed: rawSecret(item.debtor),
+    });
+    const openedValue = openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, debtorRaw, context);
+    if (hashCanonicalJson(openedValue) !== hashCanonicalJson(value) || !verifyObligationCommitment(commitment, openedValue, context)) {
+      fail(`Recipient opening or commitment check failed for obligation ${index + 1}.`);
+    }
+    const ciphertextHash = hashCanonicalJson(envelope);
+    const debtorAcceptance = signObligationAcceptance({
+      commitment,
+      binding: roundBindingBase,
+      participantKey: debtorRaw,
+      counterpartyKey: creditorRaw,
+      role: "debtor",
+      privateSeed: rawSecret(item.debtor),
+    });
+    const creditorAcceptance = signObligationAcceptance({
+      commitment,
+      binding: roundBindingBase,
+      participantKey: creditorRaw,
+      counterpartyKey: debtorRaw,
+      role: "creditor",
+      privateSeed: rawSecret(item.creditor),
+    });
+    if (!verifyBilateralAcceptance({ debtor: debtorAcceptance, creditor: creditorAcceptance, currentLedger: await chain.latestLedger() })) {
+      fail(`Bilateral acceptance signature check failed for obligation ${index + 1}.`);
+    }
     const registered = await chain.invoke(relayer, contractId, "register_obligation", [
       bytes32(roundId), bytes32(item.id), addr(item.debtor.publicKey()), addr(item.creditor.publicKey()),
-      bytes32(commitment), bytes32(ciphertextHash),
+      bytes32(commitment.digest), bytes32(ciphertextHash),
     ], [item.debtor]);
     const accepted = await chain.invoke(relayer, contractId, "accept_obligation", [bytes32(roundId), bytes32(item.id), u32(1)], [item.creditor]);
+    const duplicateRegistration = await expectContractError(() => chain.invoke(relayer, contractId, "register_obligation", [
+      bytes32(roundId), bytes32(item.id), addr(item.debtor.publicKey()), addr(item.creditor.publicKey()),
+      bytes32(commitment.digest), bytes32(ciphertextHash),
+    ], [item.debtor]), 10, `Duplicate registration for obligation ${index + 1}`);
+    const staleAcceptance = await expectContractError(() => chain.invoke(relayer, contractId, "accept_obligation", [
+      bytes32(roundId), bytes32(item.id), u32(1),
+    ], [item.creditor]), 12, `Stale acceptance for obligation ${index + 1}`);
+    const onchainObligation = await chain.read<Record<string, unknown>>(relayer.publicKey(), contractId, "get_obligation", [bytes32(roundId), bytes32(item.id)]);
+    if (Number(onchainObligation.state) !== 1 || Number(onchainObligation.version) !== 2
+      || Buffer.from(onchainObligation.commitment as Uint8Array).toString("hex") !== commitment.digest
+      || Buffer.from(onchainObligation.ciphertext_hash as Uint8Array).toString("hex") !== ciphertextHash) {
+      fail(`On-chain accepted obligation did not match the verified envelope commitment for obligation ${index + 1}.`);
+    }
     calls[`obligation_${index + 1}`] = {
       register_tx_hash: registered.txHash,
       register_ledger: registered.ledger,
       accept_tx_hash: accepted.txHash,
       accept_ledger: accepted.ledger,
     };
+    obligationEvidence.push({
+      id: item.id,
+      debtor: item.debtor.publicKey(),
+      creditor: item.creditor.publicKey(),
+      state: "Accepted",
+      version: 2,
+      commitment_sha256: commitment.digest,
+      ciphertext_sha256: ciphertextHash,
+      encryption_algorithm: envelope.envelope.algorithm,
+      recipient_key_fingerprint: recipientKeyBinding.statement.encryptionKeyFingerprint,
+      recipient_key_binding_verified: true,
+      debtor_and_creditor_acceptances_verified: true,
+      recipient_opened_and_commitment_verified: true,
+      duplicate_registration_rejected: duplicateRegistration,
+      stale_acceptance_rejected: staleAcceptance,
+      plaintext_persisted: false,
+      envelope_persisted: false,
+    });
   }
 
   const roots = await chain.read<Record<string, Uint8Array | number>>(relayer.publicKey(), contractId, "preview_roots", [bytes32(roundId)]);
@@ -172,9 +320,26 @@ async function main() {
   const sealed = await chain.invoke(relayer, contractId, "seal_round", [bytes32(roundId), bytes32(inventoryRoot), bytes32(acceptedRoot)], participants.map(({ pair }) => pair));
   calls.seal_round = { tx_hash: sealed.txHash, ledger: sealed.ledger };
   const round = await chain.read<Record<string, unknown>>(relayer.publicKey(), contractId, "get_round", [bytes32(roundId)]);
-  if (String(round.state) !== "Sealed") fail(`Live round did not seal as expected: ${String(round.state)}`);
+  if (String(round.state) !== "Sealed" && Number(round.state) !== 1) fail(`Live round did not seal as expected: ${String(round.state)}`);
 
+  const roundEvidence = {
+    round_id: roundId,
+    expires_ledger: expiresLedger,
+    participant_public_keys: participants.map(({ pair }) => pair.publicKey()),
+    inventory_root: inventoryRoot,
+    accepted_root: acceptedRoot,
+    policy_root: Buffer.from(round.policy_root as Uint8Array).toString("hex"),
+    declared_count: Number(roots.declared_count),
+    accepted_count: Number(roots.accepted_count),
+    evidence_kind: "encrypted-synthetic-obligations",
+    obligations: obligationEvidence,
+    wrong_root_rejected: true,
+    wrong_root_rejection: { stage: "simulation", contract_error: 16, submitted: false },
+    transactions: calls,
+    sealed_state: round.state,
+  };
   const result = {
+    ...(existing ?? {}),
     product: "clearing-confidential",
     network: "stellar-testnet",
     network_passphrase: TESTNET.passphrase,
@@ -185,24 +350,15 @@ async function main() {
     wasm_bytes: wasm.length,
     deployer_public_key: deployer.publicKey(),
     relayer_public_key: relayer.publicKey(),
-    participant_public_keys: participants.map(({ pair }) => pair.publicKey()),
-    round_id: roundId,
-    expires_ledger: expiresLedger,
-    inventory_root: inventoryRoot,
-    accepted_root: acceptedRoot,
-    policy_root: Buffer.from(round.policy_root as Uint8Array).toString("hex"),
-    declared_count: Number(roots.declared_count),
-    accepted_count: Number(roots.accepted_count),
-    wrong_root_rejected: true,
-    wrong_root_rejection: invalidRootError,
-    transactions: tx,
-    source_note: "Synthetic digests only; no financial data, ciphertext, token transfer, clearing proof, or settlement was submitted.",
+    deployment,
+    round_history: [...(existing?.round_history ?? []), roundEvidence],
+    source_note: "This deployment history includes earlier synthetic-digest-only rounds and an encrypted-synthetic-obligation round. The latter used synthetic XLM-denominated invoice values only in process memory; the envelope and opening keys were not persisted. The contract stored only participant addresses, a salted SHA-256 commitment and the hash of an authenticated AES-256-GCM/X25519 envelope. No clearing proof, token transfer, or settlement was submitted.",
     wallet_manifest_product: wallets.product,
-    source_commit: execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-    deployed_at: new Date().toISOString(),
+    source_commit: existing?.source_commit ?? execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    updated_at: new Date().toISOString(),
   };
-  writeFileSync(deploymentManifestPath, `${JSON.stringify(result, null, 2)}\n`, { flag: "wx", mode: 0o644 });
-  process.stdout.write(`${JSON.stringify({ contract_id: contractId, round_id: roundId, wasm_sha256: wasmHash, inventory_root: inventoryRoot, accepted_root: acceptedRoot, wrong_root_rejected: true, tx_hashes: [deployed.txHash, opened.txHash, ...Object.values(calls).flatMap((v) => Object.values(v as Record<string, unknown>).filter((x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x as string)))].filter((value) => typeof value === "string") }, null, 2)}\n`);
+  writeFileSync(deploymentManifestPath, `${JSON.stringify(result, null, 2)}\n`, { flag: "w", mode: 0o644 });
+  process.stdout.write(`${JSON.stringify({ contract_id: contractId, round_id: roundId, wasm_sha256: wasmHash, inventory_root: inventoryRoot, accepted_root: acceptedRoot, wrong_root_rejected: true, tx_hashes: Object.values(calls).flatMap((v) => Object.values(v as Record<string, unknown>).filter((x) => typeof x === "string" && /^[0-9a-f]{64}$/.test(x as string))) }, null, 2)}\n`);
 }
 
 main().catch((error) => { console.error(error instanceof Error ? error.message : String(error)); process.exit(1); });

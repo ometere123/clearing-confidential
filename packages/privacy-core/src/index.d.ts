@@ -77,6 +77,29 @@ export interface AuthenticatedRecipientEnvelope {
   signature: string;
 }
 
+export interface SignedRecipientKeyBinding {
+  statement: RoundBinding & {
+    version: 1;
+    participantKey: string;
+    encryptionKeyFingerprint: string;
+  };
+  signature: string;
+}
+
+export declare function hashCanonicalJson(value: unknown): string;
+export declare function fingerprintRecipientEncryptionKey(publicKeyPem: string): string;
+export declare function signRecipientKeyBinding(input: {
+  binding: RoundBinding;
+  participantKey: string;
+  encryptionPublicKey: string;
+  privateSeed: string;
+}): SignedRecipientKeyBinding;
+export declare function verifyRecipientKeyBinding(input: {
+  signedBinding: SignedRecipientKeyBinding;
+  encryptionPublicKey: string;
+  currentLedger: number;
+}): boolean;
+
 export declare function createObligationCommitment(value: unknown, context: string): ObligationCommitment;
 export declare function verifyObligationCommitment(commitment: ObligationCommitment, value: unknown, context?: string): boolean;
 export declare function createRecipientKeyPair(): RecipientKeyPair;

@@ -7,6 +7,8 @@ import { verifyResult, type Verdict } from "@clearing-confidential/verifier";
 export { parseSnapshot, snapshotHash, verifyResult };
 export type { Snapshot, Verdict };
 export { buildPlan, obligationId, planId, Chain, TESTNET } from "@clearing-confidential/soroban";
+export { ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION } from "@clearing-confidential/soroban";
+export type { ConfidentialParticipantPolicy, ConfidentialObligationRegistration, ConfidentialInventoryPreview } from "@clearing-confidential/soroban";
 
 export class ClearingApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown) { super(message); }

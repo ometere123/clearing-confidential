@@ -15,6 +15,10 @@ import {
   verifyBilateralAcceptance,
   verifyObligationCommitment,
   verifyRoundInventory,
+  hashCanonicalJson,
+  fingerprintRecipientEncryptionKey,
+  signRecipientKeyBinding,
+  verifyRecipientKeyBinding,
 } from '../src/index.mjs';
 
 const fixture = Object.freeze({
@@ -89,6 +93,37 @@ test('wrong recipient and modified authenticated metadata are rejected', () => {
   assert.throws(() => openForRecipient(envelope, other.privateKeyPem, 'testnet/demo/round-1'));
   assert.throws(() => openForRecipient({ ...envelope, ephemeralPublicKey: other.publicKeyPem }, sender.privateKeyPem, 'testnet/demo/round-1'));
   assert.throws(() => openForRecipient({ ...envelope, extra: true }, sender.privateKeyPem, 'testnet/demo/round-1'), /unsupported envelope/);
+});
+
+test('recipient encryption keys are authenticated by the participant for one exact round', () => {
+  const participant = createParticipantSigningKeyPair();
+  const recipient = createRecipientKeyPair();
+  const otherRecipient = createRecipientKeyPair();
+  const signedBinding = signRecipientKeyBinding({
+    binding: round,
+    participantKey: participant.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    privateSeed: participant.privateSeed,
+  });
+  assert.equal(verifyRecipientKeyBinding({ signedBinding, encryptionPublicKey: recipient.publicKeyPem, currentLedger: 800 }), true);
+  assert.equal(verifyRecipientKeyBinding({ signedBinding, encryptionPublicKey: otherRecipient.publicKeyPem, currentLedger: 800 }), false);
+  assert.equal(verifyRecipientKeyBinding({ signedBinding, encryptionPublicKey: recipient.publicKeyPem, currentLedger: 901 }), false);
+  assert.equal(verifyRecipientKeyBinding({
+    signedBinding: { ...signedBinding, statement: { ...signedBinding.statement, policyVersion: round.policyVersion + 1 } },
+    encryptionPublicKey: recipient.publicKeyPem,
+    currentLedger: 800,
+  }), false);
+  assert.throws(() => signRecipientKeyBinding({
+    binding: round,
+    participantKey: participant.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    privateSeed: createParticipantSigningKeyPair().privateSeed,
+  }), /does not match/);
+});
+
+test('canonical artifact hashes are stable across object key insertion order', () => {
+  assert.equal(hashCanonicalJson({ b: 2, a: 1 }), hashCanonicalJson({ a: 1, b: 2 }));
+  assert.throws(() => hashCanonicalJson({ amount: 1.5 }), /safe integers/);
 });
 
 test('signed recipient envelopes authenticate the sender before disclosing plaintext', () => {

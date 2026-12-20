@@ -125,6 +125,64 @@ function inventoryRoot(digests) {
   return { sorted, root: level[0].toString('hex') };
 }
 
+/** Hash an unambiguous canonical JSON encoding for public artifact digests. */
+export function hashCanonicalJson(value) {
+  return digest(Buffer.from(canonicalizeJson(value), 'utf8'));
+}
+
+/** Domain-separated fingerprint of an X25519 SPKI public key. */
+export function fingerprintRecipientEncryptionKey(publicKeyPem) {
+  const key = createPublicKey(publicKeyPem);
+  if (key.asymmetricKeyType !== 'x25519') throw new TypeError('recipient key must be X25519');
+  return digest(Buffer.concat([
+    Buffer.from('clearing-confidential/x25519-recipient-key/v1\0', 'utf8'),
+    key.export({ type: 'spki', format: 'der' }).subarray(-32),
+  ]));
+}
+
+/** Bind a participant's recipient encryption key to a specific clearing round. */
+export function signRecipientKeyBinding({ binding, participantKey, encryptionPublicKey, privateSeed }) {
+  if (!hasExactKeys(binding, ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'])) {
+    throw new TypeError('binding has missing or unexpected fields');
+  }
+  validateRoundBinding(binding);
+  validateParticipantKey(participantKey);
+  const seed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  const derivedKey = publicKeyFromSeed(seed);
+  seed.fill(0);
+  if (derivedKey !== participantKey) throw new Error('private signing key does not match participantKey');
+  const statement = Object.freeze({
+    version: 1,
+    ...binding,
+    participantKey,
+    encryptionKeyFingerprint: fingerprintRecipientEncryptionKey(encryptionPublicKey),
+  });
+  const payload = Buffer.from(`clearing-confidential/recipient-key-binding/v1\0${canonicalizeJson(statement)}`, 'utf8');
+  const signingSeed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  const signature = signBytes(null, payload, signingKeyFromSeed(signingSeed)).toString('base64url');
+  signingSeed.fill(0);
+  return Object.freeze({ statement, signature });
+}
+
+/** Verify that the named Stellar-key holder authorized this recipient key for the exact round. */
+export function verifyRecipientKeyBinding({ signedBinding, encryptionPublicKey, currentLedger }) {
+  try {
+    const statement = signedBinding?.statement;
+    const fields = ['version', 'networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger', 'participantKey', 'encryptionKeyFingerprint'];
+    if (!hasExactKeys(statement, fields) || statement.version !== 1) return false;
+    if (!Number.isSafeInteger(currentLedger) || currentLedger < 1) return false;
+    const { version, participantKey, encryptionKeyFingerprint, ...binding } = statement;
+    validateRoundBinding(binding);
+    validateParticipantKey(participantKey);
+    if (statement.validUntilLedger < currentLedger || encryptionKeyFingerprint !== fingerprintRecipientEncryptionKey(encryptionPublicKey)) return false;
+    const signature = decodeBase64Url(signedBinding.signature, 'recipient-key-binding signature', 64);
+    const payload = Buffer.from(`clearing-confidential/recipient-key-binding/v1\0${canonicalizeJson(statement)}`, 'utf8');
+    return verifyBytes(null, payload, publicSigningKey(decodeBase64Url(participantKey, 'participantKey', 32)), signature);
+  } catch {
+    return false;
+  }
+}
+
 /** Generate a disposable Ed25519 identity. Protect the privateSeed outside the process. */
 export function createParticipantSigningKeyPair() {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -377,10 +435,7 @@ export function sealAuthenticatedForRecipient({ value, recipientPublicKey, conte
   validateContext(context);
   const recipientKey = createPublicKey(recipientPublicKey);
   if (recipientKey.asymmetricKeyType !== 'x25519') throw new TypeError('recipient key must be X25519');
-  const recipientKeyFingerprint = digest(Buffer.concat([
-    Buffer.from('clearing-confidential/x25519-recipient-key/v1\0', 'utf8'),
-    recipientKey.export({ type: 'spki', format: 'der' }).subarray(-32),
-  ]));
+  const recipientKeyFingerprint = fingerprintRecipientEncryptionKey(recipientPublicKey);
   const senderSeed = decodeBase64Url(senderPrivateSeed, 'senderPrivateSeed', 32);
   const senderPublicKey = publicKeyFromSeed(senderSeed);
   senderSeed.fill(0);

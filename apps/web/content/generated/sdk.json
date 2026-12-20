@@ -237,6 +237,173 @@
           ]
         },
         {
+          "name": "CONFIDENTIAL_ROUND_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "ConfidentialInventoryPreview",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "unresolved_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialObligationRegistration",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligationId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ciphertextHash",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialParticipantPolicy",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialRoundClient",
+          "kind": "class",
+          "doc": "Versioned client for the inventory-only confidential-round Soroban ABI.",
+          "signature": "",
+          "methods": [
+            {
+              "name": "openRound",
+              "signature": "(relayer: Keypair, roundId: string, participants: ConfidentialParticipantPolicy[], expiresLedger: number, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "registerObligation",
+              "signature": "(relayer: Keypair, record: ConfidentialObligationRegistration, debtorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "acceptObligation",
+              "signature": "(relayer: Keypair, roundId: string, obligationId: string, expectedVersion: number, creditorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "rejectObligation",
+              "signature": "(relayer: Keypair, roundId: string, obligationId: string, expectedVersion: number, creditorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "previewRoots",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialInventoryPreview>",
+              "doc": ""
+            },
+            {
+              "name": "sealRound",
+              "signature": "(relayer: Keypair, roundId: string, inventoryRoot: string, acceptedRoot: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "cancelRound",
+              "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "expireRound",
+              "signature": "(relayer: Keypair, roundId: string): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "getRound",
+              "signature": "<T = unknown>(source: string, roundId: string): Promise<T>",
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "CsvObligation",
           "kind": "interface",
           "doc": "",
@@ -1303,6 +1470,179 @@
             {
               "name": "deployAssetContract",
               "signature": "(source: Keypair, asset: Asset): Promise<string>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "CONFIDENTIAL_ROUND_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "CONFIDENTIAL_ROUND_MAX_PARTICIPANTS",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "ConfidentialInventoryPreview",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "unresolved_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialObligationRegistration",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligationId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "debtor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ciphertextHash",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialParticipantPolicy",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialRoundClient",
+          "kind": "class",
+          "doc": "Versioned client for the inventory-only confidential-round Soroban ABI.",
+          "signature": "",
+          "methods": [
+            {
+              "name": "openRound",
+              "signature": "(relayer: Keypair, roundId: string, participants: ConfidentialParticipantPolicy[], expiresLedger: number, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "registerObligation",
+              "signature": "(relayer: Keypair, record: ConfidentialObligationRegistration, debtorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "acceptObligation",
+              "signature": "(relayer: Keypair, roundId: string, obligationId: string, expectedVersion: number, creditorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "rejectObligation",
+              "signature": "(relayer: Keypair, roundId: string, obligationId: string, expectedVersion: number, creditorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "previewRoots",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialInventoryPreview>",
+              "doc": ""
+            },
+            {
+              "name": "sealRound",
+              "signature": "(relayer: Keypair, roundId: string, inventoryRoot: string, acceptedRoot: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "cancelRound",
+              "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "expireRound",
+              "signature": "(relayer: Keypair, roundId: string): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "getRound",
+              "signature": "<T = unknown>(source: string, roundId: string): Promise<T>",
               "doc": ""
             }
           ]

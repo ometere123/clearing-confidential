@@ -1,0 +1,53 @@
+{
+  "objective_version": 1,
+  "parties": [
+    {
+      "address": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+      "balance": "100",
+      "reserve": "0",
+      "max_debit": "100",
+      "min_receipt": "0",
+      "policy_version": 1
+    },
+    {
+      "address": "GA7EQYS2OQ5UJ6JP7ZX3UR2LKYU3RAUKSY7HXMEB3WGWCICL3VTNHBRV",
+      "balance": "0",
+      "reserve": "0",
+      "max_debit": "0",
+      "min_receipt": "0",
+      "policy_version": 1
+    },
+    {
+      "address": "GDRHHCQSW6NEKARYATZMGNOHXHVLNGKKFBRU3ONQDM2Q5Z6IGBO6RXLC",
+      "balance": "0",
+      "reserve": "0",
+      "max_debit": "0",
+      "min_receipt": "0",
+      "policy_version": 1
+    }
+  ],
+  "edges": [
+    {
+      "id": "high-small",
+      "debtor": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+      "creditor": "GA7EQYS2OQ5UJ6JP7ZX3UR2LKYU3RAUKSY7HXMEB3WGWCICL3VTNHBRV",
+      "amount": "1",
+      "version": 1,
+      "weight": 2,
+      "partial_allowed": false
+    },
+    {
+      "id": "lower-large",
+      "debtor": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+      "creditor": "GDRHHCQSW6NEKARYATZMGNOHXHVLNGKKFBRU3ONQDM2Q5Z6IGBO6RXLC",
+      "amount": "100",
+      "version": 1,
+      "weight": 1,
+      "partial_allowed": false
+    }
+  ],
+  "network": "Test SDF Network ; September 2015",
+  "contract_id": "CD57PGR6U3SYEGSIXAWOVUCEBHNUZWH6MQ34L5KQAGTCMWJEFK72LM7O",
+  "token_id": "CAGFS3RJZWGTHPYHLFB7ZMRSEVI4B5LL67BQBSB2FOP5NXNIWCRNLMGL",
+  "ledger": 1
+}

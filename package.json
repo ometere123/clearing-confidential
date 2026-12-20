@@ -21,7 +21,8 @@
     "clear:reference": "node scripts/clear-round.mjs",
     "benchmark:clearing-reference": "node scripts/benchmark-clearing-round.mjs",
     "wallets:testnet": "node scripts/create-testnet-wallets.mjs",
-    "testnet:confidential-round": "tsx scripts/testnet-confidential-round.ts"
+    "testnet:confidential-round": "tsx scripts/testnet-confidential-round.ts",
+    "testnet:confidential-round:reuse": "tsx scripts/testnet-confidential-round.ts --reuse"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",

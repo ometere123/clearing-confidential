@@ -1,0 +1,373 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "protocol_version_observed": 30,
+  "status": "experimental-inventory-only",
+  "contract_id": "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J",
+  "wasm_sha256": "4d770a0bf84edd97f807b9b2b34b704c1a80ff162aa1125bf9dbf017a2ba7feb",
+  "wasm_bytes": 16849,
+  "deployer_public_key": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "relayer_public_key": "GAR2XLR64HYFRDG4XKLTHVJJN5K4ZVJNASMYW5IMRD4FNL22VLTL2CZU",
+  "deployment": {
+    "upload_tx_hash": "00dfeb17d109c074f821db6d077a818ee220afb8c26c94af13b598eec50da36e",
+    "upload_ledger": 6349580,
+    "upload_fee_charged_stroops": "93296379",
+    "deploy_tx_hash": "207f38aa6d5d3f3f4e28b4a9f206f20ace5f47f6b672a087ca53a846bf8d1545",
+    "deploy_ledger": 6349581,
+    "deploy_fee_charged_stroops": "706955251"
+  },
+  "round_history": [
+    {
+      "round_id": "2e29aeff8868f2227ef087343cb5424a093e4b9b5f16fbedad427654b13d9d59",
+      "expires_ledger": 6350581,
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "inventory_root": "e4b797c9804f39afc9a21e61459314de7c7343cb1af731c6a2afb29f7ce0b6e7",
+      "accepted_root": "1c33741a32e0ba037e3afce7f4d00dbc883d10c9c6ac1f92f70a9128ccfd64b3",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "obligations": [
+        {
+          "id": "620fb6c8b0f66f3bdaa36153d2a436d1f0e3fec1905529fe27a642618c81b954",
+          "debtor": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+          "creditor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "state": "Accepted",
+          "version": 2
+        },
+        {
+          "id": "c9e85f633d570cde39efa7599bb4adc40f881d11c23e53e3a8056571a36bae6c",
+          "debtor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "creditor": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+          "state": "Accepted",
+          "version": 2
+        }
+      ],
+      "wrong_root_rejected": true,
+      "wrong_root_rejection": {
+        "stage": "Testnet RPC simulation",
+        "contract_error": 16,
+        "submitted": false
+      },
+      "transactions": {
+        "open_round": {
+          "tx_hash": "f04bf85d73cea68146944f9fa954fdec5468b6fd136d204b524dc4d5f9f5ceda",
+          "ledger": 6349582,
+          "status": "SUCCESS",
+          "fee_charged_stroops": "5844053"
+        },
+        "obligation_1_registration": {
+          "tx_hash": "00b53696e13c273d78e6da2daeac63f905b26158a2ea452d468a86bdcc3d1c18",
+          "ledger": 6349583,
+          "status": "SUCCESS",
+          "fee_charged_stroops": "4450001"
+        },
+        "obligation_1_acceptance": {
+          "tx_hash": "1fbd33a52d955d17b15633286d46c38b905f7c30eb306f6e6866c2e7ca4e8cd6",
+          "ledger": 6349584,
+          "status": "SUCCESS",
+          "fee_charged_stroops": "8856"
+        },
+        "obligation_2_registration": {
+          "tx_hash": "d2b6b77fca80ee7159d398168cdfe59da239e4eb51f9ab6feb9f9b4b3182f7bb",
+          "ledger": 6349585,
+          "status": "SUCCESS",
+          "fee_charged_stroops": "3566873"
+        },
+        "obligation_2_acceptance": {
+          "tx_hash": "cd38deaad3e10f81202f1089d3abc9491ec045dd5c5b08768257c1185cd4070b",
+          "ledger": 6349586,
+          "status": "SUCCESS",
+          "fee_charged_stroops": "8856"
+        },
+        "seal_round": {
+          "tx_hash": "5114a7b99e90c686ec464f173c5de433c0e4845278ebc0e5cf698e7b830e99f7",
+          "ledger": 6349587,
+          "status": "SUCCESS",
+          "fee_charged_stroops": "473281"
+        }
+      },
+      "sealed_state": 1,
+      "sealed_state_name": "Sealed"
+    },
+    {
+      "round_id": "d85ba4e97cc2946274540d4f9ef000fbc27ade01bafb1517c3ed183edbad83f7",
+      "expires_ledger": 6350662,
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "inventory_root": "8da1a8c85e6be72daf2759bee2b802e1d9d04d3854b82e3fcd8672d584e1debc",
+      "accepted_root": "fba6f91bf06926090a476dcab5f8285846d8e6cd4a8705bd12bf42cf95ea9182",
+      "policy_root": "3d55addc650cbfeb9f1790a2f8a6d6fecd31f99c4af32bdda4b5708111e1cb24",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "wrong_root_rejected": true,
+      "wrong_root_rejection": {
+        "stage": "simulation",
+        "contract_error": 16,
+        "submitted": false
+      },
+      "transactions": {
+        "open_round": {
+          "tx_hash": "74ce89229a3cc8da730e39f07bd275168d909791dae61608cbb728f22e7e8b5a",
+          "ledger": 6349663,
+          "fee_charged_stroops": "5847903"
+        },
+        "obligation_1": {
+          "register_tx_hash": "d1fbb2b6732e9898a7627a100bdaefecafd3d8a1a7d7810e67c03a3c6d57379f",
+          "register_ledger": 6349664,
+          "register_fee_charged_stroops": "4452934",
+          "accept_tx_hash": "10ad8a7e80d9156bdddbf73b65fa53630324c780b19b3a28f6eb251b666d6c02",
+          "accept_ledger": 6349665,
+          "accept_fee_charged_stroops": "8856"
+        },
+        "obligation_2": {
+          "register_tx_hash": "935fba86ba5b8a5725b1224764dad34ce7f2cb1ee393689c6cb966de96cad460",
+          "register_ledger": 6349666,
+          "register_fee_charged_stroops": "3569223",
+          "accept_tx_hash": "491ca354a3b93d6d9ea207b0f26496fb76e0374190d7ff5c98721c1dca272324",
+          "accept_ledger": 6349667,
+          "accept_fee_charged_stroops": "8856"
+        },
+        "seal_round": {
+          "tx_hash": "7f715e43567a270ab7926ea6b34e0e96c914b94da450193af12d5e503214816e",
+          "ledger": 6349668,
+          "fee_charged_stroops": "473581"
+        }
+      },
+      "sealed_state": 1,
+      "sealed_state_name": "Sealed"
+    },
+    {
+      "round_id": "a4858413071da8b03b27b84fdf871b29a97f937fe40f984f2b9195f71f89ffdd",
+      "expires_ledger": 6350738,
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "inventory_root": "d4ba2c5ed23a59efe4b09bd641849dd6a6f318fe4fccfdbed9e53a39653f0608",
+      "accepted_root": "1927370141a2a2e80e146967dc1b670002329a28ab1d11b7dd79d0376c2af7e2",
+      "policy_root": "3b2cdf676a35a2e4dfae137fc9098c24e6578ab9b24fc10b0a292fc979f5ddbc",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "evidence_kind": "encrypted-synthetic-obligations",
+      "obligations": [
+        {
+          "id": "36a0f6b8605bb9500cff1af953299060ff8d43ac3cc2d54f9172f60cdf8dc5d7",
+          "debtor": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+          "creditor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "1f10f84c03cbb9405d61166d0091a3f220f093fc3562886f9d03f0f7b5e3c1cd",
+          "ciphertext_sha256": "633a5f87623362cd2064957fd41e0a91a4c51cd68856d4615620cfc4e1540654",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "d346306d99eb39a812655761d903fbe6ba247f59f06bb4dcfcbc24d56ba44ea2",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        },
+        {
+          "id": "fa577239a5de15cc6a43aa1e429a6ff491f20451c21eca9e31c17a762d5f069e",
+          "debtor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "creditor": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "af2393d3bec909600f93f4e51ab221b1e1d60ac908b7c7765e7fb3a3a528b291",
+          "ciphertext_sha256": "750ebacd544fef278c04040a495581bf92b1f781ec688ba14e9623a068a8113a",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "f80b78b50d90cc8b927e9e56d5e3e343e267f295f891c364a671347e83bb8563",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        }
+      ],
+      "wrong_root_rejected": true,
+      "wrong_root_rejection": {
+        "stage": "simulation",
+        "contract_error": 16,
+        "submitted": false
+      },
+      "transactions": {
+        "open_round": {
+          "tx_hash": "96b9e6f08a93e9e304c67787ce6e7a2b784cd691ac452b9eab0435af27486c11",
+          "ledger": 6349740,
+          "fee_charged_stroops": "5850983"
+        },
+        "obligation_1": {
+          "register_tx_hash": "513cd6fad35088c8f3c622d05ec347c92272fa6625314e51c8b1d1776c0a6820",
+          "register_ledger": 6349741,
+          "accept_tx_hash": "83f64e5e2822d1cc7488b1481594eacc64fefdef57a6e3058b92d92d63979b86",
+          "accept_ledger": 6349742,
+          "register_fee_charged_stroops": "4455281",
+          "accept_fee_charged_stroops": "8856"
+        },
+        "obligation_2": {
+          "register_tx_hash": "cbed0e681b7b89e370288ccafe86aa55dfd38f7ccef9ebc491e918dd71f11eaa",
+          "register_ledger": 6349743,
+          "accept_tx_hash": "901da381d607ee3fbb6fad04df73ce7191f9e3aec440cda338a3716d7c9536eb",
+          "accept_ledger": 6349744,
+          "register_fee_charged_stroops": "3571103",
+          "accept_fee_charged_stroops": "8856"
+        },
+        "seal_round": {
+          "tx_hash": "adad8dbcf30c0d890dc4394f17ea82632292cea7128eef8516355db73c2d77af",
+          "ledger": 6349745,
+          "fee_charged_stroops": "473821"
+        }
+      },
+      "sealed_state": 1
+    },
+    {
+      "round_id": "d96d864220491fb0f7b704c5f8000a73559deb8734ebdd618ddf90553cf54265",
+      "expires_ledger": 6350762,
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "inventory_root": "43815a937a9be25673abccc45c38ce50d34a6f3522250d0ca92dad80a1b64f96",
+      "accepted_root": "68d25a9f035a125d3ecad794a5591c4e188fa130a7d61a0a18bb6dc729ffba82",
+      "policy_root": "64de194bd3dc15f5d50f48670e5d2b4f1f4a7cc675a53c7b70de22f335419548",
+      "declared_count": 2,
+      "accepted_count": 2,
+      "evidence_kind": "encrypted-synthetic-obligations",
+      "obligations": [
+        {
+          "id": "b3b791d8fdfbf1531b7a35dc638cf9f7bb88349fdb0945fca642244480a7eec9",
+          "debtor": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+          "creditor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "16b1e508a68b4eeb58c8cc1bd0959f75dafdea4af52c59c090f91ae04e947df9",
+          "ciphertext_sha256": "1056d0dd5c2ff6fc6140097ea3f0525ea2de46a3e38adba564c19f66aecf81dc",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "fbc86bcc791e4eb66b678f25a57d6e3352d6369de2c07fb1da985a1c8423c76b",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "duplicate_registration_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 10,
+            "submitted": false
+          },
+          "stale_acceptance_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 12,
+            "submitted": false
+          },
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        },
+        {
+          "id": "a76d7e4c2ded36d1e5d640e5aa74efbd92af86c109059ad5962a3423690b9ef1",
+          "debtor": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+          "creditor": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+          "state": "Accepted",
+          "version": 2,
+          "commitment_sha256": "127ba94012612caa0d17d1f924160c699dc29fc0fd5fb889acdace532a6af2ff",
+          "ciphertext_sha256": "f1c6e8a2ebf1710770e732e3cb123e55c926cbf14231dd214d81ba7564d71454",
+          "encryption_algorithm": "x25519-hkdf-sha256-aes-256-gcm",
+          "recipient_key_fingerprint": "c14d71dbab49c950ce4a92e8be3e8956fbb0f3d49f3e2df9e843b726123cde1c",
+          "recipient_key_binding_verified": true,
+          "debtor_and_creditor_acceptances_verified": true,
+          "recipient_opened_and_commitment_verified": true,
+          "duplicate_registration_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 10,
+            "submitted": false
+          },
+          "stale_acceptance_rejected": {
+            "rejected": true,
+            "stage": "Testnet RPC simulation",
+            "contract_error": 12,
+            "submitted": false
+          },
+          "plaintext_persisted": false,
+          "envelope_persisted": false
+        }
+      ],
+      "wrong_root_rejected": true,
+      "wrong_root_rejection": {
+        "stage": "simulation",
+        "contract_error": 16,
+        "submitted": false
+      },
+      "transactions": {
+        "open_round": {
+          "tx_hash": "d0ae96762b21bd064ac7376ecc9b85ad0cac0a95ca6e47dbeeca968773653ec6",
+          "ledger": 6349763,
+          "fee_charged_stroops": "5854833"
+        },
+        "obligation_1": {
+          "register_tx_hash": "5c5ab4480ecadd4c2f13f2393930a3edc951fc11f1b1beb64ebbb416e3534c35",
+          "register_ledger": 6349764,
+          "accept_tx_hash": "b62a7063bcc724c029962084917c3363dfd1981f48b4127dc1eba34d49671680",
+          "accept_ledger": 6349765,
+          "register_fee_charged_stroops": "4458214",
+          "accept_fee_charged_stroops": "8856"
+        },
+        "obligation_2": {
+          "register_tx_hash": "61afc76f5aaa9b548082ad814907ca59aad9151643e71543288a9bf413c38d2f",
+          "register_ledger": 6349767,
+          "accept_tx_hash": "12cb1d71c6e9569be2732a68b1bd5a5df37aa6e700e18cac62a912c312d357c4",
+          "accept_ledger": 6349768,
+          "register_fee_charged_stroops": "3573452",
+          "accept_fee_charged_stroops": "8856"
+        },
+        "seal_round": {
+          "tx_hash": "386a81f4ac878ed4872a650f0dc0997aade1b65cdd70074b9a3be914bb064129",
+          "ledger": 6349769,
+          "fee_charged_stroops": "474119"
+        }
+      },
+      "sealed_state": 1
+    }
+  ],
+  "source_note": "Rounds one and two used synthetic digests only. Rounds three and four used synthetic invoice values in process memory, recipient-bound authenticated encryption, and salted commitments; the contract stored only participant addresses, a commitment digest and a ciphertext-envelope hash. Plaintext, envelope and ephemeral recipient keys were not persisted. No clearing proof, token transfer or settlement was submitted.",
+  "source_commit": "35ab14777fa87ef90c286be4a58edf784a2a78bd",
+  "deployed_at": "2026-12-20T12:59:21Z",
+  "wallet_manifest_product": "clearing-confidential",
+  "updated_at": "2026-12-20T13:30:08.623Z",
+  "workflow_source": {
+    "execution_base_commit": "35ab14777fa87ef90c286be4a58edf784a2a78bd",
+    "files": {
+      "scripts/testnet-confidential-round.ts": "9783dfefed49b7afff121dab52fe7758b5fe1353292498bdf13b35617a672f14",
+      "packages/privacy-core/src/index.mjs": "2475b619fd9c6422caaec5122d667e96f54cd463a5aa83d2fb2c57c56b1969da",
+      "packages/privacy-core/test/privacy.test.mjs": "c233b232a812b8e6d5da98f812ef03447b9240d4b80520da0a850346126a31b0"
+    },
+    "verification": "Horizon-confirmed transaction hashes and contract readback; rejected negative calls were RPC simulations and were not submitted."
+  },
+  "read_only_cli_readback": {
+    "recorded_at": "2026-12-20T13:30:08.621Z",
+    "interface_version": 1,
+    "network": "stellar-testnet",
+    "round_id": "d96d864220491fb0f7b704c5f8000a73559deb8734ebdd618ddf90553cf54265",
+    "state": "Sealed",
+    "inventory_root": "43815a937a9be25673abccc45c38ce50d34a6f3522250d0ca92dad80a1b64f96",
+    "accepted_root": "68d25a9f035a125d3ecad794a5591c4e188fa130a7d61a0a18bb6dc729ffba82",
+    "declared_count": 2,
+    "accepted_count": 2,
+    "unresolved_count": 0,
+    "matches_horizon_manifest": true,
+    "transaction_submitted": false,
+    "source_files_sha256": {
+      "packages/stellar/src/confidential-round.ts": "1e6ab63b11dbdfb4ff6aa5ddd3510829d6178f0943822f69bd995a3b8175def3",
+      "packages/cli/src/main.ts": "8444c584d6ad987481460882a2021ec13d9f859aad43654db56d54da7da003e5",
+      "packages/cli/src/proxy-fetch.ts": "9f5d012ce320bdbab96e29027e4fd5458cf22fb65d179a8011fcc9a0a61a74e8",
+      "packages/sdk/src/index.ts": "8d7c5b9991ed6c67394be546d857143233352c2f2069bc611614b9489e563be4"
+    }
+  }
+}

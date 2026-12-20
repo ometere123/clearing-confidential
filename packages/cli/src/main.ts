@@ -2,8 +2,9 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
-import { xdr } from "@stellar/stellar-sdk";
-import { verifyBundle, confirmExecutionOnline } from "@clearing-confidential/soroban";
+import { Address, xdr } from "@stellar/stellar-sdk";
+import { installProxyAwareFetch } from "./proxy-fetch";
+import { Chain, ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION, TESTNET, verifyBundle, confirmExecutionOnline } from "@clearing-confidential/soroban";
 import { ClearingClient, loadSolver, optimizerWasmPath, parseObligationCsv, verifyResult } from "@clearing-confidential/sdk";
 import { loadReferenceCases, fixtureToSnapshot } from "@clearing-confidential/fixtures";
 
@@ -18,6 +19,8 @@ const USAGE = `clearing-confidential <command>
   verify-receipt <batch_id> --api <url>      fetch and show a settlement receipt as read from Soroban by the API
   verify-bundle <bundle.json> [--online]     verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC and may return EXECUTION_VERIFIED (exit 0)
   inspect-xdr <base64> --type <T>            decode XDR (TransactionEnvelope | SorobanAuthorizationEntry | ScVal | HashIdPreimage)
+  inspect-confidential-round <contract> <round-id> <source-account>
+                                             read an experimental inventory round on Stellar Testnet
   import-csv <file.csv>                      validate an obligation CSV (canonical integer amounts, G… addresses)
   demo                                       run all reference fixtures end to end and print a verification table
 `;
@@ -64,6 +67,27 @@ export async function run(argv: string[]): Promise<number> {
       if (!T || typeof T.fromXDR !== "function") { console.error(`unknown XDR type ${values.type}`); return 2; }
       const v = T.fromXDR(positionals[0], "base64");
       out(JSON.parse(JSON.stringify(v.toXdrObject?.() ?? v, (_k, x) => (typeof x === "bigint" ? x.toString() : x instanceof Uint8Array ? Buffer.from(x).toString("hex") : x))));
+      return 0;
+    }
+    case "inspect-confidential-round": {
+      if (positionals.length < 3) { console.error(USAGE); return 2; }
+      const [contractId, roundId, sourceAccount] = positionals;
+      try { new Address(contractId!); new Address(sourceAccount!); }
+      catch { console.error("contract and source-account must be valid Stellar addresses"); return 2; }
+      installProxyAwareFetch();
+      const rounds = new ConfidentialRoundClient(new Chain(TESTNET), contractId!);
+      const [round, roots] = await Promise.all([
+        rounds.getRound(sourceAccount!, roundId!),
+        rounds.previewRoots(sourceAccount!, roundId!),
+      ]);
+      const asJson = (value: unknown): unknown => {
+        if (typeof value === "bigint") return value.toString();
+        if (value instanceof Uint8Array) return Buffer.from(value).toString("hex");
+        if (Array.isArray(value)) return value.map(asJson);
+        if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, asJson(child)]));
+        return value;
+      };
+      out({ network: "stellar-testnet", interface_version: CONFIDENTIAL_ROUND_INTERFACE_VERSION, round: asJson(round), roots: asJson(roots), scope: "inventory-only; no clearing proof or asset settlement" });
       return 0;
     }
     case "import-csv": {

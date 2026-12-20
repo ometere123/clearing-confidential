@@ -49,7 +49,7 @@ This roadmap tracks the current inherited Clearing application and confidential 
 ## 4. Soroban authorization and Testnet settlement
 
 - [x] Preserve the stateless Groth16 amount-cap verifier experiment and its positive and negative Testnet evidence.
-- [ ] Build and deploy the experimental confidential-round WASM to Testnet under independent CCC wallets and record contract hash plus live participant-signed round evidence.
+- [x] Build and deploy the experimental confidential-round WASM to Testnet under independent CCC wallets. Four participant-authorized rounds are recorded with Horizon-confirmed transactions, exact roots and fees; the latest two register encrypted synthetic obligation envelopes after recipient opening and signature checks.
 - [ ] Bind verified Clearing outputs to the stateful round's exact roots, policy versions, network, asset, participants and expiry; the current contract only seals declared roots and does not move assets.
 - [ ] Enforce participant authorization, stale-version rejection, nullifier/replay protection, duplicate discharge prevention and fail-closed cancellation/recovery.
 - [ ] Test proof and authorization failures against unchanged financial state on a disposable local Stellar network.
@@ -61,7 +61,8 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Inherit the Clearing application shell, routes, UI system, API/Worker, optimizer, verifier, Soroban code, SDK, CLI and docs infrastructure.
 - [x] Add an honest experimental confidential route and preserve the prior commitment lab under a development/lab path.
 - [ ] Implement a usable Standard/Confidential workflow without changing Standard behavior or representing experimental features as ready.
-- [ ] Add versioned confidential SDK, CLI and API interfaces with compatibility fixtures against inherited Clearing schemas.
+- [x] Add versioned confidential inventory client v1 to the inherited Soroban SDK and a read-only Testnet round-inspection CLI command.
+- [ ] Add confidential API endpoints and interactive participant workflows with compatibility fixtures against inherited Clearing schemas.
 - [ ] Add authorized disclosure settings, verifiable receipts and recovery UI after protocol support exists.
 - [ ] Run automated parity and accessibility checks across desktop, tablet and mobile on every inherited application change.
 
@@ -73,7 +74,8 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [ ] Run local network authorization and settlement acceptance once container storage is available; last attempt stopped before startup with Docker `no space left on device`.
 - [ ] Add malformed input, omitted/fabricated/duplicated obligation, hostile policy, stale state, compromised key, collusion, interruption and recovery tests.
 - [ ] Benchmark 3/6/12/25/50 participant workloads and larger feasible cases with repeat runs, memory/communication data, on-chain resource use and raw artifacts.
-- [ ] Capture fresh 1080p continuous evidence of actual confidential obligation acceptance, multi-wallet authorization, settlement, invalid rejection and recovery; link source commits and transaction hashes.
+- [x] Capture continuous 1080p evidence of Testnet-confirmed encrypted synthetic obligation acceptance, three-wallet round opening/sealing, and simulated invalid-root/duplicate/stale rejection; preserve original, captioned video, VTT and machine receipts.
+- [ ] Capture live proof generation, product wallet-interface authorization, asset settlement and recovery after those protocol components exist.
 - [ ] Complete an internal adversarial review; record independent cryptographic/security audit as an external requirement.
 
 ## 7. Institutional, commercial and integration readiness

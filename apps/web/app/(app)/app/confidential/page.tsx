@@ -8,21 +8,22 @@ export default function ConfidentialWorkspace() {
     <div className="stack" style={{ ["--gap" as any]: "16px" }}>
       <PageHeader title="Confidential mode" sub="Research capabilities inside the Clearing workspace. The current application does not submit confidential financial data or settle confidential rounds." actions={<span className="chip warn">Experimental</span>} />
       <div className="banner warn" role="status">
-        <b>No confidential clearing round is available yet.</b> No private obligations are registered, no private multilateral optimization is performed, and no confidential settlement is executed here. This page does not silently switch to Standard mode.
+        <b>This application has no interactive confidential clearing round yet.</b> A separate Testnet research harness has registered and accepted synthetic encrypted obligations, but the product UI does not run private multilateral optimization or settlement. This page does not silently switch to Standard mode.
       </div>
       <div className="grid g2">
         <Panel title="What is implemented" sub="Evidence-backed experiments, with their scope stated precisely.">
           <ul>
             <li>A local salted commitment demonstration. It binds a value to a digest; it is not an authenticated obligation and does not hide data from whoever creates the commitment.</li>
-            <li>A recipient-encryption prototype using X25519, HKDF-SHA-256, and AES-256-GCM. It is not sender-authenticated and has no production key lifecycle.</li>
+            <li>An experimental Testnet inventory contract with debtor-authorized registration, creditor acceptance, and all-participant sealing. Four three-wallet rounds are recorded in the public deployment manifest.</li>
+            <li>A separate research harness encrypts synthetic obligation payloads to creditor-authorized X25519 keys, authenticates the debtor envelope, and records only commitment and ciphertext digests on chain. The operator sees the synthetic plaintext in process; real data must not be used.</li>
             <li>A Groth16 Soroban verifier experiment for a bounded amount-cap statement. The prover knows the witness; this does not prove a clearing result or conceal settlement transfers.</li>
           </ul>
         </Panel>
         <Panel title="What is not implemented" sub="These remain required before institutional use.">
           <ul>
-            <li>Confidential obligation acceptance and completeness proofs.</li>
+            <li>A participant workflow in this application, production key lifecycle, or proof of completeness for obligations outside the registered round.</li>
             <li>Private policy-constrained multilateral optimization and an independently checkable optimality proof.</li>
-            <li>Multi-party settlement authorization, replay protection, selective disclosure, and recovery for confidential rounds.</li>
+            <li>Proof-bound multi-party settlement authorization, nullifiers, selective disclosure, and financial recovery receipts.</li>
             <li>An operator-private computation architecture or confidential Stellar payment flow.</li>
           </ul>
         </Panel>

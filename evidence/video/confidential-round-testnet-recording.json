@@ -1,0 +1,94 @@
+{
+  "evidence_id": "E-VIDEO-CONFIDENTIAL-ROUND-TESTNET-01",
+  "recorded_at_utc": "2026-12-20T13:32:04.910Z",
+  "network": "stellar-testnet",
+  "contract_id": "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J",
+  "wasm_sha256": "4d770a0bf84edd97f807b9b2b34b704c1a80ff162aa1125bf9dbf017a2ba7feb",
+  "round_id": "d96d864220491fb0f7b704c5f8000a73559deb8734ebdd618ddf90553cf54265",
+  "transactions": [
+    {
+      "label": "open round tx hash",
+      "hash": "d0ae96762b21bd064ac7376ecc9b85ad0cac0a95ca6e47dbeeca968773653ec6",
+      "ledger": 6349763,
+      "fee_charged_stroops": "5854833",
+      "successful": true
+    },
+    {
+      "label": "obligation 1 register",
+      "hash": "5c5ab4480ecadd4c2f13f2393930a3edc951fc11f1b1beb64ebbb416e3534c35",
+      "ledger": 6349764,
+      "fee_charged_stroops": "4458214",
+      "successful": true
+    },
+    {
+      "label": "obligation 1 accept",
+      "hash": "b62a7063bcc724c029962084917c3363dfd1981f48b4127dc1eba34d49671680",
+      "ledger": 6349765,
+      "fee_charged_stroops": "8856",
+      "successful": true
+    },
+    {
+      "label": "obligation 2 register",
+      "hash": "61afc76f5aaa9b548082ad814907ca59aad9151643e71543288a9bf413c38d2f",
+      "ledger": 6349767,
+      "fee_charged_stroops": "3573452",
+      "successful": true
+    },
+    {
+      "label": "obligation 2 accept",
+      "hash": "12cb1d71c6e9569be2732a68b1bd5a5df37aa6e700e18cac62a912c312d357c4",
+      "ledger": 6349768,
+      "fee_charged_stroops": "8856",
+      "successful": true
+    },
+    {
+      "label": "seal round tx hash",
+      "hash": "386a81f4ac878ed4872a650f0dc0997aade1b65cdd70074b9a3be914bb064129",
+      "ledger": 6349769,
+      "fee_charged_stroops": "474119",
+      "successful": true
+    }
+  ],
+  "rejected_simulations": [
+    {
+      "case": "wrong inventory root",
+      "contract_error": 16,
+      "submitted": false
+    },
+    {
+      "case": "duplicate obligation registration",
+      "contract_error": 10,
+      "submitted": false
+    },
+    {
+      "case": "stale acceptance version",
+      "contract_error": 12,
+      "submitted": false
+    }
+  ],
+  "capture": {
+    "tool": "Playwright Chromium recordVideo; Horizon fetched by curl",
+    "resolution": "1920x1080",
+    "duration_seconds": 10,
+    "source": "public Horizon Testnet receipts plus recorded manifest"
+  },
+  "scope_note": "This shows a sealed inventory of synthetic encrypted obligations. The single operator saw synthetic plaintext during the test. No ZK clearing proof, operator-private computation, token transfer or settlement occurred. No secrets or real financial data were recorded.",
+  "artifacts": {
+    "original": {
+      "path": "confidential-round-testnet-original.webm",
+      "sha256": "f06c3fa7698aa1146d0a702908e58bb716da9672fd4e45d0fe9fc46d91c43d0a"
+    },
+    "sanitized": {
+      "path": "confidential-round-testnet-sanitized.mp4",
+      "sha256": "79148f0f70fe98bf218359bbb9f507471a81f80f0b20ec059e81df19349bf4f1"
+    },
+    "captions": {
+      "path": "confidential-round-testnet-captions.vtt",
+      "sha256": "608462726aa2afb34062a6bc63644c77b091b6fa331a8e561438ff16663d9c71"
+    },
+    "driver": {
+      "path": "apps/web/qa/record-confidential-round-testnet.cjs",
+      "sha256": "a0986771f1e61ec6a4843a9d869a6c91b9b1cc7b52cc7fbed6d7df93b9a9caa5"
+    }
+  }
+}

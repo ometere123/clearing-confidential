@@ -27,5 +27,6 @@ describe("clearing CLI", () => {
     expect((await capture(["nonsense"])).code).toBe(2);
     const p = join(dir, "x.csv"); writeFileSync(p, "ref,debtor,creditor,amount\nx,bad,bad,1\n");
     expect((await capture(["import-csv", p])).code).toBe(1);
+    expect((await capture(["inspect-confidential-round"])).code).toBe(2);
   });
 });
