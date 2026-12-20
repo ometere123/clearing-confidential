@@ -8,12 +8,14 @@ This roadmap tracks the current inherited Clearing application and confidential 
 - [x] Make the inherited Clearing application and workspace the product foundation; add the experimental mode entry using inherited components.
 - [x] Preserve the existing Groth16 verifier experiment, bounded optimizer, research, Testnet wallets and evidence.
 - [x] Add locally tested bilateral acceptance and signed inventory primitives, with their trust and completeness limits documented.
-- [ ] Finish hosted CI for merge `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe` and deploy the product commit through the existing separate Vercel project. The previous auto-deploy was canceled because the project requires `[deploy]` in the commit subject.
+- [x] Deploy the inherited app through the separate Vercel project. Deployment `dpl_HqCTuqAut46uyCyjsj2BXwt2fJMv` reports `READY` for commit `d532cebff4e14ca482a6580514c0a36ca0e6b732`.
+- [ ] Finish hosted CI for the aligned code commit and verify protected production routes through an authorized access path. The unauthenticated route check did not inspect app content; deployment protection was left unchanged.
 
 ## 1. Upstream alignment and isolated operations
 
 - [x] Pin the exact upstream `main` baseline and record the inspected `work` commit.
-- [ ] Complete the first hosted deployment and verify the production app routes use only CCC configuration.
+- [x] Complete a hosted production deployment using the independent CCC Vercel project.
+- [ ] Verify protected production routes and their CCC-only runtime configuration with an authorized access path.
 - [ ] Add a repeatable upstream refresh rehearsal against a disposable reference checkout; record changed paths and conflicts without pushing upstream.
 - [ ] Obtain read-only verification that free-tier Cloudflare resources are available before provisioning anything. If unavailable, retain local Worker/D1/DO execution and record the concrete gate.
 - [ ] Add automated checks for all imported release scripts and workflows against CCC-only resource identifiers and Testnet endpoints.
@@ -76,7 +78,6 @@ This roadmap tracks the current inherited Clearing application and confidential 
 
 ## Immediate next actions
 
-1. Finish merge CI and check whether its only failure is environmental or actionable.
-2. Commit the corrected current roadmap, status and recording metadata with Vercel's required `[deploy]` subject marker; deploy only the independent CCC project.
-3. Record the resulting GitHub and Vercel states and verify the hosted inherited application.
-4. Continue with local network failure root cause and the outstanding cryptographic comparison work; do not declare confidential clearing complete based on the existing amount-cap proof.
+1. Finish merge CI and check whether any failure is environmental or actionable.
+2. Record the Vercel-ready deployment and resolve protected-route verification through an authorized access path without changing protection.
+3. Continue with local network failure root cause and the outstanding cryptographic comparison work; do not declare confidential clearing complete based on the existing amount-cap proof.

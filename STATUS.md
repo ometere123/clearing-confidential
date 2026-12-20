@@ -13,7 +13,7 @@ This is an implementation checkpoint, not a product release or completion claim.
 
 - Five independently generated, Friendbot-funded Testnet wallets and the two historical stateless verifier deployments remain in product manifests. Private seeds are outside Git in a restricted local directory.
 - Local Worker/D1/DO development is configured with product-specific names and blank contract/token IDs. Local migrations and the API can run. Remote Worker deployment remains disabled.
-- Cloudflare subscription/billing read scope is unavailable; no Cloudflare resource or paid service was created. The separate Vercel project received commit `b989832c4c5b2c7db860b1867d7e9dd1dbd606fe`, but Vercel canceled it under the existing Ignored Build Step because the subject lacked `[deploy]`. No Vercel project setting was changed. The next product commit will carry the marker to trigger the intended build.
+- Cloudflare subscription/billing read scope is unavailable; no Cloudflare resource or paid service was created. Separate Vercel project `clearing-confidential-web` reports production deployment `dpl_HqCTuqAut46uyCyjsj2BXwt2fJMv` as `READY` for product commit `d532cebff4e14ca482a6580514c0a36ca0e6b732`, with the stable alias attached. An unauthenticated request to the stable alias returned 404 and the deployment-specific URL redirected to Vercel authentication. The local Vercel CLI is unavailable, so protected app routes were not inspected. No share link or protection setting was created or changed.
 - All chain evidence remains Stellar Testnet; no real funds were used. Clearing's application source is inherited, while its wallets, contracts, databases, relayers, credentials, and hosting remain untouched and are not reused.
 
 ## Validation checkpoint
@@ -34,4 +34,4 @@ The cryptographic architecture has not passed a comparative selection gate. Full
 
 ## Current external gates
 
-Cloudflare free-tier eligibility cannot yet be verified through the connected billing scope. Independent API hosting, a new clearing contract/asset, end-to-end confidential Testnet settlement, external audits, customer discovery, public launch, and funding applications remain outstanding or require external review. Vercel build/alias readiness for the inherited app remains pending the `[deploy]` trigger. No readiness score is assigned.
+Cloudflare free-tier eligibility cannot yet be verified through the connected billing scope. Independent API hosting, a new clearing contract/asset, end-to-end confidential Testnet settlement, external audits, customer discovery, public launch, and funding applications remain outstanding or require external review. The inherited app is deployed, but protected production routes still need verification through an authorized access path. No readiness score is assigned.

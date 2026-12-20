@@ -32,7 +32,7 @@
     "independent_wallets": "five existing confidential Testnet wallets preserved",
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
     "cloudflare": "no product resources provisioned; billing read scope unavailable",
-    "vercel": "separate project received the merge commit but canceled it under existing Ignored Build Step because the commit subject lacked [deploy]; next product commit will carry the expected trigger",
+    "vercel": "separate project deployment dpl_HqCTuqAut46uyCyjsj2BXwt2fJMv is READY at the stable alias for d532cebff4e14ca482a6580514c0a36ca0e6b732; unauthenticated stable-alias route check returned 404 and deployment URL redirected to Vercel auth, so protected routes remain unverified without an authorized access path",
     "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed"
   },
   "assurance": {
@@ -44,7 +44,7 @@
     "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
     "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
     "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "commit [deploy] marker after video metadata and status updates, then inspect the independent Vercel deployment and GitHub CI",
+    "record final hosted CI result and verify protected Vercel routes through an authorized access path without changing deployment protection",
     "continue independent service provisioning only after free-tier availability can be verified"
   ]
 }
