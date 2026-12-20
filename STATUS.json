@@ -17,7 +17,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "GitHub Actions run 50643689065 for commit 4117b9e passed guards, actionlint, UltraHonk, contract, TypeScript/API, Rust, localnet and browser QA. The Testnet proof gate was deployed from this commit and the context-altered proof failure plus participant cancellation were verified. Current uncommitted work passes docs:check, strict TypeScript checking of the proof-gate runner, Node syntax checks and git diff --check; its hosted CI is pending."
+    "latest_validation": "GitHub Actions run 50645170176 passed every job for commit 53880e30a2437f6e21316e089d536e353edf2d43, including guards, actionlint, UltraHonk, contract, Rust, TypeScript/API, localnet, and browser parity/accessibility. Local workspace typecheck, docs:check, Node syntax, and diff checks pass for uncommitted exact-key BLS fixture and context-proof gate runner; a new CI run is pending push."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -26,7 +26,7 @@
     "groth16_soroban_verifier": "narrow amount-cap proof experiment deployed to Stellar Testnet; not a clearing proof",
     "confidential_multilateral_clearing": "not implemented",
     "confidential_settlement": "not implemented",
-    "independent_authorized_round": "inventory-linked experimental gate open and cancellation demonstrated by three participant wallets; no valid proof authorization or settlement"
+    "independent_authorized_round": "inventory-linked experimental gate has open/reject/cancel evidence; the exact-key context-specific positive and same-root replay experiment is prepared but has not yet run"
   },
   "infrastructure": {
     "network": "Stellar Testnet only; local Quickstart attempt blocked before startup by Docker storage exhaustion",
@@ -41,7 +41,14 @@
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
     "cloudflare": "no product resources provisioned; Workers usage and D1 metadata reads work but do not confirm plan or remaining quota; subscription read is blocked by missing Billing Read; published free limits were reviewed; no resource created pending plan/headroom verification",
     "vercel": "dpl_7zLvRFDSbmUa9VddezEC6A542Ni3 is READY for commit 3adc6d47f443d5718c79324a31403de1fe00ed9d with framework nextjs; /, /demo, /developers, /app/confidential, and /lab/confidential-commitment returned 200 through a temporary authenticated link that was revoked; SSO unchanged",
-    "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed"
+    "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed",
+    "exact_key_bls381_verifier": {
+      "contract_id": "CBQTQZVZVBSZWN3FPN4WNSTPNE2Q26YW75QTRKQMYQZ4EDJUIPSWEACY",
+      "network": "Stellar Testnet",
+      "manifest": "deployments/testnet-groth16-bls381-proof-gate-v1.json",
+      "evidence": "matching synthetic bootstrap proof accepted at ledger 6351579; this is a stateless verifier call",
+      "settlement": "none"
+    }
   },
   "assurance": {
     "external_security_audit": "none",
@@ -49,14 +56,12 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
-    "extend the proof statement to bind every authenticated accepted obligation and participant policy while preserving canonical Clearing outputs",
+    "commit and push exact-key verifier fixture and context-bound positive/replay Testnet runner",
+    "run the live context-bound candidate gate proof and same-root replay rejection with all participant signers",
+    "extend the candidate statement to prove every authenticated accepted obligation and canonical policy/output constraints",
     "continue distributed proving and independently administered MPC experiments; do not treat single-host evidence as operator privacy",
-    "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
-    "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "generate a context-bound proof under the verifier key deployed for the experimental gate, then add accepted-inventory linkage and canonical Clearing policy/output constraints",
-    "continue operator-private MPC and distributed proving experiments in independently administered domains when available",
-    "implement proof-bound authorization and atomic Testnet settlement after accepted-set completeness and supported mathematical claims are established",
-    "continue independent service provisioning only after free-tier availability can be verified"
+    "implement proof-bound authorized atomic Testnet asset settlement only after completeness and mathematical soundness are established",
+    "continue integration of confidential workflows into the inherited UI/API/SDK/CLI and preserve Standard mode",
+    "continue infrastructure and scalability work while Cloudflare account plan/quota access remains unavailable"
   ]
 }

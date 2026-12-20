@@ -1,0 +1,9 @@
+# Proof-gate BLS key v1 fixture
+
+This directory contains only public artifacts for a synthetic fixed-statement Groth16 proof: a BLS12-381 verification key, proof, public inputs and measurements. The bootstrap public statement uses domain tag zero so the verifier can be compiled and deployed before a live round exists. It is not a proof for any Testnet inventory round.
+
+The setup had one contributor and is not security-qualified. Its matching 4,566,428-byte proving key is retained outside the repository with mode `0600`; the key hash is `d2bd62fe2cdfc386b23154e2703bfc4892a87dc77a690cb0bf1672021c405779`. The sidecar binds it to this exact R1CS, specialized circuit and Poseidon2 parameters. The proving key is not a participant secret, but keeping it outside Git avoids adding a large setup artifact and does not improve the single-contributor trust assumption.
+
+The public bootstrap proof was accepted by the matching stateless BLS12-381 verifier on CCC Testnet at ledger 6351579, transaction `41c0d00c16b4db0eb548382983e1948637a8b94c5652c6b9b5e37d4d286e277c`. This demonstrates the compiled verifier key matches the generated fixture; it does not demonstrate a stateful clearing proof.
+
+For a live gate round, the positive gate runner reuses this exact proving key, asks the circuit runner to use the domain tag returned by `open_round`, writes a new public fixture directory and checks its verification-key hash against the deployed verifier manifest before submitting the proof call. The synthetic circuit witness is known to the local prover, and the circuit remains unlinked to every accepted inventory record. See [`experiments/groth16-bls381/README.md`](../../README.md) and [`deployments/testnet-groth16-bls381-proof-gate-v1.json`](../../../../deployments/testnet-groth16-bls381-proof-gate-v1.json).

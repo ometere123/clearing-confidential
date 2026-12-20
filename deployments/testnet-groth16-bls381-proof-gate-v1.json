@@ -1,0 +1,60 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CBQTQZVZVBSZWN3FPN4WNSTPNE2Q26YW75QTRKQMYQZ4EDJUIPSWEACY",
+  "deployerPublicKey": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "wasmUploadTransactionHash": "62358c8c860867f7b413b367a05c06663d7bf4dcad62e0a02121de74d7a92402",
+  "wasmUploadLedger": 6351567,
+  "wasmUploadFeeChargedStroops": "85050335",
+  "deploymentTransactionHash": "eb53d003b0c87c49f2f99c3c251a1e3b161b66917292a2df4b78c3b109e36555",
+  "deploymentLedger": 6351568,
+  "deploymentFeeChargedStroops": "82532",
+  "deploymentSalt": "d964d52259625e71aede7c5e8d5e3a3576ee8e5b0652e91ffc5fbafa274b166f",
+  "wasmSha256": "8d3725f3bf94537b39ca6366ceb8793cbc69208fa579a8ebe240758cc9c2602c",
+  "wasmBytes": 14564,
+  "verificationKeySha256": "5175cf551d258442aee96d8a941d6cb447f95f311b33be6c6fbdf9ac3000ac3e",
+  "proofFixtureDirectory": "experiments/groth16-bls381/fixtures/proof-gate-key-v1",
+  "proofSha256": "e7b4ab137049982c39ea9768d4f6091b11f308fb950258c2d3bcdfdf087fefd1",
+  "publicInputsSha256": "132df0b11e69f23dedb435ea2103b3efe8b900bb4c28a217134463cd18b7c9a5",
+  "sourceCommit": "53880e30a2437f6e21316e089d536e353edf2d43",
+  "source": "contracts/groth16-bls381-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Research-only, stateless verification of one bounded weighted-clearing statement. It does not register obligations, enforce authorization, maintain nullifiers, or settle assets.",
+  "deployedAt": "2026-12-20T15:44:58.225Z",
+  "confirmedFeeTotalStroops": "85154796",
+  "confirmedFeeSource": "Horizon Testnet upload/deploy records and the valid-verification charged fee below.",
+  "validVerification": {
+    "transactionHash": "41c0d00c16b4db0eb548382983e1948637a8b94c5652c6b9b5e37d4d286e277c",
+    "ledger": 6351579,
+    "returnedTrue": true,
+    "proofBytes": 384,
+    "publicInputBytes": 160,
+    "endToEndMs": 7857,
+    "resourceBudget": {
+      "instructions": 63357089,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "chargedFees": {
+      "declared": {
+        "max": "26736",
+        "resource": "26636",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "21929",
+        "inclusion": "100",
+        "resource": {
+          "total": "21829",
+          "nonRefundable": "21809",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  }
+}

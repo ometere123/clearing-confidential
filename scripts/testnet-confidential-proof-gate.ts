@@ -109,6 +109,39 @@ function writeManifest(value: unknown) {
   renameSync(temporary, deploymentManifestPath);
 }
 
+function generateContextProof(domainTag: string, gateRoundId: string, expectedVerificationKeyHash: string) {
+  const relativeFixtureDir = path.join("experiments/groth16-bls381/fixtures/proof-gate-testnet-rounds", gateRoundId);
+  const fixtureDir = path.join(root, relativeFixtureDir);
+  if (existsSync(fixtureDir)) fail("Context-specific proof fixture directory already exists; refusing to overwrite it.");
+  const domainDecimal = BigInt(`0x${domainTag}`).toString(10);
+  const generator = path.join(root, "experiments/groth16-bls381/build-and-prove.mjs");
+  const generated = execFileSync(process.execPath, [generator], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    env: {
+      ...process.env,
+      CC_GROTH16_BLS381_DOMAIN_TAG: domainDecimal,
+      CC_GROTH16_BLS381_FIXTURE_DIR: relativeFixtureDir,
+      CC_GROTH16_BLS381_EXPORT_ZKEY: "",
+    },
+  });
+  process.stdout.write(generated);
+  const generatedKeyPath = path.join(fixtureDir, "verification-key.json");
+  if (hash(readFileSync(generatedKeyPath)) !== expectedVerificationKeyHash) {
+    fail("Context proof generator emitted a verification key different from the deployed candidate verifier.");
+  }
+  const proofBytes = readFileSync(path.join(fixtureDir, "valid-proof.bin"));
+  const fixture = JSON.parse(readFileSync(path.join(fixtureDir, "valid-proof.json"), "utf8")) as { publicInputs: string[] };
+  const results = JSON.parse(readFileSync(path.join(fixtureDir, "experiment-results.json"), "utf8"));
+  if (proofBytes.length !== 384 || !Array.isArray(fixture.publicInputs) || fixture.publicInputs.length !== 5) {
+    fail("Generated BLS fixture has an unexpected proof or public-input shape.");
+  }
+  const publicInputs = fixture.publicInputs.map(scalarHex);
+  if (publicInputs[0] !== domainTag) fail("Generated proof public input does not match the gate-derived context tag.");
+  return { fixtureDir, proofBytes, publicInputs, results };
+}
+
 async function main() {
   assertIndependentOrigin();
   const approvedVerifierManifests = [
@@ -245,30 +278,11 @@ async function main() {
 
   let selectedProofFixturePath = proofFixturePath;
   let selectedInputFixturePath = inputFixturePath;
+  let contextualProof: ReturnType<typeof generateContextProof> | null = null;
   if (positive) {
-    const relativeFixtureDir = path.join("experiments/groth16-bls381/fixtures/proof-gate-testnet-rounds", gateRoundId);
-    const fixtureDir = path.join(root, relativeFixtureDir);
-    if (existsSync(fixtureDir)) fail("Context-specific proof fixture directory already exists; refusing to overwrite it.");
-    const domainDecimal = BigInt(`0x${domainTag}`).toString(10);
-    const generator = path.join(root, "experiments/groth16-bls381/build-and-prove.mjs");
-    const generated = execFileSync(process.execPath, [generator], {
-      cwd: root,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-      env: {
-        ...process.env,
-        CC_GROTH16_BLS381_DOMAIN_TAG: domainDecimal,
-        CC_GROTH16_BLS381_FIXTURE_DIR: relativeFixtureDir,
-        CC_GROTH16_BLS381_EXPORT_ZKEY: "",
-      },
-    });
-    process.stdout.write(generated);
-    const generatedKeyPath = path.join(fixtureDir, "verification-key.json");
-    if (hash(readFileSync(generatedKeyPath)) !== verifierManifest.verificationKeySha256) {
-      fail("Context proof generator emitted a verification key different from the deployed candidate verifier.");
-    }
-    selectedProofFixturePath = path.join(fixtureDir, "valid-proof.bin");
-    selectedInputFixturePath = path.join(fixtureDir, "valid-proof.json");
+    contextualProof = generateContextProof(domainTag, gateRoundId, verifierManifest.verificationKeySha256);
+    selectedProofFixturePath = path.join(contextualProof.fixtureDir, "valid-proof.bin");
+    selectedInputFixturePath = path.join(contextualProof.fixtureDir, "valid-proof.json");
   }
   const fixtureProofBytes = readFileSync(selectedProofFixturePath);
   if (fixtureProofBytes.length !== 384) fail("The fixed BLS fixture proof does not have the expected 384-byte shape.");
@@ -279,26 +293,32 @@ async function main() {
     : [domainTag, ...fixture.publicInputs.slice(1).map(scalarHex)];
   if (positive && publicInputs[0] !== domainTag) fail("Generated proof public input does not match the gate-derived context tag.");
   if (positive) {
+    if (!contextualProof) fail("Context-specific proof generation did not run.");
     const verified = await gate.verifyRound(relayer, gateRoundId, {
-      a: fixtureProofBytes.subarray(0, 96).toString("hex"),
-      b: fixtureProofBytes.subarray(96, 288).toString("hex"),
-      c: fixtureProofBytes.subarray(288, 384).toString("hex"),
-    }, publicInputs, participants);
+      a: contextualProof.proofBytes.subarray(0, 96).toString("hex"),
+      b: contextualProof.proofBytes.subarray(96, 288).toString("hex"),
+      c: contextualProof.proofBytes.subarray(288, 384).toString("hex"),
+    }, contextualProof.publicInputs, participants);
     const verifiedRound = await gate.getRound<any>(relayer.publicKey(), gateRoundId);
     if (!stateIs(verifiedRound.state, 1, "Verified") || verifiedRound.statement_hash == null || verifiedRound.nullifier == null) {
       fail("A successful gate call did not persist proof authorization state and nullifier.");
     }
     Object.assign(roundEvidence, {
       status: "context-bound-candidate-proof-verified",
-      proof_fixture_dir: path.relative(root, path.dirname(selectedProofFixturePath)),
-      proof_sha256: hash(fixtureProofBytes),
-      public_inputs_sha256: hash(Buffer.from(publicInputs.join(""), "hex")),
+      proof_fixture_dir: path.relative(root, contextualProof.fixtureDir),
+      proof_sha256: hash(contextualProof.proofBytes),
+      public_inputs_sha256: hash(Buffer.from(contextualProof.publicInputs.join(""), "hex")),
       proof_verified_tx_hash: verified.txHash,
       proof_verified_ledger: verified.ledger,
       statement_hash_hex: Buffer.from(verifiedRound.statement_hash).toString("hex"),
       nullifier_hex: Buffer.from(verifiedRound.nullifier).toString("hex"),
       final_state: verifiedRound.state,
+      private_witness_used: true,
       private_witness_kind: "synthetic bounded weighted-subset witness; the local prover sees this synthetic witness and no inventory plaintext was supplied",
+      constraint_count: contextualProof.results.constraints,
+      proof_generation_ms: contextualProof.results.repeatedProofMeasurements.generation,
+      offchain_verification_ms: contextualProof.results.repeatedProofMeasurements.verification,
+      proving_key_sha256: contextualProof.results.provingKeyArtifact.sha256,
       asset_transfer_attempted: false,
       scope: "A genuine context-specific BLS12-381 Groth16 proof was generated under the same verification key deployed in the configured verifier and accepted by the stateful gate after three participant authorizations. The local prover sees the synthetic witness, no inventory plaintext was supplied, and the proof relation remains a fixed 3-participant/2-obligation candidate not linked to each accepted inventory record. No asset transfer or clearing settlement claim.",
     });
@@ -308,7 +328,75 @@ async function main() {
     Object.assign(recorded, roundEvidence);
     finalized.last_verified_at = new Date().toISOString();
     writeManifest(finalized);
-    process.stdout.write(`${JSON.stringify({ contract_id: contractId, wasm_sha256: wasmHash, inventory_round_id: inventoryRoundId, gate_round_id: gateRoundId, domain_tag: domainTag, proof_verified: true, state: verifiedRound.state, tx_hashes: [opened.txHash, verified.txHash] }, null, 2)}\n`);
+    const replayRoundId = randomBytes(32).toString("hex");
+    const replayOpened = await gate.openRound(relayer, replayRoundId, inventoryRoundId, participants);
+    const replayDomainTag = Buffer.from(replayOpened.returnValue as Uint8Array).toString("hex");
+    const replayEvidence: Record<string, unknown> = {
+      gate_round_id: replayRoundId,
+      source_inventory_round_id: inventoryRoundId,
+      opened_domain_tag_hex: replayDomainTag,
+      gate_open_tx_hash: replayOpened.txHash,
+      gate_open_ledger: replayOpened.ledger,
+      status: "open-awaiting-valid-proof-replay-rejection",
+      private_witness_used: false,
+      asset_transfer_attempted: false,
+    };
+    const withReplayOpen = JSON.parse(readFileSync(deploymentManifestPath, "utf8"));
+    withReplayOpen.rounds.push(replayEvidence);
+    withReplayOpen.last_open_round_at = new Date().toISOString();
+    writeManifest(withReplayOpen);
+    const replayProof = generateContextProof(replayDomainTag, replayRoundId, verifierManifest.verificationKeySha256);
+    const replayRejected: Record<string, unknown> = { rejected: false, stage: "Testnet RPC simulation", submitted: false };
+    try {
+      await gate.verifyRound(relayer, replayRoundId, {
+        a: replayProof.proofBytes.subarray(0, 96).toString("hex"),
+        b: replayProof.proofBytes.subarray(96, 288).toString("hex"),
+        c: replayProof.proofBytes.subarray(288, 384).toString("hex"),
+      }, replayProof.publicInputs, participants);
+    } catch (error) {
+      if (error instanceof ContractCallError && error.code === 9) {
+        replayRejected.rejected = true;
+        replayRejected.contract_error = error.code;
+      } else {
+        fail(`Same-root valid candidate proof replay returned an unexpected error: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    if (!replayRejected.rejected) fail("The gate accepted a second proof for an already consumed accepted-root/policy-root nullifier.");
+    const replayBeforeCancel = await gate.getRound<any>(relayer.publicKey(), replayRoundId);
+    if (!stateIs(replayBeforeCancel.state, 0, "Open") || replayBeforeCancel.statement_hash != null || replayBeforeCancel.nullifier != null) {
+      fail("Rejected replay changed the second gate round or consumed another nullifier.");
+    }
+    const replayCancelled = await gate.cancelRound(relayer, replayRoundId, participants);
+    const replayAfterCancel = await gate.getRound<any>(relayer.publicKey(), replayRoundId);
+    if (!stateIs(replayAfterCancel.state, 2, "Cancelled")) fail("Replay-test gate round did not persist participant-authorized cancellation.");
+    Object.assign(replayEvidence, {
+      status: "valid-context-proof-replay-rejected-and-round-cancelled",
+      proof_fixture_dir: path.relative(root, replayProof.fixtureDir),
+      proof_sha256: hash(replayProof.proofBytes),
+      public_inputs_sha256: hash(Buffer.from(replayProof.publicInputs.join(""), "hex")),
+      valid_proof_replay_rejected: replayRejected,
+      round_state_after_rejection: replayBeforeCancel.state,
+      statement_hash_after_rejection: replayBeforeCancel.statement_hash ?? null,
+      nullifier_after_rejection: replayBeforeCancel.nullifier ?? null,
+      cancelled_tx_hash: replayCancelled.txHash,
+      cancelled_ledger: replayCancelled.ledger,
+      final_state: replayAfterCancel.state,
+      private_witness_used: true,
+      private_witness_kind: "synthetic bounded weighted-subset witness; local prover sees this synthetic witness and no inventory plaintext was supplied",
+      constraint_count: replayProof.results.constraints,
+      proof_generation_ms: replayProof.results.repeatedProofMeasurements.generation,
+      offchain_verification_ms: replayProof.results.repeatedProofMeasurements.verification,
+      proving_key_sha256: replayProof.results.provingKeyArtifact.sha256,
+      asset_transfer_attempted: false,
+      scope: "A separately generated, locally verified valid candidate proof for the same accepted-root/policy-root pair and a fresh gate context was rejected with Replay before transaction submission. The second gate round remained Open and was then cancelled by all participants. No settlement claim.",
+    });
+    const replayFinalized = JSON.parse(readFileSync(deploymentManifestPath, "utf8"));
+    const replayRecorded = replayFinalized.rounds.find((round: { gate_round_id: string }) => round.gate_round_id === replayRoundId);
+    if (!replayRecorded) fail("Replay-test gate round is missing from its recovery manifest.");
+    Object.assign(replayRecorded, replayEvidence);
+    replayFinalized.last_verified_at = new Date().toISOString();
+    writeManifest(replayFinalized);
+    process.stdout.write(`${JSON.stringify({ contract_id: contractId, wasm_sha256: wasmHash, inventory_round_id: inventoryRoundId, gate_round_id: gateRoundId, domain_tag: domainTag, proof_verified: true, state: verifiedRound.state, valid_proof_replay_rejected: true, replay_error: 9, replay_gate_round_id: replayRoundId, tx_hashes: [opened.txHash, verified.txHash, replayOpened.txHash, replayCancelled.txHash] }, null, 2)}\n`);
     return;
   }
   const negative: Record<string, unknown> = { rejected: false, stage: "Testnet RPC simulation", submitted: false };

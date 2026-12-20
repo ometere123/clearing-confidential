@@ -1,0 +1,96 @@
+{
+  "experiment": "BLS12-381 Groth16 bounded weighted-subset curve comparison",
+  "circuit": "experiments/groth16/weighted_subset.circom specialized with experiments/groth16-bls381/poseidon2-bls381.mjs",
+  "baseCircuitSha256": "aff3fa3e8e6da7f74701370c95ab692d0bf16602174086c50dd0dc8251718577",
+  "poseidon2ParametersSha256": "20d39101d5dc6ef7087ae60e01f1ca820f73304e20110851478ceb5fce6f6e43",
+  "specializedCircuitSha256": "57cca4ef258ae43bd3a496768d66c73e638d4cea117d1c21a95b288a824e7e8c",
+  "toolchain": {
+    "circom2": "0.2.23 / compiler 2.2.3",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.1",
+    "ffjavascript": "0.4.0",
+    "sorobanSdk": "30.1.0"
+  },
+  "curve": "BLS12-381",
+  "publicInputs": 5,
+  "privateInputs": 17,
+  "wires": 7153,
+  "constraints": 7245,
+  "proofBytes": 384,
+  "publicInputBytes": 160,
+  "verificationKeyBytes": 5396,
+  "timingsMs": {
+    "circuit_compile": 595.253,
+    "poseidon_helper_compile": 521.396,
+    "commitment_hash_generation": 506.9,
+    "singleContributorSetup": 349582.486,
+    "provingKeyReused": false,
+    "witness_generation_and_check": 554.535,
+    "proof_generation": 1486.111,
+    "proof_verification": 654.513
+  },
+  "repeatedProofMeasurements": {
+    "runs": 5,
+    "generation": {
+      "samplesMs": [
+        1108.838,
+        1177.647,
+        1486.111,
+        3526.544,
+        3535.701
+      ],
+      "medianMs": 1486.111,
+      "nearestRankP95Ms": 3535.701
+    },
+    "verification": {
+      "samplesMs": [
+        654.513,
+        357.761,
+        730.173,
+        676.329,
+        429.199
+      ],
+      "medianMs": 654.513,
+      "nearestRankP95Ms": 730.173
+    },
+    "setupAndCircuitAreReused": true
+  },
+  "provingKeyArtifact": {
+    "sha256": "d2bd62fe2cdfc386b23154e2703bfc4892a87dc77a690cb0bf1672021c405779",
+    "reusedForThisRun": false,
+    "externallyExported": true,
+    "contributors": 1,
+    "storage": "The proving key is not included in the repository; its exact hash is recorded for controlled reuse."
+  },
+  "orchestratorPeakRssBytes": 248401920,
+  "childPeakRss": "not measured; circom and snarkjs execute as child processes",
+  "validProofVerified": true,
+  "alteredPublicInputRejected": true,
+  "wrongSelectionRejected": true,
+  "infeasibleFloorRejected": true,
+  "sha256": {
+    "proof": "e7b4ab137049982c39ea9768d4f6091b11f308fb950258c2d3bcdfdf087fefd1",
+    "publicInputs": "132df0b11e69f23dedb435ea2103b3efe8b900bb4c28a217134463cd18b7c9a5",
+    "verificationKey": "5175cf551d258442aee96d8a941d6cb447f95f311b33be6c6fbdf9ac3000ac3e"
+  },
+  "setupWarning": "Local Powers-of-Tau and zkey each have one contributor. This is not a production or multiparty trusted setup.",
+  "commitmentParameters": {
+    "source": "HorizenLabs/poseidon2",
+    "sourceCommit": "055bde3f4782731ba5f5ce5888a440a94327eaf3",
+    "sourcePath": "plain_implementations/src/poseidon2/poseidon2_instance_bls12.rs",
+    "width": 3,
+    "sboxDegree": 5,
+    "fullRounds": 8,
+    "partialRounds": 56,
+    "parameterSha256": "20d39101d5dc6ef7087ae60e01f1ca820f73304e20110851478ceb5fce6f6e43",
+    "warning": "The field-specific parameters follow the pinned implementation and Poseidon2 design. This is still an unaudited experimental commitment construction; parameter provenance does not establish security review."
+  },
+  "contextDomainTag": {
+    "field": "BLS12-381 Fr",
+    "decimal": "0",
+    "source": "explicit CLI/environment input",
+    "binding": "The caller is responsible for sourcing this value from the matching confidential-proof-gate open_round return value. The proof relation still does not bind accepted records or settlement outputs."
+  },
+  "scopeWarning": "Fixed synthetic 3-party/2-obligation relation only; no accepted-set completeness, identity binding, operator-private computation, stateful contract or settlement."
+}
