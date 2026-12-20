@@ -1,0 +1,47 @@
+name: Collaborative research compatibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  circuit-compatibility:
+    # Public-repository hosted runner; no deployment, wallet, or service secrets.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: experiments/ultrahonk/package-lock.json
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - name: Compile the public bounded inventory circuit
+        env:
+          CC_INVENTORY_CIRCUIT_WORK_DIR: ${{ runner.temp }}/cc-inventory-circuit
+        run: |
+          npm ci --prefix experiments/ultrahonk --ignore-scripts
+          node experiments/ultrahonk/scripts/export-inventory-circuit.mjs
+      - name: Build pinned co-noir source
+        env:
+          CC_CO_SNARKS_SOURCE: ${{ runner.temp }}/co-snarks
+        run: |
+          git init "$CC_CO_SNARKS_SOURCE"
+          git -C "$CC_CO_SNARKS_SOURCE" remote add origin https://github.com/TaceoLabs/co-snarks.git
+          git -C "$CC_CO_SNARKS_SOURCE" fetch --depth=1 origin f761f0d8bff8b9f66cc4711c802f293de5ed67e7
+          git -C "$CC_CO_SNARKS_SOURCE" checkout --detach FETCH_HEAD
+          test "$(git -C "$CC_CO_SNARKS_SOURCE" rev-parse HEAD)" = f761f0d8bff8b9f66cc4711c802f293de5ed67e7
+          rustc -Vv
+          cargo -V
+          df -h "$RUNNER_TEMP"
+          cargo build --manifest-path "$CC_CO_SNARKS_SOURCE/Cargo.toml" --locked --release --bin co-noir -j 2
+      - name: Check whether current co-noir parses the exact clearing circuit
+        env:
+          CC_CO_SNARKS_SOURCE: ${{ runner.temp }}/co-snarks
+          CC_INVENTORY_CIRCUIT_WORK_DIR: ${{ runner.temp }}/cc-inventory-circuit
+        run: |
+          "$CC_CO_SNARKS_SOURCE/target/release/co-noir" circuit-info --circuit "$CC_INVENTORY_CIRCUIT_WORK_DIR/circuit.json"
+          sha256sum "$CC_CO_SNARKS_SOURCE/target/release/co-noir" "$CC_INVENTORY_CIRCUIT_WORK_DIR/circuit.json"
+          echo 'Parsing is not distributed proving, operator privacy, or settlement.'

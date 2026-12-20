@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:52:16Z",
+  "updated_at": "2026-12-20T23:54:15Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -111,9 +111,11 @@
         "experiments/co-noir-sha/fixtures-v1/result.json",
         "experiments/co-noir-sha/reproduce.sh",
         "RESEARCH_REGISTER.md#R33",
-        "CRYPTOGRAPHIC_ARCHITECTURE.md"
+        "CRYPTOGRAPHIC_ARCHITECTURE.md",
+        ".github/workflows/collaborative-research.yml",
+        "experiments/ultrahonk/scripts/export-inventory-circuit.mjs"
       ],
-      "next_action": "Build current TACEO co-noir source f761f0d when sufficient workspace storage is available; test the exact inventory relation and participant-owned shares with independently administered nodes and malicious-security requirements. The pinned v0.7.0 release uses an older Noir format. A second same-host semi-honest REP3 synthetic SHA-compression proof reproduced in 182 seconds; it is not a clearing proof or independent trust boundary."
+      "next_action": "Run the manual collaborative-research workflow on the public-repository hosted runner to build pinned current co-noir and test parsing the exact public inventory circuit; resolve build/compatibility failures and then attempt distributed witness/proof generation. Local storage is nearly full. The existing v0.7.0 same-host SHA-compression proof is semi-honest and is neither a clearing proof nor an independent trust boundary."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
