@@ -154,6 +154,7 @@ async function main() {
     "testnet-confidential-proof-gate.json",
     "testnet-confidential-proof-gate-v1.json",
     "testnet-confidential-proof-gate-v2.json",
+    "testnet-confidential-proof-gate-v2-key-v1.json",
   ];
   const approvedInventoryManifests = [
     "testnet-confidential-round.json",
@@ -185,7 +186,8 @@ async function main() {
   }
   const inventoryManifest = JSON.parse(readFileSync(inventoryManifestPath, "utf8"));
   const verifierManifest = JSON.parse(readFileSync(verifierManifestPath, "utf8"));
-  const gateProtocolVersion = path.basename(deploymentManifestPath) === "testnet-confidential-proof-gate-v2.json" ? 2 : 1;
+  const gateProtocolVersion = ["testnet-confidential-proof-gate-v2.json", "testnet-confidential-proof-gate-v2-key-v1.json"]
+    .includes(path.basename(deploymentManifestPath)) ? 2 : 1;
   if (inventoryManifest.product !== "clearing-confidential" || inventoryManifest.network !== "stellar-testnet"
       || verifierManifest.product !== "clearing-confidential" || verifierManifest.network !== "stellar-testnet") {
     fail("Refusing to use a non-CCC or non-Testnet dependency manifest.");
