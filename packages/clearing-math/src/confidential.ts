@@ -31,7 +31,10 @@ export interface ConfidentialObligationValue {
   creditor: string;
   asset_id: string;
   amount: string;
+  /** Clearing's business obligation revision. */
   obligation_version: number;
+  /** Inventory contract lifecycle version (2 after bilateral acceptance in v2). */
+  inventory_record_version: number;
   weight: number;
   partial_allowed: boolean;
 }
@@ -47,7 +50,7 @@ export interface AcceptedInventoryOpenings {
 }
 
 const POLICY_FIELDS = ["address", "balance", "max_debit", "min_receipt", "policy_version", "reserve"];
-const OBLIGATION_FIELDS = ["amount", "asset_id", "creditor", "debtor", "obligation_id", "obligation_version", "partial_allowed", "schema_version", "weight"];
+const OBLIGATION_FIELDS = ["amount", "asset_id", "creditor", "debtor", "inventory_record_version", "obligation_id", "obligation_version", "partial_allowed", "schema_version", "weight"];
 
 function exactObjectFields(value: unknown, fields: string[], label: string): asserts value is Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError(`${label} must be an object`);
@@ -118,6 +121,7 @@ export function buildCanonicalSnapshotFromAcceptedInventory(input: {
   if (inventory.round.state !== "Sealed" && inventory.round.state !== 1 && inventory.round.state !== "1") {
     throw new Error("confidential round is not sealed");
   }
+  if (binding.ledger > inventory.round.expires_ledger) throw new Error("confidential round has expired at the bound ledger");
 
   const roundId = bytesToHex(inventory.round.id, "round id");
   const policyRoot = computeConfidentialPolicyRoot({
@@ -200,12 +204,14 @@ export function buildCanonicalSnapshotFromAcceptedInventory(input: {
     const opening = openingById.get(id);
     if (!opening) throw new Error(`missing private opening for accepted obligation ${id}`);
     const value = opening.value;
-    if (value.schema_version !== 1 || value.obligation_id !== id || value.debtor !== record.debtor
+    if (value.schema_version !== 1 || value.obligation_id !== id || value.inventory_record_version !== record.version
+      || value.debtor !== record.debtor
       || value.creditor !== record.creditor || value.asset_id !== binding.assetId
       || opening.commitment.digest !== bytesToHex(record.commitment, "obligation commitment")) {
-      throw new Error(`accepted obligation opening is not bound to its on-chain record: ${id}`);
+      throw new Error(`accepted obligation opening is not bound to its on-chain record version, parties, asset and commitment: ${id}`);
     }
     if (!Number.isSafeInteger(value.obligation_version) || value.obligation_version < 1
+      || !Number.isSafeInteger(value.inventory_record_version) || value.inventory_record_version < 1
       || !Number.isSafeInteger(value.weight) || value.weight < 0 || value.weight > 1_000_000
       || typeof value.partial_allowed !== "boolean") {
       throw new TypeError(`accepted obligation fields are outside canonical Clearing bounds: ${id}`);

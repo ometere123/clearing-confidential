@@ -171,6 +171,41 @@ describe("canonical Clearing adapter", () => {
       openings: { ...fixture.openings, policies: [changedPolicy, fixture.openings.policies[1]!] },
     })).toThrow(/policy commitment opening failed/);
   });
+
+  it("rejects a stale obligation version and an expired sealed round", () => {
+    const fixture = makeAcceptedInventoryFixture();
+    const record = fixture.inventory.records[0]!;
+    const staleRecord = { ...record, version: 3 };
+    const roots = computeConfidentialInventoryRoots({
+      contractId: fixture.binding.contractId,
+      networkPassphrase: fixture.binding.networkPassphrase,
+      roundId: Buffer.from(fixture.inventory.round.id).toString("hex"),
+      policyRoot: Buffer.from(fixture.inventory.round.policy_root).toString("hex"),
+      expiresLedger: fixture.inventory.round.expires_ledger,
+      records: [staleRecord],
+    });
+    const staleInventory = {
+      ...fixture.inventory,
+      records: [staleRecord],
+      round: {
+        ...fixture.inventory.round,
+        inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+        accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+      },
+      preview: {
+        ...fixture.inventory.preview,
+        inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+        accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+      },
+    };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({ ...fixture, inventory: staleInventory })).toThrow(/record version/);
+
+    const expiredInventory = {
+      ...fixture.inventory,
+      round: { ...fixture.inventory.round, expires_ledger: fixture.binding.ledger - 1 },
+    };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({ ...fixture, inventory: expiredInventory })).toThrow(/expired/);
+  });
 });
 
 function makeAcceptedInventoryFixture() {
@@ -205,6 +240,7 @@ function makeAcceptedInventoryFixture() {
     asset_id: assetId,
     amount: "60",
     obligation_version: 3,
+    inventory_record_version: 2,
     weight: 2,
     partial_allowed: true,
   };
