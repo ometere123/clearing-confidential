@@ -11,6 +11,7 @@
     "test:privacy-core": "node --test packages/privacy-core/test/*.test.mjs",
     "test:clearing-math": "node --test packages/clearing-math/test/*.test.mjs",
     "clear:reference": "node scripts/clear-round.mjs",
+    "benchmark:clearing-reference": "node scripts/benchmark-clearing-round.mjs",
     "wallets:testnet": "node scripts/create-testnet-wallets.mjs"
   },
   "devDependencies": {

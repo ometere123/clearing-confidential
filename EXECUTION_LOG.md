@@ -63,6 +63,13 @@
 - Added checked-in feasible and infeasible fixture reproduction to the Node suite. Latest local run: **15 passed / 0 failed**, 281.4 ms overall; the 1,000 fixed-seed solver/checker comparisons took 99.3 ms. Both sample CLI outputs match the recorded machine-readable certificates.
 - Scope boundary: 1,000,000 candidate default ceiling; one supplied network/asset; step-sized discrete discharges; caller-supplied acceptance/authorization/liveness flags and balances; no signatures, completeness, freshness, privacy, fees, contract settlement or production scaling claim.
 
+## 2026-12-20 — multi-participant bounded workload
+
+- Generated a reproducible synthetic round with 12 participants and 18 directed obligations, three priority tiers, 25-unit indivisible discharge steps, 12 ring edges plus six skip edges, participant reserves/spend caps/receipt floors, and a 250-unit total discharge budget.
+- The exact binary search space is 262,144. A complete solver traversal and separate complete checker traversal agreed on `OPTIMAL`, 199,140 feasible assignments and the same objective (150 at priority 3, 100 at priority 2, 0 at priority 1). The input and result are saved under `examples/clearing-round-12p18*.json`.
+- The reproducible benchmark command on Node 24.22.3 and five available AMD EPYC 9V74 vCPUs measured 1.142 s for solving and 0.929 s for checking. This does not establish general 12-party capacity: there is one graph, no repeated timing distribution, no memory measurement and no chain settlement. Full scope and hashes are in `BENCHMARKS.md`.
+- GitHub Actions run `50565726974` for commit `0dfdae945d5acb4124e80e96b070d30db6928d8b` completed successfully, including 15 Node tests, formatting, five Soroban host tests and whitespace checks. The commit's Vercel deployment `dpl_EbYm4EGj2rX6oQBGuXqdW9kMGtx1` was reported `READY`.
+
 ## Open next actions
 
 Read the full IBM/Cao 2020 paper and CPMI PFMI requirements; inspect Rift and commercial netting systems with exact sources; run comparisons beyond this single proof statement; bind a context/network/asset/policy/round; implement actual confidential multilateral computation and mathematical verification; develop settlement lifecycle and SDK/API; capture true video; complete adversarial/scale evidence; obtain provider identities only if free independent resources can be created; push reviewed commits if repository access allows.

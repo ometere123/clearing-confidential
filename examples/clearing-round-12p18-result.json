@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "roundId": "synthetic-12p-18e-directed-density-0.136",
+  "status": "OPTIMAL",
+  "inputDigest": "8c4b39041fa494503e7f40d527f306c0a1f4cbf501ef1a0629d11bfdee27f24c",
+  "selectedDischarges": [
+    {
+      "obligationId": "E-01",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-02",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-03",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-04",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-05",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-06",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-07",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-08",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-09",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-10",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-11",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-12",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-13",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-14",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-15",
+      "discharged": "25",
+      "residualLiability": "0"
+    },
+    {
+      "obligationId": "E-16",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-17",
+      "discharged": "0",
+      "residualLiability": "25"
+    },
+    {
+      "obligationId": "E-18",
+      "discharged": "25",
+      "residualLiability": "0"
+    }
+  ],
+  "participantSettlement": [
+    {
+      "participantId": "P00",
+      "grossIncoming": "25",
+      "grossOutgoing": "0",
+      "netDebit": "-25",
+      "endingBalance": "125"
+    },
+    {
+      "participantId": "P01",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P02",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P03",
+      "grossIncoming": "25",
+      "grossOutgoing": "0",
+      "netDebit": "-25",
+      "endingBalance": "125"
+    },
+    {
+      "participantId": "P04",
+      "grossIncoming": "0",
+      "grossOutgoing": "50",
+      "netDebit": "50",
+      "endingBalance": "50"
+    },
+    {
+      "participantId": "P05",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P06",
+      "grossIncoming": "25",
+      "grossOutgoing": "0",
+      "netDebit": "-25",
+      "endingBalance": "125"
+    },
+    {
+      "participantId": "P07",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P08",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    },
+    {
+      "participantId": "P09",
+      "grossIncoming": "25",
+      "grossOutgoing": "0",
+      "netDebit": "-25",
+      "endingBalance": "125"
+    },
+    {
+      "participantId": "P10",
+      "grossIncoming": "0",
+      "grossOutgoing": "50",
+      "netDebit": "50",
+      "endingBalance": "50"
+    },
+    {
+      "participantId": "P11",
+      "grossIncoming": "25",
+      "grossOutgoing": "25",
+      "netDebit": "0",
+      "endingBalance": "100"
+    }
+  ],
+  "objective": {
+    "priorityTotals": [
+      {
+        "priority": "3",
+        "discharged": "150"
+      },
+      {
+        "priority": "2",
+        "discharged": "100"
+      },
+      {
+        "priority": "1",
+        "discharged": "0"
+      }
+    ],
+    "totalDischarged": "250"
+  },
+  "certificate": {
+    "algorithm": "bounded-integer-enumeration/v1",
+    "complete": true,
+    "searchSpace": "262144",
+    "evaluatedAssignments": "262144",
+    "feasibleAssignments": "199140"
+  },
+  "independentlyVerified": true
+}
