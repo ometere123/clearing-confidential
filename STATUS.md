@@ -21,10 +21,10 @@ This is an implementation checkpoint, not a product release or completion claim.
 
 ## Validation checkpoint
 
-- Hosted run `50614535344` passed every job for commit `024551c5492454600c52508978a8123ccf5ea536`, including Rust/Clippy, BN254 and BLS verifier tests/builds, TypeScript/API, UltraHonk, guards, localnet and browser validation. It predates the current local architecture-gate and strict-context-opening commits, which require a follow-up hosted run after push.
+- Hosted run `50615798924` passed every job for commit `18182ada7b58d71d82eb9a94ee5d69a55653420d`, including Rust/Clippy, BN254 and BLS verifier tests/builds, TypeScript/API and the strict-context envelope tests, UltraHonk, guards, localnet and browser validation. A later docs-only NIST citation update passed local docs checks.
 - Generated docs pass link/schema/coverage checks. The infrastructure isolation guard passes across 232 active source/config files, and the no-legacy-database check passes. Responsive browser QA passes across 9 routes at 390, 768, 1024 and 1440 px; pixel comparison against pinned upstream passes on `/`, `/demo`, `/lab`, `/developers`, and `/docs`. Axe WCAG A/AA checks pass on 19 routes at phone and desktop widths; docs interactions and mocked mutation-safety browser checks pass. The authenticated app accessibility journey was not run because the upstream-only journey-wallet fixture is absent.
 - Local Stellar Quickstart did not start: Docker failed to register its image layer with `no space left on device`. No localnet settlement test ran, and no Testnet or financial transaction was attempted by that check.
-- Earlier hosted runs `50595388236` and `50607132452` also passed their recorded workflow jobs; run `50614535344` is the latest completed end-to-end workflow checkpoint.
+- Earlier hosted runs `50595388236`, `50607132452` and `50614535344` also passed their recorded workflow jobs; run `50615798924` is the latest completed end-to-end workflow checkpoint.
 
 An off-chain Ed25519 acceptance and signed-inventory primitive was added to `packages/privacy-core`. Local tests validate statement binding, two-party signature agreement, expiry, duplicate rejection, root integrity, exact coverage of supplied pairs, and stale/cross-round rejection. The primitive is not connected to an API, optimizer, stateful Soroban contract, or settlement.
 
