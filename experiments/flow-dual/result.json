@@ -1,0 +1,18 @@
+{
+  "experiment": "tiny continuous single-asset root-arc circulation",
+  "participants": 3,
+  "obligations": 3,
+  "direct_assignments": 18,
+  "circulation_assignments": 864,
+  "optimal_weighted_discharge": "7",
+  "optimal_cost": "-7",
+  "optimal_discharge": [
+    "1",
+    "2",
+    "0"
+  ],
+  "residual_potential_certificate": "verified",
+  "zero_flow_countercheck": "rejected as nonoptimal",
+  "scope": "exhaustive research prototype only; not production optimization, ZK, privacy, or settlement",
+  "node": "v24.22.3"
+}

@@ -31,7 +31,7 @@ Status meanings: **Done** means evidence exists and the stated requirement's sco
 | R02 Candidate survey | Partial | Groth16 exercised; PLONK/UltraHonk, Bulletproofs, Halo2, STARK/zkVM, MPC, FHE and TEE not benchmarked on equivalent statements. |
 | R03 Stellar capability | Partial | Testnet protocol 30, SDK/CLI pins, host bindings and real verifier calls recorded. Two non-canonical encodings are rejected; other hostile encodings, cost headroom, upgrade/governance and comparative verifier paths remain. |
 | R04 Privacy validation | Partial | OpenZeppelin docs/source and SPP source inspected; preview circuits, audits and independently reproduced private-cash behavior remain. |
-| R05 Math/crypto integration | Partial | Integer model and discrete-optimization caveats specified; no transformation, no-wrap proof or verified optimum. |
+| R05 Math/crypto integration | Partial | Added a candidate root-arc circulation reduction and residual-potential conditions for a narrow continuous single-asset subproblem; a tiny 3-party exhaustive check matches direct net-debit enumeration and rejects nonoptimal zero flow. No comparison to the inherited optimizer, generalized proof, receipt disjunctions, aggregate budgets, indivisible branches, no-wrap bounds or full-model optimality is established. |
 | R06 Institutional research | Open | No prospective-user interviews or recorded consent requirements. |
 | C01 Groth16 baseline | Partial | Valid, wrong-cap and changed-valid-curve-point proof tests on Soroban/Testnet; local one-operator setup lacks independent ceremony provenance and broader vectors. |
 | C02 PLONK/UltraHonk/zkVM | Open | No genuine comparable experiment. |
