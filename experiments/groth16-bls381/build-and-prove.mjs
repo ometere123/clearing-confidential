@@ -383,12 +383,13 @@ try {
     contextDomainTag: {
       field: "BLS12-381 Fr",
       decimal: domainTag,
-      source: process.env.CC_GROTH16_BLS381_DOMAIN_TAG ? "explicit CLI/environment input" : "fixed candidate baseline fixture",
+      source: process.env.CC_GROTH16_BLS381_DOMAIN_TAG_SOURCE
+        ?? (process.env.CC_GROTH16_BLS381_DOMAIN_TAG ? "explicit CLI/environment input; caller-provided provenance" : "fixed candidate baseline fixture"),
       binding: process.env.CC_GROTH16_BLS381_DOMAIN_TAG
-        ? "The caller is responsible for sourcing this value from the matching confidential-proof-gate open_round return value. The proof relation still does not bind accepted records or settlement outputs."
+        ? "The runner's caller must validate this value against the matching confidential-proof-gate open_round return value. The proof relation itself does not prove accepted-record linkage or settlement outputs."
         : "Not tied to any live round.",
     },
-    scopeWarning: "Fixed synthetic 3-party/2-obligation relation only; no accepted-set completeness, identity binding, operator-private computation, stateful contract or settlement.",
+    scopeWarning: "Fixed synthetic 3-party/2-obligation candidate only. A stateful gate may bind a proof to round context and participant authorization, but this relation does not prove accepted-set completeness, operator-private computation, canonical Clearing optimality, or asset settlement.",
   };
   writeFileSync(path.join(fixtureDir, "experiment-results.json"), `${JSON.stringify(experiment, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify(experiment, null, 2)}\n`);

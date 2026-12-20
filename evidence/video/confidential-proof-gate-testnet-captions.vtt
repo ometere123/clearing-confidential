@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Three Testnet participant authorization entries accepted the context-bound candidate proof.
+
+00:00:04.000 --> 00:00:08.000
+A fresh same-root proof was rejected by simulation with replay error 9; it was not submitted.
+
+00:00:08.000 --> 00:00:12.000
+The replay round stayed unmodified, then participants cancelled it. No asset settlement occurred.

@@ -1,0 +1,183 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "status": "deployed-experimental-proof-authorization-only",
+  "contract_id": "CCSCACGZEXV3CUHSSKJDTZXBWYY2VVMOE7IVWEWSYU4H7JNJTR5WJDH4",
+  "inventory_contract_id": "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J",
+  "verifier_contract_id": "CBQTQZVZVBSZWN3FPN4WNSTPNE2Q26YW75QTRKQMYQZ4EDJUIPSWEACY",
+  "wasm_sha256": "1fb1f315b635edb52a1fa3e48d245b7213327b1a36b9e4d2d0af9bb883ec3fd1",
+  "wasm_bytes": 17502,
+  "deployer_public_key": "GBI2WT67GT663HUDPFQG74JWFZDZK226X62HHEY5EM2GVVLVC76GJQWA",
+  "deployment": {
+    "upload_tx_hash": "d97c9fa7225f6547437080d31ba1abd1420d3e57f31105971ad94385c4f727fe",
+    "upload_ledger": 6351693,
+    "deploy_tx_hash": "2caff7cf2d70c09854a88f14ac9ef171004a640d826fcd15cf7d043bf43baec2",
+    "deploy_ledger": 6351694
+  },
+  "rounds": [
+    {
+      "gate_round_id": "d98e116be6a921bd91fde61243bc792726d499aa520d38753ca0434b27825aaa",
+      "source_inventory_round_id": "9344d120c1e027062359d45c57e93162a6736bb85bb420fb1e11d458e98cf0c7",
+      "opened_domain_tag_hex": "4517eaca374a63bc10067f4afcff2f65c5e8fdcd0e4a0668ef6fd47b450e125e",
+      "gate_open_tx_hash": "fd8d8fa92bf0874789e4eb19f868a473fdbd792be3d3b352d21d446c4d84b245",
+      "gate_open_ledger": 6351696,
+      "status": "context-bound-candidate-proof-verified",
+      "private_witness_used": true,
+      "asset_transfer_attempted": false,
+      "proof_fixture_dir": "experiments/groth16-bls381/fixtures/proof-gate-testnet-rounds/d98e116be6a921bd91fde61243bc792726d499aa520d38753ca0434b27825aaa",
+      "proof_sha256": "a672e0120c3303c556479c4733bbd7618b79c04c8f6ff363f6dd1dfb7dd140a0",
+      "public_inputs_sha256": "84946d16c401bcebcf863a73c0714efdf6ff6282095451c263fbdf8bbcc70186",
+      "proof_verified_tx_hash": "83fe5129afada31c33079798ec6cb0e8fcc3253736bc2e39df6a5d557445a079",
+      "proof_verified_ledger": 6351700,
+      "statement_hash_hex": "03a1631570f90d98170b63419d14d73372d3f55f15e3809efdd8c2a3d1299e6e",
+      "nullifier_hex": "08c62a8498100aa52135920e0dfc30cc0a4a775b878f847669df8dbb3d781462",
+      "final_state": 1,
+      "private_witness_kind": "synthetic bounded weighted-subset witness; the local prover sees this synthetic witness and no inventory plaintext was supplied",
+      "constraint_count": 7245,
+      "proof_generation_ms": {
+        "samplesMs": [
+          1352.082,
+          1210.616,
+          1468.7,
+          1148.863,
+          1046.045
+        ],
+        "medianMs": 1210.616,
+        "nearestRankP95Ms": 1468.7
+      },
+      "offchain_verification_ms": {
+        "samplesMs": [
+          316.736,
+          343.636,
+          247.445,
+          292.983,
+          269.125
+        ],
+        "medianMs": 292.983,
+        "nearestRankP95Ms": 343.636
+      },
+      "proving_key_sha256": "d2bd62fe2cdfc386b23154e2703bfc4892a87dc77a690cb0bf1672021c405779",
+      "scope": "A genuine context-specific BLS12-381 Groth16 proof was generated under the same verification key deployed in the configured verifier and accepted by the stateful gate after three participant authorizations. The local prover sees the synthetic witness, no inventory plaintext was supplied, and the proof relation remains a fixed 3-participant/2-obligation candidate not linked to each accepted inventory record. No asset transfer or clearing settlement claim.",
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "proof_bytes": 384,
+      "public_input_bytes": 160,
+      "proof_verified_fee_charged_stroops": "1587260",
+      "resource_budget": {
+        "instructions": 67932809,
+        "disk_read_bytes": 432,
+        "write_bytes": 1248,
+        "read_only_footprint_entries": 10,
+        "read_write_footprint_entries": 5
+      }
+    },
+    {
+      "gate_round_id": "27b0472e3b0122f7442cde0bcc666b5baee64e8caccb4a05f6cb6e0f430ba03f",
+      "source_inventory_round_id": "9344d120c1e027062359d45c57e93162a6736bb85bb420fb1e11d458e98cf0c7",
+      "opened_domain_tag_hex": "2cdb0310b912e80af62fb6c570ad329a4a119a1e6ed91e67fb4afbb39757197e",
+      "gate_open_tx_hash": "ec0dd18682726defa9ab2ece273b0a37f72b790463219ba4b88bea200de6e544",
+      "gate_open_ledger": 6351702,
+      "status": "valid-context-proof-replay-rejected-and-round-cancelled",
+      "private_witness_used": true,
+      "asset_transfer_attempted": false,
+      "proof_fixture_dir": "experiments/groth16-bls381/fixtures/proof-gate-testnet-rounds/27b0472e3b0122f7442cde0bcc666b5baee64e8caccb4a05f6cb6e0f430ba03f",
+      "proof_sha256": "fedefb398fd006bfcb43f3fce3313e706f317a32ce1745e498fb408c930d7c49",
+      "public_inputs_sha256": "00d3b8872dfb75a90fe3a522429a1c6cc30821b2e897125dc5dfe8ec9f5ef637",
+      "valid_proof_replay_rejected": {
+        "rejected": true,
+        "stage": "Testnet RPC simulation",
+        "submitted": false,
+        "contract_error": 9
+      },
+      "round_state_after_rejection": 0,
+      "statement_hash_after_rejection": null,
+      "nullifier_after_rejection": null,
+      "cancelled_tx_hash": "e49a58f761735b22eef171f52931ed03db6af4a05ec99e5b3461a3e584928274",
+      "cancelled_ledger": 6351706,
+      "final_state": 2,
+      "private_witness_kind": "synthetic bounded weighted-subset witness; local prover sees this synthetic witness and no inventory plaintext was supplied",
+      "constraint_count": 7245,
+      "proof_generation_ms": {
+        "samplesMs": [
+          1603.341,
+          1645.307,
+          1636.174,
+          1084.044,
+          1089.446
+        ],
+        "medianMs": 1603.341,
+        "nearestRankP95Ms": 1645.307
+      },
+      "offchain_verification_ms": {
+        "samplesMs": [
+          324.946,
+          380.919,
+          275.446,
+          279.071,
+          269.416
+        ],
+        "medianMs": 279.071,
+        "nearestRankP95Ms": 380.919
+      },
+      "proving_key_sha256": "d2bd62fe2cdfc386b23154e2703bfc4892a87dc77a690cb0bf1672021c405779",
+      "scope": "A separately generated, locally verified valid candidate proof for the same accepted-root/policy-root pair and a fresh gate context was rejected with Replay before transaction submission. The second gate round remained Open and was then cancelled by all participants. No settlement claim.",
+      "participant_public_keys": [
+        "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+      ],
+      "replay_proof_bytes": 384,
+      "public_input_bytes": 160,
+      "gate_open_fee_charged_stroops": "5025231",
+      "cancel_fee_charged_stroops": "17843"
+    }
+  ],
+  "source_commit": "16472e36050e3abcabec27cefa74268bf55e0b2b",
+  "deployed_at": "2026-12-20T15:55:27.877Z",
+  "purpose": "Candidate stateful proof authorization and failure-path validation. No financial output or asset settlement.",
+  "last_open_round_at": "2026-12-20T15:56:08.149Z",
+  "last_verified_at": "2026-12-20T15:56:27.520Z",
+  "confirmed_fee_total_stroops": "13347892",
+  "confirmed_fee_source": "Horizon Testnet confirmed transaction records for upload, deploy, two opens, proof authorization, and replay-round cancellation. Replay rejection was RPC simulation only and had no fee.",
+  "positive_gate_evidence": {
+    "status": "confirmed-context-bound-candidate-proof-accepted",
+    "transaction_hash": "83fe5129afada31c33079798ec6cb0e8fcc3253736bc2e39df6a5d557445a079",
+    "ledger": 6351700,
+    "participant_authorization_addresses": [
+      "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+      "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+      "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+    ],
+    "resource_budget": {
+      "instructions": 67932809,
+      "disk_read_bytes": 432,
+      "write_bytes": 1248,
+      "read_only_footprint_entries": 10,
+      "read_write_footprint_entries": 5
+    },
+    "proof_sha256": "a672e0120c3303c556479c4733bbd7618b79c04c8f6ff363f6dd1dfb7dd140a0",
+    "proof_bytes": 384,
+    "public_inputs_sha256": "84946d16c401bcebcf863a73c0714efdf6ff6282095451c263fbdf8bbcc70186",
+    "public_input_bytes": 160,
+    "statement_hash_hex": "03a1631570f90d98170b63419d14d73372d3f55f15e3809efdd8c2a3d1299e6e",
+    "nullifier_hex": "08c62a8498100aa52135920e0dfc30cc0a4a775b878f847669df8dbb3d781462",
+    "fee_charged_stroops": "1587260",
+    "asset_transfer_attempted": false
+  },
+  "replay_evidence": {
+    "status": "valid-context-proof-replay-rejected-before_submission",
+    "stage": "Testnet RPC simulation",
+    "contract_error": 9,
+    "submitted": false,
+    "round_state_after_rejection": 0,
+    "statement_hash_after_rejection": null,
+    "nullifier_after_rejection": null,
+    "cancelled_transaction_hash": "e49a58f761735b22eef171f52931ed03db6af4a05ec99e5b3461a3e584928274",
+    "cancelled_ledger": 6351706,
+    "final_state": 2
+  }
+}

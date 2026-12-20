@@ -51,6 +51,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Independent infrastructure configuration guard
         run: node scripts/check-infrastructure-isolation.mjs
+      - name: Testnet evidence driver syntax
+        run: node --check apps/web/qa/record-confidential-proof-gate-testnet.cjs
       - name: D1 rejects LIKE patterns over 50 bytes (a 64-hex id fails in production, not in local SQLite)
         run: if grep -nE '\bLIKE\b' apps/api/src/*.ts; then echo 'use instr() instead of LIKE with variable patterns'; exit 1; fi
       - name: No legacy database (D1 is the only database)

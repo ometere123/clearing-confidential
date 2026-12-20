@@ -17,7 +17,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "GitHub Actions run 50645170176 passed every job for commit 53880e30a2437f6e21316e089d536e353edf2d43, including guards, actionlint, UltraHonk, contract, Rust, TypeScript/API, localnet, and browser parity/accessibility. Local workspace typecheck, docs:check, Node syntax, and diff checks pass for uncommitted exact-key BLS fixture and context-proof gate runner; a new CI run is pending push."
+    "latest_validation": "GitHub Actions run 50646759273 passed all jobs for commit 16472e36050e3abcabec27cefa74268bf55e0b2b, including guards, actionlint, Rust/contract, TypeScript/API, UltraHonk, localnet and browser checks. The current follow-up adds the 1080p evidence driver and records positive proof-gate results; full local package tests, workspace typecheck, docs check, targeted TypeScript check, syntax and infrastructure isolation checks pass; the follow-up hosted run is pending push."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -26,7 +26,7 @@
     "groth16_soroban_verifier": "narrow amount-cap proof experiment deployed to Stellar Testnet; not a clearing proof",
     "confidential_multilateral_clearing": "not implemented",
     "confidential_settlement": "not implemented",
-    "independent_authorized_round": "inventory-linked experimental gate has open/reject/cancel evidence; the exact-key context-specific positive and same-root replay experiment is prepared but has not yet run"
+    "independent_authorized_round": "experimental stateful gate accepted one exact-key BLS context-specific synthetic candidate after three participant authorization entries; same-root fresh-context replay rejected in RPC simulation and replay round cancelled; no accepted-record linkage or asset settlement"
   },
   "infrastructure": {
     "network": "Stellar Testnet only; local Quickstart attempt blocked before startup by Docker storage exhaustion",
@@ -48,6 +48,20 @@
       "manifest": "deployments/testnet-groth16-bls381-proof-gate-v1.json",
       "evidence": "matching synthetic bootstrap proof accepted at ledger 6351579; this is a stateless verifier call",
       "settlement": "none"
+    },
+    "experimental_stateful_proof_gate_v1": {
+      "contract_id": "CCSCACGZEXV3CUHSSKJDTZXBWYY2VVMOE7IVWEWSYU4H7JNJTR5WJDH4",
+      "network": "Stellar Testnet",
+      "manifest": "deployments/testnet-confidential-proof-gate-v1.json",
+      "positive_proof_transaction": "83fe5129afada31c33079798ec6cb0e8fcc3253736bc2e39df6a5d557445a079",
+      "positive_proof_ledger": 6351700,
+      "proof_size_bytes": 384,
+      "participant_authorization_count": 3,
+      "verified_gate_budget_instructions": 67932809,
+      "verified_gate_fee_stroops": "1587260",
+      "replay_rejection": "error 9 in RPC simulation, not submitted; state stayed Open with no statement/nullifier and was then participant-cancelled",
+      "video": "evidence/video/confidential-proof-gate-testnet-recording.json",
+      "settlement": "none; fixed synthetic relation is not linked to accepted inventory records or canonical Clearing outputs"
     }
   },
   "assurance": {
@@ -56,12 +70,12 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "commit and push exact-key verifier fixture and context-bound positive/replay Testnet runner",
-    "run the live context-bound candidate gate proof and same-root replay rejection with all participant signers",
-    "extend the candidate statement to prove every authenticated accepted obligation and canonical policy/output constraints",
-    "continue distributed proving and independently administered MPC experiments; do not treat single-host evidence as operator privacy",
-    "implement proof-bound authorized atomic Testnet asset settlement only after completeness and mathematical soundness are established",
-    "continue integration of confidential workflows into the inherited UI/API/SDK/CLI and preserve Standard mode",
-    "continue infrastructure and scalability work while Cloudflare account plan/quota access remains unavailable"
+    "run hosted CI for the positive proof-gate commit and the new recording/evidence driver",
+    "extend the proof relation to bind every accepted inventory commitment and policy to canonical Clearing output constraints",
+    "derive a supported exact mathematical optimality relation and differential fixtures while preserving inherited semantics",
+    "continue distributed proving/MPC experiments and independently administered domains when available; retain one-operator limitation",
+    "implement proof-bound participant-authorized atomic Testnet settlement, residual obligations, cancellation/dispute recovery and receipts only after sound input linkage",
+    "integrate functional Confidential mode workflows into the inherited application/API/SDK/CLI without changing Standard mode",
+    "continue workload, privacy-leakage, contract resource and integration testing; maintain Cloudflare provisioning block until plan/quota is verifiable"
   ]
 }

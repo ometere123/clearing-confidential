@@ -124,6 +124,22 @@ Command: `VERIFIER_VK_JSON=/workspace/clearing-confidential/experiments/groth16/
 
 `cargo fmt --manifest-path contracts/Cargo.toml --all -- --check`, `node --check scripts/testnet-groth16-verifier.mjs`, `node --check experiments/groth16/scripts/build-and-prove.mjs`, and `git diff --check` pass. Stellar CLI 30.0.1 built the canonical-guard Testnet WASM at 18,438 bytes with SHA-256 `6f8c5754eee4fd6972eac1dd999eddce6f7836e2dc0a26a2dd47677cfcec2c06`, matching the deployment manifest. This is local reproducibility with the same toolchain, not an independent clean-machine build.
 
+## Exact-key BLS stateful proof-gate experiment
+
+This is a repeatable, fixed 3-participant / 2-obligation synthetic proof relation. The public Groth16 proof is 384 bytes, has 5 public fields, and the R1CS has 7,245 constraints. One-contributor setup took 349.582 s. The setup key was reused only after checking the zkey hash, R1CS, specialized circuit and pinned Poseidon2 BLS12-381 parameter hash. Two fresh gate-domain runs produced the following local samples:
+
+| Measurement | First live gate context | Replay-test context | Scope / limit |
+|---|---:|---:|---|
+| Proof generation median / nearest-rank p95 | 1,210.616 / 1,468.700 ms | 1,603.341 / 1,645.307 ms | Five runs per context on one host |
+| Off-chain verification median / p95 | 292.983 / 343.636 ms | 279.071 / 380.919 ms | Matching one-contributor key |
+| Orchestrator peak RSS | 75,227,136 bytes | 76,050,432 bytes | Child-process peak memory was not measured |
+| Soroban invocation resource budget | 67,932,809 instructions; 432 disk-read bytes; 1,248 write bytes | N/A | Confirmed tx envelope budget, not measured VM consumption |
+| Proof-gate verification fee | 1,587,260 stroops | Replay simulation had no submitted transaction or fee | Horizon Testnet record |
+
+Testnet gate call `83fe5129afada31c33079798ec6cb0e8fcc3253736bc2e39df6a5d557445a079` at ledger 6351700 was accepted after three participant auth entries. A fresh-context proof for the same accepted/policy roots was rejected as replay in RPC simulation; that round remained Open with no statement hash/nullifier, then participants cancelled it. Six confirmed upload, deployment, open, verify and cancel transactions charged 13,347,892 stroops total. This stateful authorization cost is not directly comparable to the prior stateless verifier call. Full artifacts and resource records are in [`deployments/testnet-confidential-proof-gate-v1.json`](deployments/testnet-confidential-proof-gate-v1.json).
+
+The experiment does not link private obligations to accepted inventory entries, prove complete canonical Clearing outputs, measure a private network, or settle assets. The local prover sees the synthetic witness; all participant wallets were operated on one laboratory host. The setup and circuit remain unaudited, including unresolved `circom2 --inspect` warnings. These results are not production-security or throughput evidence.
+
 ## Workload limits and next measures
 
 No Clearing workload benchmarks exist for 3/6/12/25/50/100+ participant networks, varying density, repeated rounds, mobile devices or failure recovery. The MP-SPDZ sections below cover only small MPC predicates, not network scaling. No competing prover was measured on an equivalent full clearing statement. Peak Groth16 prover memory and actual VM instruction use were not captured. The 29M instruction figures are transaction budgets from simulation.

@@ -1,0 +1,99 @@
+{
+  "evidence_id": "E-VIDEO-CONFIDENTIAL-PROOF-GATE-TESTNET-01",
+  "recorded_at_utc": "2026-12-20T16:00:30.456Z",
+  "source_commit": "16472e36050e3abcabec27cefa74268bf55e0b2b",
+  "network": "stellar-testnet",
+  "contract_id": "CCSCACGZEXV3CUHSSKJDTZXBWYY2VVMOE7IVWEWSYU4H7JNJTR5WJDH4",
+  "inventory_round_id": "9344d120c1e027062359d45c57e93162a6736bb85bb420fb1e11d458e98cf0c7",
+  "gate_round_id": "d98e116be6a921bd91fde61243bc792726d499aa520d38753ca0434b27825aaa",
+  "replay_round_id": "27b0472e3b0122f7442cde0bcc666b5baee64e8caccb4a05f6cb6e0f430ba03f",
+  "valid_proof_sha256": "a672e0120c3303c556479c4733bbd7618b79c04c8f6ff363f6dd1dfb7dd140a0",
+  "authorized_participant_addresses": [
+    "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+    "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+    "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+  ],
+  "confirmed_transactions": [
+    {
+      "label": "gate WASM upload",
+      "hash": "d97c9fa7225f6547437080d31ba1abd1420d3e57f31105971ad94385c4f727fe",
+      "ledger": 6351693,
+      "fee_charged_stroops": "44421",
+      "successful": true
+    },
+    {
+      "label": "gate deployment",
+      "hash": "2caff7cf2d70c09854a88f14ac9ef171004a640d826fcd15cf7d043bf43baec2",
+      "ledger": 6351694,
+      "fee_charged_stroops": "1647914",
+      "successful": true
+    },
+    {
+      "label": "participant-authorized gate open",
+      "hash": "fd8d8fa92bf0874789e4eb19f868a473fdbd792be3d3b352d21d446c4d84b245",
+      "ledger": 6351696,
+      "fee_charged_stroops": "5025223",
+      "successful": true
+    },
+    {
+      "label": "context-bound proof accepted",
+      "hash": "83fe5129afada31c33079798ec6cb0e8fcc3253736bc2e39df6a5d557445a079",
+      "ledger": 6351700,
+      "fee_charged_stroops": "1587260",
+      "successful": true
+    },
+    {
+      "label": "same-root replay round opened",
+      "hash": "ec0dd18682726defa9ab2ece273b0a37f72b790463219ba4b88bea200de6e544",
+      "ledger": 6351702,
+      "fee_charged_stroops": "5025231",
+      "successful": true
+    },
+    {
+      "label": "participant-authorized cancellation",
+      "hash": "e49a58f761735b22eef171f52931ed03db6af4a05ec99e5b3461a3e584928274",
+      "ledger": 6351706,
+      "fee_charged_stroops": "17843",
+      "successful": true
+    }
+  ],
+  "replay_rejection": {
+    "contract_error": 9,
+    "stage": "Testnet RPC simulation",
+    "submitted": false,
+    "state_after_rejection": 0,
+    "nullifier_after_rejection": null
+  },
+  "resource_budget": {
+    "instructions": 67932809,
+    "disk_read_bytes": 432,
+    "write_bytes": 1248,
+    "read_only_footprint_entries": 10,
+    "read_write_footprint_entries": 5
+  },
+  "total_confirmed_fees_stroops": "13347892",
+  "capture": {
+    "tool": "Playwright Chromium recordVideo plus live Horizon and Soroban RPC receipts",
+    "resolution": "1920x1080",
+    "duration_seconds": 12
+  },
+  "scope_note": "Synthetic fixed 3-participant/2-obligation candidate only. The local prover saw the synthetic witness. The relation is not linked to each accepted inventory record, does not establish canonical Clearing optimality, and does not settle assets. Participant wallets were separate Testnet accounts but were operated in one laboratory environment; this is not independent-administration or operator-privacy evidence.",
+  "artifacts": {
+    "original": {
+      "path": "confidential-proof-gate-testnet-original.webm",
+      "sha256": "cbb157d3d25abc4026f9c96fe31ea9196e560095a9501d2f772377242fbedb67"
+    },
+    "sanitized": {
+      "path": "confidential-proof-gate-testnet-sanitized.mp4",
+      "sha256": "b90493d28bd96b63af35cf300ebdd34360207b9570291a14bea7cbe9fb326d21"
+    },
+    "captions": {
+      "path": "confidential-proof-gate-testnet-captions.vtt",
+      "sha256": "31d9813f01003dfc7d141400f3238631f9e90632f561f53915bc333091078909"
+    },
+    "driver": {
+      "path": "apps/web/qa/record-confidential-proof-gate-testnet.cjs",
+      "sha256": "3ca8e4fc01e71305269299619e4a9bacea54c6b4b1e930290c97610c120fe936"
+    }
+  }
+}

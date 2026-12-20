@@ -122,6 +122,7 @@ function generateContextProof(domainTag: string, gateRoundId: string, expectedVe
     env: {
       ...process.env,
       CC_GROTH16_BLS381_DOMAIN_TAG: domainDecimal,
+      CC_GROTH16_BLS381_DOMAIN_TAG_SOURCE: "CCC Testnet confidential-proof-gate open_round return; checked against the on-chain domain tag",
       CC_GROTH16_BLS381_FIXTURE_DIR: relativeFixtureDir,
       CC_GROTH16_BLS381_EXPORT_ZKEY: "",
     },
