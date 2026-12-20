@@ -41,4 +41,15 @@ for (const mutate of [
 }
 const changedOutput = expectedInputsFromInventoryResearchSnapshot({ ...args, transferHigh: 124 });
 assert.throws(() => requireExpectedInventoryPublicInputs(actual, changedOutput), /differs from the supplied expectation/);
+// Even a self-consistent alternate snapshot must not be accepted as this proof's statement.
+const alternate = structuredClone(inventory);
+alternate.records[0]!.commitment[0] = alternate.records[0]!.commitment[0]! ^ 1;
+const alternateRoots = computeConfidentialInventoryRoots({ contractId: c.contractId, networkPassphrase: c.network,
+  roundId: c.roundId, policyRoot, expiresLedger: c.expiresLedger, records: alternate.records });
+alternate.round.inventory_root = b(alternateRoots.inventoryRoot);
+alternate.round.accepted_root = b(alternateRoots.acceptedRoot);
+alternate.preview.inventory_root = b(alternateRoots.inventoryRoot);
+alternate.preview.accepted_root = b(alternateRoots.acceptedRoot);
+const alternateInputs = expectedInputsFromInventoryResearchSnapshot({ ...args, inventory: alternate });
+assert.throws(() => requireExpectedInventoryPublicInputs(actual, alternateInputs), /differs from the supplied expectation/);
 console.log('Local sealed-snapshot preflight checks passed; snapshot source and participant authorization remain unverified.');

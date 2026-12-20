@@ -100,3 +100,7 @@ The exact BLS Testnet outcomes remain recorded in original and captioned 1080p v
 ## Current external gates
 
 The independent API and inherited frontend are deployed. The CCC API's five-minute Cron is confirmed by persisted scheduled telemetry, but its independent contract and asset remain unset and no confidential proof/settlement workflow exists. Exact inventory-to-proof linkage, canonical clearing proof, operator-private computation, atomic Testnet settlement, receipts, workload benchmarks, and adversarial privacy validation remain open. External audits, legal assessment, customer discovery, public launch, and funding submissions remain separate gates. No readiness score is assigned.
+
+## Latest bounded snapshot preflight
+
+A fixed-shape synthetic UltraHonk proof now links two obligation openings and three policy openings to V2-style roots and public transfers in the documented bounded domain. A local preflight reconstructs those roots from a caller-supplied sealed snapshot; a fresh proof compared its public fields with the preflight and verified separately. The preflight rejected a different deployed Testnet round in a read-only check. Neither the snapshot source nor approvals are authenticated by this local mechanism, and no proof was verified against live state. A second same-host semi-honest co-noir SHA proof also reproduced. Operator-private clearing, ciphertext-opening linkage, Soroban verification, replay-safe proof-bound settlement and receipts remain unimplemented. See `EXECUTION_BACKLOG.json` and `EXECUTION_LOG.md`.

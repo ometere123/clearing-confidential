@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T23:49:03Z",
+  "updated_at": "2026-12-20T23:52:16Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -79,7 +79,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_local_proof_fixed_metadata",
+      "status": "bounded_local_proof_snapshot_preflight",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -94,9 +94,12 @@
         "experiments/ultrahonk/scripts/inventory-link.mts",
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
         "experiments/ultrahonk/inventory-link/fixtures-video-v2/result.json",
-        "evidence/video/inventory-link-local-proof-v2-recording.json"
+        "evidence/video/inventory-link-local-proof-v2-recording.json",
+        "experiments/ultrahonk/scripts/inventory-state.mts",
+        "experiments/ultrahonk/scripts/inventory-state-test.mts",
+        "experiments/ultrahonk/inventory-link/fixtures-state-v1/result.json"
       ],
-      "next_action": "Connect a compatible verifier to authenticated current on-chain inventory, context and authorized participant outputs; bind ciphertext to its opening and enforce replay-safe settlement before enabling transfers. The local verifier pins its experimental circuit/key and can compare all 98 public fields to a caller-supplied expectation, but it cannot authenticate that expectation and there is no Soroban UltraHonk verifier. Expand the fixed synthetic graph only with preserved canonical semantics."
+      "next_action": "Connect a compatible verifier to authenticated current on-chain inventory, context and authorized participant outputs; bind ciphertext to its opening and enforce replay-safe settlement before enabling transfers. Local preflight validates the fixed research snapshot and exact public field order but cannot authenticate its source, enforce freshness atomically, establish signatures, or verify ciphertext plaintext. The fixed synthetic round is not live and there is no Soroban UltraHonk verifier. Expand supported semantics without changing canonical mathematics."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
