@@ -17,7 +17,7 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; no hosted origin",
     "independent_api_deployment": "not deployed",
-    "latest_validation": "Local TypeScript tests/typecheck, docs check, Rust lint/tests, infrastructure guard, browser visual/accessibility/docs/mutation checks passed. Hosted CI run 50588478450 passed contract build, guards, actionlint, Rust tests/Clippy, TypeScript tests/benchmark, and three-signer localnet; browser job remained at API startup. The next workflow commit adds migration and request timeouts plus failure diagnostics; it is not yet verified in hosted CI."
+    "latest_validation": "Local TypeScript tests/typecheck, docs check, Rust lint/tests, infrastructure guard, and browser visual/accessibility/docs/mutation checks passed. Hosted CI run 50590057560 passed contract, guards, actionlint, Rust tests/Clippy, TypeScript tests/benchmark including the signer self-check, and three-signer localnet. Browser failed because its runner lacked apps/api/src/solver/clearing_optimizer.wasm. The workflow now downloads the successful Rust job's solver-wasm artifact before API startup; this fix awaits hosted validation."
   },
   "confidential_capabilities": {
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
@@ -32,7 +32,7 @@
     "network": "Stellar Testnet only; local Quickstart attempt blocked before startup by Docker storage exhaustion",
     "independent_wallets": "five existing confidential Testnet wallets preserved",
     "settlement_contract_and_asset": "not deployed; product manifest remains empty",
-    "cloudflare": "no product resources provisioned; billing read scope unavailable",
+    "cloudflare": "no product resources provisioned; Workers usage and D1 metadata reads work but do not confirm plan or remaining quota; subscription read is blocked by missing Billing Read; published free limits were reviewed; no resource created pending plan/headroom verification",
     "vercel": "dpl_7zLvRFDSbmUa9VddezEC6A542Ni3 is READY for commit 3adc6d47f443d5718c79324a31403de1fe00ed9d with framework nextjs; /, /demo, /developers, /app/confidential, and /lab/confidential-commitment returned 200 through a temporary authenticated link that was revoked; SSO unchanged",
     "deployment_guard": "remote Worker deployment disabled until separate resources and free-tier eligibility are confirmed"
   },
@@ -45,7 +45,7 @@
     "record the Docker storage failure; rerun inherited local settlement test when daemon storage is available",
     "finish research and repeatable equivalent-statement cryptographic comparison before selecting a clearing architecture",
     "implement policy, optimizer, proof, authorized state and settlement integration over inherited Clearing interfaces",
-    "verify the instrumented hosted browser API startup; then continue confidential proof/computation, stateful settlement, independent API, and end-to-end Testnet work",
+    "verify the browser job downloads the solver WASM artifact and rerun end-to-end browser CI; then continue confidential proof/computation, stateful settlement, independent API, and end-to-end Testnet work",
     "continue independent service provisioning only after free-tier availability can be verified"
   ]
 }
