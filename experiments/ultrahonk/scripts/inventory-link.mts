@@ -22,25 +22,27 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const dir = path.join(root, 'experiments/ultrahonk/inventory-link');
 const workRoot = process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work');
 const relation = process.env.CC_INVENTORY_RELATION ?? 'indivisible-star-v1';
-if (!['indivisible-star-v1', 'partial-star-v1', 'partial-star-policy-v2', 'partial-cycle-v1', 'partial-cycle-unique-v2', 'partial-cycle-four-unique-v1', 'partial-cycle-dynamic-count-v1', 'partial-cycle-private-ids-v1', 'partial-cycle-private-records-v1', 'partial-cycle-opening-root-v1', 'partial-cycle-opening-root-count2-v1'].includes(relation)) throw new Error('Unsupported bounded inventory relation');
+if (!['indivisible-star-v1', 'partial-star-v1', 'partial-star-policy-v2', 'partial-cycle-v1', 'partial-cycle-unique-v2', 'partial-cycle-four-unique-v1', 'partial-cycle-dynamic-count-v1', 'partial-cycle-private-ids-v1', 'partial-cycle-private-records-v1', 'partial-cycle-opening-root-v1', 'partial-cycle-opening-root-count2-v1', 'partial-cycle-opening-root-dynamic-count-v1'].includes(relation)) throw new Error('Unsupported bounded inventory relation');
 const partialPolicyMode = relation === 'partial-star-policy-v2';
 const partialCycleUniqueMode = relation === 'partial-cycle-unique-v2';
 const openingRootCount2Mode = relation === 'partial-cycle-opening-root-count2-v1';
-const openingRootMode = relation === 'partial-cycle-opening-root-v1' || openingRootCount2Mode;
-const dynamicIdsMode = relation === 'partial-cycle-private-ids-v1' || relation === 'partial-cycle-private-records-v1' || openingRootMode;
-const dynamicCiphertextMode = relation === 'partial-cycle-private-records-v1' || openingRootMode;
-const dynamicCountMode = relation === 'partial-cycle-dynamic-count-v1' || (dynamicIdsMode && !openingRootMode);
+const openingRootDynamicCountMode = relation === 'partial-cycle-opening-root-dynamic-count-v1';
+const openingRootMode = relation === 'partial-cycle-opening-root-v1' || openingRootCount2Mode || openingRootDynamicCountMode;
+const openingRootAnyMode = openingRootMode;
+const dynamicIdsMode = relation === 'partial-cycle-private-ids-v1' || relation === 'partial-cycle-private-records-v1' || openingRootAnyMode;
+const dynamicCiphertextMode = relation === 'partial-cycle-private-records-v1' || openingRootAnyMode;
+const dynamicCountMode = relation === 'partial-cycle-dynamic-count-v1' || openingRootDynamicCountMode || (dynamicIdsMode && !openingRootAnyMode);
 const partialCycleFourMode = relation === 'partial-cycle-four-unique-v1' || dynamicCountMode || openingRootMode;
 const partialCycleMode = relation === 'partial-cycle-v1' || partialCycleUniqueMode || partialCycleFourMode;
 const partialMode = relation === 'partial-star-v1' || partialPolicyMode || partialCycleMode;
-const project = path.join(workRoot, openingRootCount2Mode ? 'inventory-partial-cycle-opening-root-count2-v1-project' : openingRootMode ? 'inventory-partial-cycle-opening-root-v1-project' : dynamicCiphertextMode ? 'inventory-partial-cycle-private-records-v1-project' : dynamicIdsMode ? 'inventory-partial-cycle-private-ids-v1-project' : dynamicCountMode ? 'inventory-partial-cycle-dynamic-count-v1-project' : partialCycleFourMode ? 'inventory-partial-cycle-four-unique-v1-project' : partialCycleUniqueMode ? 'inventory-partial-cycle-unique-v2-project' : partialCycleMode ? 'inventory-partial-cycle-v1-project' : partialPolicyMode ? 'inventory-partial-star-policy-v2-project' : partialMode ? 'inventory-partial-star-project' : 'inventory-link-project');
+const project = path.join(workRoot, openingRootDynamicCountMode ? 'inventory-partial-cycle-opening-root-dynamic-count-v1-project' : openingRootCount2Mode ? 'inventory-partial-cycle-opening-root-count2-v1-project' : openingRootMode ? 'inventory-partial-cycle-opening-root-v1-project' : dynamicCiphertextMode ? 'inventory-partial-cycle-private-records-v1-project' : dynamicIdsMode ? 'inventory-partial-cycle-private-ids-v1-project' : dynamicCountMode ? 'inventory-partial-cycle-dynamic-count-v1-project' : partialCycleFourMode ? 'inventory-partial-cycle-four-unique-v1-project' : partialCycleUniqueMode ? 'inventory-partial-cycle-unique-v2-project' : partialCycleMode ? 'inventory-partial-cycle-v1-project' : partialPolicyMode ? 'inventory-partial-star-policy-v2-project' : partialMode ? 'inventory-partial-star-project' : 'inventory-link-project');
 const fixture = JSON.parse(readFileSync(path.join(root, 'examples/flagship-snapshot.json'), 'utf8'));
 const manifest = JSON.parse(readFileSync(path.join(root, openingRootMode ? 'deployments/testnet-confidential-round-v3.json' : 'deployments/testnet-confidential-round-v2.json'), 'utf8'));
 const network = 'Test SDF Network ; September 2015';
 if (manifest.product !== 'clearing-confidential' || manifest.network !== 'stellar-testnet') throw new Error('Wrong inventory manifest');
 const contract = manifest.contract_id;
 const parties = fixture.parties.map((p: {address:string}) => p.address).sort((a:string,b:string) => Buffer.compare(StrKey.decodeEd25519PublicKey(a), StrKey.decodeEd25519PublicKey(b)));
-const roundId = createHash('sha256').update(openingRootCount2Mode ? 'CC synthetic inventory proof opening-root two-record path fixture v1' : openingRootMode ? 'CC synthetic inventory proof opening-root cycle fixture v1' : dynamicCiphertextMode ? 'CC synthetic inventory proof private-records cycle fixture v1' : dynamicIdsMode ? 'CC synthetic inventory proof private-ids cycle fixture v1' : dynamicCountMode ? 'CC synthetic inventory proof dynamic-count cycle fixture v1' : partialCycleFourMode ? 'CC fixed synthetic inventory proof four-edge cycle fixture v1 unique' : partialCycleUniqueMode ? 'CC fixed synthetic inventory proof cycle fixture v2 unique' : partialCycleMode ? 'CC fixed synthetic inventory proof cycle fixture v1' : 'CC fixed synthetic inventory proof fixture v1').digest('hex');
+const roundId = createHash('sha256').update(openingRootDynamicCountMode ? 'CC synthetic inventory proof opening-root dynamic-count cycle fixture v1' : openingRootCount2Mode ? 'CC synthetic inventory proof opening-root two-record path fixture v1' : openingRootMode ? 'CC synthetic inventory proof opening-root cycle fixture v1' : dynamicCiphertextMode ? 'CC synthetic inventory proof private-records cycle fixture v1' : dynamicIdsMode ? 'CC synthetic inventory proof private-ids cycle fixture v1' : dynamicCountMode ? 'CC synthetic inventory proof dynamic-count cycle fixture v1' : partialCycleFourMode ? 'CC fixed synthetic inventory proof four-edge cycle fixture v1 unique' : partialCycleUniqueMode ? 'CC fixed synthetic inventory proof cycle fixture v2 unique' : partialCycleMode ? 'CC fixed synthetic inventory proof cycle fixture v1' : 'CC fixed synthetic inventory proof fixture v1').digest('hex');
 const recordCount = partialCycleFourMode ? 4 : partialCycleMode ? 3 : 2;
 const activeRecordCount = openingRootCount2Mode ? 2 : dynamicCountMode ? Number(process.env.CC_INVENTORY_DYNAMIC_COUNT ?? '4') : recordCount;
 const rootRecordCount = openingRootCount2Mode ? 2 : recordCount;
@@ -129,13 +131,13 @@ for (let i=0;i<3;i++) policySegments.push(addr(parties[i]),u32(1),{name:`policy_
 const invHeader:Segment[] = [ascii('CC-ROUND-INVENTORY-V1'),netId,addr(contract),roundXdr,{name:'policy_root_hash'},u32(expiresLedger),u32(rootRecordCount)];
 const recs:Segment[]=[];
 for (let i=0;i<recordCount;i++) recs.push(dynamicIdsMode?{name:`record_id_${i}`}:Buffer.from(ids[i],'hex'),addr(parties[partialCycleMode?i%3:0]),addr(parties[partialCycleMode?(i+1)%3:i+1]),{name:`obligation_${i}_hash`},dynamicCiphertextMode?{name:`ciphertext_hash_${i}`}:ciphertexts[i],u32(2),u32(1));
-const openingRootTemplate = () => {
+const openingRootTemplate = (count = rootRecordCount, suffix = '') => {
   const segments:Segment[]=[ascii('CC-OPENING-ATTESTATION-ROOT-V1'),netId,addr(contract),Buffer.from(roundId,'hex'),
-    {name:'policy_root_hash'},{name:'inventory_root_hash'},{name:'accepted_root_hash'},
-    u32(expiresLedger),u32(rootRecordCount),u32(rootRecordCount)];
-  for(let i=0;i<rootRecordCount;i++) segments.push({name:`record_id_${i}`},u32(2),addr(parties[(i+1)%3]),
+    {name:'policy_root_hash'},{name:dynamicCountMode?`inventory_root_${count}_hash`:'inventory_root_hash'},{name:dynamicCountMode?`accepted_root_${count}_hash`:'accepted_root_hash'},
+    u32(expiresLedger),u32(count),u32(count)];
+  for(let i=0;i<count;i++) segments.push({name:`record_id_${i}`},u32(2),addr(parties[(i+1)%3]),
     {name:`obligation_${i}_hash`},{name:`ciphertext_hash_${i}`},{name:`attestation_digest_${i}`});
-  return rootTemplate('opening_root',segments);
+  return rootTemplate(`opening_root${suffix}`,segments);
 };
 const hashSource=readFileSync(path.join(dir,'fixed-sha256.nr'),'utf8');
 const old=readFileSync(path.join(root,'experiments/ultrahonk/src/main.nr'),'utf8');
@@ -158,7 +160,7 @@ const templates = [
     rootTemplate('inventory_root',[...invHeader,...(openingRootMode?recs.slice(0,rootRecordCount*7):recs)]),
     rootTemplate('accepted_root',[...invHeader,ascii('ACCEPTED'),...(openingRootMode?recs.slice(0,rootRecordCount*7):recs)]),
   ]),
-  ...(openingRootMode ? [openingRootTemplate()] : []),
+  ...(openingRootAnyMode ? (openingRootDynamicCountMode ? [2,3,4].map(count => openingRootTemplate(count,`_${count}`)) : [openingRootTemplate()]) : []),
 ].join('\n');
 const indivisibleSource = `${hashSource}\n${financial}\nfn main(\n    expected_policy_root: pub [u8; 32], expected_inventory_root: pub [u8; 32], expected_accepted_root: pub [u8; 32],\n    transfer_high: pub u16, transfer_low: pub u16,\n    amount: [u8; 2], balance: [u8; 3], spend_cap: [u8; 3], salts: [[u8; 32]; 5], selected_high: bool, selected_low: bool,\n) {\n    for i in 0..2 { assert(amount[i] >= 100 & amount[i] <= 199); }\n    for i in 0..3 { assert(balance[i] >= 100 & balance[i] <= 199); assert(spend_cap[i] >= 100 & spend_cap[i] <= 199); }\n${templates}\n    assert(policy_root_hash == expected_policy_root);\n    assert(inventory_root_hash == expected_inventory_root);\n    assert(accepted_root_hash == expected_accepted_root);\n    let reserve: [u8; 3] = [0,0,0];\n    let floor: [u8; 3] = [0,0,0];\n    let chosen = candidate(amount[0], amount[1], balance, reserve, spend_cap, floor, selected_high, selected_low);\n    assert(chosen.0);\n    let alternatives = [candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,false,false), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,false,true), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,true,false), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,true,true)];\n    for i in 0..4 { let other=alternatives[i]; assert(!other.0 | (chosen.1 > other.1) | ((chosen.1 == other.1) & (chosen.2 > other.2)) | ((chosen.1 == other.1) & (chosen.2 == other.2) & (chosen.3 <= other.3))); }\n    assert(transfer_high == if selected_high { amount[0] as u16 } else { 0 });\n    assert(transfer_low == if selected_low { amount[1] as u16 } else { 0 });\n}\n`;
 const partialPolicySource = `${hashSource}\nfn main(\n    expected_policy_root: pub [u8; 32], expected_inventory_root: pub [u8; 32], expected_accepted_root: pub [u8; 32],\n    transfer_high: pub u16, transfer_low: pub u16,\n    amount: [u8; 2], balance: [u8; 3], spend_cap: [u8; 3], reserve: [u8; 3], min_receipt: [u8; 3], salts: [[u8; 32]; 5], discharge_high: u8, discharge_low: u8,\n) {\n    for i in 0..2 { assert(amount[i] >= 100 & amount[i] <= 199); }\n    for i in 0..3 { assert(balance[i] >= 100 & balance[i] <= 199); assert(spend_cap[i] >= 100 & spend_cap[i] <= 199); assert(reserve[i] <= balance[i]); assert(min_receipt[i] <= 199); }\n${templates}\n    assert(policy_root_hash == expected_policy_root);\n    assert(inventory_root_hash == expected_inventory_root);\n    assert(accepted_root_hash == expected_accepted_root);\n    assert(min_receipt[0] == 0);\n    assert(min_receipt[1] <= amount[0]);\n    assert(min_receipt[2] <= amount[1]);\n    let available_balance = balance[0] - reserve[0];\n    let capacity = if available_balance < spend_cap[0] { available_balance } else { spend_cap[0] };\n    assert(min_receipt[1] + min_receipt[2] <= capacity);\n    let remaining_after_floors = capacity - min_receipt[1] - min_receipt[2];\n    let high_room = amount[0] - min_receipt[1];\n    let high_extra = if high_room < remaining_after_floors { high_room } else { remaining_after_floors };\n    let high = min_receipt[1] + high_extra;\n    let low_room = amount[1] - min_receipt[2];\n    let remaining_after_high = remaining_after_floors - high_extra;\n    let low_extra = if low_room < remaining_after_high { low_room } else { remaining_after_high };\n    let low = min_receipt[2] + low_extra;\n    assert(high + low <= spend_cap[0]);\n    assert(high + low + reserve[0] <= balance[0]);\n    assert(discharge_high == high);\n    assert(discharge_low == low);\n    assert(transfer_high == discharge_high as u16);\n    assert(transfer_low == discharge_low as u16);\n}\n`;
@@ -315,7 +317,7 @@ ${candidateCycleFour}
 fn main(
     expected_policy_root: pub [u8; 32], expected_inventory_root: pub [u8; 32], expected_accepted_root: pub [u8; 32],${openingRootMode?' expected_opening_root: pub [u8; 32],':''}
     transfer_high: pub u16, transfer_low: pub u16,
-    record_count: u8, ${dynamicIdsMode?'record_ids: [[u8; 32]; 4], ':''}${dynamicCiphertextMode?'ciphertext_hashes: [[u8; 32]; 4], ':''}amount: [u8; 4], balance: [u8; 3], spend_cap: [u8; 3], reserve: [u8; 3], min_receipt: [u8; 3], salts: [[u8; 32]; 7], discharge: [u8; 4],
+    record_count: u8, ${dynamicIdsMode?'record_ids: [[u8; 32]; 4], ':''}${dynamicCiphertextMode?'ciphertext_hashes: [[u8; 32]; 4], ':''}${openingRootMode?'opening_attestation_digests: [[u8; 32]; 4], ':''}amount: [u8; 4], balance: [u8; 3], spend_cap: [u8; 3], reserve: [u8; 3], min_receipt: [u8; 3], salts: [[u8; 32]; 7], discharge: [u8; 4],
 ) {
     assert(record_count >= 2 & record_count <= 4);
     for i in 0..4 {
@@ -364,13 +366,13 @@ ${templates}${dynamicIdUniqueness?`\n${dynamicIdUniqueness}`:''}
     } } } }
 }
 `;
-const source = openingRootMode ? partialCycleFourSource : dynamicCountMode ? partialCycleDynamicSource : partialCycleFourMode ? partialCycleFourSource : partialCycleMode ? partialCycleSource : partialPolicyMode ? boundedPolicySource : partialMode ? partialSource : indivisibleSource;
+const source = openingRootDynamicCountMode ? partialCycleDynamicSource : openingRootMode ? partialCycleFourSource : dynamicCountMode ? partialCycleDynamicSource : partialCycleFourMode ? partialCycleFourSource : partialCycleMode ? partialCycleSource : partialPolicyMode ? boundedPolicySource : partialMode ? partialSource : indivisibleSource;
 mkdirSync(dir,{recursive:true});
-const sourcePath=path.join(dir,openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
+const sourcePath=path.join(dir,openingRootDynamicCountMode?'generated-partial-cycle-opening-root-dynamic-count-v1.nr':openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
 if (process.argv.includes('--write-source')) writeFileSync(sourcePath,source);
 else if (readFileSync(sourcePath,'utf8') !== source) throw new Error('Generated circuit source is stale; regenerate and review');
 mkdirSync(path.join(project,'src'),{recursive:true,mode:0o700});
-writeFileSync(path.join(project,'Nargo.toml'),`[package]\nname = "${openingRootCount2Mode?'cc_inventory_partial_cycle_opening_root_count2_v1':openingRootMode?'cc_inventory_partial_cycle_opening_root_v1':dynamicCiphertextMode?'cc_inventory_partial_cycle_private_records_v1':dynamicIdsMode?'cc_inventory_partial_cycle_private_ids_v1':dynamicCountMode?'cc_inventory_partial_cycle_dynamic_count_v1':partialCycleFourMode?'cc_inventory_partial_cycle_four_unique_v1':partialCycleUniqueMode?'cc_inventory_partial_cycle_unique_v2':partialCycleMode?'cc_inventory_partial_cycle_v1':partialPolicyMode?'cc_inventory_partial_star_policy_v2':partialMode?'cc_inventory_partial_star':'cc_inventory_link'}"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n`);
+writeFileSync(path.join(project,'Nargo.toml'),`[package]\nname = "${openingRootDynamicCountMode?'cc_inventory_partial_cycle_opening_root_dynamic_count_v1':openingRootCount2Mode?'cc_inventory_partial_cycle_opening_root_count2_v1':openingRootMode?'cc_inventory_partial_cycle_opening_root_v1':dynamicCiphertextMode?'cc_inventory_partial_cycle_private_records_v1':dynamicIdsMode?'cc_inventory_partial_cycle_private_ids_v1':dynamicCountMode?'cc_inventory_partial_cycle_dynamic_count_v1':partialCycleFourMode?'cc_inventory_partial_cycle_four_unique_v1':partialCycleUniqueMode?'cc_inventory_partial_cycle_unique_v2':partialCycleMode?'cc_inventory_partial_cycle_v1':partialPolicyMode?'cc_inventory_partial_star_policy_v2':partialMode?'cc_inventory_partial_star':'cc_inventory_link'}"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n`);
 writeFileSync(path.join(project,'src/main.nr'),source,{mode:0o600});
 
 const testSeed=process.env.CC_INVENTORY_TEST_SEED;
@@ -379,7 +381,7 @@ const varyCycleInputs=process.env.CC_INVENTORY_VARY_CYCLE_INPUTS==='1';
 const varyFourCyclePolicies=process.env.CC_INVENTORY_VARY_FOUR_CYCLE_POLICIES==='1';
 const varyDynamicAmounts=process.env.CC_INVENTORY_VARY_DYNAMIC_AMOUNTS==='1';
 if(varyCycleInputs && (!partialCycleMode || partialCycleFourMode || testSeed===undefined)) throw new Error('Varied cycle inputs require a three-edge cycle relation and deterministic test seed');
-if(varyFourCyclePolicies && (relation !== 'partial-cycle-four-unique-v1' && !openingRootCount2Mode || testSeed===undefined)) throw new Error('Varied four-cycle policies require a supported four-slot cycle relation and deterministic test seed');
+if(varyFourCyclePolicies && (relation !== 'partial-cycle-four-unique-v1' && !openingRootCount2Mode && !openingRootDynamicCountMode || testSeed===undefined)) throw new Error('Varied four-cycle policies require a supported four-slot cycle relation and deterministic test seed');
 if(varyDynamicAmounts && (!dynamicCountMode && !openingRootCount2Mode || testSeed===undefined)) throw new Error('Varied dynamic amounts require a supported dynamic or count-two relation and deterministic test seed');
 let testIndex=0;
 const sampleSynthetic=()=>testSeed===undefined?randomInt(100,200):100+sha(`CC synthetic test values v1/${testSeed}/${testIndex++}`).readUInt32BE(0)%100;
@@ -469,8 +471,8 @@ let cycleDischarge=[0,0,0];
 if (partialCycleMode) {
   cycleDischarge=Array.from({length:partialCycleFourMode?4:3},(_,i)=>i<activeRecordCount?Number(canonicalDischarge.get(ids[i])):0);
   chosen={high:false,low:false,w:Number(checked.result.W),d:Number(checked.result.D),cash:Number(checked.result.cash_moved)};
-  const cycleExpected=amounts;
-  if (cycleDischarge.some((v:number,i:number)=>v!==cycleExpected[i])) throw new Error('Canonical optimizer disagrees with the fixed cycle witness');
+  if (cycleDischarge.some((value:number,index:number)=>value>(amounts[index]??0)
+    || (index>=activeRecordCount && value!==0))) throw new Error('Canonical optimizer returned a discharge outside the accepted cycle inventory');
 } else if (canonicalDischarge.get(ids[0]) !== String(dischargeHigh) || canonicalDischarge.get(ids[1]) !== String(dischargeLow)) {
   throw new Error('Canonical optimizer selected different obligations');
 }
@@ -486,10 +488,21 @@ if (!Array.isArray(checked.result.transfers) || checked.result.transfers.length 
     const actual=checked.result.transfers[i];
     return !actual || actual.from!==expected.from || actual.to!==expected.to || actual.amount!==expected.amount;
   })) throw new Error('Canonical deterministic transfer plan differs from the fixed graph output');
-if (partialCycleMode && JSON.stringify(expectedTransfers) !== JSON.stringify([
-  {from:parties[0],to:parties[1],amount:String(amounts[0]+(partialCycleFourMode?amounts[3]:0)-amounts[1])},
-  {from:parties[0],to:parties[2],amount:String(amounts[1]-amounts[2])},
-])) throw new Error('Cycle fixture must expose only the two canonical net-settlement transfers');
+if (partialCycleMode) {
+  const net0=cycleDischarge[0]!+(cycleDischarge[3]??0)-cycleDischarge[2]!;
+  const net1=cycleDischarge[1]!-cycleDischarge[0]!-(cycleDischarge[3]??0);
+  const net2=cycleDischarge[2]!-cycleDischarge[1]!;
+  if (net0<0 || net1>0 || net2>0 || net0!==-net1-net2) {
+    throw new Error('Selected canonical output is outside the fixed participant-0-payer relation');
+  }
+  const expectedCircuitTransfers=[
+    ...(net1<0?[{from:parties[0],to:parties[1],amount:String(-net1)}]:[]),
+    ...(net2<0?[{from:parties[0],to:parties[2],amount:String(-net2)}]:[]),
+  ];
+  if(JSON.stringify(expectedTransfers)!==JSON.stringify(expectedCircuitTransfers)) {
+    throw new Error('Canonical optimizer transfers differ from the fixed relation public output');
+  }
+}
 const cycleTransfer = (to:string) => Number(checked.result.transfers.find((item:{from:string;to:string})=>item.from===parties[0]&&item.to===to)?.amount ?? '0');
 const transferHigh = partialCycleMode ? cycleTransfer(parties[1]) : dischargeHigh;
 const transferLow = partialCycleMode ? cycleTransfer(parties[2]) : dischargeLow;
@@ -649,7 +662,7 @@ if (dynamicCiphertextMode) {
   result.synthetic_ciphertext_fingerprint=sha(JSON.stringify(ciphertexts.map((hash:Buffer)=>hash.toString('hex')))).toString('hex');
 }
 if (process.argv.includes('--prove')) {
-  const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? (openingRootCount2Mode?'fixtures-partial-cycle-opening-root-count2-v1-seed7':openingRootMode?`fixtures-partial-cycle-opening-root-v1-count${activeRecordCount}`:dynamicCiphertextMode?`fixtures-partial-cycle-private-records-v1-count${activeRecordCount}`:dynamicIdsMode?`fixtures-partial-cycle-private-ids-v1-count${activeRecordCount}`:dynamicCountMode?`fixtures-partial-cycle-dynamic-count-v1-count${activeRecordCount}`:partialCycleFourMode?'fixtures-partial-cycle-four-unique-v1':partialCycleUniqueMode?'fixtures-partial-cycle-unique-v2':partialCycleMode?'fixtures-partial-cycle-v1':partialPolicyMode?'fixtures-partial-star-policy-v2':partialMode?'fixtures-partial-star-v1':'fixtures-v1');
+  const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? (openingRootDynamicCountMode?`fixtures-partial-cycle-opening-root-dynamic-count-v1-count${activeRecordCount}`:openingRootCount2Mode?'fixtures-partial-cycle-opening-root-count2-v1-seed7':openingRootMode?`fixtures-partial-cycle-opening-root-v1-count${activeRecordCount}`:dynamicCiphertextMode?`fixtures-partial-cycle-private-records-v1-count${activeRecordCount}`:dynamicIdsMode?`fixtures-partial-cycle-private-ids-v1-count${activeRecordCount}`:dynamicCountMode?`fixtures-partial-cycle-dynamic-count-v1-count${activeRecordCount}`:partialCycleFourMode?'fixtures-partial-cycle-four-unique-v1':partialCycleUniqueMode?'fixtures-partial-cycle-unique-v2':partialCycleMode?'fixtures-partial-cycle-v1':partialPolicyMode?'fixtures-partial-star-policy-v2':partialMode?'fixtures-partial-star-v1':'fixtures-v1');
   if (!/^fixtures-[a-z0-9-]+$/.test(fixtureName)) throw new Error('Fixture name must start with fixtures- and use lowercase letters, digits and hyphens');
   const output=path.join(dir,fixtureName);
   if (existsSync(output)) throw new Error('Proof fixture already exists; refusing to overwrite historical evidence');
@@ -673,7 +686,7 @@ if (process.argv.includes('--prove')) {
   }
   const crsPath=process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot,'crs');
   mkdirSync(crsPath,{recursive:true,mode:0o700});
-  const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath});
+  const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath,srsSize:openingRootDynamicCountMode?2**20:undefined});
   try {
     const circuitSizes=await api.acirGetCircuitSizes(gunzipSync(Buffer.from(program.bytecode,'base64')),false,false);
     const backend=new UltraHonkBackend(program.bytecode,api);

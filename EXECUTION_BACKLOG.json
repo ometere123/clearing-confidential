@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T16:25:00Z",
+  "updated_at": "2026-12-21T16:51:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_two_and_four_record_opening_root_proofs_local_synthetic",
+      "status": "bounded_dynamic_2_3_4_record_opening_root_proofs_local_synthetic",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -219,9 +219,18 @@
         "Count-two witness/canonical differential checks with varied amount and balance/cap/reserve/receipt-floor policy inputs passed for seeds 0, 7 and 15; each matched inherited optimizer and independent certificate verifier",
         "Count-two proof context and roots are synthetic, not bound to the existing live Testnet V3 round; no Soroban verification or settlement",
         "Full bounded-inventory CI section passed locally, including all 13 public fixture verifications, canonical exhaustive oracles, 16-seed cycle coverage, MPC/co-noir helper tests and three varied count-two witness runs.",
-        "pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck, docs check, JSON validation, infrastructure isolation across 254 active files and git diff --check passed."
+        "pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck, docs check, JSON validation, infrastructure isolation across 254 active files and git diff --check passed.",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-count-v1.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15/result.json",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7/result.json",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed7/result.json",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts: one pinned source/VK validated against 2/3/4 count fixtures; changed root expectation rejected",
+        "Fresh-process public-only verification passed for counts 2/3/4 without loading witness files; each altered public input was rejected",
+        "RESEARCH_REGISTER.md R40 and EVIDENCE_INDEX.md E-ULTRAHONK-OPENING-ROOT-DYNAMIC-COUNT-V1: synthetic context, narrow domain, public transfer leakage and no live authorization/Soroban settlement limits",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed15-dynamic-records/result.json: full-ZK proof over varied private IDs/ciphertext digests, fresh-process public verification passed, altered public input rejected; same source/VK, 76.246 s proving, 18.422 s verification, 1,630,138,368 B sampled RSS",
+        "Local follow-up validation: pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck and pnpm docs:check passed; local actionlint binary unavailable"
       ],
-      "next_action": "Implement the variable inventory accepted-record relation and authenticate participant-origin inputs. Reuse the state-binding adapter as a root consistency check, but do not count it as proof verification or canonical-output binding."
+      "next_action": "Extend this bounded relation to a context and root statement that can be authenticated against a fresh declared Testnet round, and prove participant-origin acceptance without trusting a local plaintext-opening adapter. Keep transfers and any public objective aggregates under explicit inference analysis; keep settlement disabled until output and current-state binding are proven on Soroban. Continue operator-private distributed optimization/proving work independently."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",

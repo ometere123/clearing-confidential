@@ -47,6 +47,10 @@ export const INVENTORY_RESEARCH_PINS = {
     source: 'f3072b218ebd8eac80ec9655d31eea3b298fa4de9560e8e4b30b0401b12b83aa',
     verificationKey: '0183a1a10e4453b7f29b8b3b35e187edce326a0bbd7941b72b56353e110c8c43',
   },
+  'partial-cycle-opening-root-dynamic-count-v1': {
+    source: 'd009fc5e21fbb89d37bc3a9b2aa5cd741803ab6a38ce3bcf827d20329e1e146d',
+    verificationKey: 'ebb0d21f58301d6d7785a2c03e65f894ea98e5d8868c842100895fb91763616e',
+  },
 } as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -83,7 +87,7 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
   // Older committed fixtures predate the relation field and are the original
   // indivisible-star circuit. New artifacts must name one of the pinned modes.
   const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
-  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1' && relation !== 'partial-cycle-opening-root-count2-v1') {
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1' && relation !== 'partial-cycle-opening-root-count2-v1' && relation !== 'partial-cycle-opening-root-dynamic-count-v1') {
     throw new Error('Fixture names an unsupported inventory research relation');
   }
   const pins = INVENTORY_RESEARCH_PINS[relation];

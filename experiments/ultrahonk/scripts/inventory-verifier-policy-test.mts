@@ -214,3 +214,46 @@ const changedOpeningRootCount2Input = [...openingRootCount2Inputs];
 changedOpeningRootCount2Input[129] = `0x${(BigInt(changedOpeningRootCount2Input[129]!) ^ 1n).toString(16).padStart(64, '0')}`;
 assert.throws(() => requireExpectedInventoryPublicInputs(openingRootCount2Inputs, changedOpeningRootCount2Input), /differs from the supplied expectation/);
 assert.throws(() => requirePinnedInventoryResearchCircuit(openingRootCount2Source, openingRootCount2Key, { ...openingRootCount2Result, verification_key_sha256: '0'.repeat(64) }), /verification key/);
+
+const openingRootDynamicSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-dynamic-count-v1.nr`);
+assert.match(openingRootDynamicSource.toString('utf8'), /record_count: u8/);
+for (const fixtureName of [
+  'fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15',
+  'fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7',
+  'fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed7',
+  'fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed15-dynamic-records',
+]) {
+  const openingRootDynamicFixture = `${dir}/${fixtureName}`;
+  const openingRootDynamicKey = readFileSync(`${openingRootDynamicFixture}/verification-key.bin`);
+  const openingRootDynamicResult = JSON.parse(readFileSync(`${openingRootDynamicFixture}/result.json`, 'utf8'));
+  const openingRootDynamicInputs = JSON.parse(readFileSync(`${openingRootDynamicFixture}/public-inputs.json`, 'utf8')) as string[];
+  requirePinnedInventoryResearchCircuit(openingRootDynamicSource, openingRootDynamicKey, openingRootDynamicResult);
+  assert.equal(openingRootDynamicResult.relation, 'partial-cycle-opening-root-dynamic-count-v1');
+  assert.equal(openingRootDynamicResult.public_inputs, 130);
+  assert.equal(openingRootDynamicResult.verification_key_sha256, 'ebb0d21f58301d6d7785a2c03e65f894ea98e5d8868c842100895fb91763616e');
+  assert.deepEqual(openingRootDynamicResult.circuit_sizes, [586937, 1048576]);
+  assert.equal(openingRootDynamicInputs.length, 130);
+  assert.match(openingRootDynamicSource.toString('utf8'), /opening_root_2_hash/);
+  assert.match(openingRootDynamicSource.toString('utf8'), /opening_root_3_hash/);
+  assert.match(openingRootDynamicSource.toString('utf8'), /opening_root_4_hash/);
+  const openingRootDynamicStatement = {
+    policyRoot: bytesToHex(openingRootDynamicInputs.slice(0, 32)),
+    inventoryRoot: bytesToHex(openingRootDynamicInputs.slice(32, 64)),
+    acceptedRoot: bytesToHex(openingRootDynamicInputs.slice(64, 96)),
+    openingAttestationRoot: bytesToHex(openingRootDynamicInputs.slice(96, 128)),
+    transferHigh: Number(BigInt(openingRootDynamicInputs[128]!)),
+    transferLow: Number(BigInt(openingRootDynamicInputs[129]!)),
+  };
+  assert.deepEqual(encodeInventoryResearchPublicStatement(openingRootDynamicStatement), openingRootDynamicInputs);
+  requireExpectedInventoryPublicInputs(openingRootDynamicInputs, [...openingRootDynamicInputs]);
+  const changedOpeningRootDynamicInput = [...openingRootDynamicInputs];
+  changedOpeningRootDynamicInput[96] = `0x${(BigInt(changedOpeningRootDynamicInput[96]!) ^ 1n).toString(16).padStart(64, '0')}`;
+  assert.throws(() => requireExpectedInventoryPublicInputs(openingRootDynamicInputs, changedOpeningRootDynamicInput), /differs from the supplied expectation/);
+}
+const openingRootDynamicFixture = `${dir}/fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7`;
+const openingRootDynamicResult = JSON.parse(readFileSync(`${openingRootDynamicFixture}/result.json`, 'utf8'));
+assert.equal(openingRootDynamicResult.proof_sha256, 'fa89af92a447880275db6f976f2b16023186f829ff31d3ee5b4c11ffefbd5254');
+assert.equal(openingRootDynamicResult.public_output.weighted_discharge, '13');
+assert.equal(openingRootDynamicResult.public_output.total_discharge, '7');
+assert.equal(openingRootDynamicResult.public_output.cash_moved, '3');
+assert.throws(() => requirePinnedInventoryResearchCircuit(openingRootDynamicSource, readFileSync(`${openingRootDynamicFixture}/verification-key.bin`), { ...openingRootDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
