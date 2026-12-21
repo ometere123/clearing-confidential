@@ -272,6 +272,7 @@ jobs:
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1-all-accepted pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-unique-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck
