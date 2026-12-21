@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T16:51:00Z",
+  "updated_at": "2026-12-21T17:00:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -228,7 +228,10 @@
         "Fresh-process public-only verification passed for counts 2/3/4 without loading witness files; each altered public input was rejected",
         "RESEARCH_REGISTER.md R40 and EVIDENCE_INDEX.md E-ULTRAHONK-OPENING-ROOT-DYNAMIC-COUNT-V1: synthetic context, narrow domain, public transfer leakage and no live authorization/Soroban settlement limits",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed15-dynamic-records/result.json: full-ZK proof over varied private IDs/ciphertext digests, fresh-process public verification passed, altered public input rejected; same source/VK, 76.246 s proving, 18.422 s verification, 1,630,138,368 B sampled RSS",
-        "Local follow-up validation: pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck and pnpm docs:check passed; local actionlint binary unavailable"
+        "Local follow-up validation: pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck and pnpm docs:check passed; local actionlint binary unavailable",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts: the count-2 public statement encodes transfer fields [1,3], which algebraically reconstruct both fixture discharges [4,3]; fixture W/D/cash metadata remains outside proof inputs",
+        "MATHEMATICAL_SPECIFICATION.md: dynamic-count relation records exact u8/u32/i16/u16 bounds and proves no wraparound only within its narrow fixed domain",
+        "Latest hosted workflow run 50850925736 for commit 4dc1f9f6 is in progress; UltraHonk, TypeScript, contract, Rust, actionlint and guards jobs have passed; localnet and browser are still running"
       ],
       "next_action": "Extend this bounded relation to a context and root statement that can be authenticated against a fresh declared Testnet round, and prove participant-origin acceptance without trusting a local plaintext-opening adapter. Keep transfers and any public objective aggregates under explicit inference analysis; keep settlement disabled until output and current-state binding are proven on Soroban. Continue operator-private distributed optimization/proving work independently."
     },

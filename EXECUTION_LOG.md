@@ -802,3 +802,9 @@
 - Follow-up verification completed: `pnpm -r --if-present test` passed across the 13 configured projects; workspace typecheck passed; `pnpm docs:check` passed for 40 articles, 60 API endpoints, 60 OpenAPI operations, 28 contract functions, 8 CLI commands and 9 compiled SDK examples; `git diff --check` and backlog JSON parsing passed.
 - Leakage finding: for count 2, the two fixed-path public transfers determine both obligation discharges exactly. Fixture W/D/cash metadata is not proof input, but exposing it in a live receipt would require separate inference analysis. Across all counts the roots/context are synthetic; no signature proof, ciphertext/opening equality, authenticated live state, operator-private prover, Soroban verification, settlement or receipt exists. Settlement remains disabled.
 - Immediate continuation: commit/push this bounded relation and fixture-verification matrix, resolve hosted CI, then generalize/authenticate round context and prove participant-origin input plus ciphertext-opening integrity. Keep progressing distributed proving separately.
+
+## 2026-12-21 16:56 UTC — count-two output leakage regression
+
+- Corrected the count-two proof evidence and README: W/D/cash is benchmark fixture metadata, not part of the 130-field proof public statement. The public statement includes transfers `[1,3]`; for this fixed path those values reveal discharge `[4,3]` exactly.
+- Added a verifier-policy regression that parses the actual public-input vector, round-trips it through the public-statement encoder and demonstrates the algebraic reconstruction. The focused policy test passes.
+- This confirms output leakage in the experimental topology; no output masking or confidential settlement is claimed. The separate hosted run for commit `4dc1f9f` is still in progress and does not include this documentation/regression follow-up.

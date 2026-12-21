@@ -209,6 +209,20 @@ assert.equal(openingRootCount2Result.public_output.cash_moved, '4');
 assert.match(openingRootCount2Source.toString('utf8'), /assert\(\(amount\[2\] == 0\) & \(amount\[3\] == 0\)\)/);
 assert.match(openingRootCount2Source.toString('utf8'), /for i in 0\.\.2/);
 assert.equal(openingRootCount2Inputs.length, 130);
+const openingRootCount2PublicStatement = {
+  policyRoot: bytesToHex(openingRootCount2Inputs.slice(0, 32)),
+  inventoryRoot: bytesToHex(openingRootCount2Inputs.slice(32, 64)),
+  acceptedRoot: bytesToHex(openingRootCount2Inputs.slice(64, 96)),
+  openingAttestationRoot: bytesToHex(openingRootCount2Inputs.slice(96, 128)),
+  transferHigh: Number(BigInt(openingRootCount2Inputs[128]!)),
+  transferLow: Number(BigInt(openingRootCount2Inputs[129]!)),
+};
+assert.deepEqual(encodeInventoryResearchPublicStatement(openingRootCount2PublicStatement), openingRootCount2Inputs);
+assert.deepEqual(
+  [openingRootCount2PublicStatement.transferHigh + openingRootCount2PublicStatement.transferLow, openingRootCount2PublicStatement.transferLow],
+  [4, 3],
+  'public path transfers reveal both private two-record discharge values exactly',
+);
 requireExpectedInventoryPublicInputs(openingRootCount2Inputs, [...openingRootCount2Inputs]);
 const changedOpeningRootCount2Input = [...openingRootCount2Inputs];
 changedOpeningRootCount2Input[129] = `0x${(BigInt(changedOpeningRootCount2Input[129]!) ^ 1n).toString(16).padStart(64, '0')}`;
