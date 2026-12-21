@@ -24,6 +24,13 @@ cc_g2="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir-common/src/crs/bn254_g2.dat"
 cc_data="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir/examples/data"
 [ "$(sha256sum "$cc_g1" | cut -d' ' -f1)" = a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec ]
 [ "$(sha256sum "$cc_g2" | cut -d' ' -f1)" = 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f ]
+printf 'Public experiment binary, circuit and CRS hashes:\n'
+sha256sum "$CC_CO_NOIR_BIN" "$CC_CIRCUIT" "$cc_g1" "$cc_g2"
+uname -srm
+printf 'CPU count: '; nproc
+awk -F: '/model name/ {sub(/^ +/, "", $2); print "CPU model: " $2; exit}' /proc/cpuinfo
+awk '/MemTotal:/ {print "Host memory KiB: " $2; exit}' /proc/meminfo
+printf 'Per-process virtual memory limit: 2097152 KiB; per-phase timeout: 900 seconds\n'
 for cc_dir in configs output public; do
   [ ! -e "$cc_work/$cc_dir" ] || { printf 'Refusing to overwrite existing experiment output\n' >&2; exit 1; }
 done
@@ -51,9 +58,17 @@ cc_phase() {
     fi
     cc_pids+=("$!")
   done
-  for cc_pid in "${cc_pids[@]}"; do
+  for cc_id in 0 1 2; do
+    cc_pid="${cc_pids[$cc_id]}"
     cc_status=0; wait "$cc_pid" || cc_status=$?
-    if [ "$cc_status" -ne 0 ]; then printf '%s process exited %s\n' "$cc_name" "$cc_status" >&2; cc_failed=1; fi
+    if [ "$cc_status" -ne 0 ]; then
+      printf '%s process %s exited %s\n' "$cc_name" "$cc_id" "$cc_status" >&2
+      if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "output/$cc_name-$cc_id.log"; then printf 'Diagnostic category: memory allocation\n' >&2
+      elif grep -qiE 'unsupported|not implemented' "output/$cc_name-$cc_id.log"; then printf 'Diagnostic category: unsupported operation\n' >&2
+      elif grep -qiE 'parse error|deserializ|invalid input format' "output/$cc_name-$cc_id.log"; then printf 'Diagnostic category: input parsing\n' >&2
+      else printf 'Diagnostic category: unclassified; private process log discarded\n' >&2; fi
+      cc_failed=1
+    fi
   done
   printf '%s phase elapsed-seconds and max-RSS-KiB by process:\n' "$cc_name"
   for cc_id in 0 1 2; do if [ -f "output/time-$cc_name-$cc_id" ]; then cat "output/time-$cc_name-$cc_id"; fi; done
