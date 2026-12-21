@@ -124,3 +124,21 @@ CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1 CC_INVENTORY_DYNAMIC_COUNT=
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-dynamic-count-v1-count2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Private obligation-ID relation
+
+`CC_INVENTORY_RELATION=partial-cycle-private-ids-v1` extends the bounded dynamic-count relation with four private 32-byte obligation IDs. Each ID is inserted into the canonical obligation-opening commitment and the corresponding V2 inventory/accepted-root record. A pairwise circuit constraint rejects duplicate active IDs. The witness harness exercises counts 2, 3 and 4 with a deterministic ID seed, changes a private ID, and constructs a self-consistent duplicate-ID commitment/root encoding to verify that the circuit rejects the duplicate rather than only a stale root.
+
+The pinned count-4 seed-7 fixture contains a 9,920-byte UltraHonk proof with 98 public fields and a 1,888-byte VK. Fresh public-only verification passed without loading a witness and rejected a changed public input. The local run measured 66.135 s proving, 17.595 s verification, 17.373 s key generation and 1,364,492,288 B peak RSS; ACIR size is 456,617 gates (524,288 dyadic). Source hash `42796a62790a2e3f622a1b7ad3ecf04c8570b6db40fa54faf89af89ab5517ec6`, VK hash `db57aade375aa9f6c390501f67613efe0da532c9dbfb30f76599836067e8eddc`, proof hash `d13ad347c1d94b82342e24a82fc5f9a2743b97beb930ff4f59689c16a2e9a1fa`. Its public clearing output is `(W,D,cash)=(19,10,3)` and two public net transfers `[2,1]`; per-invoice discharges and IDs are not public proof inputs.
+
+This relation still fixes the three participant addresses, directed-cycle topology, round, asset label, ciphertext digests, policy set and bounded amount/policy ranges in the circuit source. It does not prove participant-origin authorization, ciphertext/opening equality, live ledger freshness or general inventory completeness; the local prover saw the complete synthetic witness. It rejects tied objective outputs rather than proving Clearing's general tie behavior. It has no Soroban verifier or settlement. This is experimental accepted-root linkage for a bounded synthetic graph, not operator-private clearing.
+
+Reproduce the seeded count branches and verify the public fixture with:
+
+```sh
+for count in 2 3 4; do
+  CC_INVENTORY_RELATION=partial-cycle-private-ids-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+done
+CC_INVENTORY_RELATION=partial-cycle-private-ids-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_COUNT=4 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-ids-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --write-source --prove
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-ids-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```

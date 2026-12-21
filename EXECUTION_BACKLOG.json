@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T11:32:05Z",
+  "updated_at": "2026-12-21T11:50:08Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -74,7 +74,7 @@
         "MATHEMATICAL_SPECIFICATION.md",
         "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)",
-        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity.",
+        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0–15, but this is not general parity.",
         "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally",
         "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)",
         "packages/clearing-math/test/canonical.test.ts: bounded three-edge cycle MPC fixture matches inherited optimizer and independent certificate verifier (discharges 4/3/2; W=17, D=9, cash=2; owner net positions [2,-1,-1]); canonical suite 18/18 passed locally",
@@ -84,7 +84,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "partial_exact_count_and_varied_amount_proofs_verified_locally_hosted_fix_pending",
+      "status": "bounded_private_id_relation_proof_verified_locally_hosted_validation_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -112,7 +112,7 @@
         "Three seeded policy/opening/canonical-parity checks (seeds 0, 7, 15)",
         "Exhaustive bounded policy oracle: 59,136 feasible and 26,880 infeasible cases; 887,216 feasible assignments",
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
-        "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input",
+        "Seeded partial-star witness/canonical parity checks 0–15; independent public-only fixture verification rejects a changed public input",
         "experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts: exhaustive 2,100-case small-domain comparison over 60,125 feasible discharge pairs; hosted CI run 50764763142 passed for source 7f8f340",
         "experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1/result.json: hosted same-host co-noir REP3 proof for partial-star-policy-v2, merged synthetic inputs, separate verification and changed-public-input rejection (run 50764775307)",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-v1.nr",
@@ -129,7 +129,7 @@
         "RESEARCH_REGISTER.md R37",
         "Local partial-cycle-unique-v2 full-ZK UltraHonk proof; 9,536 B; 98 public inputs; fresh-process public-only verification passed; altered public field rejected; 39.406 s prove / 10.217 s verify / 1,005,428,736 B peak RSS in one run",
         "GitHub Actions run 50773370384 passed all eight jobs for prior checkpoint e81b034; V2 changes have not yet run hosted CI",
-        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-video-2026-12-21/result.json: second locally generated proof and fresh public-only verification; proof hash ebc04d2d\u2026, 34.887 s proving, 8.618 s in-process verification, 913,051,648 B peak RSS",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-video-2026-12-21/result.json: second locally generated proof and fresh public-only verification; proof hash ebc04d2d…, 34.887 s proving, 8.618 s in-process verification, 913,051,648 B peak RSS",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-seed7/result.json: non-fixture deterministic amount/policy opening; proof hash 17359d29661154346b06fbb97044b881093081bf12f33ec00b952207e0073d92; 36.496 s proving, 9.107 s verification, 933,826,560 B peak RSS; fresh public-only verification passed and altered input rejected",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-four-unique-v1/result.json: four accepted records; 625 bounded candidates; proof hash f556ef2f4c63cd2b14a2d9bedda290f2636b81dff219eebf479c96b68577d433; 43.082 s proving, 12.863 s verification, 1,025,257,472 B peak RSS; canonical result [4,3,2,1], W=19, D=10, cash=3, transfers [2,1]; fresh public-only verification and changed-input rejection passed",
         "evidence/video/ultrahonk-partial-cycle-unique-v2-2026-12-21-original.webm and -sanitized.mp4: continuous 1920x1080 proof-generation/verification evidence; SRT sidecar and capture manifest included",
@@ -145,9 +145,16 @@
         "GitHub Actions run 50785548338 completed all eight jobs for pushed source 3f72d147; current exact-count and seed-7 additions are uncommitted and require hosted CI",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-dynamic-count-v1-count4-seed7/result.json: second 9,920-byte proof under same source/VK; proof hash 927eb7909300fe02a0a4979dceb1d2dd88bd2afae978c771ca63399308e06cd7; varied amount fingerprint cc7f912768d3ac61754e6313b6d73de78d0cf9745cce314a52efbe9791ffecfa; canonical W=18,D=10,cash=5, transfers [3,2]; fresh public-only verification passed",
         "experiments/ultrahonk/scripts/inventory-link.mts: active dynamic count amount openings vary within [1,4]; changed record_count rejected; ten prior/current witness scenarios passed locally after fixing seed-aware commitment generation",
-        "GitHub Actions run 50789280680 for 7341c244 failed the TypeScript inventory step at the baseline inventory-root assertion; source diagnosis: the refactor used static obligation placeholders rather than active seed-specific openings; fixed locally and included in next successor run"
+        "GitHub Actions run 50789280680 for 7341c244 failed the TypeScript inventory step at the baseline inventory-root assertion; source diagnosis: the refactor used static obligation placeholders rather than active seed-specific openings; fixed locally and included in next successor run",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-private-ids-v1.nr: source 42796a62790a2e3f622a1b7ad3ecf04c8570b6db40fa54faf89af89ab5517ec6, private 32-byte IDs in obligation opening/root and pairwise active uniqueness",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-private-ids-v1-count4-seed7: 9,920-byte proof d13ad347c1d94b82342e24a82fc5f9a2743b97beb930ff4f59689c16a2e9a1fa; VK db57aade375aa9f6c390501f67613efe0da532c9dbfb30f76599836067e8eddc; fresh public-only verification and changed-input rejection",
+        "experiments/ultrahonk/scripts/inventory-link.mts: count 2/3/4 witness and optimizer/verifier parity; self-consistent duplicate-ID roots/openings and changed private-ID adversarial rejection",
+        "GitHub Actions run 50791783464 completed all eight jobs for commit 0a47b45829a96bb340065c1091a1eda1cf448011, including localnet and browser/accessibility; private-ID follow-up is uncommitted and is not covered by this run.",
+        "pnpm -r --if-present typecheck passed for all 13 configured workspace projects after private-ID source/verifier changes",
+        "pnpm -r --if-present test passed all workspace suites, including 111 API, 113 Stellar, 38 verifier, 19 canonical math, 16 privacy-core and remaining package tests",
+        "pnpm docs:check passed; scripts/check-infrastructure-isolation.mjs passed across 253 active source/config files; git diff --check and STATUS/EXECUTION_BACKLOG JSON parsing passed"
       ],
-      "next_action": "Run local diff/docs/isolation and targeted verifier checks on the fix; push the corrected opening-selection and dynamic amount fixture/workflow; resolve hosted CI. Then extend beyond fixed IDs/participants/topology with authenticated participant origins, ciphertext/opening equality and current ledger/root binding. Settlement remains disabled."
+      "next_action": "Commit and push the locally validated private-ID relation, fixtures and CI checks. Resolve its own hosted run, then continue participant-origin authorization, ciphertext/opening equality and authenticated current-state root work. Settlement remains disabled."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -185,13 +192,13 @@
         "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output",
         "GitHub Actions run 50756578704: merged-input proof generated under 4 GiB per-process cap, three proof outputs identical, separate verification succeeded and altered public input was rejected; public-only fixture in experiments/co-noir-inventory/fixtures-merge-v2",
         "GitHub Actions run 50764775307: partial-star-policy-v2, merge_inputs=true, seed 11; proof generation and separate public verification passed, altered public input rejected, identical proof outputs across three same-host REP3 processes; public-only fixture in experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1",
-        "Run 50764775307 measured 431.05\u2013431.13 seconds proof time and 3,341,160\u20133,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
+        "Run 50764775307 measured 431.05–431.13 seconds proof time and 3,341,160–3,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
         "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6",
         "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
         "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks",
-        "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling."
+        "Bounded-cycle owner-scoped output rerun: valid runs 1.804–2.257 s; invalid cases 1.842–3.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45–186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling."
       ],
-      "next_action": "Continue the accepted-inventory-to-canonical-output proof relation while extending MPC beyond the fixed cycle. Bind authenticated roots and exact outputs, preserve participant-originated input integrity, and implement collusion, abort, proof composition and recovery requirements. Seek independent administrative domains if available; same-host runs do not establish operator privacy."
+      "next_action": "Continue accepted-inventory-to-canonical-output proof work while extending MPC beyond the fixed cycle. Bind authenticated roots and exact outputs, preserve participant-origin input integrity, and implement collusion, abort, proof composition and recovery tests. Seek independent administrative domains if available; same-host runs do not establish operator privacy."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

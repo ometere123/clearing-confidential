@@ -31,6 +31,10 @@ export const INVENTORY_RESEARCH_PINS = {
     source: 'e59f93bf85c1a02550156b036bb386fc0aa7bc90a66396aff6af1c834ae5b3b1',
     verificationKey: 'bbfb2c6d3a343fd60b4e741dcb8075d8ebbb801b0ad0281e19acc526c87016d7',
   },
+  'partial-cycle-private-ids-v1': {
+    source: '42796a62790a2e3f622a1b7ad3ecf04c8570b6db40fa54faf89af89ab5517ec6',
+    verificationKey: 'db57aade375aa9f6c390501f67613efe0da532c9dbfb30f76599836067e8eddc',
+  },
 } as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -64,7 +68,7 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
   // Older committed fixtures predate the relation field and are the original
   // indivisible-star circuit. New artifacts must name one of the pinned modes.
   const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
-  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1') {
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1') {
     throw new Error('Fixture names an unsupported inventory research relation');
   }
   const pins = INVENTORY_RESEARCH_PINS[relation];
