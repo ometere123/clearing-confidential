@@ -1,0 +1,49 @@
+{
+  "status": "local_synthetic_sha_merge_proof_verified",
+  "release_tag": "co-noir-v0.7.0",
+  "release_commit": "97adcc06afc0d506c2d6aa9f81b2e342fd8108c0",
+  "binary_sha256": "76de77ebf02bb432559a13ef4425b837a5a5907ad937c7cd820dfb2903868da7",
+  "g1_crs_sha256": "a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec",
+  "g2_crs_sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f",
+  "circuit_sha256": "58afa5e67ec4bca6f6f190a08db4437f699cece41bf520430dc530e01e595aea",
+  "prover_fixture_sha256": "a4dc098b6e7ac12022d021567c850e0b81b1e7a914945a2bc98b1b6709f23b07",
+  "script_sha256": "10f68a0051f4d4fa9fe9e5615bcb1c1d1d3684c4f22afbbb37bfe4bdd0cdd8d9",
+  "script_matches_commit": "6f4bb2a3ceb65b2de0ec66d9cb3c5fda8fd5ae57",
+  "script_was_uncommitted_at_start": true,
+  "protocol": "REP3, three local processes, semi-honest",
+  "proof_mode": "UltraHonk Keccak with --zk",
+  "proof_wall_seconds": 178,
+  "timing_scope": "one run, proving phase only; excludes splitting, merging, witness generation, verification-key creation and verification",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "peak_memory": "not measured",
+  "network_traffic": "not measured",
+  "separate_synthetic_input_groups_merged": true,
+  "duplicate_private_input_rejected": true,
+  "proofs_identical_across_parties": true,
+  "copied_public_fixture_reverified": true,
+  "changed_valid_format_public_input_rejected": true,
+  "public_fixture_verifier": "co-noir v0.7.0; extensionless scratch copies; --has-zk; matching public G2 CRS",
+  "valid_proof_verified": true,
+  "altered_public_input_rejected": true,
+  "artifacts": {
+    "proof.bin": {
+      "bytes": 9024,
+      "sha256": "1cca05f242fed6d7f23d9d17b81bc0fab77607e1be6f5b38865537632dfbae98"
+    },
+    "verification-key.bin": {
+      "bytes": 1888,
+      "sha256": "a49d4d619d8a18e5a335b6b64882d9f844d3169afc2da1050df7eb9af5f5d893"
+    },
+    "public-input.bin": {
+      "bytes": 256,
+      "sha256": "f86cc6d58072b8cdb09c180e4e2e7880d7bbef8703d55333742c347bdadfe33e"
+    }
+  },
+  "limitations": [
+    "single administrator and public test TLS keys",
+    "a local partitioner initially read both public synthetic inputs",
+    "unauthenticated contributors and semi-honest protocol",
+    "one SHA compression block, not the inventory or financial relation",
+    "no independently administered trust boundaries, on-chain proof or settlement"
+  ]
+}

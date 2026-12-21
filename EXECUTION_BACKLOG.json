@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:14:02Z",
+  "updated_at": "2026-12-21T07:04:29Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -103,7 +103,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "hosted_tls_fix_retry_running",
+      "status": "local_synthetic_share_merge_proof_verified_hosted_inventory_failed_sanitized_diagnostics_added",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -122,9 +122,14 @@
         "experiments/co-noir-inventory/make_configs.py",
         "GitHub Actions run 50698972938 (corrected TLS retry, running)",
         "experiments/co-noir-sha/reproduce.sh (CC_CO_NOIR_MERGE_INPUTS=1)",
-        "experiments/co-noir-inventory/partition_synthetic.py"
+        "experiments/co-noir-sha/fixtures-merge-v1/result.json",
+        "experiments/co-noir-sha/verify-public.sh",
+        "experiments/co-noir-inventory/partition_synthetic.py",
+        "experiments/co-noir-inventory/run.sh (sanitized diagnostics only)",
+        "GitHub Actions runs 50698972938 and 50699518159 failed in the co-noir witness/proof step; private logs unavailable",
+        "GitHub Actions run 50699511982 failed only at generated SDK documentation freshness; fixed locally and docs:check passes"
       ],
-      "next_action": "Check corrected-TLS hosted run 50698972938 and the local co-noir SHA merge proof. The latter has already merged two separately split synthetic top-level inputs and rejected a duplicate; its proof is still running and all processes share one administrator. The exact inventory workflow now has an optional synthetic multi-group merge path with only local partition/schema tests so far; dispatch with merge_inputs=true after resolving the baseline hosted run. Neither setup establishes authenticated independent inputs, operator privacy or malicious security. Use gh run list --branch work to find current full CI."
+      "next_action": "Check full CI for the latest pushed work revision, then dispatch collaborative-inventory with merge_inputs=true. Download only its one-day public artifact to inspect phase/exit/category data; fix the reported local failure and rerun. Keep the work explicitly same-host, synthetic and semi-honest. The local proof merges two separately split inputs, but it is one SHA compression statement and does not establish the Clearing relation, authenticated contributions, operator privacy or malicious security."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

@@ -35,28 +35,35 @@ for cc_dir in configs inputs output public; do
   [ ! -e "$cc_work/$cc_dir" ] || { printf 'Refusing to overwrite existing experiment output\n' >&2; exit 1; }
 done
 mkdir "$cc_work/configs" "$cc_work/inputs" "$cc_work/output" "$cc_work/public"
+printf 'phase\tparty\texit_code\tcategory\n' > public/diagnostics.tsv
 # Delete only disposable synthetic plaintext, shares and logs from this run.
 trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/inputs/*.toml "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
 python3 "$cc_repo/experiments/co-noir-inventory/make_configs.py" "$cc_data" "$cc_work/configs"
 cd "$cc_work"
 python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input
 cc_diagnose() {
-  if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "$1"; then printf 'Diagnostic category: memory allocation\n' >&2
-  elif grep -qiE 'unsupported|not implemented' "$1"; then printf 'Diagnostic category: unsupported operation\n' >&2
-  elif grep -qiE 'parse error|deserializ|invalid input format' "$1"; then printf 'Diagnostic category: input parsing\n' >&2
-  else printf 'Diagnostic category: unclassified; private process log discarded\n' >&2; fi
+  if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "$1"; then printf 'memory_allocation'
+  elif grep -qiE 'unsupported|not implemented' "$1"; then printf 'unsupported_operation'
+  elif grep -qiE 'parse error|deserializ|invalid input format' "$1"; then printf 'input_parsing'
+  else printf 'unclassified'; fi
+}
+cc_record_failure() {
+  local cc_phase_name="$1" cc_party="$2" cc_status="$3" cc_log="$4" cc_category
+  cc_category="$(cc_diagnose "$cc_log")"
+  printf '%s process %s exited %s\nDiagnostic category: %s; private process log discarded\n' "$cc_phase_name" "$cc_party" "$cc_status" "$cc_category" >&2
+  printf '%s\t%s\t%s\t%s\n' "$cc_phase_name" "$cc_party" "$cc_status" "$cc_category" >> public/diagnostics.tsv
 }
 cc_merge="${CC_CO_NOIR_MERGE_INPUTS:-0}"
 if [ "$cc_merge" = 1 ]; then
   python3 "$cc_repo/experiments/co-noir-inventory/partition_synthetic.py" "$CC_SYNTHETIC_INPUT" inputs
   for cc_group in public-and-amounts policies openings-and-selection; do
     if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "inputs/$cc_group.toml" --protocol REP3 --out-dir output > "output/split-$cc_group.log" 2>&1; then
-      printf 'Synthetic input group splitting failed\n' >&2; cc_diagnose "output/split-$cc_group.log"; exit 1
+      printf 'Synthetic input group splitting failed\n' >&2; cc_record_failure split "$cc_group" 1 "output/split-$cc_group.log"; exit 1
     fi
   done
   for cc_id in 0 1 2; do
     if ! "$CC_CO_NOIR_BIN" merge-input-shares --circuit "$CC_CIRCUIT" --protocol REP3 --inputs "output/public-and-amounts.toml.$cc_id.shared" --inputs "output/policies.toml.$cc_id.shared" --inputs "output/openings-and-selection.toml.$cc_id.shared" --out "output/merged.$cc_id.shared" > "output/merge-$cc_id.log" 2>&1; then
-      printf 'Synthetic input group merging failed\n' >&2; cc_diagnose "output/merge-$cc_id.log"; exit 1
+      printf 'Synthetic input group merging failed\n' >&2; cc_record_failure merge "$cc_id" 1 "output/merge-$cc_id.log"; exit 1
     fi
   done
   if "$CC_CO_NOIR_BIN" merge-input-shares --circuit "$CC_CIRCUIT" --protocol REP3 --inputs output/policies.toml.0.shared --inputs output/policies.toml.0.shared --out output/duplicate.shared > output/duplicate.log 2>&1; then
@@ -66,7 +73,7 @@ if [ "$cc_merge" = 1 ]; then
   printf 'Synthetic top-level input groups merged; duplicate private input rejected.\n'
 elif [ "$cc_merge" = 0 ]; then
   if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1; then
-    printf 'Synthetic input splitting failed\n' >&2; cc_diagnose output/split.log; exit 1
+    printf 'Synthetic input splitting failed\n' >&2; cc_record_failure split all 1 output/split.log; exit 1
   fi
   cc_share_prefix="output/$(basename "$CC_SYNTHETIC_INPUT")"
 else
@@ -88,8 +95,7 @@ cc_phase() {
     cc_pid="${cc_pids[$cc_id]}"
     cc_status=0; wait "$cc_pid" || cc_status=$?
     if [ "$cc_status" -ne 0 ]; then
-      printf '%s process %s exited %s\n' "$cc_name" "$cc_id" "$cc_status" >&2
-      cc_diagnose "output/$cc_name-$cc_id.log"
+      cc_record_failure "$cc_name" "$cc_id" "$cc_status" "output/$cc_name-$cc_id.log"
       cc_failed=1
     fi
   done

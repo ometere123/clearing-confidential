@@ -869,6 +869,24 @@
           ]
         },
         {
+          "name": "createObligationCommitment",
+          "kind": "function",
+          "doc": "",
+          "signature": "(value: unknown, context: string): ObligationCommitment"
+        },
+        {
+          "name": "createParticipantSigningKeyPair",
+          "kind": "function",
+          "doc": "",
+          "signature": "(): ParticipantSigningKeyPair"
+        },
+        {
+          "name": "createRecipientKeyPair",
+          "kind": "function",
+          "doc": "",
+          "signature": "(): RecipientKeyPair"
+        },
+        {
           "name": "CsvObligation",
           "kind": "interface",
           "doc": "",
@@ -919,6 +937,110 @@
           ]
         },
         {
+          "name": "DisclosureStatement",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "version",
+              "type": "1",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitmentDigest",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitmentContext",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "recipientKey",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "recipientKeyFingerprint",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "purpose",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "disclosureId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "networkPassphrase",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "assetId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": "32-byte random round identifier, lowercase hexadecimal."
+            },
+            {
+              "name": "roundEpoch",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligationVersion",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policyVersion",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "validUntilLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "fingerprintRecipientEncryptionKey",
+          "kind": "function",
+          "doc": "",
+          "signature": "(publicKeyPem: string): string"
+        },
+        {
           "name": "loadBundledSolver",
           "kind": "const",
           "doc": "The solver backed by the bundled binary.",
@@ -931,10 +1053,54 @@
           "signature": "(wasm: string | Uint8Array<ArrayBufferLike>): SolveFn"
         },
         {
+          "name": "ObligationCommitment",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "version",
+              "type": "1",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "algorithm",
+              "type": "\"sha-256-random-salt\"",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "context",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "digest",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "salt",
+              "type": "string",
+              "optional": false,
+              "doc": "Sensitive opening material. Never publish with the commitment."
+            }
+          ]
+        },
+        {
           "name": "obligationId",
           "kind": "function",
           "doc": "Obligation id = sha256(str(\"CLEARING-OBLIGATION-V1\") || contract xdr || creditor xdr || ref_hash).",
           "signature": "(contractId: string, creditor: string, refHash: string): string"
+        },
+        {
+          "name": "openSelectiveDisclosure",
+          "kind": "function",
+          "doc": "",
+          "signature": "<T = unknown>(input: { packet: SelectiveDisclosurePacket; expectedStatement: DisclosureStatement; requiredOwners: string[]; currentLedger: number; recipientPrivateKey: string; }): { value: T; commitment: ObligationCommitment; }"
         },
         {
           "name": "optimizerWasmPath",
@@ -961,10 +1127,214 @@
           "signature": "(s: Snapshot): ParsedSnapshot"
         },
         {
+          "name": "ParticipantSigningKeyPair",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "publicKey",
+              "type": "string",
+              "optional": false,
+              "doc": "Raw 32-byte Ed25519 public key, base64url encoded."
+            },
+            {
+              "name": "privateSeed",
+              "type": "string",
+              "optional": false,
+              "doc": "Raw 32-byte Ed25519 private seed, base64url encoded. Treat as a secret."
+            }
+          ]
+        },
+        {
           "name": "planId",
           "kind": "function",
           "doc": "Deterministic batch id and plan hash (excludes `batch_id`).",
           "signature": "(contractId: string, p: Plan): string"
+        },
+        {
+          "name": "RecipientKeyPair",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "publicKeyPem",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "privateKeyPem",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "RoundBinding",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "networkPassphrase",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "assetId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": "32-byte random round identifier, lowercase hexadecimal."
+            },
+            {
+              "name": "roundEpoch",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "obligationVersion",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policyVersion",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "validUntilLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "sealSelectiveDisclosure",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { statement: DisclosureStatement; consents: SignedDisclosureConsent[]; requiredOwners: string[]; currentLedger: number; recipientPublicKey: string; recipientKeyBinding: SignedRecipientKeyBinding; ownerPrivateSeed: string; value: unknown; commitment: ObligationCommitment; }): SelectiveDisclosurePacket"
+        },
+        {
+          "name": "SelectiveDisclosurePacket",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "version",
+              "type": "1",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "statement",
+              "type": "DisclosureStatement",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "consents",
+              "type": "SignedDisclosureConsent[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "recipientPublicKey",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "recipientKeyBinding",
+              "type": "SignedRecipientKeyBinding",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "envelope",
+              "type": "AuthenticatedRecipientEnvelope",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "signDisclosureConsent",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { statement: DisclosureStatement; ownerKey: string; privateSeed: string; }): SignedDisclosureConsent"
+        },
+        {
+          "name": "SignedDisclosureConsent",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "statement",
+              "type": "DisclosureStatement",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ownerKey",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signature",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "SignedRecipientKeyBinding",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "statement",
+              "type": "RoundBinding & { version: 1; participantKey: string; encryptionKeyFingerprint: string; }",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signature",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "signRecipientKeyBinding",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { binding: RoundBinding; participantKey: string; encryptionPublicKey: string; privateSeed: string; }): SignedRecipientKeyBinding"
         },
         {
           "name": "Snapshot",
@@ -1084,6 +1454,12 @@
               "doc": ""
             }
           ]
+        },
+        {
+          "name": "verifyDisclosureConsents",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { statement: DisclosureStatement; consents: SignedDisclosureConsent[]; requiredOwners: string[]; currentLedger: number; }): boolean"
         },
         {
           "name": "verifyResult",

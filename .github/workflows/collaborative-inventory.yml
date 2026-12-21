@@ -64,8 +64,9 @@ jobs:
         run: bash experiments/co-noir-inventory/run.sh
       - name: Save only public proof artifacts
         uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: synthetic-inventory-public-proof
+          name: synthetic-inventory-public-diagnostics-and-proof
           path: ${{ runner.temp }}/cc-mpc/public/
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 1
