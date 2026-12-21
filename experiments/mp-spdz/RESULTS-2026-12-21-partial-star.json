@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "status": "local_synthetic_experiment_completed",
+  "experiment": "bounded 3-party partial-star clearing MPC candidate",
+  "source_commit": "e85c19d78ec5dad1b156f081b3c78954b37e1875",
+  "source_dirty": true,
+  "mp_spdz_release": "0.4.4",
+  "mp_spdz_release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
+  "source_sha256": "b7d4825acc300dfd71baaa9b1bb4233b7c088da6f50eac5fe67d0c74d9798043",
+  "benchmark_sha256": "c96345ad16c06e3b6a6cc7e27a9990bd8ccfa43d7cf839002eb75614c104a830",
+  "synthetic_valid_fixture": {
+    "invoice_amounts": [170, 180],
+    "accepted_bits": [1, 1],
+    "balances": [199, 199, 199],
+    "reserves": [0, 0, 0],
+    "spend_caps": [199, 199, 199],
+    "receipt_floors": [0, 0, 0],
+    "weights": [2, 1],
+    "expected_open_outputs": {
+      "feasible": true,
+      "discharge_high": 170,
+      "discharge_low": 29,
+      "weighted": 369,
+      "total": 199,
+      "cash": 199,
+      "net_positions": [199, -170, -29]
+    }
+  },
+  "rep3_malicious_ring_64_valid_runs": [
+    {"protocol_seconds": 0.0960349, "wall_seconds_including_compile_startup": 1.3179563320009038, "party0_sent_mb": 0.276072, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "peak_sampled_group_rss_mb": 63.18},
+    {"protocol_seconds": 0.0638283, "wall_seconds_including_compile_startup": 1.356686107988935, "party0_sent_mb": 0.276072, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "peak_sampled_group_rss_mb": 62.92},
+    {"protocol_seconds": 0.0597775, "wall_seconds_including_compile_startup": 1.0599937549995957, "party0_sent_mb": 0.276072, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "peak_sampled_group_rss_mb": 61.61},
+    {"protocol_seconds": 0.109649, "wall_seconds_including_compile_startup": 1.4301149059901945, "party0_sent_mb": 0.276072, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "peak_sampled_group_rss_mb": 59.86},
+    {"protocol_seconds": 0.133377, "wall_seconds_including_compile_startup": 1.436535038999864, "party0_sent_mb": 0.276072, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "peak_sampled_group_rss_mb": 59.34}
+  ],
+  "rep3_valid_summary": {"n": 5, "protocol_seconds_min": 0.0597775, "protocol_seconds_median": 0.0960349, "protocol_seconds_max": 0.133377},
+  "rep3_invalid_single_runs": [
+    {"scenario": "mismatched-high-invoice", "protocol_seconds": 0.0557513, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "feasible": false, "outputs_zeroed": true},
+    {"scenario": "unaccepted-low-invoice", "protocol_seconds": 0.0522519, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "feasible": false, "outputs_zeroed": true}
+  ],
+  "mascot_malicious_prime_field_128_single_valid_run": {
+    "protocol_seconds": 12.2492,
+    "wall_seconds_including_compile_startup": 13.81204881099984,
+    "party0_sent_mb": 974.785,
+    "all_party_sent_mb": 2922.66,
+    "approx_rounds": 867,
+    "peak_sampled_group_rss_mb": 1520.42,
+    "peak_sampled_single_process_rss_mb": 509.08,
+    "compiler_estimated_online_mb": 1.25078,
+    "compiler_estimated_offline_mb": 2917.18,
+    "outputs_match_rep3": true
+  },
+  "environment": {
+    "os": "Linux 6.18.64 x86_64",
+    "python": "3.12.14",
+    "cpu": "AMD EPYC 9V74",
+    "visible_logical_cpus": 5,
+    "host_memory_bytes": 18882637824,
+    "parties": 3,
+    "process_placement": "three localhost processes under one administrator"
+  },
+  "limits": [
+    "one debtor, two creditors, exactly two divisible obligations and fixed weights 2/1",
+    "amounts, balances and caps are bounded to 100..199; reserves and receipt floors must be zero",
+    "no signatures, identity authentication, accepted-inventory roots, ciphertext consistency, proof generation, Soroban verification or settlement",
+    "per-obligation discharge values and net positions are opened and leak the fixed star allocation",
+    "same-host parties do not establish independent administration or operator privacy",
+    "one MASCOT timing sample is descriptive only; neither protocol result is a broad scaling or architecture-selection conclusion"
+  ]
+}

@@ -1,0 +1,66 @@
+"""Equivalent bounded MPC candidate for the partial-star UltraHonk relation.
+
+Each invoice amount is supplied independently by its debtor and creditor and
+the values are compared inside MPC. Participants also privately supply their
+own balance, reserve, cap and receipt-floor values. The fixed laboratory
+statement supports only one debtor, two creditors, 2:1 weights and zero
+reserves/floors. Public net positions reveal both invoice discharges here.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln
+
+amount_high_debtor = sint.get_input_from(0)
+amount_low_debtor = sint.get_input_from(0)
+amount_high_creditor = sint.get_input_from(1)
+accept_high = sint.get_input_from(1)
+amount_low_creditor = sint.get_input_from(2)
+accept_low = sint.get_input_from(2)
+
+balances = [sint.get_input_from(i) for i in range(3)]
+reserves = [sint.get_input_from(i) for i in range(3)]
+spend_caps = [sint.get_input_from(i) for i in range(3)]
+receipt_floors = [sint.get_input_from(i) for i in range(3)]
+
+amounts_match = (amount_high_debtor == amount_high_creditor) * (
+    amount_low_debtor == amount_low_creditor
+)
+both_accepted = (accept_high == 1) * (accept_low == 1)
+ranges_ok = (amount_high_debtor >= 100) * (amount_high_debtor <= 199)
+ranges_ok = ranges_ok * (amount_low_debtor >= 100) * (amount_low_debtor <= 199)
+for party in range(3):
+    ranges_ok = ranges_ok * (balances[party] >= 100) * (balances[party] <= 199)
+    ranges_ok = ranges_ok * (spend_caps[party] >= 100) * (spend_caps[party] <= 199)
+    ranges_ok = ranges_ok * (reserves[party] == 0) * (receipt_floors[party] == 0)
+
+debtor_balance = balances[0] - reserves[0]
+capacity = (debtor_balance < spend_caps[0]).if_else(debtor_balance, spend_caps[0])
+discharge_high = (amount_high_debtor < capacity).if_else(amount_high_debtor, capacity)
+remaining_capacity = capacity - discharge_high
+discharge_low = (amount_low_debtor < remaining_capacity).if_else(
+    amount_low_debtor, remaining_capacity
+)
+cash = discharge_high + discharge_low
+policy_ok = (cash <= spend_caps[0]) * (balances[0] - cash >= reserves[0])
+clearing_feasible = amounts_match * both_accepted * ranges_ok * policy_ok
+
+public_high = clearing_feasible.if_else(discharge_high, sint(0))
+public_low = clearing_feasible.if_else(discharge_low, sint(0))
+weighted = clearing_feasible.if_else(2 * public_high + public_low, sint(0))
+total = public_high + public_low
+public_cash = public_high + public_low
+net_debtor = public_cash
+net_high_creditor = -public_high
+net_low_creditor = -public_low
+
+print_ln(
+    "clearing_feasible=%s discharge_high=%s discharge_low=%s weighted=%s total=%s cash=%s net_debtor=%s net_high_creditor=%s net_low_creditor=%s",
+    clearing_feasible.reveal(),
+    public_high.reveal(),
+    public_low.reveal(),
+    weighted.reveal(),
+    total.reveal(),
+    public_cash.reveal(),
+    net_debtor.reveal(),
+    net_high_creditor.reveal(),
+    net_low_creditor.reveal(),
+)

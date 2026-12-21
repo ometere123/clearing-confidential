@@ -18,16 +18,55 @@ WEIGHTED_FIXTURES = {
     "valid": [[1, 100, 100, 0, 100, 0], [0, 0, 0, 0], [0, 0, 0, 0]],
     "infeasible-floor": [[1, 100, 100, 0, 100, 0], [0, 0, 0, 0], [0, 0, 0, 101]],
 }
+PARTIAL_STAR_FIXTURES = {
+    # Each party supplies its own opening and policy. Amounts and policy values
+    # are independently input by every relevant participant and compared in MPC.
+    "valid": [[170, 180, 199, 0, 199, 0], [170, 1, 199, 0, 199, 0], [180, 1, 199, 0, 199, 0]],
+    "mismatched-high-invoice": [[170, 180, 199, 0, 199, 0], [171, 1, 199, 0, 199, 0], [180, 1, 199, 0, 199, 0]],
+    "unaccepted-low-invoice": [[170, 180, 199, 0, 199, 0], [170, 1, 199, 0, 199, 0], [180, 0, 199, 0, 199, 0]],
+}
 
 
 def write_inputs(root: Path, scenario: str, program: str) -> None:
     data_dir = root / "Player-Data"
     data_dir.mkdir(exist_ok=True)
-    values = WEIGHTED_FIXTURES[scenario] if program == "weighted-optimizer" else FIXTURES[scenario]
+    if program == "weighted-optimizer":
+        values = WEIGHTED_FIXTURES[scenario]
+    elif program == "partial-star":
+        values = PARTIAL_STAR_FIXTURES[scenario]
+    else:
+        values = FIXTURES[scenario]
     for party, pair in enumerate(values):
         (data_dir / f"Input-P{party}-0").write_text(
             " ".join(str(value) for value in pair) + "\n", encoding="ascii"
         )
+
+
+def partial_star_oracle(values: list[list[int]]) -> dict:
+    """Exact oracle for this program's fixed 2:1 star and 100..199 domain."""
+    if len(values) != 3 or any(len(party) != 6 for party in values):
+        raise ValueError("partial-star fixture must contain six inputs for each of three parties")
+    high_debtor, low_debtor = values[0][:2]
+    high_creditor, accept_high = values[1][:2]
+    low_creditor, accept_low = values[2][:2]
+    policies = [party[2:] for party in values]
+    bounded = all(100 <= n <= 199 for n in (high_debtor, low_debtor))
+    bounded = bounded and all(100 <= balance <= 199 and reserve == 0 and 100 <= cap <= 199 and floor == 0
+                              for balance, reserve, cap, floor in policies)
+    valid = high_debtor == high_creditor and low_debtor == low_creditor
+    valid = valid and accept_high == 1 and accept_low == 1 and bounded
+    if valid:
+        debtor_balance, debtor_reserve, debtor_cap, _ = policies[0]
+        capacity = min(debtor_balance - debtor_reserve, debtor_cap)
+        high = min(high_debtor, capacity)
+        low = min(low_debtor, capacity - high)
+    else:
+        high = low = 0
+    return {
+        "feasible": valid, "discharge_high": high, "discharge_low": low,
+        "weighted": 2 * high + low, "total": high + low, "cash": high + low,
+        "net_positions": [high + low, -high, -low],
+    }
 
 
 def sample_group_rss(pgid: int, page_size: int) -> tuple[int, int]:
@@ -51,7 +90,11 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
     write_inputs(root, scenario, program)
     env = os.environ.copy()
     env["PLAYERS"] = "3"
-    program_name = "cc_weighted_optimizer" if program == "weighted-optimizer" else "cc_constraint"
+    program_name = {
+        "weighted-optimizer": "cc_weighted_optimizer",
+        "partial-star": "cc_partial_star",
+        "constraint": "cc_constraint",
+    }[program]
     if protocol == "rep3":
         command = ["Scripts/compile-run.py", "-R", "64", "-E", "mal-rep-ring", program_name]
     else:
@@ -74,6 +117,10 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
     match_party = re.search(r"Data sent\s*=\s*([0-9.]+)\s*MB in ~([0-9]+) rounds", output)
     match_feasible = re.search(r"clearing_feasible=([01])", output)
     match_selected = re.search(r"selected_high=([01]) selected_low=([01])", output)
+    match_partial = re.search(
+        r"clearing_feasible=([01]) discharge_high=(-?\d+) discharge_low=(-?\d+) weighted=(-?\d+) total=(-?\d+) cash=(-?\d+) net_debtor=(-?\d+) net_high_creditor=(-?\d+) net_low_creditor=(-?\d+)",
+        output,
+    )
     if process.returncode or not (match_time and match_global and match_party and match_feasible):
         print(output, file=sys.stderr)
         raise RuntimeError(f"MP-SPDZ run failed or output was not parsed (exit {process.returncode})")
@@ -93,6 +140,19 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         raise RuntimeError("weighted optimizer output did not include selected obligation bits")
     if match_selected:
         result["selected_obligation_bits"] = [int(match_selected.group(1)), int(match_selected.group(2))]
+    if program == "partial-star":
+        if not match_partial:
+            print(output, file=sys.stderr)
+            raise RuntimeError("partial-star output did not include all canonical outputs")
+        actual = [int(value) for value in match_partial.groups()]
+        result["partial_star_outputs"] = {
+            "feasible": bool(actual[0]), "discharge_high": actual[1], "discharge_low": actual[2],
+            "weighted": actual[3], "total": actual[4], "cash": actual[5],
+            "net_positions": actual[6:9],
+        }
+        expected = partial_star_oracle(PARTIAL_STAR_FIXTURES[scenario])
+        if result["partial_star_outputs"] != expected:
+            raise RuntimeError(f"partial-star outputs differ from independent fixture oracle: {result['partial_star_outputs']}")
     return result
 
 
@@ -100,15 +160,23 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mp-spdz", required=True, type=Path, help="path to MP-SPDZ v0.4.4 distribution")
     parser.add_argument("--protocol", choices=("rep3", "mascot"), default="rep3")
-    parser.add_argument("--program", choices=("constraint", "weighted-optimizer"), default="constraint")
+    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star"), default="constraint")
     parser.add_argument("--scenario", default="valid")
     parser.add_argument("--runs", type=int, default=5)
     args = parser.parse_args()
-    valid_scenarios = WEIGHTED_FIXTURES if args.program == "weighted-optimizer" else FIXTURES
+    valid_scenarios = {
+        "constraint": FIXTURES,
+        "weighted-optimizer": WEIGHTED_FIXTURES,
+        "partial-star": PARTIAL_STAR_FIXTURES,
+    }[args.program]
     if args.scenario not in valid_scenarios:
         parser.error(f"scenario must be one of {', '.join(valid_scenarios)} for {args.program}")
     root = args.mp_spdz.resolve()
-    source_name = "cc_weighted_optimizer.mpc" if args.program == "weighted-optimizer" else "cc_constraint.mpc"
+    source_name = {
+        "constraint": "cc_constraint.mpc",
+        "weighted-optimizer": "cc_weighted_optimizer.mpc",
+        "partial-star": "cc_partial_star.mpc",
+    }[args.program]
     source = Path(__file__).with_name(source_name)
     target = root / "Programs" / "Source" / source.name
     target.write_bytes(source.read_bytes())

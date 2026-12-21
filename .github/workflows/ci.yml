@@ -226,6 +226,8 @@ jobs:
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
           CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-v1 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts
+          python3 experiments/mp-spdz/test_partial_star.py
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-state-test.mts
           python3 experiments/co-noir-inventory/test_expected_public.py

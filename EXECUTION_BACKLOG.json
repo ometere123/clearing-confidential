@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T07:43:18Z",
+  "updated_at": "2026-12-21T08:02:33Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -102,13 +102,14 @@
         "experiments/ultrahonk/inventory-link/generated-partial-star.nr",
         "experiments/ultrahonk/inventory-link/fixtures-partial-star-v1/result.json",
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
-        "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input"
+        "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input",
+        "experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts: exhaustive 2,100-case small-domain comparison over 60,125 feasible discharge pairs; added to CI workflow, hosted result pending"
       ],
       "next_action": "Generalize beyond the fixed three-party/two-obligation star and bind authenticated current accepted roots, participant authorization, ciphertext/opening consistency and canonical public outputs. Preserve exact Clearing semantics and explicit arithmetic bounds; do not enable settlement until an on-chain-compatible verifier proves the full relation."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "same_host_sha_merge_verified_hosted_inventory_failure_diagnostics_unavailable",
+      "status": "same_host_partial_star_mpc_benchmarked_hosted_co_noir_proof_memory_failure",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -135,9 +136,13 @@
         "experiments/co-noir-inventory/summarize_run.py and test_summarize_run.py",
         "GitHub Actions run 50699511982 failed only at generated SDK documentation freshness; fixed locally and docs:check passes",
         "GitHub Actions run 50748490730 passed all eight jobs for commit 21f25fc",
-        "The local runner now initializes allow-listed preflight diagnostics and records diagnostics_file_present; bash syntax, strict-summary redaction tests (2) and the preflight integration test (1) pass."
+        "The local runner now initializes allow-listed preflight diagnostics and records diagnostics_file_present; bash syntax, strict-summary redaction tests (2) and the preflight integration test (1) pass.",
+        "experiments/mp-spdz/cc_partial_star.mpc: fixed two-divisible-edge 2:1 star MPC relation, debtor/creditor invoice amount agreement and bilateral acceptance check",
+        "experiments/mp-spdz/RESULTS-2026-12-21-partial-star.json: five valid Rep3 runs, invalid mismatched-opening/unaccepted cases, and one equivalent MASCOT run; all synthetic and same-host",
+        "experiments/mp-spdz/test_partial_star.py: three fixture/oracle checks; CI workflow now invokes them, hosted result pending",
+        "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output"
       ],
-      "next_action": "Push the diagnostics-instrumented runner and retry the hosted merge_inputs=true flow. Inspect only the safe summary; resolve the newly reported phase/exit category while keeping input/share logs private. Do not claim independent administration or operator privacy."
+      "next_action": "Push the bounded 4 GiB per-process co-noir retry and inspect only its sanitized result. Continue general accepted-inventory relation work in parallel; same-host MP-SPDZ does not establish operator privacy or authorize settlement."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
