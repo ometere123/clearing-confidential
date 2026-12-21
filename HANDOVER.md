@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Latest pushed checkpoint is `1369a4d47b5ff5f138c5eb78e0d9b732718ab9a9` on the independent `work` branch. Run `50917267279` has all core TypeScript, Rust, contract, UltraHonk, Groth16, guards and actionlint jobs green; browser and localnet were still running. The current local successor adds an 18-source regeneration/check command, eight witness-only source-invariance cases, clearer source-drift hashes, and a separate explicit dual-potential bound candidate with local proof and Soroban host validation. These changes are not yet committed or pushed.
+Latest pushed checkpoint is `1d5fb47851d333c9174d92644d72022e2310a992` on the independent `work` branch. Run `50917267279` completed all nine jobs successfully on its earlier source. Run `50922713326` is still in progress at the latest check; its Groth16 job failed before the profile guard was added, while its UltraHonk and generated-source jobs passed. The local pending fix scopes the 9,516 boundary test to V2 only. A complete successor run remains necessary.
 
 ## Current technical state
 
@@ -15,6 +15,12 @@ Latest pushed checkpoint is `1369a4d47b5ff5f138c5eb78e0d9b732718ab9a9` on the in
 - The MP-SPDZ four-record, 625-candidate Rep3 experiment remains a same-host laboratory protocol. Seven scenarios match its exact Python oracle; it is not independently administered MPC and does not establish operator privacy.
 - The previous dynamic accepted-inventory UltraHonk relations and all other research remain preserved. Their local prover visibility, fixed topology/policy bounds, public transfer inference, no matching Soroban verifier/state linkage, and lack of settlement remain outstanding.
 - Historical generated-circuit CI failures were traced to deterministic stale checked-in source after generator edits, not random output. A single `regenerate-inventory-sources.mts --write` command now refreshes 18 synthetic sources; default mode checks all 18, and a separate eight-variant test checks witness-only input invariance. A context-specific Testnet source is excluded from the synthetic command. Local checks passed; the successor hosted run remains pending.
+
+## Latest continuation update — 2026-12-21 23:24 UTC
+
+The stronger root-packed tie relation now has a mask-10 fixture as well as mask-9. Fresh witness-free verification passed and the altered public input was rejected. It uses the existing fixed three-party/four-record synthetic relation, 10 public fields, 10,304-byte proof, 971,991 gates, 103.932 s one-run proof time and 2,399,002,624 B sampled peak RSS. It is not a Soroban proof or settlement authorization.
+
+The current uncommitted Groth16 fix restricts the exact 9,516/9,517 boundary mutation to the V2 profile that declares enforcement. Local V1 fresh proof and V2 boundary checks pass. The current `50922713326` run for the pre-fix commit has failed its Groth16 job for this test mismatch, while UltraHonk passed; it is still running other jobs. Next: finish the run, commit and push the fix plus mask-10 artifact/docs, then resolve a full hosted successor.
 
 ## Next executable work
 

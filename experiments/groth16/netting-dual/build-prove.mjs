@@ -169,7 +169,8 @@ try {
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangePotentialPath, path.join(tempDir, "out-of-range-potential.wtns")]);
   let derivedPotentialBoundaryAccepted = null;
   let derivedPotentialBoundaryPlusOneRejected = null;
-  if (Number.isSafeInteger(profile.derived_dual_potential_upper_bound)) {
+  if (profile.enforce_derived_dual_potential_bound === true
+      && Number.isSafeInteger(profile.derived_dual_potential_upper_bound)) {
     const derivedPotentialBound = BigInt(profile.derived_dual_potential_upper_bound);
     const originalPotentialMax = input.potential.reduce((max, value) => BigInt(value) > max ? BigInt(value) : max, 0n);
     const boundaryShift = derivedPotentialBound - originalPotentialMax;

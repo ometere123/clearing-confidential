@@ -230,6 +230,7 @@
       "wires": 4046,
       "fixture_directory": "fixtures-four-cycle-bounded-potential-v2",
       "result_schema": "cc-groth16-four-cycle-bounded-potential-v2",
+      "enforce_derived_dual_potential_bound": true,
       "proof_relation": "Same fixed four-obligation divisible cycle as the narrow V1 profile, with each normalized dual potential explicitly constrained to 0..9,516. This is an arithmetic-bound candidate, not a general network proof."
     }
   },

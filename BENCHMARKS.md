@@ -295,3 +295,18 @@ The additional `four-cycle-bounded-potential-v2` profile explicitly constrains e
 The separate optimized-profile Testnet verifier is `CA66PNSY6COI26UQNM4644EBAITV2JBZLTJWFGQSJATFZXOISDZH5ITV`. Its valid proof succeeded at ledger 6,373,699 with a 29,388,413-instruction declared budget and 11,547 stroops charged. A changed public output and a different valid G1 proof point failed at ledgers 6,373,701 and 6,373,703; each declared 29,389,994 instructions and charged 11,544 stroops. All calls were stateless and wrote no ledger data. Upload/deploy/verification receipts are in [`deployments/testnet-groth16-netting-dual-four-narrow-v1.json`](deployments/testnet-groth16-netting-dual-four-narrow-v1.json). This confirms practical verification of the larger fixed statement, not settlement capacity or full protocol support.
 
 The host-side primal/dual experiment now rejects malformed range witnesses and non-BigInt primal/dual fields without throwing, and checks exact `BigInt` objectives at unit size `10^15`: `(weighted=9×10^15,total=3×10^15,cash=0)`. Its two parallel equal-weight obligations admit two different optimal discharge vectors with valid primal/dual certificates and the same `(W,D,cash)` tuple, confirming that this certificate proves the objective tuple but does not choose Clearing's deterministic record-level tie-break. Short-run 100-participant / 200-edge host medians varied substantially: the prior three-sample run was 44.377 ms and this run measured 122.524 ms (samples 106.865–140.569 ms) on the same declared host. Treat the variance as a warning against claiming stable throughput from these small samples; neither run measured ZK or chain execution. Updated exact data is in [`results-certificate.json`](experiments/flow-dual/results-certificate.json).
+
+
+## Root-packed accepted-set mask-10 proof
+
+The mask-10 variant of `partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1` was generated from commit `1d5fb47851d333c9174d92644d72022e2310a992` with Noir `1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c`, bb.js 5.3.0, Node v24.22.3 and single-threaded WASM on an AMD EPYC 9V74 runner with five logical CPUs. The pinned circuit source is `480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158`; proof and VK SHA-256 are `6b49a7508fe4237fbc44643795bedd7877f01923ec9030c5169208f73b070e36` and `2ddc2a182686cecfa2c51f878939a04478896aed6b77f9ad13df42c3a8f72d23`.
+
+| Metric | One-run result | Scope |
+|---|---:|---|
+| Public fields / proof / VK | 10 / 10,304 B / 1,888 B | Root-packed UltraHonk/EVM artifact |
+| Circuit gates | 971,991 (1,048,576 dyadic) | Fixed 3-party, 4-record relation |
+| Proof generation / public verification / VK derivation | 103.932 / 26.368 / 29.418 s | One measurement each |
+| Sampled peak process RSS | 2,399,002,624 B | Sampling-based, not allocator peak |
+| Fresh public-only verification | Pass; altered public input rejected | Does not authenticate live roots |
+
+This proves one additional accepted-mask branch under the existing fixed circuit. The public fixture discloses its transfer amount, the local prover holds the witness, and this UltraHonk artifact has no matching Soroban verifier. It is not evidence of operator privacy, end-to-end confidential computation, or settlement capacity. The exact fixture and software/resource metadata are in [`result.json`](experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1-mask10/result.json).
