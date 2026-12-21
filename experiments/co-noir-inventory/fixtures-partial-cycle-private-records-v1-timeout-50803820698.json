@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "experiment": "co-noir REP3 proof attempt for partial-cycle-private-records-v1",
+  "workflow_run_id": "50803820698",
+  "source_commit": "97060af46b6468a511e096bf09bc6d4bab42bd06",
+  "relation": "partial-cycle-private-records-v1",
+  "configuration": {
+    "co_noir_release": "v0.7.0",
+    "merge_inputs": true,
+    "process_count": 3,
+    "protocol": "REP3",
+    "administrative_domains": 1,
+    "processes_share_host": true,
+    "phase_timeout_seconds": 1800,
+    "per_process_virtual_memory_limit_kib": 4194304
+  },
+  "public_hashes": {
+    "co_noir_binary_sha256": "1181ff41fe404719fc83239c27e1363d29e7a4122d81ca6db7de33b6774cbd64",
+    "generated_circuit_sha256": "ec6a5d376a2c48bcf5afb45685d3ffb79f490bce9904ca80e6659d14da259c7b",
+    "bn254_g1_crs_sha256": "a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec",
+    "bn254_g2_crs_sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+  },
+  "host": {
+    "os": "Linux x86_64",
+    "kernel": "7.0.0-1020-azure",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "vcpus": 4,
+    "memory_kib": 16367500
+  },
+  "measurements": {
+    "witness_seconds_by_process": [4.77, 4.77, 4.77],
+    "witness_max_rss_kib_by_process": [44552, 40248, 39948],
+    "verification_key_generation_seconds": 5.783,
+    "proof_phase_elapsed_seconds_by_process": [1800.22, 1800.21, 1800.21],
+    "proof_process_exit_codes": [124, 124, 124],
+    "proof_max_rss_kib_by_process": [2011904, 1520232, 1469804]
+  },
+  "outcome": {
+    "proof_generated": false,
+    "public_proof_artifact_saved": false,
+    "independent_verification": "not possible; no proof was emitted",
+    "diagnostics": "allow-listed phase_timeout only; private process logs discarded"
+  },
+  "interpretation": "The exact relation's current co-noir shared-witness proof step exceeded the 1800-second per-phase limit on this hosted four-vCPU runner. This is a timeout result, not a soundness failure or successful collaborative proof. All processes shared one host and administrator; no operator-privacy claim follows.",
+  "limitations": [
+    "The synthetic witness was generated; this does not include real financial data.",
+    "Witness generation and verification-key generation completed before the timed-out proof phase.",
+    "The underlying REP3 protocol is semi-honest and the fixture's inputs were merged by one hosted job.",
+    "No independent administrative trust boundary, proof-to-live-root binding, asset settlement or receipt was tested."
+  ]
+}

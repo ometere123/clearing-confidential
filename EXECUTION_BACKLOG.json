@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T13:18:00Z",
+  "updated_at": "2026-12-21T13:30:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -163,13 +163,18 @@
         "packages/clearing-math/test/canonical.test.ts: signed inventory bridge rejects missing acceptance/inventory, bad roots, stale versions, and re-rooted endpoint substitution; canonical suite 22/22",
         "pnpm -r --if-present typecheck passed after the bridge change; docs and infrastructure isolation checks passed; no Testnet state changed",
         "The adapter is off-chain only: the caller must authenticate the ledger snapshot and map Stellar accounts to institutional identities.",
-        "It does not prove ciphertext/opening equality, current-root membership inside a ZK verifier, canonical output optimality in a proof, operator privacy, or settlement authorization."
+        "It does not prove ciphertext/opening equality, current-root membership inside a ZK verifier, canonical output optimality in a proof, operator privacy, or settlement authorization.",
+        "packages/clearing-math/src/confidential.ts: solveAndVerifySignedAcceptedInventory rejects off-chain exact-roster/accepted-root failures before canonical optimizer and independent certificate verification",
+        "packages/clearing-math/test/canonical.test.ts: authenticated accepted-inventory wrapper solves and verifies a valid synthetic round and rejects a missing participant inventory; canonical suite 23/23",
+        "Hosted co-noir run 50803820698 for partial-cycle-private-records-v1 timed out after 1,800 seconds in all three REP3 proof processes; no proof emitted (sanitized fixture preserved)",
+        "packages/sdk/src/index.ts exports signed obligation acceptance, exact-roster inventory checks, verifySignedAcceptedInventoryAgainstSealedRound, and solveAndVerifySignedAcceptedInventory; SDK tests pass 10/10 after export change",
+        "SDK package typecheck passes after signed-inventory export change; full workspace tests/typecheck passed immediately before that SDK-only change"
       ],
-      "next_action": "Carry authenticated participant-origin inventories into a proof relation that binds exact accepted records, encrypted plaintext openings, policies and canonical public outputs. The local bridge trusts an authenticated snapshot/key mapping and is not a ZK relation; keep settlement disabled."
+      "next_action": "The local wrapper composes signed inventory/root checks with canonical solving but still trusts the caller snapshot and openings. Continue to a sound proof relation for current accepted roots, ciphertext/opening linkage and canonical outputs; do not enable settlement."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "same_host_fixed_star_and_bounded_three_edge_cycle_experiments",
+      "status": "same_host_fixed_star_and_cycle_experiments; co_noir_exact_relation_proof_timed_out",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -208,7 +213,9 @@
         "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
         "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks",
         "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling.",
-        "GitHub Actions run 50806384536 for accepted-subset changes was automatically cancelled when successor commit bb40684 was pushed; latest hosted CI run 50807388793 includes those changes and is pending"
+        "GitHub Actions run 50806384536 for accepted-subset changes was automatically cancelled when successor commit bb40684 was pushed; latest hosted CI run 50807388793 includes those changes and is pending",
+        "Hosted co-noir run 50803820698 built current co-noir and generated the synthetic witness, but all three same-host REP3 proof processes hit the configured 1,800 s phase timeout (peak RSS 2,011,904/1,520,232/1,469,804 KiB); no proof artifact or verification result",
+        "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence"
       ],
       "next_action": "Continue accepted-inventory-to-canonical-output proof work while extending MPC beyond the fixed cycle. Bind authenticated roots and exact outputs, preserve participant-origin input integrity, and implement collusion, abort, proof composition and recovery tests. Seek independent administrative domains if available; same-host runs do not establish operator privacy."
     },

@@ -16,15 +16,18 @@ export type { CandidateGroth16ProofBls381, ConfidentialProofGateRound, Confident
 export {
   createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
   signRecipientKeyBinding, signDisclosureConsent, verifyDisclosureConsents, sealSelectiveDisclosure, openSelectiveDisclosure,
+  signObligationAcceptance, verifyBilateralAcceptance, signAcceptedSetInventory, verifyRoundInventory,
 } from "@clearing-confidential/privacy-core";
 export type {
   DisclosureStatement, SignedDisclosureConsent, SelectiveDisclosurePacket, SignedRecipientKeyBinding,
-  ObligationCommitment, ParticipantSigningKeyPair, RecipientKeyPair, RoundBinding,
+  ObligationCommitment, ParticipantSigningKeyPair, RecipientKeyPair, RoundBinding, SignedAcceptance, SignedAcceptedSetInventory,
 } from "@clearing-confidential/privacy-core";
 export {
   buildCanonicalSnapshotFromAcceptedInventory,
   confidentialPolicyCommitmentContext,
   solveAndVerifyAcceptedInventory,
+  solveAndVerifySignedAcceptedInventory,
+  verifySignedAcceptedInventoryAgainstSealedRound,
 } from "@clearing-confidential/clearing-math-reference/confidential";
 export type {
   AcceptedInventoryOpenings,

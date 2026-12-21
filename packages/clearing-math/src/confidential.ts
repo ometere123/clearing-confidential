@@ -410,6 +410,34 @@ export function solveAndVerifyAcceptedInventory(input: {
 }
 
 /**
+ * Verify participant-signed accepted inventories against the supplied sealed
+ * snapshot before passing the trusted openings to the inherited optimizer.
+ * This composes off-chain authorization checks with canonical computation; it
+ * does not prove either relation in zero knowledge or authenticate the RPC.
+ */
+export function solveAndVerifySignedAcceptedInventory(input: {
+  binding: ConfidentialRoundBinding;
+  inventory: ConfidentialSealedInventory;
+  openings: AcceptedInventoryOpenings;
+  obligationVersion: number;
+  policyVersion: number;
+  acceptances: Array<{ debtor: SignedAcceptance; creditor: SignedAcceptance }>;
+  inventories: SignedAcceptedSetInventory[];
+}): CanonicalClearingResult & {
+  snapshot: Snapshot;
+  privacy_mode: "trusted-openings";
+  participant_inventory_status: "VERIFIED";
+} {
+  if (!verifySignedAcceptedInventoryAgainstSealedRound(input)) {
+    throw new Error("participant-signed inventories do not match the supplied sealed accepted records");
+  }
+  return {
+    ...solveAndVerifyAcceptedInventory(input),
+    participant_inventory_status: "VERIFIED",
+  };
+}
+
+/**
  * Build a deterministic, versioned public statement from a complete accepted
  * inventory and its canonical verifier result. This is a signed/hashable input
  * for later proof and settlement work; it is not itself a proof and the process

@@ -11,6 +11,7 @@ import {
   confidentialPolicyCommitmentContext,
   type ConfidentialRoundBinding,
   verifySignedAcceptedInventoryAgainstSealedRound,
+  solveAndVerifySignedAcceptedInventory,
   verifyCanonicalClearingStatement,
   solveAndVerifyAcceptedInventory,
 } from "../src/confidential";
@@ -520,6 +521,58 @@ describe("canonical Clearing adapter", () => {
     expect(checked.verification.verified).toBe(true);
   });
 
+  it("requires participant-signed sealed inventories before canonical solving", () => {
+    const fixture = makeAcceptedInventoryFixture();
+    const binding = {
+      networkPassphrase: fixture.binding.networkPassphrase,
+      contractId: fixture.binding.contractId,
+      assetId: fixture.binding.assetId,
+      roundId: fixture.roundId,
+      roundEpoch: fixture.binding.roundEpoch,
+      obligationVersion: fixture.openings.obligations[0]!.value.obligation_version,
+      policyVersion: 1,
+      validUntilLedger: fixture.expiresLedger,
+    };
+    const debtorAcceptance = signObligationAcceptance({
+      commitment: fixture.obligationCommitment,
+      binding,
+      participantKey: fixture.signers.debtor.publicKey,
+      counterpartyKey: fixture.signers.creditor.publicKey,
+      role: "debtor",
+      privateSeed: fixture.signers.debtor.privateSeed,
+    });
+    const creditorAcceptance = signObligationAcceptance({
+      commitment: fixture.obligationCommitment,
+      binding,
+      participantKey: fixture.signers.creditor.publicKey,
+      counterpartyKey: fixture.signers.debtor.publicKey,
+      role: "creditor",
+      privateSeed: fixture.signers.creditor.privateSeed,
+    });
+    const inventories = [fixture.signers.debtor, fixture.signers.creditor].map((signer) => signAcceptedSetInventory({
+      binding,
+      participantKey: signer.publicKey,
+      obligationCommitmentDigests: [fixture.obligationCommitment.digest],
+      privateSeed: signer.privateSeed,
+    }));
+    const input = {
+      binding: fixture.binding,
+      inventory: fixture.inventory,
+      openings: fixture.openings,
+      obligationVersion: 3,
+      policyVersion: 1,
+      acceptances: [{ debtor: debtorAcceptance, creditor: creditorAcceptance }],
+      inventories,
+    };
+
+    const checked = solveAndVerifySignedAcceptedInventory(input);
+    expect(checked.participant_inventory_status).toBe("VERIFIED");
+    expect(checked.privacy_mode).toBe("trusted-openings");
+    expect(checked.result.status).toBe("OPTIMAL");
+    expect(checked.verification.verified).toBe(true);
+    expect(() => solveAndVerifySignedAcceptedInventory({ ...input, inventories: inventories.slice(0, 1) })).toThrow(/signed inventories do not match/);
+  });
+
   it("binds signed participant inventories and bilateral acceptance to exact sealed Soroban roots", () => {
     const networkPassphrase = "Test SDF Network ; September 2015";
     const contractId = "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J";
@@ -776,10 +829,11 @@ function makeAcceptedInventoryFixture() {
   const roundId = "91".repeat(32);
   const roundEpoch = "7";
   const sender = createParticipantSigningKeyPair();
+  const creditorSigner = createParticipantSigningKeyPair();
   const recipient = createRecipientKeyPair();
   const parties = [
     { address: StrKey.encodeEd25519PublicKey(Buffer.from(sender.publicKey, "base64url")), balance: "100", reserve: "0", max_debit: "100", min_receipt: "0", policy_version: 1 },
-    { address: Keypair.random().publicKey(), balance: "0", reserve: "0", max_debit: "0", min_receipt: "50", policy_version: 1 },
+    { address: StrKey.encodeEd25519PublicKey(Buffer.from(creditorSigner.publicKey, "base64url")), balance: "0", reserve: "0", max_debit: "0", min_receipt: "50", policy_version: 1 },
   ];
   const binding = { networkPassphrase, contractId, assetId, roundEpoch, ledger: 10, objectiveVersion: 1 };
   const policyOpenings = parties.map((value) => ({
@@ -853,5 +907,9 @@ function makeAcceptedInventoryFixture() {
     openings: { policies: policyOpenings, obligations: [{ commitment: obligationCommitment, value: obligationValue, ciphertextEnvelope }] },
     obligationId,
     parties,
+    signers: { debtor: sender, creditor: creditorSigner },
+    obligationCommitment,
+    roundId,
+    expiresLedger,
   };
 }

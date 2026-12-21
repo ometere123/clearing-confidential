@@ -3,7 +3,9 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { existsSync } from "node:fs";
 import { loadSolver, parseObligationCsv, verifyResult, ClearingClient, ClearingApiError,
   createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
-  signRecipientKeyBinding, signDisclosureConsent, sealSelectiveDisclosure, openSelectiveDisclosure } from "../src/index";
+  signRecipientKeyBinding, signDisclosureConsent, sealSelectiveDisclosure, openSelectiveDisclosure,
+  signObligationAcceptance, verifyBilateralAcceptance, signAcceptedSetInventory, verifyRoundInventory,
+  solveAndVerifySignedAcceptedInventory, verifySignedAcceptedInventoryAgainstSealedRound } from "../src/index";
 import { fixtureToSnapshot, loadReferenceCases } from "@clearing-confidential/fixtures";
 
 const WASM = new URL("../../../apps/api/src/solver/clearing_optimizer.wasm", import.meta.url).pathname;
@@ -26,6 +28,17 @@ describe("experimental local disclosure exports", () => {
       recipientKeyBinding, ownerPrivateSeed: owners[0]!.privateSeed, value, commitment });
     expect(openSelectiveDisclosure({ packet, expectedStatement: statement, requiredOwners, currentLedger: 99, recipientPrivateKey: recipient.privateKeyPem }).value).toEqual(value);
     expect(JSON.stringify(packet)).not.toContain(commitment.salt);
+  });
+});
+
+describe("experimental signed inventory SDK exports", () => {
+  it("exposes participant acceptance, roster verification, and gated canonical solving", () => {
+    expect(typeof signObligationAcceptance).toBe("function");
+    expect(typeof verifyBilateralAcceptance).toBe("function");
+    expect(typeof signAcceptedSetInventory).toBe("function");
+    expect(typeof verifyRoundInventory).toBe("function");
+    expect(typeof verifySignedAcceptedInventoryAgainstSealedRound).toBe("function");
+    expect(typeof solveAndVerifySignedAcceptedInventory).toBe("function");
   });
 });
 
