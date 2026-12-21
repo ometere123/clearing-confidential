@@ -808,3 +808,9 @@
 - Corrected the count-two proof evidence and README: W/D/cash is benchmark fixture metadata, not part of the 130-field proof public statement. The public statement includes transfers `[1,3]`; for this fixed path those values reveal discharge `[4,3]` exactly.
 - Added a verifier-policy regression that parses the actual public-input vector, round-trips it through the public-statement encoder and demonstrates the algebraic reconstruction. The focused policy test passes.
 - This confirms output leakage in the experimental topology; no output masking or confidential settlement is claimed. The separate hosted run for commit `4dc1f9f` is still in progress and does not include this documentation/regression follow-up.
+
+## 2026-12-21 17:05 UTC — dynamic-count CI resolved
+
+- GitHub Actions run `50850925736` for commit `4dc1f9f6ada53b62b6a32c6f5152cbdfe48aacd8` completed successfully across all eight jobs, including UltraHonk fixtures, TypeScript, contract/WASM, Rust/Clippy, infrastructure guards, actionlint, localnet and browser/accessibility.
+- The follow-up commit `7e88db05c81510985390ea3b51b142622d772310` already records the public transfer leakage finding and includes a regression that decodes the count-2 proof's public input vector and demonstrates it reveals both discharges. It also adds exact narrow-domain arithmetic bounds. No testnet state or infrastructure changed.
+- Next: push this commit and CI result documentation, inspect its hosted run, then continue with a context-parameterized root relation and participant-origin input integrity. The current relation remains synthetic; it has no ciphertext/opening equality, operator-private proving, Soroban verifier or settlement.
