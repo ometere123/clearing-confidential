@@ -309,3 +309,18 @@ CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-roo
 ```
 
 This is an experimental UltraHonk EVM-target proof and is not a Soroban verifier result. It does not authenticate live chain state, creditor signatures, plaintext/ciphertext equality or operator-private computation, and no settlement is enabled. Public transfers `[1,3]` reveal the two discharges in this narrow topology. It remains restricted to three synthetic participants, four cycle records, amounts 1..4, policies 10..19, one payer topology and unique canonical optima. An injective public-root encoding lowers input arity; it does not make public outputs private.
+
+## Bounded canonical tie-break proof experiment
+
+`partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1` adds a bounded base-5 score to the root-packed relation and patches each private `record_id` into its accepted obligation-commitment preimage. It checks the equal-objective tie from the inherited bundled optimizer's adversarial fixture: between two accepted parallel obligations with equal amount and weight, the lexicographically greater ID receives the unit discharge. This records behavior for that graph/policy fixture, not a global canonical tie-break specification. The JS reference solver's own tie behavior is not used as the canonical oracle.
+
+The fixed mask-9 witness accepts only records 0 and 3, with parallel one-unit obligations and a one-unit payer cap. The optimizer, independent certificate verifier and circuit agree on `(W,D,cash)=(2,1,1)` and public transfers `[1,0]`. Four additional deterministic ID assignments (seeds 1, 2, 7 and 15) preserved the source SHA and passed canonical witness checks. The root-packed statement has 10 fields. Source SHA-256 `480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158`, verification-key SHA-256 `2ddc2a182686cecfa2c51f878939a04478896aed6b77f9ad13df42c3a8f72d23`, and proof SHA-256 `30b2f32c29a40a497414429ad955e0fe1bb586977421dc42376821c98c15091b`. The 10,304-byte proof uses 971,991 ACIR gates / 1,048,576 dyadic. One single-thread WASM run measured 107.840 s proving, 25.630 s fresh-process public verification, 31.315 s VK derivation and sampled peak RSS 2,520,596,480 B. Fresh public-only verification passed and rejected a changed public input.
+
+Reproduce the source/witness/canonical/mutation checks and verify the public fixture in a separate process:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=9 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
+
+The preceding `pre-id-binding` archive is retained as a failed experiment: varied IDs exposed that its relation inserted record IDs into roots but did not insert them into commitment openings. The current tie relation patches the IDs and passed the four varied-ID checks. It still covers only one graph and policy shape; it does not prove current chain-state freshness, creditor signatures, ciphertext/plaintext consistency, operator-private proving or settlement. The local prover sees the complete witness. It is an UltraHonk EVM-target proof, not a Soroban result. Public net transfers remain observable, and settlement remains disabled.

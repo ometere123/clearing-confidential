@@ -329,6 +329,8 @@ describe("canonical Clearing adapter", () => {
     expect(first.verification.verified).toBe(true);
     expect([first.result.W, first.result.D, first.result.cash_moved]).toEqual(["2", "1", "1"]);
     expect(selected).toEqual(new Map([[ids[0], "0"], [ids[1], "0"], [ids[2], "0"], [ids[3], "1"]]));
+    expect(ids[3]! > ids[0]!).toBe(true);
+    expect(selected.get(ids[3]!)).toBe("1");
     expect(shuffledSelected).toEqual(selected);
   });
 
@@ -365,6 +367,10 @@ describe("canonical Clearing adapter", () => {
       expect(oracle, `feasible tie assignment ${caseIndex}`).toBeDefined();
       expect([canonical.result.W, canonical.result.D, canonical.result.cash_moved], `objective parity ${caseIndex}`)
         .toEqual([oracle!.w.toString(), oracle!.d.toString(), oracle!.cash.toString()]);
+      const selectedById = new Map(canonical.result.discharge.map((entry: any) => [entry.id, entry.amount]));
+      const tiedParallelIds = [edges[0]!.id, edges[3]!.id].sort();
+      expect(selectedById.get(tiedParallelIds[0]!) ?? "0", `lower-ID parallel edge ${caseIndex}`).toBe("0");
+      expect(selectedById.get(tiedParallelIds[1]!) ?? "0", `greater-ID parallel edge ${caseIndex}`).toBe("1");
       expect(reversed.result, `input-order invariance ${caseIndex}`).toEqual(canonical.result);
     }
   });

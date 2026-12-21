@@ -22,7 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const dir = path.join(root, 'experiments/ultrahonk/inventory-link');
 const workRoot = process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work');
 const relation = process.env.CC_INVENTORY_RELATION ?? 'indivisible-star-v1';
-if (!['indivisible-star-v1', 'partial-star-v1', 'partial-star-policy-v2', 'partial-cycle-v1', 'partial-cycle-unique-v2', 'partial-cycle-four-unique-v1', 'partial-cycle-dynamic-count-v1', 'partial-cycle-private-ids-v1', 'partial-cycle-private-records-v1', 'partial-cycle-opening-root-v1', 'partial-cycle-opening-root-count2-v1', 'partial-cycle-opening-root-dynamic-count-v1', 'partial-cycle-opening-root-indivisible-dynamic-count-v1', 'partial-cycle-opening-root-mixed-dynamic-count-v1', 'partial-cycle-opening-root-mixed-testnet-context-v1', 'partial-cycle-opening-root-accepted-subset-v1', 'partial-cycle-opening-root-dynamic-subset-v1', 'partial-cycle-opening-root-dynamic-subset-rootpack-v1'].includes(relation)) throw new Error('Unsupported bounded inventory relation');
+if (!['indivisible-star-v1', 'partial-star-v1', 'partial-star-policy-v2', 'partial-cycle-v1', 'partial-cycle-unique-v2', 'partial-cycle-four-unique-v1', 'partial-cycle-dynamic-count-v1', 'partial-cycle-private-ids-v1', 'partial-cycle-private-records-v1', 'partial-cycle-opening-root-v1', 'partial-cycle-opening-root-count2-v1', 'partial-cycle-opening-root-dynamic-count-v1', 'partial-cycle-opening-root-indivisible-dynamic-count-v1', 'partial-cycle-opening-root-mixed-dynamic-count-v1', 'partial-cycle-opening-root-mixed-testnet-context-v1', 'partial-cycle-opening-root-accepted-subset-v1', 'partial-cycle-opening-root-dynamic-subset-v1', 'partial-cycle-opening-root-dynamic-subset-rootpack-v1', 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1'].includes(relation)) throw new Error('Unsupported bounded inventory relation');
 const partialPolicyMode = relation === 'partial-star-policy-v2';
 const partialCycleUniqueMode = relation === 'partial-cycle-unique-v2';
 const openingRootCount2Mode = relation === 'partial-cycle-opening-root-count2-v1';
@@ -30,7 +30,8 @@ const openingRootDynamicCountMode = relation === 'partial-cycle-opening-root-dyn
 const openingRootIndivisibleDynamicCountMode = relation === 'partial-cycle-opening-root-indivisible-dynamic-count-v1';
 const openingRootTestnetContextMode = relation === 'partial-cycle-opening-root-mixed-testnet-context-v1';
 const openingRootAcceptedSubsetMode = relation === 'partial-cycle-opening-root-accepted-subset-v1';
-const openingRootDynamicSubsetPackedMode = relation === 'partial-cycle-opening-root-dynamic-subset-rootpack-v1';
+const openingRootDynamicSubsetCanonicalTieMode = relation === 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1';
+const openingRootDynamicSubsetPackedMode = relation === 'partial-cycle-opening-root-dynamic-subset-rootpack-v1' || openingRootDynamicSubsetCanonicalTieMode;
 const openingRootDynamicSubsetMode = relation === 'partial-cycle-opening-root-dynamic-subset-v1' || openingRootDynamicSubsetPackedMode;
 const openingRootSubsetMode = openingRootAcceptedSubsetMode || openingRootDynamicSubsetMode;
 const openingRootMixedDynamicCountMode = relation === 'partial-cycle-opening-root-mixed-dynamic-count-v1' || openingRootTestnetContextMode;
@@ -94,7 +95,7 @@ const recordCount = partialCycleFourMode ? 4 : partialCycleMode ? 3 : 2;
 const activeRecordCount = openingRootCount2Mode ? 2 : dynamicCountMode ? Number(process.env.CC_INVENTORY_DYNAMIC_COUNT ?? '4') : recordCount;
 const rootRecordCount = openingRootCount2Mode ? 2 : recordCount;
 if (dynamicCountMode && (!Number.isInteger(activeRecordCount) || activeRecordCount < 2 || activeRecordCount > 4)) throw new Error('Dynamic cycle count must be an integer from 2 through 4');
-const acceptedMask = openingRootDynamicSubsetMode ? Number(process.env.CC_INVENTORY_ACCEPTED_MASK ?? '3') : 3;
+const acceptedMask = openingRootDynamicSubsetMode ? Number(process.env.CC_INVENTORY_ACCEPTED_MASK ?? (openingRootDynamicSubsetCanonicalTieMode ? '9' : '3')) : 3;
 if (openingRootDynamicSubsetMode && (!Number.isInteger(acceptedMask) || acceptedMask < 0 || acceptedMask > 15)) throw new Error('Dynamic accepted mask must be an integer from 0 through 15');
 const dynamicIdSeed=process.env.CC_INVENTORY_DYNAMIC_ID_SEED;
 if(dynamicIdSeed!==undefined && (!dynamicIdsMode || !/^(0|[1-9][0-9]{0,8})$/.test(dynamicIdSeed))) throw new Error('Dynamic private IDs require the private-ID relation and a canonical seed below one billion');
@@ -128,7 +129,9 @@ const ciphertexts = liveContext ? liveContext.ciphertext_hashes.map((digest: unk
   ? sha(`CC private synthetic ciphertext digest v1/${dynamicCiphertextSeed}/${i}`)
   : sha(`synthetic ciphertext record ${i}`));
 const policies = partialCycleMode
-  ? [policy(0,'16','13','1','0'),policy(1,'15','12','1','1'),policy(2,'14','13','0','0')]
+  ? openingRootDynamicSubsetCanonicalTieMode
+    ? [policy(0,'10','1','0','0'),policy(1,'10','10','0','0'),policy(2,'10','10','0','0')]
+    : [policy(0,'16','13','1','0'),policy(1,'15','12','1','1'),policy(2,'14','13','0','0')]
   : parties.map((_:string,i:number)=>policy(i,'123','123',partialPolicyMode?'5':'0',partialPolicyMode?'5':'0'));
 const obligations = Array.from({length: recordCount}, (_, i) => obligation(i, openingRootAcceptedSubsetMode ? String([4,3,0,0][i]) : partialCycleFourMode ? String([4,3,2,1][i]) : partialCycleMode ? String([4,3,2][i]) : '123', openingRootMixedDynamicCountMode ? [true,false,true,false][i]! : partialMode && !openingRootIndivisibleDynamicCountMode,templateIds[i]));
 
@@ -172,7 +175,10 @@ function commitmentTemplate(name:string, value:unknown, context:string, saltInde
 }
 const obligationCommitmentTemplates = obligations.slice(0,openingRootCount2Mode?rootRecordCount:obligations.length).map((value:unknown,i:number) => {
   if (openingRootDynamicSubsetMode) {
-    const patches:Array<[string,string]> = [['amount',`amount[${i}]`]];
+    const patches:Array<[string,string]> = [
+      ...(openingRootDynamicSubsetCanonicalTieMode ? [['obligation_id',`record_id_${i}`] as [string,string]] : []),
+      ['amount',`amount[${i}]`],
+    ];
     return [commitmentTemplate(`obligation_${i}_opening`,value,obligationContext,i+3,patches),
       `    let obligation_${i}_hash: [u8; 32] = if accepted[${i}] { obligation_${i}_opening_hash } else { opaque_commitments[${i}] };`].join('\n');
   }
@@ -502,13 +508,67 @@ function packInventoryRootFields(sourceText:string):string {
   ]) packed=replaceCircuitOnce(packed,old,replacement,old);
   return packed;
 }
-const source = openingRootDynamicSubsetPackedMode ? packInventoryRootFields(sourceBase) : sourceBase;
+function addCanonicalIdTieBreak(sourceText:string):string {
+  const helpers=`fn ascii_hex(nibble: u8) -> u8 { if nibble < 10 { nibble + 48 } else { nibble + 87 } }
+fn obligation_id_less(left: [u8; 32], right: [u8; 32]) -> bool {
+    let mut less = false;
+    let mut equal = true;
+    for i in 0..32 {
+        less = less | (equal & (left[i] < right[i]));
+        equal = equal & (left[i] == right[i]);
+    }
+    less
+}
+fn canonical_tie_score(record_ids: [[u8; 32]; 4], accepted: [bool; 4], discharge: [u8; 4]) -> u32 {
+    let mut accepted_count: u32 = 0;
+    for i in 0..4 { if accepted[i] { accepted_count = accepted_count + 1; } }
+    let mut score: u32 = 0;
+    for i in 0..4 {
+        if accepted[i] {
+            let mut rank: u32 = 0;
+            // The inherited Clearing optimizer's observed tie order prefers the
+            // lexicographically greatest obligation ID first. Keep that ordering
+            // explicit here; the separate JS research solver is not canonical.
+            for j in 0..4 { if accepted[j] & obligation_id_less(record_ids[i], record_ids[j]) { rank = rank + 1; } }
+            let exponent = accepted_count - rank - 1;
+            let coefficient: u32 = if exponent == 0 { 1 } else if exponent == 1 { 5 } else if exponent == 2 { 25 } else { 125 };
+            score = score + (discharge[i] as u32) * coefficient;
+        }
+    }
+    score
+}
+`;
+  let tied=`        let selected_tie_score = canonical_tie_score(record_ids, accepted, discharge);
+        let other_tie_score = canonical_tie_score(record_ids, accepted, [d0 as u8, d1 as u8, d2 as u8, d3 as u8]);
+        let dominated = (chosen.1 > other.1)
+            | (same_weight & (chosen.2 > other.2))
+            | (same_weight & same_total & (chosen.3 < other.3))
+            | (same_weight & same_total & same_cash & (selected_tie_score >= other_tie_score));
+        assert(!other.0 | dominated);`;
+  let updated=replaceCircuitOnce(sourceText,'fn main(',`${helpers}fn main(`,'canonical tie helper insertion');
+  updated=replaceCircuitOnce(updated,'assert(spend_cap[i] >= 10 & spend_cap[i] <= 19);','assert(spend_cap[i] >= 1 & spend_cap[i] <= 19);','bounded tie-fixture spend cap');
+  const old=`        let same_discharge = (d0 as u8 == discharge[0]) & (d1 as u8 == discharge[1]) & (d2 as u8 == discharge[2]) & (d3 as u8 == discharge[3]);
+        let lex_greater = (d0 as u8 > discharge[0])
+            | ((d0 as u8 == discharge[0]) & (d1 as u8 > discharge[1]))
+            | ((d0 as u8 == discharge[0]) & (d1 as u8 == discharge[1]) & (d2 as u8 > discharge[2]))
+            | ((d0 as u8 == discharge[0]) & (d1 as u8 == discharge[1]) & (d2 as u8 == discharge[2]) & (d3 as u8 > discharge[3]));
+        let dominated = (chosen.1 > other.1)
+            | (same_weight & (chosen.2 > other.2))
+            | (same_weight & same_total & (chosen.3 < other.3))
+            | (same_weight & same_total & same_cash & !lex_greater);
+        assert(!other.0 | !same_weight | !same_total | !same_cash | same_discharge);
+        assert(!other.0 | dominated);`;
+  return replaceCircuitOnce(updated,old,tied,'canonical objective tie comparison');
+}
+const source = openingRootDynamicSubsetCanonicalTieMode
+  ? addCanonicalIdTieBreak(packInventoryRootFields(sourceBase))
+  : openingRootDynamicSubsetPackedMode ? packInventoryRootFields(sourceBase) : sourceBase;
 mkdirSync(dir,{recursive:true});
-const sourcePath=path.join(dir,openingRootDynamicSubsetPackedMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr':openingRootTestnetContextMode?'generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr':openingRootMixedDynamicCountMode?'generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr':openingRootDynamicSubsetMode?'generated-partial-cycle-opening-root-dynamic-subset-v1.nr':openingRootAcceptedSubsetMode?'generated-partial-cycle-opening-root-accepted-subset-v1.nr':openingRootIndivisibleDynamicCountMode?'generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr':openingRootDynamicCountMode?'generated-partial-cycle-opening-root-dynamic-count-v1.nr':openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
+const sourcePath=path.join(dir,openingRootDynamicSubsetCanonicalTieMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1.nr':openingRootDynamicSubsetPackedMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr':openingRootTestnetContextMode?'generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr':openingRootMixedDynamicCountMode?'generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr':openingRootDynamicSubsetMode?'generated-partial-cycle-opening-root-dynamic-subset-v1.nr':openingRootAcceptedSubsetMode?'generated-partial-cycle-opening-root-accepted-subset-v1.nr':openingRootIndivisibleDynamicCountMode?'generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr':openingRootDynamicCountMode?'generated-partial-cycle-opening-root-dynamic-count-v1.nr':openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
 if (process.argv.includes('--write-source')) writeFileSync(sourcePath,source);
 else if (readFileSync(sourcePath,'utf8') !== source) throw new Error('Generated circuit source is stale; regenerate and review');
 mkdirSync(path.join(project,'src'),{recursive:true,mode:0o700});
-writeFileSync(path.join(project,'Nargo.toml'),`[package]\nname = "${openingRootTestnetContextMode?'cc_inventory_partial_cycle_opening_root_mixed_testnet_context_v1':openingRootMixedDynamicCountMode?'cc_inventory_partial_cycle_opening_root_mixed_dynamic_count_v1':openingRootDynamicSubsetMode?'cc_inventory_partial_cycle_opening_root_dynamic_subset_v1':openingRootAcceptedSubsetMode?'cc_inventory_partial_cycle_opening_root_accepted_subset_v1':openingRootIndivisibleDynamicCountMode?'cc_inventory_partial_cycle_opening_root_indivisible_dynamic_count_v1':openingRootDynamicCountMode?'cc_inventory_partial_cycle_opening_root_dynamic_count_v1':openingRootCount2Mode?'cc_inventory_partial_cycle_opening_root_count2_v1':openingRootMode?'cc_inventory_partial_cycle_opening_root_v1':dynamicCiphertextMode?'cc_inventory_partial_cycle_private_records_v1':dynamicIdsMode?'cc_inventory_partial_cycle_private_ids_v1':dynamicCountMode?'cc_inventory_partial_cycle_dynamic_count_v1':partialCycleFourMode?'cc_inventory_partial_cycle_four_unique_v1':partialCycleUniqueMode?'cc_inventory_partial_cycle_unique_v2':partialCycleMode?'cc_inventory_partial_cycle_v1':partialPolicyMode?'cc_inventory_partial_star_policy_v2':partialMode?'cc_inventory_partial_star':'cc_inventory_link'}"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n`);
+writeFileSync(path.join(project,'Nargo.toml'),`[package]\nname = "${openingRootDynamicSubsetCanonicalTieMode?'cc_inventory_partial_cycle_opening_root_dynamic_subset_rootpack_tie_v1':openingRootTestnetContextMode?'cc_inventory_partial_cycle_opening_root_mixed_testnet_context_v1':openingRootMixedDynamicCountMode?'cc_inventory_partial_cycle_opening_root_mixed_dynamic_count_v1':openingRootDynamicSubsetMode?'cc_inventory_partial_cycle_opening_root_dynamic_subset_v1':openingRootAcceptedSubsetMode?'cc_inventory_partial_cycle_opening_root_accepted_subset_v1':openingRootIndivisibleDynamicCountMode?'cc_inventory_partial_cycle_opening_root_indivisible_dynamic_count_v1':openingRootDynamicCountMode?'cc_inventory_partial_cycle_opening_root_dynamic_count_v1':openingRootCount2Mode?'cc_inventory_partial_cycle_opening_root_count2_v1':openingRootMode?'cc_inventory_partial_cycle_opening_root_v1':dynamicCiphertextMode?'cc_inventory_partial_cycle_private_records_v1':dynamicIdsMode?'cc_inventory_partial_cycle_private_ids_v1':dynamicCountMode?'cc_inventory_partial_cycle_dynamic_count_v1':partialCycleFourMode?'cc_inventory_partial_cycle_four_unique_v1':partialCycleUniqueMode?'cc_inventory_partial_cycle_unique_v2':partialCycleMode?'cc_inventory_partial_cycle_v1':partialPolicyMode?'cc_inventory_partial_star_policy_v2':partialMode?'cc_inventory_partial_star':'cc_inventory_link'}"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n`);
 writeFileSync(path.join(project,'src/main.nr'),source,{mode:0o600});
 
 const testSeed=process.env.CC_INVENTORY_TEST_SEED;
@@ -541,11 +601,11 @@ const variedDynamicCycleAmounts=()=>{
   return [first,second,1+sampleSmall(second-2),adjustedFourth];
 };
 const fourthFallback=()=>1+sampleSmall(3);
-const amounts=openingRootDynamicSubsetMode?[4,3,2,1].map((value,index)=>((acceptedMask>>index)&1)?value:0):openingRootAcceptedSubsetMode?[4,3,0,0]:openingRootCount2Mode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,0,0]):dynamicCountMode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,2,1].map((value,index)=>index<activeRecordCount?value:0)):partialCycleFourMode?[4,3,2,1]:partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
-const balances=partialCycleMode?(varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[16,15,14]):parties.map(()=>sampleSynthetic());
-const caps=partialCycleMode?(varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[13,12,13]):parties.map(()=>sampleSynthetic());
-const reserves=partialCycleMode?(varyCycleInputs?[0,sampleSmall(9),sampleSmall(9)]:varyFourCyclePolicies?[sampleSmall(Math.min(7,balances[0]-3)),sampleSmall(9),sampleSmall(9)]:[1,1,0]):partialPolicyMode?parties.map((_:string)=>sampleSmall(9)):[0,0,0];
-const minReceipts=partialCycleMode?(varyCycleInputs?[0,sampleSmall(amounts[0]-amounts[1]),sampleSmall(amounts[1]-amounts[2])]:varyFourCyclePolicies?[0,sampleSmall(2),sampleSmall(1)]:[0,1,0]):partialPolicyMode?[0,sampleSmall(9),sampleSmall(9)]:[0,0,0];
+const amounts=openingRootDynamicSubsetCanonicalTieMode?[1,0,0,1]:openingRootDynamicSubsetMode?[4,3,2,1].map((value,index)=>((acceptedMask>>index)&1)?value:0):openingRootAcceptedSubsetMode?[4,3,0,0]:openingRootCount2Mode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,0,0]):dynamicCountMode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,2,1].map((value,index)=>index<activeRecordCount?value:0)):partialCycleFourMode?[4,3,2,1]:partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
+const balances=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[10,10,10]:varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[16,15,14]):parties.map(()=>sampleSynthetic());
+const caps=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[1,10,10]:varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[13,12,13]):parties.map(()=>sampleSynthetic());
+const reserves=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[0,0,0]:varyCycleInputs?[0,sampleSmall(9),sampleSmall(9)]:varyFourCyclePolicies?[sampleSmall(Math.min(7,balances[0]-3)),sampleSmall(9),sampleSmall(9)]:[1,1,0]):partialPolicyMode?parties.map((_:string)=>sampleSmall(9)):[0,0,0];
+const minReceipts=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[0,0,0]:varyCycleInputs?[0,sampleSmall(amounts[0]-amounts[1]),sampleSmall(amounts[1]-amounts[2])]:varyFourCyclePolicies?[0,sampleSmall(2),sampleSmall(1)]:[0,1,0]):partialPolicyMode?[0,sampleSmall(9),sampleSmall(9)]:[0,0,0];
 const privatePolicies=parties.map((_:string,i:number)=>policy(i,String(balances[i]),String(caps[i]),String(reserves[i]),String(minReceipts[i])));
 const acceptedRecordIndexes=openingRootDynamicSubsetMode?acceptedIndexesForMask(acceptedMask):openingRootAcceptedSubsetMode?[0,1]:Array.from({length:activeRecordCount},(_,i)=>i);
 const privateObligations=acceptedRecordIndexes.map((i)=>obligation(i,String(amounts[i]),openingRootMixedDynamicCountMode?[true,false,true,false][i]!:partialMode && !openingRootIndivisibleDynamicCountMode));
@@ -877,7 +937,9 @@ if (syntheticInputPath) {
   const toml=Object.entries(vals).map(([name,value])=>`${name} = ${render(value)}`).join('\n')+'\n';
   writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
 }
-const cycleScope=openingRootDynamicSubsetMode
+const cycleScope=openingRootDynamicSubsetCanonicalTieMode
+  ? 'fixed synthetic metadata, exactly three participants and four declared cycle records; every accepted record is opened and accepted/rejected statuses bind the full inventory, accepted and opening roots; this fixture models the inherited optimizer’s observed lexicographically greatest-ID-first tie for larger discharge using a bounded base-5 score; only the parallel-edge mask-9 tie fixture is exercised'
+  : openingRootDynamicSubsetMode
   ? 'fixed synthetic metadata, exactly three participants and four declared cycle records with witness-selected accepted/rejected states; every accepted record is opened, rejected commitments are opaque, statuses are bound into full, accepted and opening roots; only unique optima with participant 0 as sole payer and amounts 1..4/policies 10..19 are supported'
   : openingRootAcceptedSubsetMode
   ? 'fixed synthetic metadata, exactly three participants and four declared cycle records with the first two accepted and the final two rejected; only the accepted path obligations are opened and optimized, rejected commitment digests stay opaque, amounts are 1..4 for accepted records, balances/caps 10..19, reserves/floors 0..9, weights 2/1'
@@ -891,8 +953,8 @@ const cycleScope=openingRootDynamicSubsetMode
 const result:Record<string,unknown>={
   status:'witness_checks_passed', relation, elapsed_ms:Date.now()-started, source_sha256:sha(source).toString('hex'), synthetic_test_seed:testSeed??null, cycle_inputs_varied:varyCycleInputs, four_cycle_policies_varied:varyFourCyclePolicies, dynamic_amounts_varied:varyDynamicAmounts, dynamic_ids_varied:dynamicIdsMode && dynamicIdSeed!==undefined, dynamic_ciphertexts_varied:dynamicCiphertextMode && dynamicCiphertextSeed!==undefined,
   supported:partialCycleMode?cycleScope:partialPolicyMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, reserve and receipt-floor policies 0..9, weights 2/1, star graph':partialMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1, star graph':'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',
-  checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',...(partialPolicyMode || partialCycleMode?['changed reserve or receipt-floor opening']:[]),...(dynamicCountMode?['changed accepted inventory count']:[]),...(dynamicIdsMode && !openingRootMode?['changed private obligation ID','self-consistent duplicate-ID roots and openings']:[]),...(dynamicCiphertextMode?['changed ciphertext digest with stale roots rejected','changed ciphertext digest with rebound roots accepted']:[]),...(openingRootMode?['opening-attestation root reconstructed from accepted records','changed opening-attestation root rejected','changed attestation digest with stale root rejected','changed obligation ID with stale attestation root rejected']:[]),...(openingRootAcceptedSubsetMode?['full four-record inventory root includes accepted and rejected records','accepted root and opening root include only the two accepted records','changed opaque rejected-record commitment with stale inventory root rejected']:[]),...(openingRootDynamicSubsetMode?['witness-selected record states bound into all root encodings','status mutation with stale roots rejected','opaque rejected commitments remain unopened and bind the inventory root']:[]),...(openingRootMixedDynamicCountMode?['changed partial-allowance flag with stale roots rejected','partial discharge of an indivisible accepted record rejected']:[]),openingRootIndivisibleDynamicCountMode?'noncanonical indivisible discharge':'nonoptimal partial discharge'],
-  limitations:['synthetic witness seen by local prover','fixed participant identities, round, asset and cycle topology',...(openingRootAcceptedSubsetMode?['fixed four-record status pattern: records 0 and 1 accepted, records 2 and 3 rejected; rejected commitments remain opaque but the pattern is not dynamically selectable']:[]),...(openingRootDynamicSubsetMode?['four private acceptance bits are supported; cases requiring another payer topology or tied canonical objectives are rejected']:[]),...(dynamicCiphertextMode?['ciphertext digests are private witness inputs but payload/plaintext consistency is not proven']:['fixed ciphertext digests']), ...(openingRootTestnetContextMode?['public roots are copied from a Testnet snapshot but are not authenticated by the circuit; live state binding uses a separate RPC adapter']:['synthetic roots are not authenticated Testnet state; no live contract freshness proof']), 'the circuit reconstructs the opening-attestation digest/root but does not prove creditor signatures; the deployed contract is the authorization trust boundary','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations',...(partialCycleUniqueMode || partialCycleFourMode?['rejects any tied objective outcome; this fixed relation does not support canonical tie cases']:[])],
+  checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan',...(openingRootDynamicSubsetCanonicalTieMode?['fixed objective-equal case matches inherited optimizer’s observed greatest-ID-first discharge preference']:[]),'changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',...(partialPolicyMode || partialCycleMode?['changed reserve or receipt-floor opening']:[]),...(dynamicCountMode?['changed accepted inventory count']:[]),...(dynamicIdsMode && !openingRootMode?['changed private obligation ID','self-consistent duplicate-ID roots and openings']:[]),...(dynamicCiphertextMode?['changed ciphertext digest with stale roots rejected','changed ciphertext digest with rebound roots accepted']:[]),...(openingRootMode?['opening-attestation root reconstructed from accepted records','changed opening-attestation root rejected','changed attestation digest with stale root rejected','changed obligation ID with stale attestation root rejected']:[]),...(openingRootAcceptedSubsetMode?['full four-record inventory root includes accepted and rejected records','accepted root and opening root include only the two accepted records','changed opaque rejected-record commitment with stale inventory root rejected']:[]),...(openingRootDynamicSubsetMode?['witness-selected record states bound into all root encodings','status mutation with stale roots rejected','opaque rejected commitments remain unopened and bind the inventory root']:[]),...(openingRootMixedDynamicCountMode?['changed partial-allowance flag with stale roots rejected','partial discharge of an indivisible accepted record rejected']:[]),openingRootIndivisibleDynamicCountMode?'noncanonical indivisible discharge':'nonoptimal partial discharge'],
+  limitations:['synthetic witness seen by local prover','fixed participant identities, round, asset and cycle topology',...(openingRootAcceptedSubsetMode?['fixed four-record status pattern: records 0 and 1 accepted, records 2 and 3 rejected; rejected commitments remain opaque but the pattern is not dynamically selectable']:[]),...(openingRootDynamicSubsetMode?['four private acceptance bits are supported; other payer topologies remain unsupported',...(openingRootDynamicSubsetCanonicalTieMode?['the private record ID is included in each obligation commitment preimage']:['record IDs enter inventory/opening roots but are not patched into the obligation commitment preimage; this archived relation does not establish exact record-ID-to-opening linkage'])]:[]),...(dynamicCiphertextMode?['ciphertext digests are private witness inputs but payload/plaintext consistency is not proven']:['fixed ciphertext digests']), ...(openingRootTestnetContextMode?['public roots are copied from a Testnet snapshot but are not authenticated by the circuit; live state binding uses a separate RPC adapter']:['synthetic roots are not authenticated Testnet state; no live contract freshness proof']), 'the circuit reconstructs the opening-attestation digest/root but does not prove creditor signatures; the deployed contract is the authorization trust boundary','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations',...(partialCycleUniqueMode || (partialCycleFourMode && !openingRootDynamicSubsetCanonicalTieMode)?['rejects any tied objective outcome; this fixed relation does not support canonical tie cases']:[])],
   fixture_round_id:roundId,
 };
 if (openingRootMode) result.opening_attestation_root=openingAttestationRoot;
@@ -908,7 +970,7 @@ if (dynamicCiphertextMode) {
   result.synthetic_ciphertext_fingerprint=sha(JSON.stringify(ciphertexts.map((hash:Buffer)=>hash.toString('hex')))).toString('hex');
 }
 if (process.argv.includes('--prove')) {
-  const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? (openingRootTestnetContextMode?`fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-${roundId.slice(0,12)}`:openingRootMixedDynamicCountMode?`fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count${activeRecordCount}`:openingRootDynamicSubsetPackedMode?'fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-v1':openingRootDynamicSubsetMode?'fixtures-partial-cycle-opening-root-dynamic-subset-v1':openingRootAcceptedSubsetMode?'fixtures-partial-cycle-opening-root-accepted-subset-v1':openingRootIndivisibleDynamicCountMode?`fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count${activeRecordCount}`:openingRootDynamicCountMode?`fixtures-partial-cycle-opening-root-dynamic-count-v1-count${activeRecordCount}`:openingRootCount2Mode?'fixtures-partial-cycle-opening-root-count2-v1-seed7':openingRootMode?`fixtures-partial-cycle-opening-root-v1-count${activeRecordCount}`:dynamicCiphertextMode?`fixtures-partial-cycle-private-records-v1-count${activeRecordCount}`:dynamicIdsMode?`fixtures-partial-cycle-private-ids-v1-count${activeRecordCount}`:dynamicCountMode?`fixtures-partial-cycle-dynamic-count-v1-count${activeRecordCount}`:partialCycleFourMode?'fixtures-partial-cycle-four-unique-v1':partialCycleUniqueMode?'fixtures-partial-cycle-unique-v2':partialCycleMode?'fixtures-partial-cycle-v1':partialPolicyMode?'fixtures-partial-star-policy-v2':partialMode?'fixtures-partial-star-v1':'fixtures-v1');
+  const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? (openingRootTestnetContextMode?`fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-${roundId.slice(0,12)}`:openingRootMixedDynamicCountMode?`fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count${activeRecordCount}`:openingRootDynamicSubsetCanonicalTieMode?'fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1':openingRootDynamicSubsetPackedMode?'fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-v1':openingRootDynamicSubsetMode?'fixtures-partial-cycle-opening-root-dynamic-subset-v1':openingRootAcceptedSubsetMode?'fixtures-partial-cycle-opening-root-accepted-subset-v1':openingRootIndivisibleDynamicCountMode?`fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count${activeRecordCount}`:openingRootDynamicCountMode?`fixtures-partial-cycle-opening-root-dynamic-count-v1-count${activeRecordCount}`:openingRootCount2Mode?'fixtures-partial-cycle-opening-root-count2-v1-seed7':openingRootMode?`fixtures-partial-cycle-opening-root-v1-count${activeRecordCount}`:dynamicCiphertextMode?`fixtures-partial-cycle-private-records-v1-count${activeRecordCount}`:dynamicIdsMode?`fixtures-partial-cycle-private-ids-v1-count${activeRecordCount}`:dynamicCountMode?`fixtures-partial-cycle-dynamic-count-v1-count${activeRecordCount}`:partialCycleFourMode?'fixtures-partial-cycle-four-unique-v1':partialCycleUniqueMode?'fixtures-partial-cycle-unique-v2':partialCycleMode?'fixtures-partial-cycle-v1':partialPolicyMode?'fixtures-partial-star-policy-v2':partialMode?'fixtures-partial-star-v1':'fixtures-v1');
   if (!/^fixtures-[a-z0-9-]+$/.test(fixtureName)) throw new Error('Fixture name must start with fixtures- and use lowercase letters, digits and hyphens');
   const output=path.join(dir,fixtureName);
   if (existsSync(output)) throw new Error('Proof fixture already exists; refusing to overwrite historical evidence');

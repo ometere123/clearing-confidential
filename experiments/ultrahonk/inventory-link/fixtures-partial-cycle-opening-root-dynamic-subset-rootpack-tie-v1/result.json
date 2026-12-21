@@ -1,0 +1,109 @@
+{
+  "status": "local_zk_proof_verified",
+  "relation": "partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1",
+  "elapsed_ms": 15299,
+  "source_sha256": "480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158",
+  "synthetic_test_seed": "11",
+  "cycle_inputs_varied": false,
+  "four_cycle_policies_varied": false,
+  "dynamic_amounts_varied": false,
+  "dynamic_ids_varied": false,
+  "dynamic_ciphertexts_varied": false,
+  "supported": "fixed synthetic metadata, exactly three participants and four declared cycle records; every accepted record is opened and accepted/rejected statuses bind the full inventory, accepted and opening roots; this fixture models the inherited optimizer’s observed lexicographically greatest-ID-first tie for larger discharge using a bounded base-5 score; only the parallel-edge mask-9 tie fixture is exercised",
+  "checks": [
+    "matching roots and optimal outputs",
+    "differential canonical optimizer, certificate and deterministic transfer plan",
+    "fixed objective-equal case matches inherited optimizer’s observed greatest-ID-first discharge preference",
+    "changed policy root",
+    "changed inventory root",
+    "changed accepted root",
+    "omitted accepted record roots",
+    "changed ciphertext record roots",
+    "changed transfer",
+    "changed obligation salt",
+    "changed amount, balance or spend cap",
+    "changed reserve or receipt-floor opening",
+    "changed ciphertext digest with stale roots rejected",
+    "changed ciphertext digest with rebound roots accepted",
+    "opening-attestation root reconstructed from accepted records",
+    "changed opening-attestation root rejected",
+    "changed attestation digest with stale root rejected",
+    "changed obligation ID with stale attestation root rejected",
+    "witness-selected record states bound into all root encodings",
+    "status mutation with stale roots rejected",
+    "opaque rejected commitments remain unopened and bind the inventory root",
+    "nonoptimal partial discharge"
+  ],
+  "limitations": [
+    "synthetic witness seen by local prover",
+    "fixed participant identities, round, asset and cycle topology",
+    "four private acceptance bits are supported; other payer topologies remain unsupported",
+    "the private record ID is included in each obligation commitment preimage",
+    "ciphertext digests are private witness inputs but payload/plaintext consistency is not proven",
+    "synthetic roots are not authenticated Testnet state; no live contract freshness proof",
+    "the circuit reconstructs the opening-attestation digest/root but does not prove creditor signatures; the deployed contract is the authorization trust boundary",
+    "no proof that ciphertext encrypts the committed opening",
+    "no Soroban verifier or settlement",
+    "public transfers can reveal individual obligations"
+  ],
+  "fixture_round_id": "f6a6836579393d4f5305853ffa0dfdac84b54c948035bd70b66d6ce461963af2",
+  "opening_attestation_root": "a202abc567601dba335a8918b6e479537a44f981d1686cd26d2d807344d98112",
+  "declared_count": 4,
+  "accepted_count": 2,
+  "rejected_count": 2,
+  "rejected_commitments_opened": false,
+  "public_output": {
+    "weighted_discharge": "2",
+    "total_discharge": "1",
+    "cash_moved": "1",
+    "transfers": [
+      {
+        "from": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+        "to": "GA7EQYS2OQ5UJ6JP7ZX3UR2LKYU3RAUKSY7HXMEB3WGWCICL3VTNHBRV",
+        "amount": "1"
+      }
+    ]
+  },
+  "synthetic_ciphertext_seed": null,
+  "synthetic_ciphertext_fingerprint": "a50d3f1039dd5fcf721312336183e40464ee8b2710d9519a927d56a22c05ec67",
+  "proof_bytes": 10304,
+  "public_inputs": 10,
+  "verification_key_bytes": 1888,
+  "proof_sha256": "30b2f32c29a40a497414429ad955e0fe1bb586977421dc42376821c98c15091b",
+  "verification_key_sha256": "2ddc2a182686cecfa2c51f878939a04478896aed6b77f9ad13df42c3a8f72d23",
+  "circuit_sizes": [
+    971991,
+    1048576
+  ],
+  "verification_key_ms": 31315,
+  "proof_generation_ms": 107840,
+  "verification_ms": 25630,
+  "peak_process_rss_bytes": 2520596480,
+  "altered_public_input_rejected": true,
+  "proof_system": "UltraHonk EVM transcript, ZK enabled, single-threaded WASM",
+  "runs": 1,
+  "source_commit": "9e51c5716b9b56cc87d726b5549fa14b61a6a80a",
+  "source_dirty": true,
+  "script_sha256": "114421dc91517fdd3db6ccd34684a35784ca105031d5e93267dabc1d3e2a6933",
+  "node_version": "v24.22.3",
+  "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+  "bb_js_version": "5.3.0",
+  "platform": "linux 6.18.64 x64",
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus": 5,
+  "total_memory_bytes": 18882637824,
+  "crs_files": [
+    {
+      "name": "bn254_g1_compressed.dat",
+      "sha256": "f767d001dd244d42bb3863f0edc7644356ba33c662fe4fe6fb98793f8b918bd4"
+    },
+    {
+      "name": "bn254_g2.dat",
+      "sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+    },
+    {
+      "name": "grumpkin_g1_v2.flat.dat",
+      "sha256": "64236c9455e75aeea77a94587ea607eed2e978d2609a421d66bf10bb9698b8fd"
+    }
+  ]
+}

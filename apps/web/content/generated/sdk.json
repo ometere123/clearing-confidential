@@ -1322,6 +1322,12 @@
           "signature": "(publicKeyPem: string): string"
         },
         {
+          "name": "join128BitFieldsIntoSha256Root",
+          "kind": "function",
+          "doc": "Decode two canonical zero-extended 128-bit field scalars into one 32-byte SHA-256 root.",
+          "signature": "(highField: Uint8Array<ArrayBufferLike>, lowField: Uint8Array<ArrayBufferLike>): Uint8Array<ArrayBufferLike>"
+        },
+        {
           "name": "loadBundledSolver",
           "kind": "const",
           "doc": "The solver backed by the bundled binary.",
@@ -1787,6 +1793,12 @@
           "doc": "Raised when the optimizer rejects the snapshot (for example totals above 2^100 or malformed amounts).",
           "signature": "",
           "methods": []
+        },
+        {
+          "name": "splitSha256RootInto128BitFields",
+          "kind": "function",
+          "doc": "Encode a 32-byte SHA-256 root as two zero-extended 128-bit big-endian field scalars.",
+          "signature": "(root: Uint8Array<ArrayBufferLike>): [Uint8Array<ArrayBufferLike>, Uint8Array<ArrayBufferLike>]"
         },
         {
           "name": "TESTNET",
