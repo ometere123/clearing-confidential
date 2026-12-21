@@ -28,7 +28,7 @@ for (let i = 0; i < inputs.length; i++) {
   changed[i] = `0x${(BigInt(changed[i]!) ^ 1n).toString(16).padStart(64, '0')}`;
   assert.throws(() => requireExpectedInventoryPublicInputs(inputs, changed), /differs from the supplied expectation/);
 }
-assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.slice(1)), /exactly 98 fields/);
+assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.slice(1)), /either 98 fields or 130 fields/);
 assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.map((v, i) => i === 0 ? '0x100' : v)), /canonical bounded integer/);
 
 const partialSource = readFileSync(`${dir}/generated-partial-star.nr`);
@@ -64,7 +64,7 @@ const cycleStatement = { policyRoot: cycleRoots[0]!, inventoryRoot: cycleRoots[1
 assert.deepEqual(encodeInventoryResearchPublicStatement(cycleStatement), cycleInputs);
 assert.equal(cycleStatement.transferHigh, 1);
 assert.equal(cycleStatement.transferLow, 1);
-assert.throws(() => requireExpectedInventoryPublicInputs(cycleInputs, cycleInputs.slice(1)), /exactly 98 fields/);
+assert.throws(() => requireExpectedInventoryPublicInputs(cycleInputs, cycleInputs.slice(1)), /either 98 fields or 130 fields/);
 
 const uniqueCycleSource = readFileSync(`${dir}/generated-partial-cycle-unique-v2.nr`);
 const uniqueCycleKey = readFileSync(`${dir}/fixtures-partial-cycle-unique-v2/verification-key.bin`);
@@ -167,3 +167,28 @@ assert.equal(privateRecordsResult.public_output.total_discharge, '10');
 assert.equal(privateRecordsResult.public_output.cash_moved, '3');
 assert.deepEqual(privateRecordsResult.public_output.transfers.map((transfer: { amount: string }) => transfer.amount), ['2', '1']);
 assert.throws(() => requirePinnedInventoryResearchCircuit(privateRecordsSource, privateRecordsKey, { ...privateRecordsResult, verification_key_sha256: '0'.repeat(64) }), /verification key/);
+
+const openingRootSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-v1.nr`);
+const openingRootFixture = `${dir}/fixtures-partial-cycle-opening-root-v1-count4-seed7`;
+const openingRootKey = readFileSync(`${openingRootFixture}/verification-key.bin`);
+const openingRootResult = JSON.parse(readFileSync(`${openingRootFixture}/result.json`, 'utf8'));
+const openingRootInputs = JSON.parse(readFileSync(`${openingRootFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(openingRootSource, openingRootKey, openingRootResult);
+assert.equal(openingRootResult.relation, 'partial-cycle-opening-root-v1');
+assert.equal(openingRootResult.public_inputs, 130);
+assert.match(openingRootSource.toString('utf8'), /opening_attestation_digests: \[\[u8; 32\]; 4\]/);
+const bytesToHex = (fields: string[]) => fields.map(value => Number(BigInt(value)).toString(16).padStart(2, '0')).join('');
+const openingRootStatement = {
+  policyRoot: bytesToHex(openingRootInputs.slice(0, 32)),
+  inventoryRoot: bytesToHex(openingRootInputs.slice(32, 64)),
+  acceptedRoot: bytesToHex(openingRootInputs.slice(64, 96)),
+  openingAttestationRoot: bytesToHex(openingRootInputs.slice(96, 128)),
+  transferHigh: Number(BigInt(openingRootInputs[128]!)),
+  transferLow: Number(BigInt(openingRootInputs[129]!)),
+};
+assert.deepEqual(encodeInventoryResearchPublicStatement(openingRootStatement), openingRootInputs);
+requireExpectedInventoryPublicInputs(openingRootInputs, [...openingRootInputs]);
+const changedOpeningRootInput = [...openingRootInputs];
+changedOpeningRootInput[127] = `0x${(BigInt(changedOpeningRootInput[127]!) ^ 1n).toString(16).padStart(64, '0')}`;
+assert.throws(() => requireExpectedInventoryPublicInputs(openingRootInputs, changedOpeningRootInput), /differs from the supplied expectation/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(openingRootSource, openingRootKey, { ...openingRootResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);

@@ -39,6 +39,10 @@ export const INVENTORY_RESEARCH_PINS = {
     source: '518d90cec58554a4387d98cc81f35717e9feb1ff21a4d7691506badf2a7b82f6',
     verificationKey: 'aaace65d479437deccd6dc2c3f439c768a469ad94d7a8617c806a174a42ef5fd',
   },
+  'partial-cycle-opening-root-v1': {
+    source: '73d492a61d824b29cb5449bd5e7c5d99b2248f48da75a12a835aef8d22f85131',
+    verificationKey: 'ac08df7a8bea8536566aab19ed570eccd3c4309cfde47c6a49c8418627dcbb5c',
+  },
 } as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -47,6 +51,7 @@ export interface InventoryResearchPublicStatement {
   policyRoot: string;
   inventoryRoot: string;
   acceptedRoot: string;
+  openingAttestationRoot?: string;
   transferHigh: number;
   transferLow: number;
 }
@@ -54,7 +59,9 @@ export interface InventoryResearchPublicStatement {
 /** Encode the exact fixed-circuit field order from caller-validated public data. */
 export function encodeInventoryResearchPublicStatement(statement: InventoryResearchPublicStatement): string[] {
   const fields: string[] = [];
-  for (const root of [statement.policyRoot, statement.inventoryRoot, statement.acceptedRoot]) {
+  const roots = [statement.policyRoot, statement.inventoryRoot, statement.acceptedRoot,
+    ...(statement.openingAttestationRoot === undefined ? [] : [statement.openingAttestationRoot])];
+  for (const root of roots) {
     if (typeof root !== 'string' || !/^[0-9a-f]{64}$/.test(root)) throw new TypeError('Public roots must be 32 lowercase hexadecimal bytes');
     for (const byte of Buffer.from(root, 'hex')) fields.push(`0x${byte.toString(16).padStart(64, '0')}`);
   }
@@ -72,7 +79,7 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
   // Older committed fixtures predate the relation field and are the original
   // indivisible-star circuit. New artifacts must name one of the pinned modes.
   const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
-  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1') {
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1') {
     throw new Error('Fixture names an unsupported inventory research relation');
   }
   const pins = INVENTORY_RESEARCH_PINS[relation];
@@ -88,13 +95,14 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
  * The caller is responsible for obtaining that expectation from trusted state.
  */
 export function requireExpectedInventoryPublicInputs(actual: unknown, expected: unknown): void {
-  if (!Array.isArray(actual) || !Array.isArray(expected) || actual.length !== 98 || expected.length !== 98) {
-    throw new TypeError('Both public statements must contain exactly 98 fields');
+  if (!Array.isArray(actual) || !Array.isArray(expected) || ![98, 130].includes(expected.length) || actual.length !== expected.length) {
+    throw new TypeError('Public statements must contain either 98 fields or 130 fields with an opening-attestation root');
   }
-  for (let i = 0; i < 98; i++) {
+  const rootByteCount = expected.length - 2;
+  for (let i = 0; i < expected.length; i++) {
     for (const value of [actual[i], expected[i]]) {
       if (typeof value !== 'string' || !/^0x[0-9a-f]{64}$/.test(value)
-        || BigInt(value) > (i < 96 ? 255n : 65535n)) {
+        || BigInt(value) > (i < rootByteCount ? 255n : 65535n)) {
         throw new TypeError(`Public statement field ${i} is not a canonical bounded integer`);
       }
     }

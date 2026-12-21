@@ -2674,6 +2674,12 @@
           "signature": "(input: { contractId: string; networkPassphrase: string; roundId: string; policyRoot: string; expiresLedger: number; records: ConfidentialObligationRecord[]; }): { inventoryRoot: string; acceptedRoot: string; }"
         },
         {
+          "name": "computeConfidentialOpeningAttestationRoot",
+          "kind": "function",
+          "doc": "Recompute the V1 aggregate root from a sealed snapshot and every accepted record's assertion.",
+          "signature": "(input: { contractId: string; networkPassphrase: string; inventory: ConfidentialSealedInventory; attestations: ConfidentialOpeningAttestation[]; }): string"
+        },
+        {
           "name": "computeConfidentialPolicyRoot",
           "kind": "function",
           "doc": "Recompute the contract's CC-POLICY-ROOT-V1 encoding from the returned participant commitments.",

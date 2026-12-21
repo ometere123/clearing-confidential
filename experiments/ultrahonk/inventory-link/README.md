@@ -159,3 +159,23 @@ for count in 2 3 4; do
 done
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-records-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Opening-attestation-root linkage relation V1
+
+`CC_INVENTORY_RELATION=partial-cycle-opening-root-v1` extends the bounded four-record cycle relation with the contract's `CC-OPENING-ATTESTATION-ROOT-V1` byte encoding. The circuit privately opens four obligation commitments, reconstructs the policy, full inventory, accepted inventory and creditor-attestation aggregate roots, proves the unique optimum over all 625 bounded discharge vectors, and binds the two public net-transfer amounts. The statement has 130 public fields: four 32-byte roots and two `u16` transfers. Record IDs, obligation amounts, policies, salts, individual discharges, ciphertext digests and assertion digests remain private witness fields. The transfer addresses and amounts remain public and may reveal information about invoices.
+
+This relation is restricted to exactly three fixed participant addresses, one fixed cycle topology and asset, four accepted divisible obligations, amounts `[1,4]`, balances and spend caps `[10,19]`, reserves and receipt floors `[0,9]`, and weights `[2,1,3,2]`. It rejects any feasible objective tie rather than proving the inherited solver's tie behavior. The fixture roots were assembled locally using the V3 contract address as a domain separator; the synthetic round and roots were not read from or authorized by Testnet. The experiment is therefore a root-linked cryptographic relation, not proof of a live clearing round.
+
+The root includes creditor assertion digests as private inputs. The circuit proves that these exact digests, and the same IDs, versions, creditor addresses, commitments and ciphertext hashes, form the public aggregate root. It does not verify participant signatures or recompute the assertion digests. In a future live integration, this relies on the V3 contract's authorization and root-sealing checks; a Soroban verifier would still need to compare the proof's public roots with fresh contract state and enforce all round approvals. This design keeps expensive signature hashing out of the circuit while making that trust boundary explicit.
+
+The first attempt recomputed four assertion digests inside Noir. That increased the CRS requirement from 524,288 to 1,048,576 points and failed against the available 524,288-point file. The successful relation supplies the contract-validated digests as private witness inputs and hashes their aggregate with the record fields. This is a deliberate constraint-size tradeoff, not evidence that signature validation is unnecessary.
+
+The full-ZK UltraHonk fixture `fixtures-partial-cycle-opening-root-v1-count4-seed7` has a 9,920-byte proof, 130 public fields and a 1,888-byte verification key. One local run measured 49.437 s proof generation, 11.562 s public verification, 13.170 s verification-key derivation and 1,051,803,648 B peak RSS; the circuit reported 358,013 gates (524,288 dyadic). A fresh process verified the public proof without loading a witness and rejected an altered public input. Source hash `73d492a61d824b29cb5449bd5e7c5d99b2248f48da75a12a835aef8d22f85131`, VK hash `ac08df7a8bea8536566aab19ed570eccd3c4309cfde47c6a49c8418627dcbb5c`, proof hash `9abc1b253d51b69fe86826b770286fa5c46ddfedb8235045550b6a3001ba108f`. These are one-host synthetic measurements. No Soroban verifier, live-state freshness check, operator-private proving or settlement is implemented.
+
+Reproduce the witness checks, proof generation and fresh public-only verification with:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-opening-root-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --write-source
+CC_INVENTORY_RELATION=partial-cycle-opening-root-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --prove
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
