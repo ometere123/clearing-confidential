@@ -134,6 +134,28 @@ def bounded_cycle_oracle(values: list[list[int]]) -> dict:
     }
 
 
+def parse_bounded_cycle_outputs(output: str, expected: dict) -> dict:
+    """Check that each output is routed once to its owner and matches the oracle."""
+    private_outputs = re.findall(r"participant=([012]) clearing_feasible=([01]) net=(-?\d+)", output)
+    if len(private_outputs) != 3 or sorted(int(row[0]) for row in private_outputs) != [0, 1, 2]:
+        raise RuntimeError("bounded-cycle did not produce exactly one owner-scoped output per participant")
+    actual = sorted((int(owner), int(feasible), int(net)) for owner, feasible, net in private_outputs)
+    if any(value[1] != actual[0][1] for value in actual):
+        raise RuntimeError("participants received inconsistent feasibility outputs")
+    if re.search(r"\b(weighted|total|cash)=", output):
+        raise RuntimeError("bounded-cycle exposed objective aggregates")
+    result = {
+        "feasible": bool(actual[0][1]),
+        "owner_scoped_net_positions": [row[2] for row in actual],
+    }
+    expected_owner_outputs = {
+        "feasible": expected["feasible"], "owner_scoped_net_positions": expected["net_positions"],
+    }
+    if result != expected_owner_outputs:
+        raise RuntimeError(f"bounded-cycle owner outputs differ from independent exact oracle: {result} vs {expected_owner_outputs}")
+    return result
+
+
 def sample_group_rss(pgid: int, page_size: int) -> tuple[int, int]:
     total = largest = 0
     for entry in Path("/proc").iterdir():
@@ -165,6 +187,8 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         command = ["Scripts/compile-run.py", "-R", "64", "-E", "mal-rep-ring", program_name]
     else:
         command = ["Scripts/compile-run.py", "-F", "128", "-E", "mascot", program_name, "--", "-N", "3", "-e"]
+    if program == "bounded-cycle":
+        command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
     started = time.perf_counter()
     process = subprocess.Popen(command, cwd=root, env=env, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True)
@@ -177,6 +201,14 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         max_single = max(max_single, single_rss)
         time.sleep(0.05)
     output, _ = process.communicate()
+    if program == "bounded-cycle":
+        # MP-SPDZ stores output per party when -OF . is enabled. The harness
+        # reads those separate files only to check the owner-routing fixture;
+        # a single-admin runner can still inspect every party's output.
+        # compile-run.py already streams party 0's log to stdout; append only
+        # the other per-party output files to avoid counting that line twice.
+        party_logs = [root / "logs" / f"{program_name}-{party}" for party in (1, 2)]
+        output += "\n" + "\n".join(path.read_text(encoding="utf-8") for path in party_logs if path.is_file())
     wall = time.perf_counter() - started
     match_time = re.search(r"Time\s*=\s*([0-9.]+)\s+seconds", output)
     match_global = re.search(r"Global data sent\s*=\s*([0-9.]+)\s*MB", output)
@@ -220,19 +252,12 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         if result["partial_star_outputs"] != expected:
             raise RuntimeError(f"partial-star outputs differ from independent fixture oracle: {result['partial_star_outputs']}")
     if program == "bounded-cycle":
-        if not re.search(r"clearing_feasible=([01]) weighted=(-?\d+) total=(-?\d+) cash=(-?\d+) net_0=(-?\d+) net_1=(-?\d+) net_2=(-?\d+)", output):
-            print(output, file=sys.stderr)
-            raise RuntimeError("bounded-cycle output did not include the canonical objective and net positions")
-        match = re.search(r"clearing_feasible=([01]) weighted=(-?\d+) total=(-?\d+) cash=(-?\d+) net_0=(-?\d+) net_1=(-?\d+) net_2=(-?\d+)", output)
-        assert match is not None
-        actual = [int(value) for value in match.groups()]
-        result["bounded_cycle_outputs"] = {
-            "feasible": bool(actual[0]), "weighted": actual[1], "total": actual[2], "cash": actual[3],
-            "net_positions": actual[4:7],
-        }
         expected = bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES[scenario])
-        if result["bounded_cycle_outputs"] != expected:
-            raise RuntimeError(f"bounded-cycle outputs differ from independent exact oracle: {result['bounded_cycle_outputs']} vs {expected}")
+        try:
+            result["bounded_cycle_outputs"] = parse_bounded_cycle_outputs(output, expected)
+        except RuntimeError:
+            print(output, file=sys.stderr)
+            raise
     return result
 
 

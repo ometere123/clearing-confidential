@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T09:28:54Z",
+  "updated_at": "2026-12-21T09:41:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -155,10 +155,10 @@
         "Run 50764775307 measured 431.05\u2013431.13 seconds proof time and 3,341,160\u20133,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
         "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6",
         "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
-        "Bounded-cycle valid runs: 2.22484\u20134.28113 s protocol time; 91.5105 MB aggregate traffic; ~2,902 rounds; 184.20\u2013184.43 MB sampled process-group RSS. This is a small same-host experiment, not independent administration or general scaling.",
-        "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks"
+        "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks",
+        "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling."
       ],
-      "next_action": "Expand the confidential computation relation beyond the fixed three-edge cycle and preserve participant-originated input integrity; implement honest/collusion and abort assumptions, authenticated roots and proof composition. Seek independently administered node environments if authorized. Current same-host runs do not establish operator privacy, ZK proof generation, settlement or recovery."
+      "next_action": "Continue the accepted-inventory-to-canonical-output proof relation while extending MPC beyond the fixed cycle. Bind authenticated roots and exact outputs, preserve participant-originated input integrity, and implement collusion, abort, proof composition and recovery requirements. Seek independent administrative domains if available; same-host runs do not establish operator privacy."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

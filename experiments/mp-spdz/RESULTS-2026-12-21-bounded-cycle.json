@@ -1,34 +1,31 @@
 {
   "schema_version": 1,
   "status": "same_host_synthetic_mpc_experiment_completed",
-  "experiment": "bounded exact canonical clearing on three independently input cycle obligations",
+  "experiment": "bounded exact canonical clearing on three endpoint-entered cycle obligations with owner-scoped outputs",
   "network": "three participants; directed cycle 0->1->2->0; three partial obligations; fixed weights 2,1,3",
   "input_domain": "obligation amounts 1..4; balances and caps 0..20; reserve 0..balance; net receipt floors 0..4",
-  "objective": "maximize weighted discharge, then total discharge, then minimize cash movement",
-  "output": "feasibility, canonical objective totals, and net positions; per-obligation discharges are not opened",
+  "objective": "program enumerates candidates and selects by maximize weighted discharge, then total discharge, then minimize cash movement; objective totals are not opened",
+  "private_output": "each participant receives only its own feasibility bit and net position through reveal_to(owner); the local harness captures all three per-party logs, so same-host operator access is not prevented",
   "mp_spdz_release": "0.4.4",
   "mp_spdz_release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
-  "source_sha256": "16e3d0f79071b200b6463e01dc2313ede7aad29c988c353f9793a864cd74508b",
-  "benchmark_sha256": "54871cb6a17a274fceeaa20b1d4625d3e64b1d2d8533ffd2e82bf439ea3d2cc8",
+  "source_sha256": "06c28b1b55922951e80978615626432370654dca2040fc6ef47778e56ced840d",
+  "benchmark_sha256": "558a6cc20019e56a7d61b143ff2c8b72471c839374cafd785445bd63ed8f1062",
   "fixture_oracle": "experiments/mp-spdz/benchmark.py::bounded_cycle_oracle; exhaustive enumeration of each valid bounded discharge triple",
   "synthetic_scenarios": {
     "valid": [
       {
-        "wall_seconds_including_compile_startup": 7.617908398009604,
-        "mp_spdz_seconds_including_offline_and_online": 4.28113,
+        "wall_seconds_including_compile_startup": 5.41496342899336,
+        "mp_spdz_seconds_including_offline_and_online": 2.21287,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.2,
-        "max_sampled_single_process_rss_mb": 70.75,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.45,
+        "max_sampled_single_process_rss_mb": 70.94,
         "revealed_feasible": true,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": true,
-          "weighted": 17,
-          "total": 9,
-          "cash": 2,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             2,
             -1,
             -1
@@ -36,21 +33,18 @@
         }
       },
       {
-        "wall_seconds_including_compile_startup": 5.123921657010214,
-        "mp_spdz_seconds_including_offline_and_online": 2.22484,
+        "wall_seconds_including_compile_startup": 4.43019293800171,
+        "mp_spdz_seconds_including_offline_and_online": 1.8039,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.43,
-        "max_sampled_single_process_rss_mb": 70.75,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.57,
+        "max_sampled_single_process_rss_mb": 70.85,
         "revealed_feasible": true,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": true,
-          "weighted": 17,
-          "total": 9,
-          "cash": 2,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             2,
             -1,
             -1
@@ -58,21 +52,18 @@
         }
       },
       {
-        "wall_seconds_including_compile_startup": 5.874561713004368,
-        "mp_spdz_seconds_including_offline_and_online": 2.98302,
+        "wall_seconds_including_compile_startup": 5.00304943798983,
+        "mp_spdz_seconds_including_offline_and_online": 2.25716,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.41,
-        "max_sampled_single_process_rss_mb": 70.75,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.71,
+        "max_sampled_single_process_rss_mb": 70.94,
         "revealed_feasible": true,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": true,
-          "weighted": 17,
-          "total": 9,
-          "cash": 2,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             2,
             -1,
             -1
@@ -82,21 +73,18 @@
     ],
     "mismatched-opening": [
       {
-        "wall_seconds_including_compile_startup": 6.291461497996352,
-        "mp_spdz_seconds_including_offline_and_online": 2.51772,
+        "wall_seconds_including_compile_startup": 5.069088755990379,
+        "mp_spdz_seconds_including_offline_and_online": 2.48088,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.42,
-        "max_sampled_single_process_rss_mb": 70.75,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.5,
+        "max_sampled_single_process_rss_mb": 70.94,
         "revealed_feasible": false,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": false,
-          "weighted": 0,
-          "total": 0,
-          "cash": 0,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             0,
             0,
             0
@@ -106,21 +94,18 @@
     ],
     "unaccepted-edge": [
       {
-        "wall_seconds_including_compile_startup": 6.850161553011276,
-        "mp_spdz_seconds_including_offline_and_online": 3.25005,
+        "wall_seconds_including_compile_startup": 6.27184477999981,
+        "mp_spdz_seconds_including_offline_and_online": 2.76703,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.41,
-        "max_sampled_single_process_rss_mb": 70.75,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.46,
+        "max_sampled_single_process_rss_mb": 70.94,
         "revealed_feasible": false,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": false,
-          "weighted": 0,
-          "total": 0,
-          "cash": 0,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             0,
             0,
             0
@@ -130,21 +115,18 @@
     ],
     "infeasible-floors": [
       {
-        "wall_seconds_including_compile_startup": 5.4314361849974375,
-        "mp_spdz_seconds_including_offline_and_online": 2.22348,
+        "wall_seconds_including_compile_startup": 4.43952912199893,
+        "mp_spdz_seconds_including_offline_and_online": 1.84248,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.2,
-        "max_sampled_single_process_rss_mb": 70.74,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.7,
+        "max_sampled_single_process_rss_mb": 70.85,
         "revealed_feasible": false,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": false,
-          "weighted": 0,
-          "total": 0,
-          "cash": 0,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             0,
             0,
             0
@@ -154,21 +136,18 @@
     ],
     "invalid-range": [
       {
-        "wall_seconds_including_compile_startup": 5.21393874300702,
-        "mp_spdz_seconds_including_offline_and_online": 2.25284,
+        "wall_seconds_including_compile_startup": 6.168501906009624,
+        "mp_spdz_seconds_including_offline_and_online": 3.24347,
         "party0_sent_mb": 30.5035,
-        "party0_rounds_approx": 2902,
-        "all_party_sent_mb": 91.5105,
-        "max_sampled_process_group_rss_mb": 184.4,
-        "max_sampled_single_process_rss_mb": 70.67,
+        "party0_rounds_approx": 2903,
+        "all_party_sent_mb": 91.5104,
+        "max_sampled_process_group_rss_mb": 186.74,
+        "max_sampled_single_process_rss_mb": 70.94,
         "revealed_feasible": false,
         "compiler_summary": "Expected communication is 16.7453 MB online and 73.3903 MB offline.",
         "bounded_cycle_outputs": {
           "feasible": false,
-          "weighted": 0,
-          "total": 0,
-          "cash": 0,
-          "net_positions": [
+          "owner_scoped_net_positions": [
             0,
             0,
             0
@@ -189,9 +168,9 @@
     "fixed three-party directed cycle with three partial obligations and weights 2,1,3",
     "small input bounds and exhaustive 5x5x5 discharge search only; no support for general network size, deadline policy, indivisible obligations, cumulative budgets, or the full canonical objective encoding",
     "input agreement is checked between endpoint MPC inputs, but no signatures, identity binding, accepted-inventory roots, ciphertext consistency, or completeness to real obligations are implemented",
-    "same-host processes do not establish independent administrative trust or operator privacy",
-    "net positions and objective totals are opened; although per-edge discharges are withheld, these outputs can leak information",
-    "no zero-knowledge proof, Soroban verification, settlement, recovery, or selective disclosure",
+    "same-host processes do not establish independent administrative trust or operator privacy; the capture harness reads every owner-scoped output file",
+    "each participant learns its own net position and feasibility, which may still reveal information; no objective aggregate or per-obligation discharge is explicitly opened",
+    "no zero-knowledge proof, Soroban verification, settlement, recovery, or selective auditor disclosure",
     "single synthetic run group; measurements are descriptive and not a scaling claim"
   ]
 }

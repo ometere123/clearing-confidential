@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from benchmark import BOUNDED_CYCLE_FIXTURES, bounded_cycle_oracle
+from benchmark import BOUNDED_CYCLE_FIXTURES, bounded_cycle_oracle, parse_bounded_cycle_outputs
 
 ROOT = Path(__file__).resolve().parent
 
@@ -29,6 +29,22 @@ class BoundedCycleTest(unittest.TestCase):
                 self.assertTrue(all(len(party) == 8 for party in values))
         self.assertFalse(bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["mismatched-opening"])["feasible"])
         self.assertFalse(bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["unaccepted-edge"])["feasible"])
+
+    def test_party_output_parser_requires_owner_scope_and_rejects_aggregate_output(self):
+        expected = bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["valid"])
+        output = (
+            "participant=0 clearing_feasible=1 net=2\n"
+            "participant=1 clearing_feasible=1 net=-1\n"
+            "participant=2 clearing_feasible=1 net=-1\n"
+        )
+        self.assertEqual(
+            parse_bounded_cycle_outputs(output, expected),
+            {"feasible": True, "owner_scoped_net_positions": [2, -1, -1]},
+        )
+        with self.assertRaisesRegex(RuntimeError, "owner-scoped"):
+            parse_bounded_cycle_outputs(output.replace("participant=2", "participant=1"), expected)
+        with self.assertRaisesRegex(RuntimeError, "aggregates"):
+            parse_bounded_cycle_outputs(output + "weighted=17\n", expected)
 
     def test_recorded_source_hashes_match_current_experiment(self):
         metadata = json.loads((ROOT / "RESULTS-2026-12-21-bounded-cycle.json").read_text(encoding="utf-8"))
