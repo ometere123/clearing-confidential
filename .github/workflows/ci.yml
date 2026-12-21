@@ -227,20 +227,32 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install pinned Circom and Groth16 experiment dependencies
         run: npm ci --prefix experiments/groth16 --ignore-scripts
-      - name: Recompile the R1CS, prove, and check adversarial witnesses
+      - name: Recompile and prove the three-obligation dual certificate
         env:
-          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}
+          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-three
         run: npm --prefix experiments/groth16 run netting-dual:prove
-      - name: Verify generated clearing proof in Soroban host model
+      - name: Recompile and prove the four-obligation dual certificate
+        env:
+          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four
+        run: npm --prefix experiments/groth16 run netting-dual:prove-four
+      - name: Verify generated three-obligation clearing proof in Soroban host model
         env:
           VERIFIER_RESOURCE_BENCH: netting-dual
-          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}/verification-key.json
-          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}
+          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three/verification-key.json
+          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three
+        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
+      - name: Verify generated four-obligation clearing proof in Soroban host model
+        env:
+          VERIFIER_RESOURCE_BENCH: netting-dual
+          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four/verification-key.json
+          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
         run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
       - uses: actions/upload-artifact@v4
         with:
           name: groth16-netting-dual-public-evidence
-          path: experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}
+          path: |
+            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three
+            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
           if-no-files-found: error
 
   ts:

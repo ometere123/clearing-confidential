@@ -53,6 +53,8 @@ let checked = 0;
 let infeasible = 0;
 let invalidPrimalRejected = 0;
 let invalidDualRejected = 0;
+let malformedFlowTypeRejected = 0;
+let malformedPotentialTypeRejected = 0;
 let maxCandidateAssignments = 0;
 let maxCertificateEntries = 0;
 for (const fixture of fixtures) {
@@ -79,6 +81,14 @@ for (const fixture of fixtures) {
     brokenPotential.potential[0] += 10n ** 30n;
     assert.equal(verifyCertificate(fixture, brokenPotential).ok, false, "invalid dual potential rejected");
     invalidDualRejected++;
+    const malformedPotential = { ...solved.certificate, potential: [...solved.certificate.potential] };
+    malformedPotential.potential[0] = "not-an-integer";
+    assert.equal(verifyCertificate(fixture, malformedPotential).ok, false, "non-BigInt dual potential rejected without throwing");
+    malformedPotentialTypeRejected++;
+    const malformedFlow = { ...solved.certificate, flow: [...solved.certificate.flow] };
+    malformedFlow.flow[0] = "not-an-integer";
+    assert.equal(verifyCertificate(fixture, malformedFlow).ok, false, "non-BigInt primal flow rejected");
+    malformedFlowTypeRejected++;
   }
   checked++;
 }
@@ -117,6 +127,56 @@ for (let sample = 0; sample < 80; sample++) {
     checked++;
   }
 }
+
+const tieProblem = {
+  participants: 3,
+  obligations: [
+    { from: 0, to: 1, capacity: 1n, weight: 2n },
+    { from: 0, to: 1, capacity: 1n, weight: 2n },
+  ],
+  policies: [
+    { balance: 10n, reserve: 9n, spendCap: 1n, minReceipt: 0n },
+    { balance: 10n, reserve: 0n, spendCap: 10n, minReceipt: 0n },
+    { balance: 10n, reserve: 0n, spendCap: 10n, minReceipt: 0n },
+  ],
+};
+const tieSolved = solveWithCertificate(tieProblem);
+const tieOracle = enumerateDirect(tieProblem);
+assert.equal(tieSolved.feasible, true, "equal-cost parallel obligations are feasible");
+assertObjectives(tieSolved.objective, tieOracle, "parallel obligation tie");
+assert.equal(verifyCertificate(tieProblem, tieSolved.certificate).ok, true, "tied objective certificate verifies");
+const tiedDischargeVectors = [[1n, 0n], [0n, 1n]];
+assert.equal(tiedDischargeVectors.length, 2, "two distinct exact discharge vectors attain the same optimum");
+const alternativeTieCertificate = {
+  ...tieSolved.certificate,
+  flow: [0n, 1n, 1n, 0n, 0n, 0n, 1n, 0n],
+};
+const alternativeTieVerified = verifyCertificate(tieProblem, alternativeTieCertificate);
+assert.equal(alternativeTieVerified.ok, true, "the alternative tied discharge vector also has a valid primal/dual certificate");
+assertObjectives(alternativeTieVerified, tieOracle, "alternative parallel obligation tie");
+for (const discharge of tiedDischargeVectors) {
+  assert.equal(discharge[0] + discharge[1], 1n, "tied vector obeys payer spend cap");
+  assert.equal(2n * discharge[0] + 2n * discharge[1], tieOracle.weightedDischarge, "tied vector has canonical weighted objective");
+  assert.equal(discharge[0] + discharge[1], tieOracle.totalDischarge, "tied vector has canonical total objective");
+  assert.equal(1n, tieOracle.cashMovement, "tied vector has the same cash movement");
+}
+
+const largeUnit = 10n ** 15n;
+const arithmeticBoundProblem = {
+  participants: 3,
+  obligations: [
+    { from: 0, to: 1, capacity: largeUnit, weight: 3n },
+    { from: 1, to: 2, capacity: largeUnit, weight: 2n },
+    { from: 2, to: 0, capacity: largeUnit, weight: 4n },
+  ],
+  policies: Array.from({ length: 3 }, () => ({ balance: largeUnit, reserve: 0n, spendCap: largeUnit, minReceipt: 0n })),
+};
+const arithmeticBoundSolved = solveWithCertificate(arithmeticBoundProblem);
+assert.equal(arithmeticBoundSolved.feasible, true, "large exact integer network is feasible");
+assert.equal(verifyCertificate(arithmeticBoundProblem, arithmeticBoundSolved.certificate).ok, true, "large exact integer certificate verifies");
+assert.equal(arithmeticBoundSolved.objective.weightedDischarge, 9n * largeUnit, "large weighted objective remains exact");
+assert.equal(arithmeticBoundSolved.objective.totalDischarge, 3n * largeUnit, "large total objective remains exact");
+assert.equal(arithmeticBoundSolved.objective.cashMovement, 0n, "large cycle needs no cash movement");
 
 const hostBenchmarks = [];
 for (const participants of [3, 6, 12, 25, 50, 100]) {
@@ -158,6 +218,17 @@ const summary = {
   infeasible_cases_checked: infeasible,
   malformed_primal_certificates_rejected: invalidPrimalRejected,
   malformed_dual_certificates_rejected: invalidDualRejected,
+  malformed_non_bigint_flow_rejected: malformedFlowTypeRejected,
+  malformed_non_bigint_potential_rejected: malformedPotentialTypeRejected,
+  parallel_obligation_tied_discharge_vectors: tiedDischargeVectors.map((vector) => vector.map(String)),
+  tied_objective_primal_dual_witness_discharge: tieSolved.objective.discharge.map(String),
+  alternate_tied_objective_primal_dual_witness_discharge: alternativeTieVerified.discharge.map(String),
+  large_exact_integer_unit: String(largeUnit),
+  large_exact_integer_objective: {
+    weighted: arithmeticBoundSolved.objective.weightedDischarge.toString(),
+    total: arithmeticBoundSolved.objective.totalDischarge.toString(),
+    cash: arithmeticBoundSolved.objective.cashMovement.toString(),
+  },
   maximum_enumerated_direct_candidates: maxCandidateAssignments,
   maximum_small_oracle_certificate_flow_plus_potential_entries: maxCertificateEntries,
   host_benchmarks: hostBenchmarks,

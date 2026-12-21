@@ -5,7 +5,9 @@
   "license": "GPL-3.0",
   "description": "Pinned local Groth16 circuit and verifier research for Clearing Confidential",
   "scripts": {
-    "netting-dual:prove": "node netting-dual/build-prove.mjs"
+    "netting-dual:prove": "node netting-dual/build-prove.mjs three-cycle-v1",
+    "netting-dual:prove-four": "node netting-dual/build-prove.mjs four-cycle-narrow-dual-v1",
+    "netting-dual:prove-four-wide": "node netting-dual/build-prove.mjs four-cycle-wide-v1"
   },
   "devDependencies": {
     "circom2": "0.2.23",

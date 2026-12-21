@@ -1,0 +1,18 @@
+{
+  "schema_version": "cc-groth16-netting-dual-testnet-wasm-build-v1",
+  "profile": "four-cycle-wide-v1",
+  "network": "stellar-testnet",
+  "source_sha256": "d166c0c863c6f5e77c610c371084c18f9bb031bb0536b6146fbbee4b52a5143d",
+  "r1cs_sha256": "f9a27f768d224d1628ca5f5012c52927adeb153435a8de93932b232d4f269fb2",
+  "verification_key_file_sha256": "cc1e2c1cc814d77ce3cbfa98d3edbe32f370ae80626c05755fdfc92df5222190",
+  "wasm_bytes": 14270,
+  "wasm_sha256": "3defe1f4accdb9d251b8b120d01f7fc7b2c90606873b0267817d5d70514c4c1d",
+  "stellar_cli": "30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)",
+  "stellar_xdr": "30.0.0 (3c2aa43d2ab54d429ae44aa5143d805bf5dba7e2)",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "build_target": "wasm32v1-none",
+  "source_commit_at_build": "8f591b57c37626560c6f4e9b2b9594af24823339",
+  "source_dirty_at_build": true,
+  "note": "Local WASM size/hash comparison only; this wide-potential verifier was not deployed.",
+  "artifact_path": "verifier.wasm"
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": "cc-groth16-netting-dual-testnet-wasm-build-v1",
+  "profile": "four-cycle-narrow-dual-v1",
+  "network": "stellar-testnet",
+  "source_sha256": "df3f1a5bd77b9fe20abc69675cafa2d793fe7211069b9f7acb233fb4cb3a35a4",
+  "r1cs_sha256": "9065a211d16e6665a66f021b40f7281002ef0ff6e40e2dee0cf2128432adf1e4",
+  "verification_key_file_sha256": "5ee5d20d51f49d8f45210cf6126ec16e66b4dc7dd98d41fbafc94b60e9ffa402",
+  "wasm_bytes": 14270,
+  "wasm_sha256": "f79d7e65c7c0ab14c6da541de92042074e37d2ae9a3b8707685361cf32d107ae",
+  "stellar_cli": "30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)",
+  "stellar_xdr": "30.0.0 (3c2aa43d2ab54d429ae44aa5143d805bf5dba7e2)",
+  "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+  "build_target": "wasm32v1-none",
+  "proof_input_scope": "six public BN254 Groth16 inputs; stateless experimental verification only; no settlement or ledger writes",
+  "source_commit_at_build": "8f591b57c37626560c6f4e9b2b9594af24823339",
+  "source_dirty_at_build": true,
+  "note": "The compiled verifier source/build tooling is pinned by package/workspace manifests; the randomized verification key and four-cycle circuit were generated in the dirty successor worktree.",
+  "artifact_path": "verifier.wasm"
+}

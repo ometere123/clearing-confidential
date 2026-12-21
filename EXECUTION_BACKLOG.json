@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T22:14:00Z",
+  "updated_at": "2026-12-21T22:42:42Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -108,7 +108,7 @@
     },
     {
       "id": "OPTIMALITY-DUAL-FLOW-RESEARCH",
-      "status": "restricted_divisible_min_cost_circulation_primal_dual_prototype_passes_local_seeded_oracle_and_one_canonical_case; not_a_canonical_general_certificate",
+      "status": "restricted_divisible_flow_exact_bigint_seeded_oracle_canonical_and_tie_cases_pass; not_general_canonical_or_zk",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY"
       ],
@@ -119,13 +119,16 @@
         "experiments/flow-dual/results-certificate.json: three host samples on 3/6/12/25/50/100 participant topologies; 100 participants/200 obligations use 501 flow-plus-potential entries and 44.377 ms median host solve-plus-verify (44.924 ms max), not proof or chain latency",
         "packages/clearing-math/test/canonical.test.ts: one divisible 3-party offsetting cycle matches inherited optimizer weighted/total/cash outputs and independently verifies the host-side primal/dual witness; full canonical suite 25/25 passed locally",
         "experiments/flow-dual/README.md and BENCHMARKS.md describe the current scope and explicit exclusions",
-        "experiments/groth16/netting-dual/three-cycle.circom: circuitized bounded scalarized objective and residual dual conditions for one fixed 3-edge cycle; this does not establish general canonical Clearing certificate coverage"
+        "experiments/groth16/netting-dual/three-cycle.circom: circuitized bounded scalarized objective and residual dual conditions for one fixed 3-edge cycle; this does not establish general canonical Clearing certificate coverage",
+        "experiments/flow-dual/test-netting-certificate.mjs and results-certificate.json: added two distinct parallel-edge discharge vectors with identical (weighted,total,cash), confirmed the primal/dual witness proves the tuple but does not select a record-level tie; exact 10^15-unit cycle verifies objective (9e15,3e15,0)",
+        "Latest 100-participant/200-obligation three-sample host median was 122.524 ms (range 106.865\u2013140.569 ms), versus prior commit 44.377 ms; same declared EPYC/Node host, short-run variance remains high and no stable throughput claim is made",
+        "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs now reject non-BigInt primal and dual fields without throwing; final local run passed both malformed type cases, 65 feasible / 17 infeasible seeded cases, two valid tied discharge vectors, and exact 10^15-unit arithmetic"
       ],
-      "next_action": "Add arithmetic-bound and tie cases, and compare more supported unique-optimum instances to the canonical solver. Map exactly which constraints can use this circulation; expand the circuit only after parity, and keep indivisible/discrete branches explicitly separate."
+      "next_action": "Add differential cases for deadline-derived weights, cumulative budget boundaries, reserves/receipt floors and ties against canonical Clearing; isolate supported proof subset and derive any circuit bounds from its exact residual graph. Keep indivisible/discrete and global tie branches excluded until parity is established."
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "corrected_rootpacked_ultrahonk_tie_relation_and_new_fixed_cycle_groth16_primal_dual_relation; latter_testnet_verified_but_not_accepted_inventory_bound; hosted_successor_pending",
+      "status": "four_edge_fixed_graph_proof_and_testnet_verifier_measured; accepted_inventory_and_operator_private_linkage_open; successor_ci_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -289,13 +292,16 @@
         "experiments/groth16/netting-dual/three-cycle.circom and toolchain.json: pinned three-party/three-obligation primal/dual objective proof relation, 3,947 constraints, source SHA e4f1074d9dbda41f16c2d663cfa7817241ff5ed3d9d897232b020a2984a2f5aa, R1CS SHA 6d8226378b02f3497c740a3479bfc55d27754ff02c97108ade51d3903ada0adb",
         "experiments/groth16/netting-dual/fixtures-lifecycle-check-20261221/experiment-results.json: fresh setup produced same public statement/hash; private witness and setup removed; altered output and dual witnesses rejected",
         "contracts/groth16-verifier/src/test.rs: regenerated proof passed 11/11 host tests and default host budget; 3 repeated samples each 27,674,520 CPU-cost and 287,827 memory-cost units",
-        "deployments/testnet-groth16-netting-dual-v1.json: valid proof accepted and changed public output / changed valid-curve proof point failed on CCC Testnet; verifier is stateless and no asset transfer occurred"
+        "deployments/testnet-groth16-netting-dual-v1.json: valid proof accepted and changed public output / changed valid-curve proof point failed on CCC Testnet; verifier is stateless and no asset transfer occurred",
+        "experiments/groth16/netting-dual/four-cycle-wide-potential.circom and four-cycle.circom/toolchain.json: four-edge fixed graph profiles compare 4,227/4,046 and 4,159/3,978 constraints/wires; narrower 14-bit dual bound is graph-specific and does not link accepted inventory",
+        "experiments/groth16/netting-dual/fixtures-four-cycle-narrow-dual-v1/experiment-results.json: valid 256-byte proof, six public fields, range mutations (amount 5, balance 101, out-of-range potential), altered objective and invalid dual witness rejected; public input hash matches the four-record canonical fixture",
+        "deployments/testnet-groth16-netting-dual-four-narrow-v1.json: separate stateless Testnet verifier accepted optimized four-edge proof and rejected changed public output and altered valid-curve proof point; no state writes or transfers"
       ],
       "next_action": "Generalize accepted inventory shapes and payer branches while preserving weighted/total/cash semantics. Add participant-origin acceptance, ciphertext/opening consistency and authenticated current-state binding to the proof relation. Do not enable settlement until these claims are enforced by a measured Soroban verifier."
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
-      "status": "native_msm_boolean_arity_tests_and_fixed_three_cycle_bn254_groth16_verifier_measured_on_soroban_host_and_testnet; exact_10_field_rootpacked_statement_and_canonical_set_linkage_open; successor_ci_pending",
+      "status": "fixed_three_and_four_edge_bn254_groth16_proofs_verified_on_native_soroban_and_testnet; exact_rootpacked_relation_open; updated_successor_ci_pending",
       "depends_on": [
         "ZK-ACCEPTED-SET"
       ],
@@ -311,13 +317,16 @@
         ".github/workflows/ci.yml: no-deployment arity WASM builds and host-budget tests",
         "experiments/groth16/netting-dual/three-cycle.circom and fixtures-three-cycle-v1: six-public-input fixed-cycle proof, exact source/R1CS pins",
         "deployments/testnet-groth16-netting-dual-v1.json: 14,270-byte WASM accepted valid proof (29,388,413 instruction budget, 11,547 stroops charged) and rejected changed statement and changed proof point",
-        ".github/workflows/ci.yml groth16-netting-dual job: fresh pinned R1CS/proof generation, adversarial witness checks, and matching Soroban host verification; pending successor hosted CI"
+        ".github/workflows/ci.yml groth16-netting-dual job: fresh pinned R1CS/proof generation, adversarial witness checks, and matching Soroban host verification; pending successor hosted CI",
+        "experiments/groth16/netting-dual/fixtures-four-cycle-narrow-dual-v1/wasm-build.json: optimized six-public-input verifier WASM 14,270 bytes, SHA-256 f79d7e65c7c0ab14c6da541de92042074e37d2ae9a3b8707685361cf32d107ae",
+        "deployments/testnet-groth16-netting-dual-four-narrow-v1.json: valid proof accepted at 29,388,413 declared instructions / 11,547 stroops; changed statement and valid point failed at 29,389,994 / 11,544 each",
+        "experiments/groth16/netting-dual/fixtures-four-cycle-v1/wasm-build.json and fixtures-four-cycle-narrow-dual-v1/wasm-build.json: both four-edge six-input profiles built to 14,270-byte WASM; wide baseline was not deployed, optimized profile was separately deployed/tested"
       ],
-      "next_action": "Build a pinned Groth16/Soroban verifier for the exact bounded root-packed clearing relation or document a measured incompatibility; record host and Testnet resource costs against the 10-field statement. Do not infer compatibility from the separate Boolean microbenchmark, and do not enable settlement from this experiment."
+      "next_action": "Build a pinned Groth16/Soroban verifier for the exact bounded root-packed clearing relation or document a measured incompatibility; record host and Testnet resource costs against the 10-field statement. Do not infer compatibility from this six-field fixed-cycle result or enable settlement from it."
     },
     {
       "id": "GROTH16-NETTING-DUAL-EXPERIMENT",
-      "status": "fixed_three_cycle_relation_reproduced_and_verified_locally_and_on_testnet; accepted_inventory_linkage_and_operator_private_proving_open; hosted_successor_ci_pending",
+      "status": "three_and_four_edge_fixed_cycle_profiles_reproduced_host_verified_and_testnet_verified; accepted_inventory_linkage_and_operator_private_proving_open; updated_ci_pending",
       "depends_on": [
         "OPTIMALITY-DUAL-FLOW-RESEARCH",
         "SOROBAN-VERIFIER-ARITY"
@@ -329,9 +338,14 @@
         "contracts/groth16-verifier/src/test.rs: regenerated proof 11/11 host tests, default budget and three equal host-cost samples",
         "deployments/testnet-groth16-netting-dual-v1.json and DEPLOYMENT_MANIFEST.md: isolated stateless verifier WASM, valid, altered-output and altered-proof Testnet receipts with resource and fee evidence",
         "BENCHMARKS.md, EVIDENCE_INDEX.md and RESEARCH_REGISTER.md R43",
-        "experiments/groth16/netting-dual/fixtures-lifecycle-check-20261221/wasm-build.json: fresh randomized VK produced a matching 14,270-byte local testnet-compatible WASM; not deployed"
+        "experiments/groth16/netting-dual/fixtures-lifecycle-check-20261221/wasm-build.json: fresh randomized VK produced a matching 14,270-byte local testnet-compatible WASM; not deployed",
+        "experiments/groth16/netting-dual/four-cycle-wide-potential.circom, four-cycle.circom, toolchain.json and fixtures-four-cycle-narrow-dual-v1: exact source/R1CS pins for baseline and 14-bit optimized profiles, with matching public statement and reproducible proof generation",
+        "contracts/groth16-verifier host suite: optimized four-edge proof passed 11/11 including default budget, changed statement and malformed proof checks; three resource samples were 27,674,520 CPU and 287,827 memory units",
+        "deployments/testnet-groth16-netting-dual-four-narrow-v1.json and DEPLOYMENT_MANIFEST.md: valid, changed-statement and changed-valid-curve-proof Testnet receipts; stateless verification only",
+        "GitHub Actions run 50912090326: all nine jobs passed for predecessor 8f591b57c37626560c6f4e9b2b9594af24823339; updated workflow now adds four-edge optimized proof generation/verification and requires a successor run",
+        "Workspace tests and typechecks, docs check, isolation guard, Rust formatting, Node syntax, JSON parsing and git diff check passed locally after profile and certificate test changes; new hosted CI job awaits push"
       ],
-      "next_action": "Develop an exact link from the complete authenticated accepted inventory and participant policy roots to canonical Clearing outputs. Compare its statement with the existing 10-field root-packed UltraHonk relation; produce and benchmark an equivalent Groth16/Soroban candidate only if sound encoding is supported. Do not enable settlement before identity, freshness, authorization, output and replay bindings are established."
+      "next_action": "Implement the exact link from complete authenticated accepted inventory and participant policy roots to canonical Clearing outputs. Compare the public statement with the 10-field root-packed UltraHonk relation, and measure an equivalent Groth16/Soroban candidate only when its integer, tie and inventory encoding is sound. Keep settlement disabled until identity, freshness, authorization, outputs and replay are bound."
     },
     {
       "id": "ROOT-FIELD-COMPRESSION",

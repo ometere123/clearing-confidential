@@ -205,6 +205,7 @@ export function verifyCertificate(problem, certificate) {
   if (network.inherentlyInfeasible) return { ok: false, reason: "infeasible" };
   const { arcs, nodeCount } = network;
   if (!Array.isArray(certificate?.flow) || certificate.flow.length !== arcs.length || !Array.isArray(certificate?.potential) || certificate.potential.length !== nodeCount) return { ok: false, reason: "shape" };
+  if (certificate.potential.some((value) => typeof value !== "bigint")) return { ok: false, reason: "potential_type" };
   const balance = Array(nodeCount).fill(0n);
   let cost = 0n;
   for (let i = 0; i < arcs.length; i++) {

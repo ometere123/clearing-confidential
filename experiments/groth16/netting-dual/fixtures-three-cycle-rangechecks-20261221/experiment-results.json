@@ -1,0 +1,61 @@
+{
+  "schema_version": "cc-groth16-three-cycle-netting-dual-v1",
+  "status": "experimental_bounded_proof_valid; local_single_contributor_setup; no_inventory_auth_or_settlement",
+  "source_sha256": "e4f1074d9dbda41f16c2d663cfa7817241ff5ed3d9d897232b020a2984a2f5aa",
+  "r1cs_sha256": "6d8226378b02f3497c740a3479bfc55d27754ff02c97108ade51d3903ada0adb",
+  "constraints": 3947,
+  "wires": 3785,
+  "public_inputs": 6,
+  "private_inputs": 30,
+  "proof_bytes": 256,
+  "verification_key_canonical_json_bytes": 3417,
+  "verification_key_canonical_json_sha256": "8bd05fecd087f45d750ba76e25fe96540cb64753e0bbb155de3c798f3164169a",
+  "verification_key_file_bytes": 4133,
+  "verification_key_file_sha256": "c35612806a5104d5a12b2cc5f12f484ac3d9af078de990fbbbd3e3ea8d52b856",
+  "proof_sha256": "f4683749fb034e5d98872325525156550aa79f51d46de274c23f4451462138f0",
+  "public_inputs_sha256": "da62903307ba795d57621b8fcdfc6d8b3f9cf0e2af7e8dda746e6e97c98b2e62",
+  "public_statement": {
+    "domain_tag": "20261221",
+    "inventory_commitment": "19799160422736537168993944151650097214664620232789271383698884650105434971412",
+    "policy_commitment": "1942020703597009582084237726568730152306196613951713175446759705141704204024",
+    "output_weighted": "17",
+    "output_total": "9",
+    "output_cash": "2"
+  },
+  "public_disclosure": "domain tag, two Poseidon commitments and aggregate (weighted discharge,total discharge,cash); no per-obligation amount, discharge or participant policy is public",
+  "proof_relation": "fixed three-participant directed cycle; three accepted partial obligations; weights [2,1,3]; amount range 1..4; participant balance<=100, spend cap<=20, receipt floor<=4; exact integer conservation; policy and amount commitments; canonical objective tuple; residual primal/dual optimality checks",
+  "dual_potential_bits": 16,
+  "setup": "BN254 Groth16; disposable local powers-of-tau power 12 and one contributor; not independently contributed or security-qualified",
+  "toolchain": {
+    "compiler": "Circom 2.2.3",
+    "npm_packages": {
+      "circom2": "0.2.23",
+      "circomlib": "2.0.5",
+      "circomlibjs": "0.1.7",
+      "snarkjs": "0.8.1"
+    },
+    "node": "v24.22.3"
+  },
+  "timing_ms": {
+    "circuit_compile_ms": 4114.918,
+    "disposable_single_contributor_setup_ms": 45448.987,
+    "witness_generation_ms": 821.117,
+    "proof_generation_ms": 819.677,
+    "public_verification_ms": 321.364
+  },
+  "adversarial_checks": {
+    "altered_public_output_rejected": true,
+    "invalid_primal_output_witness_rejected": true,
+    "invalid_dual_potential_witness_rejected": true,
+    "amount_above_supported_range_rejected": true,
+    "policy_balance_above_supported_range_rejected": true,
+    "dual_potential_above_supported_range_rejected": true
+  },
+  "limitations": [
+    "The fixed circuit proves only its synthetic fixed-topology obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",
+    "No participant identity/acceptance signatures, ciphertext-opening relation, asset or ledger freshness binding, MPC, operator-private proving, settlement or receipt is included.",
+    "The public aggregate cash and objective values may leak information; this relation does not hide settlement transfers or define selective disclosure.",
+    "The verifier setup is single-contributor and experimental; no independent cryptographic audit or trusted ceremony is claimed.",
+    "The host-side circuit is fixed to one topology and narrow arithmetic bounds; no scalability claim beyond this statement is established."
+  ]
+}

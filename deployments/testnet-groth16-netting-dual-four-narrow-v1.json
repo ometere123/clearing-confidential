@@ -1,0 +1,131 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CA66PNSY6COI26UQNM4644EBAITV2JBZLTJWFGQSJATFZXOISDZH5ITV",
+  "wasmUploadTransactionHash": "e1ec61b4b462b39ac9f9ad35190268d20f65e3d75df37e44f1c2e0521072946f",
+  "deploymentTransactionHash": "faacd637a9ff02171576f2f3ad45dca57339c5cb4cf064951b46aef8202696d2",
+  "deploymentSalt": "bf9ce48d5e5effcf77e42cc522cd65954fcc80d0b334ee4b7199cef01af45726",
+  "wasmSha256": "f79d7e65c7c0ab14c6da541de92042074e37d2ae9a3b8707685361cf32d107ae",
+  "wasmBytes": 14270,
+  "verificationKeyPublicInputs": 6,
+  "verificationKeySha256": "5ee5d20d51f49d8f45210cf6126ec16e66b4dc7dd98d41fbafc94b60e9ffa402",
+  "proofFixtureDirectory": "experiments/groth16/netting-dual/fixtures-four-cycle-narrow-dual-v1",
+  "source": "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Stateless Groth16 proof verification for experiments/groth16/netting-dual/fixtures-four-cycle-narrow-dual-v1 only; no obligation registration, authorization, settlement, or production trusted setup.",
+  "deployedAt": "2026-12-21T22:29:03.224Z",
+  "validVerification": {
+    "transactionHash": "733c3c0e833a27ea40160e505b3a92850526f60eb1bc01674d5390716c885039",
+    "ledger": 6373699,
+    "returnedTrue": true,
+    "proofBytes": 256,
+    "publicInputBytes": 192,
+    "simulationMs": 434,
+    "endToEndMs": 5797,
+    "resourceBudget": {
+      "instructions": 29388413,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredTransactionFeeStroops": "16354",
+    "chargedFees": {
+      "declared": {
+        "max": "16354",
+        "resource": "16254",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11547",
+        "inclusion": "100",
+        "resource": {
+          "total": "11447",
+          "nonRefundable": "11427",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidVerification": {
+    "transactionHash": "519e418da238f18caeeed3c1b939bb714fca417e12cdea8f8d7cdca634ef33c0",
+    "ledger": 6373701,
+    "status": "FAILED",
+    "statement": "same proof with the last public statement field decremented",
+    "endToEndMs": 8305,
+    "proofBytes": 256,
+    "publicInputBytes": 192,
+    "resourceBudget": {
+      "instructions": 29389994,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16359",
+    "chargedFees": {
+      "declared": {
+        "max": "16359",
+        "resource": "16259",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11544",
+        "inclusion": "100",
+        "resource": {
+          "total": "11444",
+          "nonRefundable": "11444",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "invalidProofVerification": {
+    "transactionHash": "57def31fdd2f278c77a0977c1a8cb74933fb6689eab0eab35d1ffd2025fb4bbc",
+    "ledger": 6373703,
+    "status": "FAILED",
+    "statement": "proof point C replaced by a different valid G1 point",
+    "endToEndMs": 5748,
+    "proofBytes": 256,
+    "publicInputBytes": 192,
+    "resourceBudget": {
+      "instructions": 29389994,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16359",
+    "chargedFees": {
+      "declared": {
+        "max": "16359",
+        "resource": "16259",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11544",
+        "inclusion": "100",
+        "resource": {
+          "total": "11444",
+          "nonRefundable": "11444",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "sourceCommitAtDeployment": "8f591b57c37626560c6f4e9b2b9594af24823339",
+  "sourceDirtyAtDeployment": true,
+  "circuitSourceSha256": "df3f1a5bd77b9fe20abc69675cafa2d793fe7211069b9f7acb233fb4cb3a35a4",
+  "r1csSha256": "9065a211d16e6665a66f021b40f7281002ef0ff6e40e2dee0cf2128432adf1e4",
+  "proofSha256": "08f1cec9f23fa82d9b714892b1b638df61f0a0836b3773dcbfbd55d34f6c6616",
+  "publicInputsSha256": "d70a21afe2e484eab79cdba827c5b2d157881300219d61b1fc348388caf7eabe",
+  "profile": "four-cycle-narrow-dual-v1",
+  "warning": "Fixed-topology proof verification only. No accepted-inventory completeness, current-state freshness, participant authorization, asset movement, operator privacy, or settlement."
+}

@@ -13,11 +13,14 @@ const repo = path.resolve(moduleDir, "../../..");
 const toolRoot = path.resolve(moduleDir, "..");
 const circom = path.join(toolRoot, "node_modules/.bin/circom2");
 const snarkjs = path.join(toolRoot, "node_modules/.bin/snarkjs");
-const circuitPath = path.join(moduleDir, "three-cycle.circom");
 const toolchain = JSON.parse(readFileSync(path.join(moduleDir, "toolchain.json"), "utf8"));
-const expectedSourceSha256 = toolchain.source_sha256;
-const expectedR1csSha256 = toolchain.r1cs_sha256;
-const defaultFixtureDir = path.join(moduleDir, "fixtures-three-cycle-v1");
+const profileName = process.argv[2] ?? process.env.CC_NETTING_DUAL_PROFILE ?? "three-cycle-v1";
+const profile = toolchain.profiles[profileName];
+if (!profile) throw new Error(`Unsupported netting-dual profile: ${profileName}`);
+const circuitPath = path.join(moduleDir, profile.source);
+const expectedSourceSha256 = profile.source_sha256;
+const expectedR1csSha256 = profile.r1cs_sha256;
+const defaultFixtureDir = path.join(moduleDir, profile.fixture_directory);
 const requestedFixtureDir = process.env.CC_NETTING_DUAL_FIXTURE_DIR;
 // Relative paths are rooted at this experiment, not whichever directory a CI
 // runner happened to use. Absolute paths remain supported for CI workspaces.
@@ -82,11 +85,12 @@ requireSafeFixturePath(fixtureDir);
 if (existsSync(fixtureDir)) throw new Error(`Refusing to overwrite existing public fixtures: ${fixtureDir}`);
 
 try {
-  const r1cs = path.join(tempDir, "three-cycle.r1cs");
-  const witnessWasm = path.join(tempDir, "three-cycle_js/three-cycle.wasm");
-  const ptau0 = path.join(tempDir, "pot12_0000.ptau");
-  const ptau1 = path.join(tempDir, "pot12_0001.ptau");
-  const ptauFinal = path.join(tempDir, "pot12_final.ptau");
+  const circuitBase = path.basename(profile.source, ".circom");
+  const r1cs = path.join(tempDir, `${circuitBase}.r1cs`);
+  const witnessWasm = path.join(tempDir, `${circuitBase}_js`, `${circuitBase}.wasm`);
+  const ptau0 = path.join(tempDir, `pot${profile.powers_of_tau}_0000.ptau`);
+  const ptau1 = path.join(tempDir, `pot${profile.powers_of_tau}_0001.ptau`);
+  const ptauFinal = path.join(tempDir, `pot${profile.powers_of_tau}_final.ptau`);
   const zkey0 = path.join(tempDir, "netting_dual_0000.zkey");
   const zkeyFinal = path.join(tempDir, "netting_dual_final.zkey");
   const vkPath = path.join(tempDir, "verification-key.json");
@@ -102,51 +106,35 @@ try {
   const constraints = Number(r1csInfo.stdout.match(/# of Constraints: (\d+)/)?.[1]);
   const wires = Number(r1csInfo.stdout.match(/# of Wires: (\d+)/)?.[1]);
   const publicCount = Number(r1csInfo.stdout.match(/# of Public Inputs: (\d+)/)?.[1]);
+  const privateCount = Number(r1csInfo.stdout.match(/# of Private Inputs: (\d+)/)?.[1]);
   if (sourceHash !== expectedSourceSha256 || r1csHash !== expectedR1csSha256) {
     throw new Error(`Pinned circuit/R1CS digest mismatch; got source=${sourceHash}, r1cs=${r1csHash}`);
   }
-  if (!Number.isInteger(constraints) || constraints >= 4096 || publicCount !== 6) {
-    throw new Error(`Unexpected R1CS profile (${constraints} constraints, ${publicCount} public inputs).`);
+  if (constraints !== profile.constraints || wires !== profile.wires || publicCount !== profile.public_inputs || privateCount !== profile.private_inputs) {
+    throw new Error(`Unexpected R1CS profile (${constraints} constraints, ${wires} wires, ${privateCount} private and ${publicCount} public inputs).`);
   }
 
   // Disposable, single-contributor local setup. It is explicitly not a
   // production ceremony and is never retained in the fixture directory.
   const entropy = randomBytes(64).toString("hex");
   const setupStart = performance.now();
-  must(snarkjs, ["powersoftau", "new", "bn128", "12", ptau0]);
-  await snarkjsApi.powersOfTau.contribute(ptau0, ptau1, "Clearing Confidential bounded netting dual local research", entropy);
+  must(snarkjs, ["powersoftau", "new", "bn128", String(profile.powers_of_tau), ptau0]);
+  await snarkjsApi.powersOfTau.contribute(ptau0, ptau1, `Clearing Confidential ${profileName} local research`, entropy);
   must(snarkjs, ["powersoftau", "verify", ptau1]);
   must(snarkjs, ["powersoftau", "prepare", "phase2", ptau1, ptauFinal]);
   must(snarkjs, ["groth16", "setup", r1cs, ptauFinal, zkey0]);
-  await snarkjsApi.zKey.contribute(zkey0, zkeyFinal, "Clearing Confidential bounded netting dual local research", randomBytes(64).toString("hex"));
+  await snarkjsApi.zKey.contribute(zkey0, zkeyFinal, `Clearing Confidential ${profileName} local research`, randomBytes(64).toString("hex"));
   must(snarkjs, ["zkey", "verify", r1cs, ptauFinal, zkeyFinal]);
   must(snarkjs, ["zkey", "export", "verificationkey", zkeyFinal, vkPath]);
   timings.disposable_single_contributor_setup_ms = Number((performance.now() - setupStart).toFixed(3));
 
   const poseidon = await buildPoseidon();
-  const input = {
-    domain_tag: "20261221",
-    inventory_salt: "881199",
-    policy_salt: "774411",
-    amount: ["4", "3", "2"],
-    discharge: ["4", "3", "2"],
-    balance: ["10", "10", "10"],
-    reserve: ["0", "0", "0"],
-    spend_cap: ["4", "4", "4"],
-    min_receipt: ["0", "0", "0"],
-    debit: ["2", "0", "0"],
-    credit: ["0", "1", "1"],
-    // Potentials are shifted by 2^15. Values correspond to pi=[1,0,0,0].
-    potential: ["32769", "32768", "32768", "32768"],
-  };
+  const input = structuredClone(profile.input);
   input.inventory_commitment = poseidonDecimal(poseidon, [input.domain_tag, input.inventory_salt, ...input.amount]);
   input.policy_commitment = poseidonDecimal(poseidon, [
     input.domain_tag, input.policy_salt,
     ...input.balance.flatMap((balance, i) => [balance, input.reserve[i], input.spend_cap[i], input.min_receipt[i]]),
   ]);
-  input.output_weighted = "17";
-  input.output_total = "9";
-  input.output_cash = "2";
   const witnessInputPath = path.join(tempDir, "private-witness.json");
   writeFileSync(witnessInputPath, JSON.stringify(input), { mode: 0o600 });
   const witnessStart = performance.now();
@@ -168,13 +156,35 @@ try {
   const invalidPotentialPath = path.join(tempDir, "invalid-potential.json");
   writeFileSync(invalidPotentialPath, JSON.stringify(invalidPotential), { mode: 0o600 });
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, invalidPotentialPath, path.join(tempDir, "invalid-potential.wtns")]);
+  const potentialLimit = 1n << BigInt(profile.dual_potential_bits ?? 16);
+  const outOfRangePotential = { ...input, potential: [potentialLimit.toString(), ...input.potential.slice(1)] };
+  const outOfRangePotentialPath = path.join(tempDir, "out-of-range-potential.json");
+  writeFileSync(outOfRangePotentialPath, JSON.stringify(outOfRangePotential), { mode: 0o600 });
+  expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangePotentialPath, path.join(tempDir, "out-of-range-potential.wtns")]);
+  const outOfRangeAmount = { ...input, amount: [...input.amount] };
+  outOfRangeAmount.amount[0] = "5";
+  outOfRangeAmount.inventory_commitment = poseidonDecimal(poseidon, [
+    outOfRangeAmount.domain_tag, outOfRangeAmount.inventory_salt, ...outOfRangeAmount.amount,
+  ]);
+  const outOfRangeAmountPath = path.join(tempDir, "out-of-range-amount.json");
+  writeFileSync(outOfRangeAmountPath, JSON.stringify(outOfRangeAmount), { mode: 0o600 });
+  expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangeAmountPath, path.join(tempDir, "out-of-range-amount.wtns")]);
+  const outOfRangePolicy = { ...input, balance: [...input.balance] };
+  outOfRangePolicy.balance[0] = "101";
+  outOfRangePolicy.policy_commitment = poseidonDecimal(poseidon, [
+    outOfRangePolicy.domain_tag, outOfRangePolicy.policy_salt,
+    ...outOfRangePolicy.balance.flatMap((balance, i) => [balance, outOfRangePolicy.reserve[i], outOfRangePolicy.spend_cap[i], outOfRangePolicy.min_receipt[i]]),
+  ]);
+  const outOfRangePolicyPath = path.join(tempDir, "out-of-range-policy.json");
+  writeFileSync(outOfRangePolicyPath, JSON.stringify(outOfRangePolicy), { mode: 0o600 });
+  expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangePolicyPath, path.join(tempDir, "out-of-range-policy.wtns")]);
 
   const proof = JSON.parse(readFileSync(proofPath, "utf8"));
   const publicInputs = JSON.parse(readFileSync(publicPath, "utf8"));
   const verificationKey = JSON.parse(readFileSync(vkPath, "utf8"));
   const verificationKeyFile = `${JSON.stringify(verificationKey, null, 2)}\n`;
   const verificationKeyCanonical = JSON.stringify(verificationKey);
-  if (publicInputs.length !== 6 || verificationKey.nPublic !== 6 || verificationKey.IC.length !== 7) throw new Error("Unexpected public statement shape.");
+  if (publicInputs.length !== profile.public_inputs || verificationKey.nPublic !== profile.public_inputs || verificationKey.IC.length !== profile.public_inputs + 1) throw new Error("Unexpected public statement shape.");
   const alteredPublic = [...publicInputs];
   alteredPublic[5] = (BigInt(alteredPublic[5]) + 1n).toString();
   const alteredPublicPath = path.join(tempDir, "altered-public.json");
@@ -185,14 +195,14 @@ try {
   const proofBytes = Buffer.concat([g1Bytes(proof.pi_a), g2Bytes(proof.pi_b), g1Bytes(proof.pi_c)]);
   const inputBytes = Buffer.concat(publicInputs.map(decimalBytes32));
   const fixtureManifest = {
-    schema_version: "cc-groth16-three-cycle-netting-dual-v1",
+    schema_version: profile.result_schema,
     status: "experimental_bounded_proof_valid; local_single_contributor_setup; no_inventory_auth_or_settlement",
     source_sha256: sourceHash,
     r1cs_sha256: r1csHash,
     constraints,
     wires,
     public_inputs: publicInputs.length,
-    private_inputs: 30,
+    private_inputs: profile.private_inputs,
     proof_bytes: proofBytes.length,
     verification_key_canonical_json_bytes: Buffer.byteLength(verificationKeyCanonical),
     verification_key_canonical_json_sha256: sha256(Buffer.from(verificationKeyCanonical)),
@@ -209,13 +219,22 @@ try {
       output_cash: input.output_cash,
     },
     public_disclosure: "domain tag, two Poseidon commitments and aggregate (weighted discharge,total discharge,cash); no per-obligation amount, discharge or participant policy is public",
-    proof_relation: "fixed three-participant directed cycle; three accepted partial obligations; weights [2,1,3]; amount range 1..4; participant balance<=100, spend cap<=20, receipt floor<=4; exact integer conservation; policy and amount commitments; canonical objective tuple; residual primal/dual optimality checks",
-    setup: "BN254 Groth16; disposable local powers-of-tau power 12 and one contributor; not independently contributed or security-qualified",
-    toolchain: { compiler: toolchain.compiler, npm_packages: toolchain.npm_packages },
+    proof_relation: profile.proof_relation,
+    dual_potential_bits: profile.dual_potential_bits,
+    derived_dual_potential_upper_bound: profile.derived_dual_potential_upper_bound,
+    setup: `BN254 Groth16; disposable local powers-of-tau power ${profile.powers_of_tau} and one contributor; not independently contributed or security-qualified`,
+    toolchain: { compiler: toolchain.compiler, npm_packages: toolchain.npm_packages, node: process.version },
     timing_ms: timings,
-    adversarial_checks: { altered_public_output_rejected: true, invalid_primal_output_witness_rejected: true, invalid_dual_potential_witness_rejected: true },
+    adversarial_checks: {
+      altered_public_output_rejected: true,
+      invalid_primal_output_witness_rejected: true,
+      invalid_dual_potential_witness_rejected: true,
+      amount_above_supported_range_rejected: true,
+      policy_balance_above_supported_range_rejected: true,
+      dual_potential_above_supported_range_rejected: true,
+    },
     limitations: [
-      "The fixed circuit proves only its three synthetic accepted obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",
+      "The fixed circuit proves only its synthetic fixed-topology obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",
       "No participant identity/acceptance signatures, ciphertext-opening relation, asset or ledger freshness binding, MPC, operator-private proving, settlement or receipt is included.",
       "The public aggregate cash and objective values may leak information; this relation does not hide settlement transfers or define selective disclosure.",
       "The verifier setup is single-contributor and experimental; no independent cryptographic audit or trusted ceremony is claimed.",
