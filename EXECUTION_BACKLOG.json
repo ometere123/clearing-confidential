@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T08:43:14Z",
+  "updated_at": "2026-12-21T09:13:13Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -81,7 +81,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_policy_star_v2_local_ultrahonk_proof_verified",
+      "status": "fixed_policy_star_v2_ultrahonk_and_same_host_co_noir_proof_verified",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -110,13 +110,14 @@
         "Exhaustive bounded policy oracle: 59,136 feasible and 26,880 infeasible cases; 887,216 feasible assignments",
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
         "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input",
-        "experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts: exhaustive 2,100-case small-domain comparison over 60,125 feasible discharge pairs; added to CI workflow, hosted result pending"
+        "experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts: exhaustive 2,100-case small-domain comparison over 60,125 feasible discharge pairs; hosted CI run 50764763142 passed for source 7f8f340",
+        "experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1/result.json: hosted same-host co-noir REP3 proof for partial-star-policy-v2, merged synthetic inputs, separate verification and changed-public-input rejection (run 50764775307)"
       ],
       "next_action": "Generalize beyond the fixed three-party/two-obligation star and bind authenticated current accepted roots, participant authorization, ciphertext/opening consistency and canonical public outputs. Compare the fixed policy relation against broader accepted-set proof and MPC compositions. Preserve exact Clearing semantics and explicit arithmetic bounds; do not enable settlement until an on-chain-compatible verifier proves the full relation."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "same_host_partial_star_mpc_benchmarked_fixed_inventory_co_noir_proof_verified",
+      "status": "same_host_partial_star_policy_v2_co_noir_proof_verified",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -148,9 +149,12 @@
         "experiments/mp-spdz/RESULTS-2026-12-21-partial-star.json: five valid Rep3 runs, invalid mismatched-opening/unaccepted cases, and one equivalent MASCOT run; all synthetic and same-host",
         "experiments/mp-spdz/test_partial_star.py: five fixture/oracle and source-hash checks including spend-cap, boundaries and unsupported inputs; CI workflow invokes them, hosted result pending",
         "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output",
-        "GitHub Actions run 50756578704: merged-input proof generated under 4 GiB per-process cap, three proof outputs identical, separate verification succeeded and altered public input was rejected; public-only fixture in experiments/co-noir-inventory/fixtures-merge-v2"
+        "GitHub Actions run 50756578704: merged-input proof generated under 4 GiB per-process cap, three proof outputs identical, separate verification succeeded and altered public input was rejected; public-only fixture in experiments/co-noir-inventory/fixtures-merge-v2",
+        "GitHub Actions run 50764775307: partial-star-policy-v2, merge_inputs=true, seed 11; proof generation and separate public verification passed, altered public input rejected, identical proof outputs across three same-host REP3 processes; public-only fixture in experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1",
+        "Run 50764775307 measured 431.05–431.13 seconds proof time and 3,341,160–3,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
+        "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6"
       ],
-      "next_action": "Extend collaborative proving beyond the fixed two-obligation circuit and authenticated top-level group merging; preserve participant-held input privacy and test inconsistent shares, dropout and authorization under independently administered nodes. The same-host proof does not establish operator privacy or authorize settlement."
+      "next_action": "Extend the fixed two-obligation relation to broader canonical Clearing workloads and preserve participant-held authenticated inputs through computation/proof generation. Test inconsistent shares, dropout and unauthorized reconstruction under explicit collusion/abort assumptions and independently administered nodes where available. The hosted proof remains same-host and does not establish operator privacy or authorize settlement."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

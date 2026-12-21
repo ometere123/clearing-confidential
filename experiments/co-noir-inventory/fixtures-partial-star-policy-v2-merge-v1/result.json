@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "status": "same_host_partial_policy_star_proof_verified",
+  "workflow": "collaborative-inventory.yml",
+  "workflow_run_id": 50764775307,
+  "workflow_run_url": "https://github.com/ometere123/clearing-confidential/actions/runs/50764775307",
+  "source_commit": "7f8f34007f61815045c019585e4cbedfb84ea8f6",
+  "merge_inputs": true,
+  "relation": "partial-star-policy-v2",
+  "synthetic_seed": 11,
+  "participant_processes": 3,
+  "proof_protocol": "pinned TACEO co-noir v0.7.0, REP3, BN254 CRS and Keccak transcript",
+  "co_noir_source_commit": "f761f0d8bff8b9f66cc4711c802f293de5ed67e7",
+  "co_noir_license": "MIT and Apache-2.0",
+  "per_process_virtual_memory_cap_kib": 4194304,
+  "runner": {
+    "cpu_count": 4,
+    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+    "host_memory_kib": 16367496,
+    "witness_seconds_by_process": [0.70, 0.70, 0.70],
+    "witness_max_rss_kib_by_process": [35292, 33032, 32560],
+    "proof_seconds_by_process": [431.12, 431.13, 431.05],
+    "proof_max_rss_kib_by_process": [3352248, 3378556, 3341160],
+    "verification_key_generation_ms": 1552.762,
+    "proof_verification_ms": 2.875
+  },
+  "public_artifacts": {
+    "circuit_json_sha256": "cb21bf71aae67c3fc53773061daac5e39e6fab2c6f9bf33ad53fa2f229f577bb",
+    "proof_bytes": 9536,
+    "proof_sha256": "dc8a2fa73daff05f1478d3024e6495e4ecb544084ea9877bdf92a69f7bb73733",
+    "public_input_bytes": 3136,
+    "public_input_fields_32_bytes_each": 98,
+    "public_input_sha256": "b81c44c4371ee0068f936610880505126edfb3bd731089226c6691d75ee2e71a",
+    "expected_public_input_sha256": "b81c44c4371ee0068f936610880505126edfb3bd731089226c6691d75ee2e71a",
+    "verification_key_bytes": 1888,
+    "verification_key_sha256": "6d7196c3c6eace12192c56e77a23ac504c6d293ef09ac93a380a6d55d4cf1e7e",
+    "co_noir_binary_sha256": "1181ff41fe404719fc83239c27e1363d29e7a4122d81ca6db7de33b6774cbd64",
+    "bn254_g1_crs_sha256": "a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec",
+    "bn254_g2_crs_sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+  },
+  "checks": {
+    "input_partitions_split": true,
+    "party_shares_merged": true,
+    "duplicate_group_merge_rejected": true,
+    "witness_generation_completed": true,
+    "proof_generation_completed": true,
+    "proof_bytes_identical_across_processes": true,
+    "separate_public_verification_passed": true,
+    "changed_public_input_rejected": true,
+    "public_input_matches_expected": true
+  },
+  "privacy_and_security_limits": [
+    "All three REP3 processes ran on one GitHub-hosted machine under the same repository owner; this is not independent administration or operator-private computation.",
+    "The partitioner read the complete synthetic witness before grouping; public upstream example TLS keys were used.",
+    "The configured REP3 mode is semi-honest; participant-held durable shares and malicious participant authentication are not demonstrated.",
+    "The proof relation is fixed to three participants and two accepted divisible star obligations with fixed metadata and bounded amount/balance/cap and reserve/receipt-floor domains.",
+    "The public transfer outputs reveal the two per-edge synthetic discharges in this star topology.",
+    "No live Soroban state authentication, participant authorization, Stellar verifier, atomic settlement, financial receipt, recovery workflow or independent node was involved.",
+    "The preserved artifact contains only the public proof, public inputs, verification key and sanitized diagnostics; it contains no witness, shares or private process logs."
+  ]
+}
