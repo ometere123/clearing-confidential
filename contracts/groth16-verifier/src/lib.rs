@@ -105,10 +105,22 @@ impl Groth16Verifier {
         let delta = G2::from_bytes(BytesN::from_array(env, &VK_DELTA));
         let mut vk_x = G1::from_bytes(BytesN::from_array(env, &VK_IC[0]));
 
-        for (i, input) in public_inputs.iter().enumerate() {
-            let scalar = Bn254Fr::from_bytes(input);
-            let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1]));
-            vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&ic, &scalar));
+        // Soroban's native MSM is cheaper for wide public statements. Keep
+        // the measured two-input path; benchmark the five-input case too.
+        if public_inputs.len() >= 5 {
+            let mut bases = Vec::new(env);
+            let mut scalars = Vec::new(env);
+            for (i, input) in public_inputs.iter().enumerate() {
+                bases.push_back(G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1])));
+                scalars.push_back(Bn254Fr::from_bytes(input));
+            }
+            vk_x = bn.g1_add(&vk_x, &bn.g1_msm(bases, scalars));
+        } else {
+            for (i, input) in public_inputs.iter().enumerate() {
+                let scalar = Bn254Fr::from_bytes(input);
+                let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1]));
+                vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&ic, &scalar));
+            }
         }
 
         let a = G1::from_bytes(proof.a);

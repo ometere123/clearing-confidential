@@ -107,10 +107,22 @@ impl Groth16Bls381Verifier {
         let gamma = G2::from_bytes(BytesN::from_array(env, &VK_GAMMA));
         let delta = G2::from_bytes(BytesN::from_array(env, &VK_DELTA));
         let mut vk_x = G1::from_bytes(BytesN::from_array(env, &VK_IC[0]));
-        for (index, input) in public_inputs.iter().enumerate() {
-            let scalar = Bls12381Fr::from_bytes(input.clone());
-            let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[index + 1]));
-            vk_x = bls.g1_add(&vk_x, &bls.g1_mul(&ic, &scalar));
+        // Soroban's native MSM is cheaper for wide public statements. Keep
+        // the measured two-input path; benchmark the five-input case too.
+        if public_inputs.len() >= 5 {
+            let mut bases = Vec::new(env);
+            let mut scalars = Vec::new(env);
+            for (index, input) in public_inputs.iter().enumerate() {
+                bases.push_back(G1::from_bytes(BytesN::from_array(env, &VK_IC[index + 1])));
+                scalars.push_back(Bls12381Fr::from_bytes(input.clone()));
+            }
+            vk_x = bls.g1_add(&vk_x, &bls.g1_msm(bases, scalars));
+        } else {
+            for (index, input) in public_inputs.iter().enumerate() {
+                let scalar = Bls12381Fr::from_bytes(input.clone());
+                let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[index + 1]));
+                vk_x = bls.g1_add(&vk_x, &bls.g1_mul(&ic, &scalar));
+            }
         }
 
         #[allow(clippy::arithmetic_side_effects)]

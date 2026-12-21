@@ -152,6 +152,20 @@ jobs:
           sha256sum target-confidential-round/wasm32v1-none/release/clearing_confidential_round.wasm
           (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-proof-gate" stellar contract build --package clearing-confidential-proof-gate)
           sha256sum target-confidential-proof-gate/wasm32v1-none/release/clearing_confidential_proof_gate.wasm
+      - name: Build synthetic verifier arity WASM candidates (no deployment)
+        run: |
+          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bn254-130" stellar contract build --package clearing-confidential-groth16-verifier)
+          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254-packed/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bn254-packed" stellar contract build --package clearing-confidential-groth16-verifier)
+          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bls381-130" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
+          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381-packed/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bls381-packed" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
+          wc -c target-verifier-bn254-130/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bn254-packed/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bls381-130/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm target-verifier-bls381-packed/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+          sha256sum target-verifier-bn254-130/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bn254-packed/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bls381-130/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm target-verifier-bls381-packed/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+      - name: Verify synthetic arity and default-budget behavior
+        run: |
+          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-verifier)
+          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254-packed/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254-packed" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-verifier)
+          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
+          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381-packed/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381-packed" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
       - uses: actions/upload-artifact@v4
         with:
           name: weighted-groth16-verifier-wasm
@@ -176,6 +190,15 @@ jobs:
         with:
           name: confidential-proof-gate-wasm
           path: target-confidential-proof-gate/wasm32v1-none/release/clearing_confidential_proof_gate.wasm
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verifier-arity-benchmark-wasm
+          path: |
+            target-verifier-bn254-130/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+            target-verifier-bn254-packed/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+            target-verifier-bls381-130/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
+            target-verifier-bls381-packed/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
           if-no-files-found: error
 
   ultrahonk:

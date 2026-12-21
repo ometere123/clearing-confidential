@@ -1,0 +1,168 @@
+{
+  "schema": "cc-soroban-verifier-host-cost-results-v1",
+  "hostVersion": "soroban-env-host 30.0.1",
+  "sdkVersion": "soroban-sdk 30.1.0",
+  "nativeTestHost": true,
+  "defaultCpuInstructionLimit": 100000000,
+  "measurementNotes": [
+    "Fresh Env per complete verification; values are host-model budget deltas, not live Testnet resource consumption.",
+    "Sequential 130-field values are one-run pre-MSM measurements on the same fixtures.",
+    "Sequential five-field values are earlier one-run weighted-subset baselines; native MSM five-field values use the same fixtures.",
+    "Three native MSM or packed samples were exactly identical per curve in this host build.",
+    "The packed statement encodes the same 130 Boolean bits little-endian into one Fr scalar; its public value reveals all bits."
+  ],
+  "measurements": [
+    {
+      "curve": "bn254",
+      "encoding": "130 public Boolean scalars",
+      "accumulation": "sequential scalar multiply and add",
+      "publicInputs": 130,
+      "cpuInstructionCostSamples": [
+        226440519
+      ],
+      "memoryCostSamples": [
+        288492
+      ],
+      "fitsDefault100MCpuBudget": false
+    },
+    {
+      "curve": "bn254",
+      "encoding": "130 public Boolean scalars",
+      "accumulation": "native G1 MSM plus fixed IC[0] addition",
+      "publicInputs": 130,
+      "cpuInstructionCostSamples": [
+        69254910,
+        69254910,
+        69254910
+      ],
+      "memoryCostSamples": [
+        727514,
+        727514,
+        727514
+      ],
+      "fitsDefault100MCpuBudget": true
+    },
+    {
+      "curve": "bn254",
+      "encoding": "weighted-subset fixture",
+      "accumulation": "sequential scalar multiply and add",
+      "publicInputs": 5,
+      "cpuInstructionCostSamples": [
+        32171360
+      ],
+      "memoryCostSamples": [
+        202732
+      ],
+      "fitsDefault100MCpuBudget": true
+    },
+    {
+      "curve": "bn254",
+      "encoding": "weighted-subset fixture",
+      "accumulation": "native G1 MSM plus fixed IC[0] addition",
+      "publicInputs": 5,
+      "cpuInstructionCostSamples": [
+        27340234
+      ],
+      "memoryCostSamples": [
+        285360
+      ],
+      "fitsDefault100MCpuBudget": true
+    },
+    {
+      "curve": "bn254",
+      "encoding": "same 130 public Boolean bits packed little-endian in one Fr scalar",
+      "accumulation": "single scalar multiply and add",
+      "publicInputs": 1,
+      "cpuInstructionCostSamples": [
+        25951048,
+        25951048,
+        25951048
+      ],
+      "memoryCostSamples": [
+        199820,
+        199820,
+        199820
+      ],
+      "fitsDefault100MCpuBudget": true
+    },
+    {
+      "curve": "bls12381",
+      "encoding": "130 public Boolean scalars",
+      "accumulation": "sequential scalar multiply and add",
+      "publicInputs": 130,
+      "cpuInstructionCostSamples": [
+        567415779
+      ],
+      "memoryCostSamples": [
+        399181
+      ],
+      "fitsDefault100MCpuBudget": false
+    },
+    {
+      "curve": "bls12381",
+      "encoding": "130 public Boolean scalars",
+      "accumulation": "native G1 MSM plus fixed IC[0] addition",
+      "publicInputs": 130,
+      "cpuInstructionCostSamples": [
+        234835158,
+        234835158,
+        234835158
+      ],
+      "memoryCostSamples": [
+        907939,
+        907939,
+        907939
+      ],
+      "fitsDefault100MCpuBudget": false
+    },
+    {
+      "curve": "bls12381",
+      "encoding": "weighted-subset fixture",
+      "accumulation": "sequential scalar multiply and add",
+      "publicInputs": 5,
+      "cpuInstructionCostSamples": [
+        60378633
+      ],
+      "memoryCostSamples": [
+        301341
+      ],
+      "fitsDefault100MCpuBudget": true
+    },
+    {
+      "curve": "bls12381",
+      "encoding": "weighted-subset fixture",
+      "accumulation": "native G1 MSM plus fixed IC[0] addition",
+      "publicInputs": 5,
+      "cpuInstructionCostSamples": [
+        50043335
+      ],
+      "memoryCostSamples": [
+        421745
+      ],
+      "fitsDefault100MCpuBudget": true
+    },
+    {
+      "curve": "bls12381",
+      "encoding": "same 130 public Boolean bits packed little-endian in one Fr scalar",
+      "accumulation": "single scalar multiply and add",
+      "publicInputs": 1,
+      "cpuInstructionCostSamples": [
+        44152711,
+        44152711,
+        44152711
+      ],
+      "memoryCostSamples": [
+        298125,
+        298125,
+        298125
+      ],
+      "fitsDefault100MCpuBudget": true
+    }
+  ],
+  "limitations": [
+    "No benchmark contract was deployed or invoked on Testnet.",
+    "No transaction fee or network-specific instruction budget was measured.",
+    "The Boolean statement is not a clearing relation, commitment proof, optimality proof, or privacy benchmark.",
+    "The disposable single-contributor setup is not security-qualified."
+  ]
+}

@@ -57,6 +57,7 @@ fn array<const N: usize>(bytes: &[u8; N]) -> String {
 
 fn main() {
     println!("cargo:rerun-if-env-changed=VERIFIER_VK_JSON");
+    println!("cargo:rerun-if-env-changed=VERIFIER_RESOURCE_BENCH");
     let key_path = PathBuf::from(
         env::var_os("VERIFIER_VK_JSON")
             .expect("set VERIFIER_VK_JSON to the reviewed snarkjs verification key"),
@@ -77,10 +78,23 @@ fn main() {
     let public_input_count = key["nPublic"]
         .as_u64()
         .expect("verification key public-input count") as usize;
-    assert!(
-        matches!(public_input_count, 2 | 5),
-        "supported experimental statements currently have two or five public inputs"
-    );
+    match env::var("VERIFIER_RESOURCE_BENCH").as_deref() {
+        Ok("130") => assert_eq!(
+            public_input_count, 130,
+            "the opt-in resource benchmark must use the 130-input synthetic key"
+        ),
+        Ok("packed-130") => assert_eq!(
+            public_input_count, 1,
+            "the packed resource benchmark must use the one-input synthetic key"
+        ),
+        Ok(_) => panic!(
+            "VERIFIER_RESOURCE_BENCH only accepts explicit values 130 or packed-130"
+        ),
+        Err(_) => assert!(
+            matches!(public_input_count, 2 | 5),
+            "deployable experimental statements currently have two or five public inputs"
+        ),
+    }
     let ic = key["IC"].as_array().expect("verification key IC array");
     assert_eq!(
         ic.len(),

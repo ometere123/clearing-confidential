@@ -1,0 +1,17 @@
+{
+  "schema": "cc-soroban-groth16-verifier-scale-bench-v1",
+  "curve": "bls12381",
+  "statement": "130 public Boolean scalar inputs; each satisfies x*(x-1)=0; synthetic verifier scalar-accumulation workload only",
+  "publicInputCount": 130,
+  "proofBytes": 384,
+  "publicInputsBytes": 4160,
+  "verificationKeySha256": "728c9c83c23cd4969182123ae975373f84cf46318ccf63088a63cde2c4122ec5",
+  "proofSha256": "b584417dae461d85ca5b19669bc869e22d5d0c26dc7f500b876088195aef320e",
+  "publicInputsSha256": "f0d790bb962dd1a59f7c0a5dcae1ac589d499d172606762c3c07953b3aa02d35",
+  "setup": "single-contributor disposable local setup; not security-qualified and not suitable for financial proof claims",
+  "sourceCircuit": "public-bool-130.circom",
+  "sourceCircuitSha256": "eb8d402917bffa91aae975204717f80839c26712df3a850bb2bd3a298c20fbf4",
+  "r1csSha256": "0727ea40c4e418981eb4a02674f1c17849c3d204d04dd13f0d5ca6cc2a7079dd",
+  "sourceCommit": "9d3e188f4b27ffaf553d0f26c392cd7880528f1d",
+  "sourceDirtyAtGeneration": true
+}

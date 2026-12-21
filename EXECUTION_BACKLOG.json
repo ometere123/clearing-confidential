@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T19:46:17Z",
+  "updated_at": "2026-12-21T20:15:34Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "dynamic_subset_mask3_and_all_accepted_mask15_full_zk_proofs_verified_locally; source_fix_hosted_ci_50880909870_passed; allaccepted_fixture_ci_pending; broader_auth_and_topology_open",
+      "status": "dynamic_subset_mask3_and_all_accepted_mask15_full_zk_proofs_verified_locally; hosted_source_fix_50880909870_passed; allaccepted_fixture_ci_50884281112_passed; broader_auth_and_topology_open",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -257,9 +257,29 @@
         "evidence/video/dynamic-subset-public-verification-2026-12-21-recording.json, original WebM, sanitized MP4 and captions: continuous 13.04-second 1920x1080 capture of fresh public-only proof verification and altered-input rejection; no witness or wallet data shown.",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-subset-v1-all-accepted/result.json: all-accepted mask 15 proof, 10,304 bytes/130 public fields, source f44f2a11..., VK 765a7216..., proof SHA 6998429ebfdf33a9baaf8beff47e7435006eeeeb45ade6989c964c421257cffb; generated from clean commit eda63867c10452382f8e91626674ce3768c2282b.",
         "All-accepted mask proof measured 110.660 s proving, 27.036 s verification, 29.590 s VK derivation and 2,212,601,856 B sampled peak RSS. Fresh public-only verification passed without witness and rejected changed public input; outputs W=19,D=10,cash=3 and public transfers [2,1].",
-        "The accepted-subset CI block now includes the all-accepted public-only fixture; successor hosted run is required because the current run predates that workflow update."
+        "The accepted-subset CI block now includes the all-accepted public-only fixture; successor hosted run is required because the current run predates that workflow update.",
+        "GitHub Actions run 50884281112: all eight jobs passed for commit 9d3e188, including the all-accepted mask-15 public-only proof fixture."
       ],
       "next_action": "Generalize beyond the fixed 3-participant/4-record cycle and participant-0-only payer branch while preserving inherited weighted/total/cash and tie semantics. In parallel, prove participant-origin acceptance and ciphertext/opening consistency, and establish authenticated current-state binding. Do not enable settlement until these claims are enforced by a measured Soroban verifier."
+    },
+    {
+      "id": "SOROBAN-VERIFIER-ARITY",
+      "status": "local_equivalent_statement_host_measurements_msm_and_guarded_fixture_reproduction_verified; hosted_wasm_and_resource_test_pending",
+      "depends_on": [
+        "ZK-ACCEPTED-SET"
+      ],
+      "acceptance": "Equivalent bounded public statements compare Groth16 BN254 and BLS12-381 verification paths; native Soroban G1 MSM is differentially checked against the old loop, default host-budget behavior is measured, and optimized WASM builds are size-pinned without deployment.",
+      "evidence": [
+        "experiments/groth16/verifier-scale-bench/public-bool-130.circom",
+        "experiments/groth16/verifier-scale-bench/public-bool-130-packed.circom",
+        "experiments/groth16/verifier-scale-bench/host-cost-results.json",
+        "experiments/groth16/verifier-scale-bench/README.md",
+        "experiments/groth16/verifier-scale-bench/scripts/generate-packed-fixtures.mjs: pins Circom/snarkjs versions and fails closed on source or per-curve R1CS hash drift; fresh setup regenerated both packed proofs and contract tests",
+        "contracts/groth16-verifier/src/lib.rs and tests",
+        "contracts/groth16-bls381-verifier/src/lib.rs and tests",
+        ".github/workflows/ci.yml: no-deployment arity WASM builds and host-budget tests"
+      ],
+      "next_action": "Resolve hosted compile/test job and record optimized WASM hashes/sizes. Then reduce the accepted-inventory proof's public-root arity with a sound byte-to-field encoding and verify the resulting statement on Soroban. The synthetic Boolean statement is not a clearing proof; validate MSM and root compression on the real bounded relation and investigate live Testnet resource limits. Do not enable settlement from this experiment."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -396,5 +416,5 @@
       "next_action": "Replace endpoint agreement with authenticated ledger inclusion or another cryptographic chain-state proof and enforce proof/state freshness at the on-chain boundary. Two public responses are a consistency signal only; no settlement authorization."
     }
   ],
-  "next_action": "Commit and push the all-accepted mask-15 public proof fixture plus its CI verification gate, then resolve its hosted run. In parallel, measure generic 130-input Groth16 verifier host costs in explicitly test-only BN254 and BLS12-381 builds. Continue canonical output/topology generalization, participant-origin acceptance, ciphertext/opening consistency and MPC/ZK composition; keep settlement disabled."
+  "next_action": "Commit and push the guarded Soroban verifier resource experiment, native MSM implementation and CI-only WASM/test jobs; resolve the new hosted run. Then continue general accepted-inventory-to-canonical-output proof work, participant-origin acceptance, ciphertext/opening equality, operator-private computation and authenticated current-state binding. Keep settlement disabled until those claims are enforced on-chain."
 }

@@ -1,0 +1,24 @@
+{
+  "schema": "cc-soroban-groth16-verifier-scale-bench-v1",
+  "curve": "bls12381",
+  "statement": "130 Boolean values are packed little-endian into one canonical public field scalar; the circuit privately reopens and constrains every bit",
+  "publicInputCount": 1,
+  "packedValueDecimal": "907419645122502569235665619818048563882",
+  "circuitConstraints": 131,
+  "wires": 132,
+  "proofBytes": 384,
+  "publicInputsBytes": 32,
+  "proofSha256": "22913dbdc09420410ac7a0c874c06da2f0de5a584efded528a7811706a8e02e9",
+  "publicInputsSha256": "f992e5e2040a7f7b0d53ef671053bf1faff7308ec1406b5cba2958bc94214315",
+  "verificationKeySha256": "47abae4569cf18a00f521746868463f23835c81c4bca1864a4541ef6a21f7f7d",
+  "tools": {
+    "circom": "2.2.3",
+    "snarkjs": "0.8.1"
+  },
+  "setup": "disposable single-contributor local phase-1/phase-2 and Groth16 setup; not security-qualified",
+  "sourceCircuit": "public-bool-130-packed.circom",
+  "sourceCircuitSha256": "752e1b3e5a20faf97f3655f7b919d68f2113a608d71e394ef3622ec11ed1d956",
+  "r1csSha256": "d0d221f1682a435f494e6294dda6cee26560dcb708e11031f726940cf0de7690",
+  "sourceCommit": "9d3e188f4b27ffaf553d0f26c392cd7880528f1d",
+  "sourceDirtyAtGeneration": true
+}
