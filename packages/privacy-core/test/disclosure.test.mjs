@@ -37,6 +37,10 @@ test('bilaterally consented opening is encrypted to the bound auditor and indepe
     currentLedger: 99, recipientPrivateKey: s.recipient.privateKeyPem });
   assert.deepEqual(opened.value, s.value);
   assert.deepEqual(opened.commitment, s.commitment);
+  // Node's PEM parser accepts trailing text. It must not be copied to a packet.
+  const sanitized = sealSelectiveDisclosure({ ...s.issue, recipientPublicKey: `${s.recipient.publicKeyPem}do-not-copy-this` });
+  assert.equal(sanitized.recipientPublicKey, s.recipient.publicKeyPem);
+  assert.equal(JSON.stringify(sanitized).includes('do-not-copy-this'), false);
 });
 
 test('missing, duplicate, modified, expired, or unrelated owner consents are rejected', () => {
@@ -57,6 +61,7 @@ test('missing, duplicate, modified, expired, or unrelated owner consents are rej
 test('recipient, context, opening, and sender substitutions fail closed', () => {
   const s = setup(); const outsider = createRecipientKeyPair(); const outsiderSigner = createParticipantSigningKeyPair();
   assert.throws(() => sealSelectiveDisclosure({ ...s.issue, recipientPublicKey: outsider.publicKeyPem }), /recipient/);
+  assert.throws(() => sealSelectiveDisclosure({ ...s.issue, recipientKeyBinding: { ...s.issue.recipientKeyBinding, unexpected: 'private' } }), /recipient/);
   assert.throws(() => sealSelectiveDisclosure({ ...s.issue, ownerPrivateSeed: outsiderSigner.privateSeed }), /authorized owner/);
   assert.throws(() => sealSelectiveDisclosure({ ...s.issue, value: { ...s.value, amount: '124' } }), /commitment/);
   const packet = sealSelectiveDisclosure(s.issue);
@@ -68,6 +73,8 @@ test('recipient, context, opening, and sender substitutions fail closed', () => 
   assert.throws(() => openSelectiveDisclosure({ ...args, packet: changed }));
   const bindingChanged = structuredClone(packet); bindingChanged.recipientKeyBinding.statement.participantKey = outsiderSigner.publicKey;
   assert.throws(() => openSelectiveDisclosure({ ...args, packet: bindingChanged }), /recipient binding/);
+  const pemChanged = structuredClone(packet); pemChanged.recipientPublicKey += 'do-not-accept-this';
+  assert.throws(() => openSelectiveDisclosure({ ...args, packet: pemChanged }), /recipient binding/);
   const ciphertextChanged = structuredClone(packet);
   const ciphertext = ciphertextChanged.envelope.envelope.ciphertext;
   ciphertextChanged.envelope.envelope.ciphertext = `${ciphertext[0] === 'A' ? 'B' : 'A'}${ciphertext.slice(1)}`;

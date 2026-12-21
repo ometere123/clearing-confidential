@@ -580,6 +580,13 @@ export function verifyDisclosureConsents({ statement, consents, requiredOwners, 
 }
 
 function validateDisclosureRecipient(statement, recipientPublicKey, recipientKeyBinding, currentLedger) {
+  // The binding is returned in the packet; reject extra fields so a caller
+  // cannot accidentally attach unrelated private data to the disclosure.
+  if (!hasExactKeys(recipientKeyBinding, ['statement', 'signature'])) return false;
+  try {
+    if (typeof recipientPublicKey !== 'string'
+      || createPublicKey(recipientPublicKey).export({ type: 'spki', format: 'pem' }).toString() !== recipientPublicKey) return false;
+  } catch { return false; }
   if (!verifyRecipientKeyBinding({ signedBinding: recipientKeyBinding, encryptionPublicKey: recipientPublicKey, currentLedger })) return false;
   const signed = recipientKeyBinding.statement;
   const expectedBinding = Object.fromEntries(DISCLOSURE_BINDING_FIELDS.map((field) => [field, statement[field]]));
@@ -594,15 +601,19 @@ const disclosureEnvelopeContext = (statement) => `CC-SELECTIVE-DISCLOSURE-V1/${h
 /** Encrypt one existing opening for an auditor after both owners explicitly consent. */
 export function sealSelectiveDisclosure({ statement, consents, requiredOwners, currentLedger, recipientPublicKey, recipientKeyBinding, ownerPrivateSeed, value, commitment }) {
   if (!verifyDisclosureConsents({ statement, consents, requiredOwners, currentLedger })) throw new Error('disclosure consents are invalid');
-  if (!validateDisclosureRecipient(statement, recipientPublicKey, recipientKeyBinding, currentLedger)) throw new Error('disclosure recipient binding is invalid');
+  if (typeof recipientPublicKey !== 'string') throw new TypeError('recipientPublicKey must be a PEM string');
+  // Re-encode the parsed public key: PEM parsers may ignore trailing data,
+  // which must never be copied into an outgoing disclosure packet.
+  const canonicalRecipientKey = createPublicKey(recipientPublicKey).export({ type: 'spki', format: 'pem' }).toString();
+  if (!validateDisclosureRecipient(statement, canonicalRecipientKey, recipientKeyBinding, currentLedger)) throw new Error('disclosure recipient binding is invalid');
   if (!commitment || commitment.digest !== statement.commitmentDigest || commitment.context !== statement.commitmentContext
     || !verifyObligationCommitment(commitment, value, statement.commitmentContext)) throw new Error('disclosed opening does not match its commitment');
   const seed = decodeBase64Url(ownerPrivateSeed, 'ownerPrivateSeed', 32);
   try { if (!requiredOwners.includes(publicKeyFromSeed(seed))) throw new Error('disclosure sender is not an authorized owner'); }
   finally { seed.fill(0); }
-  const envelope = sealAuthenticatedForRecipient({ value: { version: 1, value, salt: commitment.salt }, recipientPublicKey,
+  const envelope = sealAuthenticatedForRecipient({ value: { version: 1, value, salt: commitment.salt }, recipientPublicKey: canonicalRecipientKey,
     context: disclosureEnvelopeContext(statement), senderPrivateSeed: ownerPrivateSeed });
-  return { version: 1, statement: { ...statement }, consents, recipientPublicKey, recipientKeyBinding, envelope };
+  return { version: 1, statement: { ...statement }, consents, recipientPublicKey: canonicalRecipientKey, recipientKeyBinding, envelope };
 }
 
 /** Open an authorized packet using independently obtained statement and owner identities. */
