@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Small independent fixture checks for the MP-SPDZ partial-star harness."""
+import hashlib
+import json
+from pathlib import Path
 import unittest
 
 from benchmark import PARTIAL_STAR_FIXTURES, partial_star_oracle
+
+ROOT = Path(__file__).resolve().parent
 
 
 class PartialStarFixtureTest(unittest.TestCase):
@@ -17,7 +22,10 @@ class PartialStarFixtureTest(unittest.TestCase):
         )
 
     def test_mismatched_openings_and_unaccepted_obligation_are_rejected(self):
-        for name in ("mismatched-high-invoice", "unaccepted-low-invoice"):
+        for name in (
+            "mismatched-high-invoice", "unaccepted-low-invoice", "invalid-accept-bit",
+            "out-of-range-invoice", "out-of-range-policy", "unsupported-reserve", "unsupported-receipt-floor",
+        ):
             with self.subTest(name=name):
                 outputs = partial_star_oracle(PARTIAL_STAR_FIXTURES[name])
                 self.assertFalse(outputs["feasible"])
@@ -44,6 +52,15 @@ class PartialStarFixtureTest(unittest.TestCase):
         outside = [party[:] for party in PARTIAL_STAR_FIXTURES["valid"]]
         outside[0][0] = 200
         self.assertFalse(partial_star_oracle(outside)["feasible"])
+
+    def test_recorded_source_hashes_match_current_experiment(self):
+        metadata = json.loads((ROOT / "RESULTS-2026-12-21-partial-star.json").read_text(encoding="utf-8"))
+        for field, path in (
+            ("source_sha256", ROOT / "cc_partial_star.mpc"),
+            ("benchmark_sha256", ROOT / "benchmark.py"),
+        ):
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(metadata[field], actual, field)
 
 
 if __name__ == "__main__":

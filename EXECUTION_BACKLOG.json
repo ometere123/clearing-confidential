@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T08:15:23Z",
+  "updated_at": "2026-12-21T08:20:11Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -140,7 +140,7 @@
         "The local runner now initializes allow-listed preflight diagnostics and records diagnostics_file_present; bash syntax, strict-summary redaction tests (2) and preflight tests (2) pass. Invalid virtual-memory settings are recorded without losing the diagnostics artifact.",
         "experiments/mp-spdz/cc_partial_star.mpc: fixed two-divisible-edge 2:1 star MPC relation, debtor/creditor invoice amount agreement and bilateral acceptance check",
         "experiments/mp-spdz/RESULTS-2026-12-21-partial-star.json: five valid Rep3 runs, invalid mismatched-opening/unaccepted cases, and one equivalent MASCOT run; all synthetic and same-host",
-        "experiments/mp-spdz/test_partial_star.py: four fixture/oracle checks including spend-cap and lower/upper boundary cases; CI workflow now invokes them, hosted result pending",
+        "experiments/mp-spdz/test_partial_star.py: five fixture/oracle and source-hash checks including spend-cap, boundaries and unsupported inputs; CI workflow invokes them, hosted result pending",
         "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output"
       ],
       "next_action": "Push the bounded 4 GiB per-process co-noir retry and inspect only its sanitized result. Continue general accepted-inventory relation work in parallel; same-host MP-SPDZ does not establish operator privacy or authorize settlement."

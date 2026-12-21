@@ -4,14 +4,15 @@
   "experiment": "bounded 3-party partial-star clearing MPC candidate",
   "source_commit": "b91b4f42f8360bd83984923fc2356901b0b8c86c",
   "source_dirty": true,
-  "provenance_note": "The initial repeated valid/invalid Rep3 and MASCOT runs used source hashes later committed verbatim at b91b4f4 from a dirty worktree based on e85c19d. The cap/range probe harness adds fixtures on top of b91b4f4; each benchmark revision is recorded by hash below.",
+  "provenance_note": "The initial repeated valid/invalid Rep3 and MASCOT runs used source hashes later committed verbatim at b91b4f4 from a dirty worktree based on e85c19d. The cap/range and unsupported input/policy probe harnesses add fixtures on top of b91b4f4; each benchmark revision is recorded by hash below.",
   "mp_spdz_release": "0.4.4",
   "mp_spdz_release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
   "source_sha256": "b7d4825acc300dfd71baaa9b1bb4233b7c088da6f50eac5fe67d0c74d9798043",
-  "benchmark_sha256": "3a77c7762806bce897d73d5eff73a8f737cfaec71738b2edc0a0f427824d49d1",
+  "benchmark_sha256": "014e014b1e8c1f7e14d3f52ebced0a0273eb966afb9658949cd22426b6a7aa79",
   "benchmark_sha256_by_run_group": {
     "valid_rep3_repetitions_invalid_rep3_and_mascot": "c96345ad16c06e3b6a6cc7e27a9990bd8ccfa43d7cf839002eb75614c104a830",
-    "spend_cap_and_range_boundary_rep3_probes": "3a77c7762806bce897d73d5eff73a8f737cfaec71738b2edc0a0f427824d49d1"
+    "spend_cap_and_range_boundary_rep3_probes": "3a77c7762806bce897d73d5eff73a8f737cfaec71738b2edc0a0f427824d49d1",
+    "unsupported_input_and_policy_rep3_probes": "014e014b1e8c1f7e14d3f52ebced0a0273eb966afb9658949cd22426b6a7aa79"
   },
   "synthetic_valid_fixture": {
     "invoice_amounts": [170, 180],
@@ -47,6 +48,15 @@
     {"scenario": "spend-cap-limits", "protocol_seconds": 0.127264, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs": {"feasible": true, "discharge_high": 150, "discharge_low": 0, "weighted": 300, "total": 150, "cash": 150, "net_positions": [150, -150, 0]}},
     {"scenario": "boundary-min", "protocol_seconds": 0.054285, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs": {"feasible": true, "discharge_high": 100, "discharge_low": 0, "weighted": 200, "total": 100, "cash": 100, "net_positions": [100, -100, 0]}},
     {"scenario": "boundary-max", "protocol_seconds": 0.0381716, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs": {"feasible": true, "discharge_high": 199, "discharge_low": 0, "weighted": 398, "total": 199, "cash": 199, "net_positions": [199, -199, 0]}}
+  ],
+  "rep3_unsupported_input_and_policy_single_runs": [
+    {"scenario": "mismatched-high-invoice", "protocol_seconds": 0.0345222, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true},
+    {"scenario": "unaccepted-low-invoice", "protocol_seconds": 0.0667348, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true},
+    {"scenario": "invalid-accept-bit", "protocol_seconds": 0.0640204, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true},
+    {"scenario": "out-of-range-invoice", "protocol_seconds": 0.0599703, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true},
+    {"scenario": "out-of-range-policy", "protocol_seconds": 0.113418, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true},
+    {"scenario": "unsupported-reserve", "protocol_seconds": 0.081008, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true},
+    {"scenario": "unsupported-receipt-floor", "protocol_seconds": 0.135571, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs_zeroed": true}
   ],
   "mascot_malicious_prime_field_128_single_valid_run": {
     "protocol_seconds": 12.2492,
