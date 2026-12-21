@@ -168,3 +168,19 @@ On the valid fixture, the inherited optimizer and certificate verifier returned 
 ## drand tlock public-release experiment
 
 The pinned `experiments/time-control` harness ran two synthetic payloads through tlock-js 0.9.0 and public drand Quicknet. Both attempts to decrypt before the chosen round were rejected; after the publicly emitted BLS beacon, both messages decrypted. Two encryption timings were 382/447 ms, early checks 1/2 ms and post-round decryption 259/533 ms. Each armored ciphertext was 670 bytes. This confirms the specific timed-public-release behavior; it does not indicate permanent confidentiality, private computation, selective auditor access, or a Stellar feature. The package's testnet drand endpoint returned HTTP 403 in this environment, so the run used public drand Quicknet. It did not create a Stellar transaction. Exact rounds, chain hash and SHA-256 are in `experiments/time-control/README.md`.
+
+## MP-SPDZ bounded three-edge cycle
+
+`cc_bounded_cycle.mpc` models three partial obligations on a directed 3-cycle, with fixed weights `[2,1,3]`. Each edge amount is entered by its debtor and creditor and equality is checked inside Rep3; both endpoints submit an acceptance bit and each party privately submits its own balance/reserve/spend-cap/net-receipt-floor tuple. The program exhaustively evaluates the finite integer discharge space and applies Clearing's canonical objective order: weighted discharge, total discharge, then lower positive net debit. A separate Python oracle enumerates the same valid fixture. The program opens feasibility, objective totals and net positions; it withholds per-edge discharges.
+
+| Scenario | Rep3 protocol seconds | Aggregate traffic | Approx. rounds | Sampled group RSS | Oracle / expected output |
+|---|---:|---:|---:|---:|---|
+| Valid, 3 runs | 2.225–4.281 | 91.5105 MB each | 2,902 | 184.20–184.43 MB | Each matches `W=17, D=9, cash=2, net=[2,-1,-1]` |
+| Mismatched opening | 2.518 | 91.5105 MB | 2,902 | 184.42 MB | Rejected; outputs zeroed |
+| Missing acceptance | 3.250 | 91.5105 MB | 2,902 | 184.41 MB | Rejected; outputs zeroed |
+| Infeasible receipt floors | 2.223 | 91.5105 MB | 2,902 | 184.20 MB | Rejected; outputs zeroed |
+| Amount outside `[1,4]` | 2.253 | 91.5105 MB | 2,902 | 184.40 MB | Rejected; outputs zeroed |
+
+Measurements are from MP-SPDZ 0.4.4 `mal-rep-ring` (64-bit ring, three localhost processes) on AMD EPYC 9V74, five visible CPUs and ~18.4 GB available memory. Full timings, wall measurements, compiler estimate, fixture values, exact software/source hashes, environment and limitations are in [`experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json`](experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json). Reproduce on an external MP-SPDZ 0.4.4 checkout with `python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program bounded-cycle --scenario valid --runs 3`; repeat with `mismatched-opening`, `unaccepted-edge`, `infeasible-floors` and `invalid-range` for the rejection cases.
+
+This is a fixed three-edge private-computation experiment, not a comparison of end-to-end architectures. All processes and party input files are under one administrator. It omits identity signatures, accepted-set roots/completeness, ciphertext-opening consistency, general graph topology, indivisible branches, deadline-derived weights, cumulative budgets, zero-knowledge proof composition, Soroban verification and settlement. Net positions and objective totals may reveal information. These measurements do not establish operator privacy or scalable confidential clearing.

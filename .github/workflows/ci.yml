@@ -230,6 +230,7 @@ jobs:
           for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-policy-v2 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-policy-oracle.mts
           python3 experiments/mp-spdz/test_partial_star.py
+          python3 experiments/mp-spdz/test_bounded_cycle.py
           python3 experiments/co-noir-inventory/test_public_fixture.py
           python3 experiments/co-noir-inventory/test_partition_synthetic.py
           python3 experiments/co-noir-inventory/test_summarize_run.py

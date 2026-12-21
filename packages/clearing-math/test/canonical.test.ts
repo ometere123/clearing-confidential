@@ -322,6 +322,57 @@ describe("canonical Clearing adapter", () => {
     }
   });
 
+  it("verifies exact canonical circulation certificates on larger deterministic networks", () => {
+    // This extends operational math coverage beyond the tiny exhaustive oracle.
+    // It does not claim proof-system scalability: each result is the inherited
+    // optimizer's certificate checked by its separate TypeScript verifier.
+    for (const participantCount of [3, 6, 12, 25, 50, 100]) {
+      let state = (0x7f4a7c15 ^ participantCount) >>> 0;
+      const next = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state;
+      };
+      const addresses = Array.from({ length: participantCount }, (_, index) => `benchmark-party-${String(index).padStart(3, "0")}`);
+      const parties = addresses.map((address) => {
+        const balance = 500 + (next() % 1000);
+        const reserve = next() % 100;
+        return {
+          address,
+          balance: String(balance),
+          reserve: String(reserve),
+          max_debit: String(50 + (next() % 300)),
+          min_receipt: "0",
+          policy_version: 1,
+        };
+      });
+      const edges = Array.from({ length: participantCount * 2 }, (_, index) => {
+        const debtorIndex = index % participantCount;
+        const hop = 1 + Math.floor(index / participantCount);
+        return {
+          id: (0x700000 + participantCount * 1000 + index).toString(16).padStart(64, "0"),
+          debtor: addresses[debtorIndex]!,
+          creditor: addresses[(debtorIndex + hop) % participantCount]!,
+          amount: String(25 + (next() % 500)),
+          version: 1,
+          weight: next() % 10_001,
+          partial_allowed: true,
+        };
+      });
+      const round = makeSnapshot(parties, edges);
+      const checked = solveAndVerifyCanonicalSnapshot(round);
+
+      expect(checked.result.status, `${participantCount} participants`).toBe("OPTIMAL");
+      expect(checked.verification.verified, `${participantCount} participants`).toBe(true);
+      expect(checked.verification.status, `${participantCount} participants`).toBe("OPTIMAL");
+      expect(checked.result.discharge).toHaveLength(edges.length);
+      expect(checked.result.net_positions.reduce((sum: bigint, entry: any) => sum + BigInt(entry.net), 0n)).toBe(0n);
+      expect(checked.result.transfers.length).toBeLessThanOrEqual(participantCount - 1);
+
+      const shuffled = makeSnapshot([...parties].reverse(), [...edges].reverse());
+      expect(solveAndVerifyCanonicalSnapshot(shuffled).result, `${participantCount} input-order invariance`).toEqual(checked.result);
+    }
+  });
+
   it("opens a complete sealed inventory into canonical Clearing semantics and verifies the result", () => {
     const fixture = makeAcceptedInventoryFixture();
     const checked = solveAndVerifyAcceptedInventory(fixture);

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T09:13:13Z",
+  "updated_at": "2026-12-21T09:28:54Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -75,9 +75,10 @@
         "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)",
         "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity.",
-        "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally"
+        "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally",
+        "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)"
       ],
-      "next_action": "Extend differential cases for cumulative budget state transitions, deadline-derived weights over representative workloads, arithmetic bounds and larger networks; develop equivalent proof relations beyond the fixed star topology. Existing generated cases and targeted cycles/ties remain bounded same-repository evidence."
+      "next_action": "Extend representative and adversarial parity with offsetting cycles, objective ties, deadline-derived weights, checked arithmetic bounds and supported stateful budgets. The 100-participant test is off-chain optimizer/verifier evidence only; general accepted-inventory proof linkage and independently reproduced proof/settlement benchmarks remain."
     },
     {
       "id": "ZK-ACCEPTED-SET",
@@ -117,7 +118,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "same_host_partial_star_policy_v2_co_noir_proof_verified",
+      "status": "same_host_fixed_star_and_bounded_three_edge_cycle_experiments",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -151,10 +152,13 @@
         "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output",
         "GitHub Actions run 50756578704: merged-input proof generated under 4 GiB per-process cap, three proof outputs identical, separate verification succeeded and altered public input was rejected; public-only fixture in experiments/co-noir-inventory/fixtures-merge-v2",
         "GitHub Actions run 50764775307: partial-star-policy-v2, merge_inputs=true, seed 11; proof generation and separate public verification passed, altered public input rejected, identical proof outputs across three same-host REP3 processes; public-only fixture in experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1",
-        "Run 50764775307 measured 431.05–431.13 seconds proof time and 3,341,160–3,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
-        "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6"
+        "Run 50764775307 measured 431.05\u2013431.13 seconds proof time and 3,341,160\u20133,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
+        "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6",
+        "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
+        "Bounded-cycle valid runs: 2.22484\u20134.28113 s protocol time; 91.5105 MB aggregate traffic; ~2,902 rounds; 184.20\u2013184.43 MB sampled process-group RSS. This is a small same-host experiment, not independent administration or general scaling.",
+        "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks"
       ],
-      "next_action": "Extend the fixed two-obligation relation to broader canonical Clearing workloads and preserve participant-held authenticated inputs through computation/proof generation. Test inconsistent shares, dropout and unauthorized reconstruction under explicit collusion/abort assumptions and independently administered nodes where available. The hosted proof remains same-host and does not establish operator privacy or authorize settlement."
+      "next_action": "Expand the confidential computation relation beyond the fixed three-edge cycle and preserve participant-originated input integrity; implement honest/collusion and abort assumptions, authenticated roots and proof composition. Seek independently administered node environments if authorized. Current same-host runs do not establish operator privacy, ZK proof generation, settlement or recovery."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

@@ -2,6 +2,14 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
+## Latest continuation checkpoint — bounded cycle MPC
+
+- The public co-noir policy-star fixture, generalized artifact guard and evidence updates are pushed at `2ec097e717daddec74c8a4464b5089e3601e8bc2`. Hosted run `50768153555` passed all eight jobs: actionlint, guards, TypeScript, contract, Rust, UltraHonk, localnet and browser.
+- Implemented a separate MP-SPDZ Rep3 relation for a three-party directed cycle of three divisible obligations, with endpoint-entered amount/acceptance inputs, participant policy inputs, exact bounded discharge enumeration, and canonical weighted/total/cash comparison. Three valid runs match the independent exact Python oracle. Mismatched opening, missing acceptance, infeasible net receipt floors and amount 5 are rejected with zero outputs. Edge discharges remain closed; net positions and aggregates are opened.
+- Measurements: 2.22–4.28 seconds protocol time, 91.51 MB aggregate traffic, about 2,902 rounds and 184.20–184.43 MB sampled process-group RSS. Processes and input files share one administrator. This fixed cycle is not operator-private, has no authenticated accepted-set roots or ZK composition, and does not verify or settle on Stellar. Full synthetic values, hashes and limitations are recorded in `experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json`.
+- Extended canonical optimizer and independent-certificate tests to 3, 6, 12, 25, 50 and 100 participants, with two partial obligations per participant and input-order invariance. The targeted test passed locally; it is off-chain math verification, not proof-system scalability.
+- Next: finish hosted CI for `2ec097e`, run and resolve the full CI for these current MPC/math changes, then continue dynamic accepted-inventory proof linkage. Settlement remains disabled.
+
 ## Latest continuation checkpoint — collaborative policy proof
 
 - Pushed source checkpoint `7f8f34007f61815045c019585e4cbedfb84ea8f6` passed all eight hosted CI jobs in run `50764763142`, including the policy oracle and co-noir input partition/sanitization tests. The current public-artifact fixture extension and its generalized allow-list test are follow-up changes awaiting their own hosted run.

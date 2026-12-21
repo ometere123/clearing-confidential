@@ -33,6 +33,15 @@ PARTIAL_STAR_FIXTURES = {
     "unsupported-reserve": [[170, 180, 199, 1, 199, 0], [170, 1, 199, 0, 199, 0], [180, 1, 199, 0, 199, 0]],
     "unsupported-receipt-floor": [[170, 180, 199, 0, 199, 0], [170, 1, 199, 0, 199, 1], [180, 1, 199, 0, 199, 0]],
 }
+BOUNDED_CYCLE_FIXTURES = {
+    # Per party: outgoing amount, incoming amount, outgoing acceptance,
+    # incoming acceptance, balance, reserve, spend cap, net receipt floor.
+    "valid": [[4, 2, 1, 1, 6, 1, 3, 0], [3, 4, 1, 1, 5, 1, 2, 1], [2, 3, 1, 1, 4, 0, 3, 0]],
+    "mismatched-opening": [[4, 2, 1, 1, 6, 1, 3, 0], [3, 3, 1, 1, 5, 1, 2, 1], [2, 3, 1, 1, 4, 0, 3, 0]],
+    "unaccepted-edge": [[4, 2, 1, 1, 6, 1, 3, 0], [3, 4, 1, 1, 5, 1, 2, 1], [2, 3, 1, 0, 4, 0, 3, 0]],
+    "infeasible-floors": [[4, 2, 1, 1, 6, 1, 3, 4], [3, 4, 1, 1, 5, 1, 2, 4], [2, 3, 1, 1, 4, 0, 3, 4]],
+    "invalid-range": [[5, 2, 1, 1, 6, 1, 3, 0], [3, 5, 1, 1, 5, 1, 2, 1], [2, 3, 1, 1, 4, 0, 3, 0]],
+}
 
 
 def write_inputs(root: Path, scenario: str, program: str) -> None:
@@ -42,6 +51,8 @@ def write_inputs(root: Path, scenario: str, program: str) -> None:
         values = WEIGHTED_FIXTURES[scenario]
     elif program == "partial-star":
         values = PARTIAL_STAR_FIXTURES[scenario]
+    elif program == "bounded-cycle":
+        values = BOUNDED_CYCLE_FIXTURES[scenario]
     else:
         values = FIXTURES[scenario]
     for party, pair in enumerate(values):
@@ -77,6 +88,52 @@ def partial_star_oracle(values: list[list[int]]) -> dict:
     }
 
 
+def bounded_cycle_oracle(values: list[list[int]]) -> dict:
+    """Enumerate the exact 3-edge bounded network relation independently."""
+    if len(values) != 3 or any(len(party) != 8 for party in values):
+        raise ValueError("bounded-cycle fixture must contain eight inputs for each of three parties")
+    outgoing = [party[0] for party in values]
+    incoming = [party[1] for party in values]
+    outgoing_accept = [party[2] for party in values]
+    incoming_accept = [party[3] for party in values]
+    policies = [party[4:] for party in values]
+    domain_ok = all(1 <= x <= 4 for x in outgoing + incoming)
+    domain_ok = domain_ok and all(x in (0, 1) for x in outgoing_accept + incoming_accept)
+    domain_ok = domain_ok and all(0 <= balance <= 20 and 0 <= reserve <= balance and 0 <= cap <= 20 and 0 <= floor <= 4
+                                  for balance, reserve, cap, floor in policies)
+    openings_match = all(outgoing[i] == incoming[(i + 1) % 3] for i in range(3))
+    accepted = all(outgoing_accept[i] == 1 and incoming_accept[(i + 1) % 3] == 1 for i in range(3))
+
+    best = None
+    if domain_ok and openings_match and accepted:
+        for discharge_0 in range(outgoing[0] + 1):
+            for discharge_1 in range(outgoing[1] + 1):
+                for discharge_2 in range(outgoing[2] + 1):
+                    discharges = [discharge_0, discharge_1, discharge_2]
+                    net = [discharge_0 - discharge_2, discharge_1 - discharge_0, discharge_2 - discharge_1]
+                    feasible = all(
+                        net[i] <= policies[i][2]
+                        and policies[i][0] - net[i] >= policies[i][1]
+                        and (policies[i][3] == 0 or net[i] <= -policies[i][3])
+                        for i in range(3)
+                    )
+                    if not feasible:
+                        continue
+                    weighted = 2 * discharge_0 + discharge_1 + 3 * discharge_2
+                    total = sum(discharges)
+                    cash = sum(max(position, 0) for position in net)
+                    candidate = (weighted, total, -cash)
+                    if best is None or candidate > best[0]:
+                        best = (candidate, net, weighted, total, cash)
+    return {
+        "feasible": best is not None,
+        "weighted": best[2] if best else 0,
+        "total": best[3] if best else 0,
+        "cash": best[4] if best else 0,
+        "net_positions": best[1] if best else [0, 0, 0],
+    }
+
+
 def sample_group_rss(pgid: int, page_size: int) -> tuple[int, int]:
     total = largest = 0
     for entry in Path("/proc").iterdir():
@@ -101,6 +158,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
     program_name = {
         "weighted-optimizer": "cc_weighted_optimizer",
         "partial-star": "cc_partial_star",
+        "bounded-cycle": "cc_bounded_cycle",
         "constraint": "cc_constraint",
     }[program]
     if protocol == "rep3":
@@ -161,6 +219,20 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         expected = partial_star_oracle(PARTIAL_STAR_FIXTURES[scenario])
         if result["partial_star_outputs"] != expected:
             raise RuntimeError(f"partial-star outputs differ from independent fixture oracle: {result['partial_star_outputs']}")
+    if program == "bounded-cycle":
+        if not re.search(r"clearing_feasible=([01]) weighted=(-?\d+) total=(-?\d+) cash=(-?\d+) net_0=(-?\d+) net_1=(-?\d+) net_2=(-?\d+)", output):
+            print(output, file=sys.stderr)
+            raise RuntimeError("bounded-cycle output did not include the canonical objective and net positions")
+        match = re.search(r"clearing_feasible=([01]) weighted=(-?\d+) total=(-?\d+) cash=(-?\d+) net_0=(-?\d+) net_1=(-?\d+) net_2=(-?\d+)", output)
+        assert match is not None
+        actual = [int(value) for value in match.groups()]
+        result["bounded_cycle_outputs"] = {
+            "feasible": bool(actual[0]), "weighted": actual[1], "total": actual[2], "cash": actual[3],
+            "net_positions": actual[4:7],
+        }
+        expected = bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES[scenario])
+        if result["bounded_cycle_outputs"] != expected:
+            raise RuntimeError(f"bounded-cycle outputs differ from independent exact oracle: {result['bounded_cycle_outputs']} vs {expected}")
     return result
 
 
@@ -168,7 +240,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mp-spdz", required=True, type=Path, help="path to MP-SPDZ v0.4.4 distribution")
     parser.add_argument("--protocol", choices=("rep3", "mascot"), default="rep3")
-    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star"), default="constraint")
+    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle"), default="constraint")
     parser.add_argument("--scenario", default="valid")
     parser.add_argument("--runs", type=int, default=5)
     args = parser.parse_args()
@@ -176,6 +248,7 @@ def main() -> None:
         "constraint": FIXTURES,
         "weighted-optimizer": WEIGHTED_FIXTURES,
         "partial-star": PARTIAL_STAR_FIXTURES,
+        "bounded-cycle": BOUNDED_CYCLE_FIXTURES,
     }[args.program]
     if args.scenario not in valid_scenarios:
         parser.error(f"scenario must be one of {', '.join(valid_scenarios)} for {args.program}")
@@ -184,6 +257,7 @@ def main() -> None:
         "constraint": "cc_constraint.mpc",
         "weighted-optimizer": "cc_weighted_optimizer.mpc",
         "partial-star": "cc_partial_star.mpc",
+        "bounded-cycle": "cc_bounded_cycle.mpc",
     }[args.program]
     source = Path(__file__).with_name(source_name)
     target = root / "Programs" / "Source" / source.name

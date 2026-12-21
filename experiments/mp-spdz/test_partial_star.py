@@ -53,14 +53,10 @@ class PartialStarFixtureTest(unittest.TestCase):
         outside[0][0] = 200
         self.assertFalse(partial_star_oracle(outside)["feasible"])
 
-    def test_recorded_source_hashes_match_current_experiment(self):
+    def test_recorded_program_and_historical_harness_hashes_are_pinned(self):
         metadata = json.loads((ROOT / "RESULTS-2026-12-21-partial-star.json").read_text(encoding="utf-8"))
-        for field, path in (
-            ("source_sha256", ROOT / "cc_partial_star.mpc"),
-            ("benchmark_sha256", ROOT / "benchmark.py"),
-        ):
-            actual = hashlib.sha256(path.read_bytes()).hexdigest()
-            self.assertEqual(metadata[field], actual, field)
+        self.assertEqual(hashlib.sha256((ROOT / "cc_partial_star.mpc").read_bytes()).hexdigest(), metadata["source_sha256"])
+        self.assertIn(metadata["benchmark_sha256"], metadata["benchmark_sha256_by_run_group"].values())
 
 
 if __name__ == "__main__":

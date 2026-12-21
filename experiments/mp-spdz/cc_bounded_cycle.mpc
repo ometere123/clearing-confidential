@@ -1,0 +1,91 @@
+"""Bounded exact canonical objective for a private three-party cycle.
+
+This experiment takes each edge opening from both endpoints, each policy from
+its owner, and exhaustively compares every integer discharge in [0,4]. It
+reveals only feasibility, net positions and the canonical objective tuple. The
+three processes are still same-host and this is not a ZK proof or settlement.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln
+
+# Edge 0: party 0 -> 1, edge 1: party 1 -> 2, edge 2: party 2 -> 0.
+# Each participant independently inputs its outgoing and incoming amount and
+# acceptance bit, followed by its private balance/reserve/cap/receipt floor.
+outgoing_amount = [sint.get_input_from(i) for i in range(3)]
+incoming_amount = [sint.get_input_from(i) for i in range(3)]
+outgoing_accepted = [sint.get_input_from(i) for i in range(3)]
+incoming_accepted = [sint.get_input_from(i) for i in range(3)]
+balance = [sint.get_input_from(i) for i in range(3)]
+reserve = [sint.get_input_from(i) for i in range(3)]
+spend_cap = [sint.get_input_from(i) for i in range(3)]
+receipt_floor = [sint.get_input_from(i) for i in range(3)]
+
+domain_ok = sint(1)
+for party in range(3):
+    domain_ok = domain_ok * (outgoing_amount[party] >= 1) * (outgoing_amount[party] <= 4)
+    domain_ok = domain_ok * (incoming_amount[party] >= 1) * (incoming_amount[party] <= 4)
+    domain_ok = domain_ok * ((outgoing_accepted[party] == 0) + (outgoing_accepted[party] == 1))
+    domain_ok = domain_ok * ((incoming_accepted[party] == 0) + (incoming_accepted[party] == 1))
+    domain_ok = domain_ok * (balance[party] >= 0) * (balance[party] <= 20)
+    domain_ok = domain_ok * (reserve[party] >= 0) * (reserve[party] <= balance[party])
+    domain_ok = domain_ok * (spend_cap[party] >= 0) * (spend_cap[party] <= 20)
+    domain_ok = domain_ok * (receipt_floor[party] >= 0) * (receipt_floor[party] <= 4)
+
+openings_match = sint(1)
+bilateral_acceptance = sint(1)
+for debtor in range(3):
+    creditor = (debtor + 1) % 3
+    openings_match = openings_match * (outgoing_amount[debtor] == incoming_amount[creditor])
+    bilateral_acceptance = bilateral_acceptance * (outgoing_accepted[debtor] == 1)
+    bilateral_acceptance = bilateral_acceptance * (incoming_accepted[creditor] == 1)
+
+best_found = sint(0)
+best_weighted = sint(0)
+best_total = sint(0)
+best_cash = sint(0)
+best_net_0 = sint(0)
+best_net_1 = sint(0)
+best_net_2 = sint(0)
+
+# Bounded exact enumeration. Clearing's canonical tuple is (maximize W,
+# maximize D, minimize cash); weights are fixed to 2, 1, 3 in this fixture.
+for discharge_0 in range(5):
+    for discharge_1 in range(5):
+        for discharge_2 in range(5):
+            net_0 = sint(discharge_0) - sint(discharge_2)
+            net_1 = sint(discharge_1) - sint(discharge_0)
+            net_2 = sint(discharge_2) - sint(discharge_1)
+            floor_ok_0 = (receipt_floor[0] == 0) + (receipt_floor[0] != 0) * (net_0 <= -receipt_floor[0])
+            floor_ok_1 = (receipt_floor[1] == 0) + (receipt_floor[1] != 0) * (net_1 <= -receipt_floor[1])
+            floor_ok_2 = (receipt_floor[2] == 0) + (receipt_floor[2] != 0) * (net_2 <= -receipt_floor[2])
+            feasible = domain_ok * openings_match * bilateral_acceptance
+            feasible = feasible * (discharge_0 <= outgoing_amount[0])
+            feasible = feasible * (discharge_1 <= outgoing_amount[1])
+            feasible = feasible * (discharge_2 <= outgoing_amount[2])
+            feasible = feasible * (net_0 <= spend_cap[0]) * (balance[0] - net_0 >= reserve[0]) * floor_ok_0
+            feasible = feasible * (net_1 <= spend_cap[1]) * (balance[1] - net_1 >= reserve[1]) * floor_ok_1
+            feasible = feasible * (net_2 <= spend_cap[2]) * (balance[2] - net_2 >= reserve[2]) * floor_ok_2
+
+            weighted = 2 * discharge_0 + discharge_1 + 3 * discharge_2
+            total = discharge_0 + discharge_1 + discharge_2
+            cash_0 = (net_0 > 0).if_else(net_0, sint(0))
+            cash_1 = (net_1 > 0).if_else(net_1, sint(0))
+            cash_2 = (net_2 > 0).if_else(net_2, sint(0))
+            cash = cash_0 + cash_1 + cash_2
+            better = (weighted > best_weighted)
+            better = better + (weighted == best_weighted) * (total > best_total)
+            better = better + (weighted == best_weighted) * (total == best_total) * (cash < best_cash)
+            replace = feasible * ((1 - best_found) + best_found * better)
+            best_found = replace.if_else(sint(1), best_found)
+            best_weighted = replace.if_else(sint(weighted), best_weighted)
+            best_total = replace.if_else(sint(total), best_total)
+            best_cash = replace.if_else(cash, best_cash)
+            best_net_0 = replace.if_else(net_0, best_net_0)
+            best_net_1 = replace.if_else(net_1, best_net_1)
+            best_net_2 = replace.if_else(net_2, best_net_2)
+
+print_ln(
+    "clearing_feasible=%s weighted=%s total=%s cash=%s net_0=%s net_1=%s net_2=%s",
+    best_found.reveal(), best_weighted.reveal(), best_total.reveal(), best_cash.reveal(),
+    best_net_0.reveal(), best_net_1.reveal(), best_net_2.reveal(),
+)

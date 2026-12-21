@@ -1,5 +1,15 @@
 # Execution log
 
+## 2026-12-21 09:29 UTC continuation — bounded cycle MPC and larger canonical math
+
+- Added `experiments/mp-spdz/cc_bounded_cycle.mpc`, a separate three-party directed cycle with three partial obligations, endpoint-entered amount/acceptance inputs, participant-entered policy, and exact bounded enumeration over all discharge triples. The objective is compared as Clearing's `(weighted discharge, total discharge, lower cash)` tuple; this restricted circuit uses fixed weights 2/1/3 and tiny `[1,4]` obligation amounts.
+- Ran MP-SPDZ v0.4.4 Rep3 on the local 64-bit malicious Rep3 configuration. Three valid repetitions returned `W=17, D=9, cash=2, net=[2,-1,-1]`, matching an independent Python exact enumeration oracle. Mismatched bilateral opening, one missing acceptance, mutually infeasible receipt floors and amount 5 all failed closed with zero outputs.
+- Measurements: valid Rep3 protocol 2.22484–4.28113 s, aggregate communication 91.5105 MB, ~2,902 rounds and 184.20–184.43 MB sampled process-group RSS. The finite relation is only 5×5×5 discharges and does not predict general network costs. Every party process and input file shared one host/admin; net positions and objective totals were opened, so there is no operator-privacy claim.
+- Added a deterministic canonical optimizer/independent verifier test for 3/6/12/25/50/100 synthetic participants and two partial obligations per participant. It checks `OPTIMAL`, certificate verification, discharge coverage, net conservation, transfer-count bounds and invariance to reversed input order. Local targeted test body passed in 170 ms; all 17 canonical Vitest cases passed in 984 ms; package typecheck passed. These are off-chain math results only.
+- Added cycle oracle/provenance tests to CI and recorded measurements and exact source/harness hashes in `experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json`. Local cycle (3), previous partial-star (5) and co-noir public fixture (1) Python tests pass. No video was produced for this CLI-only experiment and no Testnet state, contract, Worker or infrastructure changed.
+- Hosted CI `50768153555` for parent commit `2ec097e717daddec74c8a4464b5089e3601e8bc2` has actionlint, guards, TS, contract, Rust and UltraHonk green; localnet and browser jobs were still running at this log entry. Current MPC/math implementation changes need a separate full hosted run after commit.
+- Next: finish and resolve `50768153555`, run diff/JSON/harness checks, commit and push the bounded-cycle experiment plus 100-participant test, then resolve its full CI. Continue dynamic accepted-inventory-to-canonical-output proof linkage; this MPC relation is not a zero-knowledge proof and cannot authorize settlement.
+
 ## 2026-12-19 — initialization and research pass
 
 - Read the full attached `Clearing_Confidential_PRD.pdf` (12 pages). Text extraction retained in `docs/source/Clearing_Confidential_PRD.txt`.
