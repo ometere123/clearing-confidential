@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T15:40:00Z",
+  "updated_at": "2026-12-21T15:58:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -66,7 +66,7 @@
         "scripts/testnet-confidential-round.mts --v3 --verify-opening-root: read-only public-state fetch recomputed the aggregate root from the live sealed inventory and accepted-record assertions; matched the Testnet root without loading wallet secrets or submitting a transaction",
         "The V3 harness rejects sealing with missing assertions, a stale accepted-record version and duplicate root in RPC simulation; the sealed root is not proof of opening or canonical output, and no settlement was submitted. The local harness held all synthetic openings and wallet signing material."
       ],
-      "next_action": "The local root-bound UltraHonk relation now reconstructs a synthetic V1 opening-attestation root and binds it to the bounded canonical transfer statement. Replace synthetic context with an authenticated live Testnet snapshot and chain root, add a Soroban-compatible verifier and full public-state freshness binding, and retain settlement disabled."
+      "next_action": "The read-only live V3 root is a state-binding target, not evidence of opening knowledge. A sound circuit must prove opening-to-root linkage, and a fresh contract adapter must compare public roots/context with current chain state."
     },
     {
       "id": "CF-CRON-5M",
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_four_record_opening_root_proof_synthetic_hosted_generator_fix_pending",
+      "status": "bounded_four_record_opening_root_proof_synthetic_hosted_ci_passed",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -210,9 +210,11 @@
         "Local witness relation matched the inherited optimizer and independent certificate verifier; stale inventory/accepted/policy/attestation roots, changed ID/digest/output, changed commitment salt and nonoptimal discharge were rejected; ciphertext digest with fully rebound roots accepted",
         "Single local synthetic run: 49.437 s proving, 11.562 s verifying, 13.170 s key derivation, 1,051,803,648 bytes sampled process RSS, 358,013 ACIR gates (524,288 dyadic); no Soroban verifier or live Testnet proof",
         "GitHub Actions run 50830130685 for e306753: seven jobs passed; localnet failed generated SDK docs freshness. Regenerated apps/web/content/generated/sdk.json locally; relation changes remain unhosted.",
-        "GitHub Actions run 50834337476 for f32935c: actionlint, guards, contract, Rust and separate UltraHonk jobs passed; TypeScript failed at stale generated source for legacy partial-cycle-four-unique-v1; localnet/browser skipped. Full bounded-inventory CI block passed locally after fixing conditional blank-line generation and restoring legacy source pins."
+        "GitHub Actions run 50834337476 for f32935c: actionlint, guards, contract, Rust and separate UltraHonk jobs passed; TypeScript failed at stale generated source for legacy partial-cycle-four-unique-v1; localnet/browser skipped. Full bounded-inventory CI block passed locally after fixing conditional blank-line generation and restoring legacy source pins.",
+        "GitHub Actions run 50836882559 passed all eight jobs for 508219173444d05dc1872aa189bcb78f4a2999b4.",
+        "Read-only Testnet V3 root recheck: contract CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK, round 7acb66c6b9c911d3d8515bbeb56b4dcae7ce92a772bda3efe0c583abb522b2ef, two accepted records, root 9df3fb25d21fdcbb904c00d078dea86161c654161eeeee98bb1ec4a57307d97e; no secret loaded or transaction submitted; metadata-only, not proof evidence."
       ],
-      "next_action": "Commit and push the conditional source-template whitespace repair; rerun hosted CI and resolve any concrete failure. Then bind the fixed relation to authenticated current Testnet state and assess a Soroban-compatible verifier before settlement."
+      "next_action": "Implement a distinct bounded two-record opening-root relation for V3-shaped inventories, then validate exact proof roots/context against fresh chain state while synthetic openings are still in-process. Preserve the four-record fixture and canonical semantics. Measure verifier feasibility; settlement remains disabled until exact proof/state/output binding is sound."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
