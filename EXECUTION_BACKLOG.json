@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:01:28Z",
+  "updated_at": "2026-12-21T00:08:37Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -103,7 +103,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "current_co_noir_parses_fixed_inventory_relation",
+      "status": "hosted_same_host_inventory_experiments_running",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -116,9 +116,11 @@
         "experiments/ultrahonk/scripts/export-inventory-circuit.mjs",
         "GitHub Actions run 50697389465",
         "experiments/co-noir-inventory/run.sh",
-        ".github/workflows/collaborative-inventory.yml"
+        ".github/workflows/collaborative-inventory.yml",
+        "GitHub Actions run 50698137203 (running, baseline)",
+        "GitHub Actions run 50698460634 (running, public-statement comparison)"
       ],
-      "next_action": "Run collaborative-inventory.yml to attempt local REP3 distributed witness generation and ZK proof for the exact synthetic fixed circuit; diagnose resource or compatibility failure and preserve public proof artifacts if successful. GitHub run 50697389465 built pinned current co-noir and parsed the circuit, but did not generate a witness or proof. The runner uses one administrator and a synthetic input initially held by one process; it is not operator-private or malicious-secure."
+      "next_action": "Check hosted runs 50698137203 and 50698460634. The second includes exact public-statement comparison; the first does not. Preserve only public proof artifacts on success, or diagnose failures using safe status categories and rerun from latest work. Both use one administrator and centrally generated synthetic input; neither establishes operator privacy or malicious security. Current co-noir circuit parsing succeeded in run 50697389465. The latest full CI is run 50698698190."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

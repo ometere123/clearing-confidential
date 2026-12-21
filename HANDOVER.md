@@ -41,3 +41,7 @@ The browser QA expects the built web app at `http://localhost:3100`. It checks 9
 5. Preserve artifacts, original/captioned video, honest limitations and independent Testnet configuration; commit and push verified progress. Do not claim operator privacy, confidential transfers or a completed product.
 
 External cryptographic/financial security audits, legal review, customer discovery, pilot consent, public launch and funding submissions remain independent gates. Do not represent internal evidence as external review or institutional adoption.
+
+## In-flight hosted work
+
+Pushed `work` checkpoint `783b8e30bf8f86feebba92f232ae8ba2b0f05869` has a local SDK selective-disclosure helper and a bounded public-statement comparison for the research proof. Full CI run `50698698190` is in progress. Hosted co-noir parsing run `50697389465` succeeded; it did not generate a witness or proof. Runs `50698137203` (earlier baseline, no public-statement comparison) and `50698460634` (with the comparison) are attempting the synthetic fixed-inventory witness/proof under one administrator. Check their actual results before advancing the backlog; retrieve only public artifacts if successful. These do not establish operator privacy or on-chain settlement.
