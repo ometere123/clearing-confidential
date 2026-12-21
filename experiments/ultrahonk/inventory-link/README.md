@@ -227,3 +227,18 @@ for count in 2 3; do CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisibl
 CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT=4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Dynamic-count mixed partial/indivisible opening-root relation V1
+
+`partial-cycle-opening-root-mixed-dynamic-count-v1` adds one private Boolean `partial_allowed` for each accepted record. To preserve the existing canonical JSON commitment format, the circuit computes both fixed commitment preimages (one with `partial_allowed:false`, one with `true`) and selects the matching digest using the private bit. That selected digest feeds the exact accepted inventory and opening-attestation roots. Each candidate discharge must be zero or the full amount for records whose committed flag is false; partial values remain available only when the flag is true. The circuit checks all 625 discharge vectors for each accepted count 2, 3 or 4 and compares the canonical weighted discharge, total discharge and cash objectives.
+
+Count-2, count-3 and count-4 witness checks matched the inherited optimizer and independent certificate verifier. They also rejected changing a partial-allowance bit while leaving the accepted roots unchanged, and rejected a candidate with partial discharge on an indivisible record. The count-4 public proof `fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4` has source SHA-256 `d531d31ce162f86c891b7fa2057245e8a6bf1be9d351f805e68732ec49a14a88`, VK SHA-256 `f1f056763a2e032197cc4e00218b79391b0a77c4706a35fc7c09ce8263a930a0`, proof SHA-256 `a0747c8b672c125ec5600a6362df244e9a616f82a930b5b36ddef466141d3382`, 10,304 proof bytes, 130 public fields and 605,191 gates / 1,048,576 dyadic. A fresh public-only verification passed without witness files and rejected an altered public input. One local run measured 80.862 s proving, 18.533 s verification, 19.978 s key derivation and 1,668,616,192 B sampled peak RSS.
+
+This relation still fixes the three-party directed cycle, weights `[2,1,3,2]`, active amounts `[1,4]`, balances/caps `[10,19]`, reserve/receipt floors `[0,9]`, participant 0 as the only permitted debtor, and unique-optimum behavior. Cases whose canonical net output requires another participant to pay are unsupported and rejected. The context, roots, identities, commitments, flags and ciphertext digests are synthetic. The local prover sees all private values. This does not prove participant signatures, ciphertext/plaintext equality or a live-chain root, and it has no Soroban verifier, settlement or operator-private computation. Public net transfers may reveal individual obligation values: the two-record fixture's transfers `[1,3]` reveal its private discharges `[4,3]` exactly. W/D/cash in `result.json` are fixture metadata, not proof public inputs.
+
+Reproduce the three witness/canonical/adversarial checks and verify the public-only fixture:
+
+```sh
+for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-opening-root-mixed-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```

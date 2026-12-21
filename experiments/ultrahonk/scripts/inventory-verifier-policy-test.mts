@@ -302,3 +302,38 @@ assert.deepEqual(
   indivisibleDynamicInputs,
 );
 assert.throws(() => requirePinnedInventoryResearchCircuit(indivisibleDynamicSource, indivisibleDynamicKey, { ...indivisibleDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
+const mixedDynamicSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr`);
+const mixedDynamicFixture = `${dir}/fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4`;
+const mixedDynamicKey = readFileSync(`${mixedDynamicFixture}/verification-key.bin`);
+const mixedDynamicResult = JSON.parse(readFileSync(`${mixedDynamicFixture}/result.json`, 'utf8'));
+const mixedDynamicInputs = JSON.parse(readFileSync(`${mixedDynamicFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(mixedDynamicSource, mixedDynamicKey, mixedDynamicResult);
+assert.equal(mixedDynamicResult.relation, 'partial-cycle-opening-root-mixed-dynamic-count-v1');
+assert.equal(mixedDynamicResult.public_inputs, 130);
+assert.equal(mixedDynamicResult.proof_bytes, 10304);
+assert.equal(mixedDynamicResult.proof_sha256, 'a0747c8b672c125ec5600a6362df244e9a616f82a930b5b36ddef466141d3382');
+assert.equal(mixedDynamicResult.verification_key_sha256, 'f1f056763a2e032197cc4e00218b79391b0a77c4706a35fc7c09ce8263a930a0');
+assert.deepEqual(mixedDynamicResult.circuit_sizes, [605191, 1048576]);
+assert.equal(mixedDynamicResult.public_output.weighted_discharge, '19');
+assert.equal(mixedDynamicResult.public_output.total_discharge, '10');
+assert.equal(mixedDynamicResult.public_output.cash_moved, '3');
+assert.match(mixedDynamicSource.toString('utf8'), /partial_allowed: \[bool; 4\]/);
+assert.match(mixedDynamicSource.toString('utf8'), /obligation_0_partial_hash/);
+assert.match(mixedDynamicSource.toString('utf8'), /obligation_0_indivisible_hash/);
+assert.match(mixedDynamicSource.toString('utf8'), /assert\(selected_partial_allowed\)/);
+assert.match(mixedDynamicSource.toString('utf8'), /let other_feasible = other\.0 & other_partial_allowed/);
+assert.equal(mixedDynamicInputs.length, 130);
+assert.deepEqual(mixedDynamicInputs.slice(128).map((value) => Number(BigInt(value))), [2, 1]);
+assert.deepEqual(
+  encodeInventoryResearchPublicStatement({
+    policyRoot: bytesToHex(mixedDynamicInputs.slice(0, 32)),
+    inventoryRoot: bytesToHex(mixedDynamicInputs.slice(32, 64)),
+    acceptedRoot: bytesToHex(mixedDynamicInputs.slice(64, 96)),
+    openingAttestationRoot: bytesToHex(mixedDynamicInputs.slice(96, 128)),
+    transferHigh: Number(BigInt(mixedDynamicInputs[128]!)),
+    transferLow: Number(BigInt(mixedDynamicInputs[129]!)),
+  }),
+  mixedDynamicInputs,
+);
+assert.throws(() => requirePinnedInventoryResearchCircuit(mixedDynamicSource, mixedDynamicKey, { ...mixedDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);

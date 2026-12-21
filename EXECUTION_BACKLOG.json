@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T17:22:00Z",
+  "updated_at": "2026-12-21T17:37:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_divisible_and_indivisible_dynamic_2_3_4_opening_root_proofs_local_synthetic_new_variant_hosted_pending",
+      "status": "bounded_divisible_indivisible_and_mixed_dynamic_2_3_4_opening_root_proofs_local_synthetic_mixed_variant_hosted_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -226,6 +226,10 @@
         "Indivisible accepted-count witness checks 2/3/4 matched the inherited optimizer and independent certificate verifier; count2/3 used varied amounts; all output-root/input mutation tests passed",
         "GitHub Actions run 50853799316 passed all eight jobs for pushed commit 13b8b5b64fbd9fc57a0d2ae8201adfc0167571aa; new indivisible relation remains uncommitted and is not covered by that run",
         "Current local workspace validation: pnpm -r --if-present test, pnpm -r --if-present typecheck, pnpm docs:check, infrastructure isolation (254 source/config files), verifier policy test, public-only proof verification, jq JSON parse and git diff --check passed",
+        "GitHub Actions run 50857257592 passed all eight jobs for pushed commit a47f9146a9b6da0e911f160abe1eba8b5d763493; it does not include the current mixed relation",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr; source SHA-256 d531d31ce162f86c891b7fa2057245e8a6bf1be9d351f805e68732ec49a14a88",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4/result.json: source d531d31c…, VK f1f05676…, proof a0747c8b…; 10,304 bytes/130 public fields; 605,191 gates / 1,048,576 dyadic; one run 80.862 s proving, 18.533 s verification, 19.978 s key generation, 1,668,616,192 B sampled RSS; fresh public-only verification and changed-statement rejection passed",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-witness-checks.json: count 2/3/4 optimizer/certificate parity; stale-root flag substitution and partial discharge of an indivisible record rejected",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15/result.json",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7/result.json",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed7/result.json",

@@ -1,0 +1,49 @@
+{
+  "status": "local_witness_and_canonical_differential_checks_passed",
+  "relation": "partial-cycle-opening-root-mixed-dynamic-count-v1",
+  "source_sha256": "d531d31ce162f86c891b7fa2057245e8a6bf1be9d351f805e68732ec49a14a88",
+  "synthetic_test_seed": 7,
+  "dynamic_id_seed": 7,
+  "dynamic_ciphertext_seed": 7,
+  "private_partial_allowed_four_slot_witness_pattern": [true, false, true, false],
+  "checks": [
+    "counts 2, 3, and 4 matched the inherited canonical optimizer and independent certificate verifier",
+    "changing a partial-allowance flag without changing sealed roots was rejected",
+    "partial discharge of an indivisible record was rejected",
+    "changed public transfers, roots, IDs, ciphertext digests, and attestation digests were rejected"
+  ],
+  "samples": [
+    {
+      "accepted_count": 2,
+      "fixture_round_id": "f388244e59879e99be8b9ee83059f443a2fc134275a918763839ee12da15a28d",
+      "opening_attestation_root": "059d139f45af446c6b93432f4a4e7cefda3eb62f2a68c34e9894c22bdb8f6457",
+      "canonical_weighted_discharge_metadata": "11",
+      "canonical_total_discharge_metadata": "7",
+      "canonical_cash_moved_metadata": "4",
+      "public_transfers": ["1", "3"],
+      "proof_generated": false
+    },
+    {
+      "accepted_count": 3,
+      "fixture_round_id": "f388244e59879e99be8b9ee83059f443a2fc134275a918763839ee12da15a28d",
+      "opening_attestation_root": "40d6774726159e8b5427bc7c2069187e2049bbd63f69306c063bea8e6a11e5ac",
+      "canonical_weighted_discharge_metadata": "17",
+      "canonical_total_discharge_metadata": "9",
+      "canonical_cash_moved_metadata": "2",
+      "public_transfers": ["1", "1"],
+      "proof_generated": false
+    },
+    {
+      "accepted_count": 4,
+      "fixture_round_id": "f388244e59879e99be8b9ee83059f443a2fc134275a918763839ee12da15a28d",
+      "opening_attestation_root": "f7a60138c04eca984cf206ed386818bbc9acf3f7999f04bf2157a537ffee1104",
+      "canonical_weighted_discharge_metadata": "19",
+      "canonical_total_discharge_metadata": "10",
+      "canonical_cash_moved_metadata": "3",
+      "public_transfers": ["2", "1"],
+      "proof_generated": true,
+      "proof_fixture": "fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4"
+    }
+  ],
+  "privacy_and_authentication_scope": "Synthetic values only. Local prover knows all private inputs. Roots are not live Testnet state; this file is public experiment metadata, not a participant or financial receipt. W/D/cash are benchmark metadata and are not proof public inputs. Public transfer amounts can still leak invoice facts."
+}
