@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T09:45:00Z",
+  "updated_at": "2026-12-21T10:15:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -83,7 +83,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "fixed_policy_star_v2_ultrahonk_and_same_host_co_noir_proof_verified",
+      "status": "partial_fixed_cycle_unique_v2_proof_verified_locally",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -113,9 +113,20 @@
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
         "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input",
         "experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts: exhaustive 2,100-case small-domain comparison over 60,125 feasible discharge pairs; hosted CI run 50764763142 passed for source 7f8f340",
-        "experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1/result.json: hosted same-host co-noir REP3 proof for partial-star-policy-v2, merged synthetic inputs, separate verification and changed-public-input rejection (run 50764775307)"
+        "experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1/result.json: hosted same-host co-noir REP3 proof for partial-star-policy-v2, merged synthetic inputs, separate verification and changed-public-input rejection (run 50764775307)",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-v1.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-v1/result.json",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-unique-v2.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2/result.json",
+        "experiments/ultrahonk/scripts/inventory-verify.mts",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts",
+        "RESEARCH_REGISTER.md R37",
+        "Local partial-cycle-unique-v2 full-ZK UltraHonk proof; 9,536 B; 98 public inputs; fresh-process public-only verification passed; altered public field rejected; 39.406 s prove / 10.217 s verify / 1,005,428,736 B peak RSS in one run",
+        "GitHub Actions run 50773370384 passed all eight jobs for prior checkpoint e81b034; V2 changes have not yet run hosted CI",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-video-2026-12-21/result.json: second locally generated proof and fresh public-only verification; proof hash ebc04d2d\u2026, 34.887 s proving, 8.618 s in-process verification, 913,051,648 B peak RSS",
+        "evidence/video/ultrahonk-partial-cycle-unique-v2-2026-12-21-original.webm and -sanitized.mp4: continuous 1920x1080 proof-generation/verification evidence; SRT sidecar and capture manifest included"
       ],
-      "next_action": "Generalize beyond the fixed three-party/two-obligation star and bind authenticated current accepted roots, participant authorization, ciphertext/opening consistency and canonical public outputs. Compare the fixed policy relation against broader accepted-set proof and MPC compositions. Preserve exact Clearing semantics and explicit arithmetic bounds; do not enable settlement until an on-chain-compatible verifier proves the full relation."
+      "next_action": "Generalize accepted inventory and policy openings beyond fixed IDs/addresses/context while preserving canonical integer objectives and explicitly rejecting unsupported cases. Add participant-origin authorization, ciphertext-to-opening equality, current ledger/root binding and dynamic completeness. Continue collaborative proving experiments. Do not enable settlement until a Soroban-compatible proof binds all those states and exact public transfer outputs."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -174,7 +185,7 @@
         "contracts/confidential-proof-gate",
         "docs/spec/13_CONFIDENTIAL_PROOF_GATE.md"
       ],
-      "next_action": "Design a versioned settlement adapter against the inherited transfer/token interfaces after the proof-output schema is explicit."
+      "next_action": "Keep settlement disabled. First build and verify a relation for dynamic accepted inventory completeness, participant authorization, current root freshness, ciphertext/opening equality and canonical public outputs; then implement and measure a Soroban-compatible verifier and atomic transfer/receipt adapter."
     },
     {
       "id": "PRODUCT-CONFIDENTIAL-WORKFLOW",

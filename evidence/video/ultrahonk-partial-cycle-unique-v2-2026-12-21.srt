@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:07,500
+Clearing Confidential · experimental accepted-inventory proof relation V2
+
+2
+00:00:07,500 --> 00:01:12,419
+Full-ZK proof generation runs locally. The synthetic witness stays with this prover and is not shown in the recording.
+
+3
+00:01:12,419 --> 00:01:14,158
+Proof generated. The statement binds inventory roots and public net transfers; individual discharges are not public fields.
+
+4
+00:01:14,158 --> 00:01:16,725
+A separate process checks public proof artifacts and rejects a changed public statement.
+
+5
+00:01:16,725 --> 00:01:25,240
+No live chain state, operator privacy, Soroban verification or asset settlement is demonstrated.

@@ -62,6 +62,22 @@ The pinned Noir 1.0.0 / bb.js 5.3.0 benchmark used the single-threaded WASM back
 
 Groth16 on the same financial fixture produced a 256-byte proof, with one 523 ms proving and 283 ms off-chain verification measurement; its valid Soroban call used 34,009,346 instructions. Those numbers do not establish a winner: the Groth16 sample is one run, the UltraHonk sample is five, commitment hashes differ, verifier paths differ, and UltraHonk has no measured Soroban implementation. Both use BN254, so there is no curve-security-margin improvement. UltraHonk replaces the per-circuit Groth16 setup with a universal KZG SRS; its source bytes are hash-pinned in `experiments/ultrahonk/fixtures/experiment-results.json`, while ceremony provenance and the trust assumption remain unreviewed.
 
+## UltraHonk fixed three-edge accepted-inventory relation
+
+`partial-cycle-v1` reconstructs fixed policy, inventory and accepted roots for three accepted divisible cycle records, evaluates all 125 bounded discharge candidates and binds two public net transfers. The proof statement has 98 fields: three 32-byte roots and two `u16` transfer values. The private circuit witness includes the three obligation amounts, policies, salts and discharge values. For the recorded fixture the optimizer/verifier return discharges 4/3/2 and transfers 1/1, while the proof exposes only the latter. The circuit's edge-order tie behavior is not shown to match Clearing for tied optima.
+
+`partial-cycle-unique-v2` keeps the same finite objective search and adds an explicit uniqueness constraint: any distinct feasible candidate with the same weighted-discharge, total-discharge and cash tuple causes the relation to reject. Two local proofs measured 34.887–39.406 s proving; their in-process verifications measured 8.618–10.217 s, key generation 9.809–10.952 s and peak process RSS 913,051,648–1,005,428,736 B. Each proof is 9,536 bytes (98 public inputs; 1,888-byte verification key); both verified in fresh public-only processes and rejected a changed public input. One live proof-generation and verification run was captured continuously at 1920×1080; see `E-VIDEO-ULTRAHONK-PARTIAL-CYCLE-V2`. This removes the unvalidated tie-break from accepted V2 statements but leaves all tied optima unsupported. The fixed three-edge workload and all fixed context limitations remain; these measurements are not Soroban verification or settlement costs.
+
+| Measurement | Recorded result | Scope |
+|---|---:|---|
+| ACIR gates / dyadic gates | 236,193 / 262,144 | Fixed 3-edge relation |
+| Proof / verification key | 9,536 / 1,888 bytes | BN254 UltraHonk EVM transcript |
+| Public inputs | 98 fields | policy root, inventory root, accepted root, two transfer amounts |
+| Proving / verification-key generation / verification | 35.019 / 9.979 / 9.583 s | One local run, single-threaded WASM |
+| Peak process RSS | 943,345,664 bytes | One local run on AMD EPYC 9V74, five visible logical CPUs |
+
+A fresh public-only process verified the fixture and rejected a changed public input. Witness checks rejected altered roots, an omitted record, a changed ciphertext digest, changed openings/policies, altered transfers and a nonoptimal discharge. The result metadata records `source_dirty: true`; the generated circuit source hash and verification-key hash are pinned and tested. This is not a Soroban verifier or chain benchmark. The compiled context, identities and three-record count are fixed; ciphertext plaintext equality, live state freshness, participant authorization, operator-private proving, recovery and settlement remain unimplemented. Public net transfers can still leak information. No asset was transferred.
+
 ## Groth16 equivalent weighted-clearing statement
 
 Repeated measurements now exist for the exact same synthetic three-party/two-obligation weighted-clearing relation on BN254 and BLS12-381. Both circuits have 17 private and five public inputs and prove the same integer fixture, feasibility rules and selected subset. The BLS candidate uses the exact BLS12-381 Fr Poseidon2 width-3 parameters from pinned HorizenLabs source; the independent Rust known-answer test passed. This correct-field hash adds circuit work, so this is an end-to-end candidate comparison, not a curve-only microbenchmark. The older deployed BLS verifier that uses reduced BN254 Poseidon constants remains historical evidence and is excluded from this comparison.

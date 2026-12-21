@@ -51,4 +51,27 @@ const policyKeyFlip = Buffer.from(policyKey);
 policyKeyFlip[0] = policyKeyFlip[0]! ^ 1;
 assert.throws(() => requirePinnedInventoryResearchCircuit(policySource, policyKeyFlip, policyResult), /pinned inventory research verification key/);
 assert.throws(() => requirePinnedInventoryResearchCircuit(policySource, policyKey, { ...policyResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
+const cycleSource = readFileSync(`${dir}/generated-partial-cycle-v1.nr`);
+const cycleKey = readFileSync(`${dir}/fixtures-partial-cycle-v1/verification-key.bin`);
+const cycleResult = JSON.parse(readFileSync(`${dir}/fixtures-partial-cycle-v1/result.json`, 'utf8'));
+requirePinnedInventoryResearchCircuit(cycleSource, cycleKey, cycleResult);
+assert.throws(() => requirePinnedInventoryResearchCircuit(cycleSource, policyKey, cycleResult), /pinned inventory research verification key/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(cycleSource, cycleKey, { ...cycleResult, relation: 'partial-cycle-v2' }), /unsupported inventory research relation/);
+const cycleInputs = JSON.parse(readFileSync(`${dir}/fixtures-partial-cycle-v1/public-inputs.json`, 'utf8')) as string[];
+const cycleRoots = [0, 32, 64].map(offset => cycleInputs.slice(offset, offset + 32).map(v => Number(BigInt(v)).toString(16).padStart(2, '0')).join(''));
+const cycleStatement = { policyRoot: cycleRoots[0]!, inventoryRoot: cycleRoots[1]!, acceptedRoot: cycleRoots[2]!, transferHigh: Number(BigInt(cycleInputs[96]!)), transferLow: Number(BigInt(cycleInputs[97]!)) };
+assert.deepEqual(encodeInventoryResearchPublicStatement(cycleStatement), cycleInputs);
+assert.equal(cycleStatement.transferHigh, 1);
+assert.equal(cycleStatement.transferLow, 1);
+assert.throws(() => requireExpectedInventoryPublicInputs(cycleInputs, cycleInputs.slice(1)), /exactly 98 fields/);
+
+const uniqueCycleSource = readFileSync(`${dir}/generated-partial-cycle-unique-v2.nr`);
+const uniqueCycleKey = readFileSync(`${dir}/fixtures-partial-cycle-unique-v2/verification-key.bin`);
+const uniqueCycleResult = JSON.parse(readFileSync(`${dir}/fixtures-partial-cycle-unique-v2/result.json`, 'utf8'));
+requirePinnedInventoryResearchCircuit(uniqueCycleSource, uniqueCycleKey, uniqueCycleResult);
+assert.match(uniqueCycleSource.toString('utf8'), /same_discharge/);
+assert.match(uniqueCycleSource.toString('utf8'), /!same_weight \| !same_total \| !same_cash \| same_discharge/);
+assert.equal(uniqueCycleResult.relation, 'partial-cycle-unique-v2');
+assert.throws(() => requirePinnedInventoryResearchCircuit(uniqueCycleSource, cycleKey, uniqueCycleResult), /pinned inventory research verification key/);
 console.log('Pinned circuit and verification-key checks passed; forged fixture metadata rejected.');

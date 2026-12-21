@@ -48,3 +48,33 @@ CC_INVENTORY_RELATION=partial-star-policy-v2 CC_INVENTORY_TEST_SEED=0 pnpm exec 
 pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-policy-oracle.mts
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-star-policy-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Three-edge cycle net-output relation V1
+
+`CC_INVENTORY_RELATION=partial-cycle-v1` selects `generated-partial-cycle-v1.nr`. It reconstructs the policy root and exact three-record inventory/accepted roots for a fixed directed cycle, opens all three policy and obligation commitments, and checks weighted discharge, total discharge and cash movement by testing all 125 candidate discharge triples. It supports amounts in `[1,4]`, balances and caps in `[10,19]`, reserves and receipt floors in `[0,9]`, and fixed edge weights 2/1/3. For equal objective scores, this experiment applies an edge-order lexicographic tie rule; parity with Clearing's optimizer for tied optima has not been established, so tied instances are outside the canonical claim. It only proves public settlement outputs where participant 0 is the sole net payer to participants 1 and 2. For the fixture, canonical discharges are 4/3/2, while the public net transfers are 1/1. The per-obligation discharge values are private circuit witnesses and are absent from the 98-field public statement.
+
+The local full-ZK UltraHonk/EVM transcript fixture is 9,536 proof bytes with a 1,888-byte verification key. One proving run measured 35.019 s to prove, 9.583 s to verify, and 943,345,664 bytes process peak RSS. A fresh public-only process verified the proof and rejected a modified public field. Witness preflight rejects altered policy/inventory/accepted roots, an omitted record, a changed ciphertext digest, altered openings or policies, a changed transfer, and a nonoptimal discharge. The source/key pair is pinned and checked by tests. The proof result records that it was generated from a dirty worktree; the circuit source hash does match the committed generated circuit.
+
+This is a larger but still fixed-shape experiment. Context, participant addresses, record IDs, ciphertext digests and record count are compiled into the circuit. It does not authenticate current chain state or participant authorization, prove that ciphertexts encrypt the committed openings, distribute the witness, resist an operator, verify on Soroban, or settle assets. Public net transfers can still reveal or permit inference about private obligations. This is not a final architecture or a settlement authorization.
+
+Reproduce its local witness checks and public fixture verification with:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-v1 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
+
+## Three-edge cycle unique-optimum relation V2
+
+`CC_INVENTORY_RELATION=partial-cycle-unique-v2` selects the separately versioned `generated-partial-cycle-unique-v2.nr`. It preserves V1 and its historical fixture. The V2 circuit compares the same fixed 125 discharge candidates and proves the weighted-discharge, total-discharge, then cash-minimization ordering. It additionally rejects any feasible candidate with the same complete objective tuple and a different discharge vector. This removes V1's unvalidated lexicographic tie-break from the accepted relation: V2 is defined only for instances with a unique optimum under the three canonical objectives. Tied instances are unsupported and must fail proving; this is not a claim that V2 supports Clearing's canonical tie behavior.
+
+The fixed canonical fixture still has discharges `[4,3,2]`, objective `(17,9,2)`, and only participant 0's two net transfer amounts `[1,1]` in the public statement. Its public fixture is `fixtures-partial-cycle-unique-v2`; a second proof-generation fixture used by the video evidence is `fixtures-partial-cycle-unique-v2-video-2026-12-21`. Both UltraHonk/EVM full-ZK proofs are 9,536 bytes with 98 public fields and a 1,888-byte verification key. Across two local runs, proof generation took 34.887–39.406 s, in-process verification took 8.618–10.217 s, and peak RSS was 913,051,648–1,005,428,736 bytes. A fresh public-only process verified each proof and rejected a changed public field. Circuit and key hashes are pinned independently of fixture metadata. This is a two-run local measurement, not a scalability or Soroban cost result.
+
+This V2 still has fixed participants, context, record IDs, ciphertext digests and inventory cardinality. It does not prove participant signatures, live chain freshness, equality between ciphertext plaintext and commitment openings, or operator-private/distributed witness handling. The proof is not verified in Soroban and cannot authorize settlement. The local synthetic prover saw all openings and policies. In particular, this bounded relation is evidence for one unique-optimum fixture, not an accepted-inventory proof for dynamic Clearing rounds.
+
+Reproduce the source-level differential and adversarial witness checks, followed by fresh-process public proof verification, with:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-unique-v2 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-unique-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```

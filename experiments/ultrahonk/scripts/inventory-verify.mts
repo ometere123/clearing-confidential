@@ -19,6 +19,8 @@ const relation = result && typeof result === 'object' && 'relation' in result &&
   ? result.relation : 'indivisible-star-v1';
 const sourceName = relation === 'partial-star-v1' ? 'generated-partial-star.nr'
   : relation === 'partial-star-policy-v2' ? 'generated-partial-star-policy-v2.nr'
+    : relation === 'partial-cycle-unique-v2' ? 'generated-partial-cycle-unique-v2.nr'
+      : relation === 'partial-cycle-v1' ? 'generated-partial-cycle-v1.nr'
     : 'generated.nr';
 requirePinnedInventoryResearchCircuit(readFileSync(path.join(root,'experiments/ultrahonk/inventory-link',sourceName)),verificationKey,result);
 const expectedPath=process.env.CC_INVENTORY_EXPECTED_PUBLIC_INPUTS;
