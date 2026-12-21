@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:09:47Z",
+  "updated_at": "2026-12-21T00:10:39Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -75,7 +75,7 @@
         "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)"
       ],
-      "next_action": "Expand tiny differential coverage to deliberate counterexamples for offsetting cycles, multi-edge net receipt floors, objective ties and all-or-nothing branches, then add range/no-wrap adversarial cases and document every unsupported canonical constraint. Generated coverage currently compares exact W/D/cash movement and feasibility for small balance/reserve/cap/receipt-floor networks; it does not yet establish general semantics, due-date derivation or persistent budgets."
+      "next_action": "Extend differential cases for cumulative budget state transitions, deadline-derived weights over representative workloads, arithmetic bounds and larger networks. Targeted zero-liquidity offsetting cycles and objective ties now agree with an exhaustive tiny oracle and the inherited verifier. Existing generated cases and these fixtures do not establish general parity or proof soundness."
     },
     {
       "id": "ZK-ACCEPTED-SET",

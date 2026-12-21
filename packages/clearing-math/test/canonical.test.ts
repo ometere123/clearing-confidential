@@ -176,6 +176,45 @@ describe("canonical Clearing adapter", () => {
     expect(solveAndVerifyCanonicalSnapshot(indivisible).result.discharge[0]?.amount).toBe("0");
   });
 
+  it("settles a zero-liquidity offsetting cycle without requiring gross funding", () => {
+    const parties = [partyA, partyB, partyC].map((address) => ({ address, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 }));
+    const edges = [[partyA, partyB], [partyB, partyC], [partyC, partyA]].map(([debtor, creditor], i) => ({
+      id: (i + 1).toString(16).padStart(64, "0"), debtor, creditor, amount: "2", version: 1, weight: 1, partial_allowed: false,
+    }));
+    const round = makeSnapshot(parties, edges);
+    const checked = solveAndVerifyCanonicalSnapshot(round);
+    expect(exhaustiveCanonicalOracle(round)).toEqual({ w: 6n, d: 6n, cash: 0n });
+    expect(checked.verification.verified).toBe(true);
+    expect([checked.result.W, checked.result.D, checked.result.cash_moved]).toEqual(["6", "6", "0"]);
+  });
+
+  it("uses total discharge then cash movement to break weighted-objective ties", () => {
+    const party = (address: string, balance: number, cap: number) => ({
+      address, balance: String(balance), reserve: "0", max_debit: String(cap), min_receipt: "0", policy_version: 1,
+    });
+    const edge = (id: number, debtor: string, creditor: string, amount: number, weight: number) => ({
+      id: id.toString(16).padStart(64, "0"), debtor, creditor, amount: String(amount), version: 1, weight, partial_allowed: false,
+    });
+    const dischargeTie = makeSnapshot(
+      [party(partyA, 4, 4), party(partyB, 0, 0), party(partyC, 0, 0)],
+      [edge(1, partyA, partyB, 4, 1), edge(2, partyA, partyC, 2, 2)],
+    );
+    const first = solveAndVerifyCanonicalSnapshot(dischargeTie);
+    expect(exhaustiveCanonicalOracle(dischargeTie)).toEqual({ w: 4n, d: 4n, cash: 4n });
+    expect(first.verification.verified).toBe(true);
+    expect([first.result.W, first.result.D, first.result.cash_moved]).toEqual(["4", "4", "4"]);
+
+    const cashTie = makeSnapshot(
+      [party(partyA, 0, 0), party(partyB, 2, 3), party(partyC, 4, 4)],
+      [edge(1, partyA, partyB, 2, 3), edge(2, partyA, partyC, 1, 2), edge(3, partyB, partyC, 1, 1),
+        edge(4, partyC, partyA, 1, 1), edge(5, partyA, partyB, 1, 2)],
+    );
+    const second = solveAndVerifyCanonicalSnapshot(cashTie);
+    expect(exhaustiveCanonicalOracle(cashTie)).toEqual({ w: 4n, d: 3n, cash: 0n });
+    expect(second.verification.verified).toBe(true);
+    expect([second.result.W, second.result.D, second.result.cash_moved]).toEqual(["4", "3", "0"]);
+  });
+
   it("differentially matches generated one-edge workloads where both objectives are equivalent", () => {
     let state = 0x6d2b79f5;
     const next = () => {
