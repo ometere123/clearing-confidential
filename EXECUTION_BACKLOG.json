@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T17:05:00Z",
+  "updated_at": "2026-12-21T17:22:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_dynamic_2_3_4_record_opening_root_proofs_hosted_ci_pass_local_synthetic",
+      "status": "bounded_divisible_and_indivisible_dynamic_2_3_4_opening_root_proofs_local_synthetic_new_variant_hosted_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -221,6 +221,11 @@
         "Full bounded-inventory CI section passed locally, including all 13 public fixture verifications, canonical exhaustive oracles, 16-seed cycle coverage, MPC/co-noir helper tests and three varied count-two witness runs.",
         "pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck, docs check, JSON validation, infrastructure isolation across 254 active files and git diff --check passed.",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-count-v1.nr",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr; source SHA-256 1ee9551888904b61ecff1c78e0184885f9141059d7b40fd2f680498410591218",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7/result.json: fresh-process public-only proof verified, altered public input rejected; proof SHA-256 59897f7d8f40ada18d9e1c1170623b3ac6a35e3f227fae90fa54278ab7cf23ab; verification key SHA-256 45e5cd650f25466a3f12872f220f916d19b8d6c10caf59e113f2bdfef89c8c2a; 10,304 bytes, 130 public fields, 588,990 gates / 1,048,576 dyadic; local sample 73.792 s proving, 18.202 s verification, 20.198 s keygen, 1,534,578,688 B RSS",
+        "Indivisible accepted-count witness checks 2/3/4 matched the inherited optimizer and independent certificate verifier; count2/3 used varied amounts; all output-root/input mutation tests passed",
+        "GitHub Actions run 50853799316 passed all eight jobs for pushed commit 13b8b5b64fbd9fc57a0d2ae8201adfc0167571aa; new indivisible relation remains uncommitted and is not covered by that run",
+        "Current local workspace validation: pnpm -r --if-present test, pnpm -r --if-present typecheck, pnpm docs:check, infrastructure isolation (254 source/config files), verifier policy test, public-only proof verification, jq JSON parse and git diff --check passed",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15/result.json",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7/result.json",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed7/result.json",
@@ -233,7 +238,7 @@
         "MATHEMATICAL_SPECIFICATION.md: dynamic-count relation records exact u8/u32/i16/u16 bounds and proves no wraparound only within its narrow fixed domain",
         "Hosted workflow run 50850925736 for commit 4dc1f9f6 passed all eight jobs, including UltraHonk, TypeScript, contract/WASM, Rust/Clippy, actionlint, infrastructure guards, localnet and browser/accessibility"
       ],
-      "next_action": "Extend this bounded relation to a context and root statement that can be authenticated against a fresh declared Testnet round, and prove participant-origin acceptance without trusting a local plaintext-opening adapter. Keep transfers and any public objective aggregates under explicit inference analysis; keep settlement disabled until output and current-state binding are proven on Soroban. Continue operator-private distributed optimization/proving work independently."
+      "next_action": "Make the root statement context-bound to a fresh declared Testnet round and connect it to authenticated chain roots; prove participant-origin acceptance at a defined contract/circuit boundary and exact ciphertext/opening linkage. Then measure a Soroban verifier and only afterwards enable proof-bound settlement. Keep public transfer inference explicit and continue distributed computation/proving independently."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",

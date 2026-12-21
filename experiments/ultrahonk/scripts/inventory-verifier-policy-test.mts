@@ -271,3 +271,34 @@ assert.equal(openingRootDynamicResult.public_output.weighted_discharge, '13');
 assert.equal(openingRootDynamicResult.public_output.total_discharge, '7');
 assert.equal(openingRootDynamicResult.public_output.cash_moved, '3');
 assert.throws(() => requirePinnedInventoryResearchCircuit(openingRootDynamicSource, readFileSync(`${openingRootDynamicFixture}/verification-key.bin`), { ...openingRootDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
+const indivisibleDynamicSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr`);
+const indivisibleDynamicFixture = `${dir}/fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7`;
+const indivisibleDynamicKey = readFileSync(`${indivisibleDynamicFixture}/verification-key.bin`);
+const indivisibleDynamicResult = JSON.parse(readFileSync(`${indivisibleDynamicFixture}/result.json`, 'utf8'));
+const indivisibleDynamicInputs = JSON.parse(readFileSync(`${indivisibleDynamicFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(indivisibleDynamicSource, indivisibleDynamicKey, indivisibleDynamicResult);
+assert.equal(indivisibleDynamicResult.relation, 'partial-cycle-opening-root-indivisible-dynamic-count-v1');
+assert.equal(indivisibleDynamicResult.public_inputs, 130);
+assert.equal(indivisibleDynamicResult.proof_bytes, 10304);
+assert.equal(indivisibleDynamicResult.proof_sha256, '59897f7d8f40ada18d9e1c1170623b3ac6a35e3f227fae90fa54278ab7cf23ab');
+assert.equal(indivisibleDynamicResult.verification_key_sha256, '45e5cd650f25466a3f12872f220f916d19b8d6c10caf59e113f2bdfef89c8c2a');
+assert.deepEqual(indivisibleDynamicResult.circuit_sizes, [588990, 1048576]);
+assert.equal(indivisibleDynamicResult.public_output.weighted_discharge, '19');
+assert.equal(indivisibleDynamicResult.public_output.total_discharge, '10');
+assert.equal(indivisibleDynamicResult.public_output.cash_moved, '3');
+assert.match(indivisibleDynamicSource.toString('utf8'), /let indivisible_ok = \(\(d0 == 0\) \| \(d0 == amount\[0\]\)\)/);
+assert.match(indivisibleDynamicSource.toString('utf8'), /assert\(computed_opening_root == expected_opening_root\)/);
+assert.equal(indivisibleDynamicInputs.length, 130);
+assert.deepEqual(
+  encodeInventoryResearchPublicStatement({
+    policyRoot: bytesToHex(indivisibleDynamicInputs.slice(0, 32)),
+    inventoryRoot: bytesToHex(indivisibleDynamicInputs.slice(32, 64)),
+    acceptedRoot: bytesToHex(indivisibleDynamicInputs.slice(64, 96)),
+    openingAttestationRoot: bytesToHex(indivisibleDynamicInputs.slice(96, 128)),
+    transferHigh: Number(BigInt(indivisibleDynamicInputs[128]!)),
+    transferLow: Number(BigInt(indivisibleDynamicInputs[129]!)),
+  }),
+  indivisibleDynamicInputs,
+);
+assert.throws(() => requirePinnedInventoryResearchCircuit(indivisibleDynamicSource, indivisibleDynamicKey, { ...indivisibleDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);

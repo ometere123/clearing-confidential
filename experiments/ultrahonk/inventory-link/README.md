@@ -211,3 +211,19 @@ Reproduce witness checks for all three count branches and verify the committed p
 for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_VARY_FOUR_CYCLE_POLICIES=1 CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
 for fixture in fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15 fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7 fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed7 fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed15-dynamic-records; do CC_INVENTORY_FIXTURE_NAME="$fixture" pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts; done
 ```
+
+## Dynamic-count indivisible opening-root relation V1
+
+`partial-cycle-opening-root-indivisible-dynamic-count-v1` uses one source/VK for exact accepted counts 2, 3 or 4, but fixes each active obligation's authenticated `partial_allowed` field to `false`. Every enumerated discharge candidate must therefore be either zero or the full accepted amount. It reconstructs the same synthetic policy, complete inventory, accepted and opening-attestation roots, and checks all 625 candidates under the fixed cycle weights `[2,1,3,2]` and the narrow amount/policy bounds above. The weighted, total and cash objectives match the inherited optimizer and independent certificate verifier for all three count branches. As in the divisible relation, a distinct feasible candidate tied across all three objective values causes rejection.
+
+The count-4 public fixture `fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7` has source SHA-256 `1ee9551888904b61ecff1c78e0184885f9141059d7b40fd2f680498410591218`, VK SHA-256 `45e5cd650f25466a3f12872f220f916d19b8d6c10caf59e113f2bdfef89c8c2a`, proof SHA-256 `59897f7d8f40ada18d9e1c1170623b3ac6a35e3f227fae90fa54278ab7cf23ab`, 10,304 proof bytes, 130 public fields, and 588,990 gates / 1,048,576 dyadic. A fresh public-only process verified it without loading a witness and rejected an altered public input. One local run measured 73.792 s proving, 18.202 s verification, 20.198 s key derivation, and 1,534,578,688 B sampled peak RSS. CRS hashes and host/tool versions are in the fixture `result.json`.
+
+This is separate from the all-partial relation: mixed partial and indivisible records are not supported by this circuit. It still uses synthetic, fixed network/contract/round/asset/participant context; local proving sees all openings and policies; the circuit does not verify creditor signatures or prove ciphertext/plaintext equality; no roots are authenticated against live Testnet state; there is no Soroban verifier or settlement. Public net transfers can leak invoice facts. This experiment does not establish operator privacy or a production architecture.
+
+Reproduce the three witness/canonical checks and verify the public-only fixture:
+
+```sh
+for count in 2 3; do CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT=4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
