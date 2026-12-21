@@ -2,7 +2,15 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Current continuation checkpoint — 2026-12-21 23:24 UTC
+## Current continuation checkpoint — 2026-12-21 23:46 UTC
+
+Latest pushed checkpoint: `a5fa224ad82ec09a06f82d8308c36f01e78470a3` on `work`. Hosted run `50927612838` is still in progress; actionlint, guards and UltraHonk have passed, while Groth16 netting-dual, contract, Rust and TypeScript are running. The previous complete run `50924931696` passed all nine jobs for `8db1eed18c4201c62528a620bfaf0322dc3ffca7`. Do not mark the current source hosted-verified until run `50927612838` completes.
+
+The 9-public-input `four-cycle-net-outputs-v1` candidate now has local Soroban host-budget evidence and a separate verification-only Testnet deployment, `CBW5PZQNPTAGKMBAVMZMWSQ4V62PW7WMP6ISUZOBFX6DUAP7I3PLU3L6`. The valid proof succeeded at ledger `6374596`; changed-public-input and invalid-proof calls failed at `6374598` and `6374600`. This binds aggregate net positions only for a synthetic fixed graph. Its commitments do not match live inventory roots, and it lacks accepted-record completeness, identity, ciphertext-opening, freshness, operator privacy and settlement binding. No asset transfer occurred; settlement remains disabled.
+
+The immediate critical path is the exact dynamic accepted-inventory-to-canonical-output relation and its authenticated participant-origin inputs. The current experimental net-output deployment measures verifier arity and Testnet resource cost, but cannot be composed with the V3 inventory root. Continue root/commitment relation work and collaborative proof experiments without treating this candidate as the final architecture.
+
+## Previous checkpoint — 2026-12-21 23:24 UTC
 
 Latest pushed checkpoint is `1d5fb47851d333c9174d92644d72022e2310a992` on `work`. Run `50917267279` subsequently completed all nine jobs successfully for its earlier source. Run `50922713326` is still finishing browser/localnet at this update; its Groth16 job failed because the pre-fix commit applied the 9,516 boundary rejection to the narrow V1 profile. The local fix now runs that check only for V2, which explicitly enables the bound. A successor containing the guard is pending.
 

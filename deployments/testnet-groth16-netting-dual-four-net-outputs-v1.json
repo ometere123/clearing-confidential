@@ -1,0 +1,169 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CBW5PZQNPTAGKMBAVMZMWSQ4V62PW7WMP6ISUZOBFX6DUAP7I3PLU3L6",
+  "wasmUploadTransactionHash": "3ffda7ed445ae102ffd0952b7ef44d93822e80ca491257c567e6e0e2fd50003f",
+  "deploymentTransactionHash": "bdcd882faba9d3b346830264b3785612328dd6cf8a097d43f5cb5fa92d3548f6",
+  "deploymentSalt": "2dd42e91804f865fab83f3030354ec20e29237132172113df61873b4dd1da975",
+  "wasmSha256": "1c5d0122f30f139c27bc58262e1a6f8d7a49e870d51dda8968e5eaaeebeab83d",
+  "wasmBytes": 26020,
+  "verificationKeyPublicInputs": 9,
+  "verificationKeySha256": "2dc258f6b8fbe5081d382ccc278f4a4865733cbea54125eaf6a1baae1083aec5",
+  "proofFixtureDirectory": "experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-v1",
+  "source": "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Stateless Groth16 proof verification for experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-v1 only; no obligation registration, authorization, settlement, or production trusted setup.",
+  "deployedAt": "2026-12-21T23:43:49.193Z",
+  "validVerification": {
+    "transactionHash": "c10176173db0dce59e2c7722150dfb605b9f37b01b29c4c0d6c31c3df577e194",
+    "ledger": 6374596,
+    "returnedTrue": true,
+    "proofBytes": 256,
+    "publicInputBytes": 288,
+    "simulationMs": 251,
+    "endToEndMs": 5413,
+    "resourceBudget": {
+      "instructions": 30536607,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredTransactionFeeStroops": "16959",
+    "chargedFees": {
+      "declared": {
+        "max": "16959",
+        "resource": "16859",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12152",
+        "inclusion": "100",
+        "resource": {
+          "total": "12052",
+          "nonRefundable": "12032",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidVerification": {
+    "transactionHash": "9a1863926e3714ec23ffe0d5be189712a7f8344e9a9b8038e6f1c34054fb3b9d",
+    "ledger": 6374598,
+    "status": "FAILED",
+    "statement": "same proof with the last public statement field decremented",
+    "endToEndMs": 5690,
+    "proofBytes": 256,
+    "publicInputBytes": 288,
+    "resourceBudget": {
+      "instructions": 30538188,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16966",
+    "chargedFees": {
+      "declared": {
+        "max": "16966",
+        "resource": "16866",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12150",
+        "inclusion": "100",
+        "resource": {
+          "total": "12050",
+          "nonRefundable": "12050",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4816"
+    }
+  },
+  "invalidProofVerification": {
+    "transactionHash": "eda4c001ac037b21476be365d6972e2ee8c5741beeaa3b2ee2b16fe6da158a11",
+    "ledger": 6374600,
+    "status": "FAILED",
+    "statement": "proof point C replaced by a different valid G1 point",
+    "endToEndMs": 5643,
+    "proofBytes": 256,
+    "publicInputBytes": 288,
+    "resourceBudget": {
+      "instructions": 30538188,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16966",
+    "chargedFees": {
+      "declared": {
+        "max": "16966",
+        "resource": "16866",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12150",
+        "inclusion": "100",
+        "resource": {
+          "total": "12050",
+          "nonRefundable": "12050",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4816"
+    }
+  },
+  "proofProfile": "cc-groth16-four-cycle-net-outputs-v1",
+  "sourceCommitAtDeployment": "a5fa224ad82ec09a06f82d8308c36f01e78470a3",
+  "sourceDirtyAtDeployment": false,
+  "fixtureSourceCommit": "8db1eed18c4201c62528a620bfaf0322dc3ffca7",
+  "fixtureSourceDirty": true,
+  "circuitSourceSha256": "bea02ac9dda068b7a962dfcdbc925a4751e03672f1c34943e625766ab9370530",
+  "r1csSha256": "427385bc4a2965180f6c509025aaec799f842b36be4b68d97e988c835e455496",
+  "proofSha256": "24171c52169ad51e036d9c0bd228cb5d5204a724b82a57a5e27ccc335b7c7674",
+  "publicInputsSha256": "adac1dc3e7b871d328cc55e1c0f6b092b61582b4033fb29872fba85b138c3af7",
+  "reproducibilityNote": "The proof was generated from a dirty working tree based on 8db1eed; the exact circuit/R1CS digests are pinned and the circuit plus generator changes were committed in a5fa224 without changing those digests. The disposable single-contributor setup and randomized VK are experimental and not a qualified ceremony.",
+  "horizonReadback": {
+    "verifiedAt": "2026-12-21T23:48:00Z",
+    "endpoint": "https://horizon-testnet.stellar.org",
+    "transactions": [
+      {
+        "hash": "3ffda7ed445ae102ffd0952b7ef44d93822e80ca491257c567e6e0e2fd50003f",
+        "ledger": 6374593,
+        "successful": true,
+        "feeChargedStroops": "120492460"
+      },
+      {
+        "hash": "bdcd882faba9d3b346830264b3785612328dd6cf8a097d43f5cb5fa92d3548f6",
+        "ledger": 6374594,
+        "successful": true,
+        "feeChargedStroops": "99373"
+      },
+      {
+        "hash": "c10176173db0dce59e2c7722150dfb605b9f37b01b29c4c0d6c31c3df577e194",
+        "ledger": 6374596,
+        "successful": true,
+        "feeChargedStroops": "12152"
+      },
+      {
+        "hash": "9a1863926e3714ec23ffe0d5be189712a7f8344e9a9b8038e6f1c34054fb3b9d",
+        "ledger": 6374598,
+        "successful": false,
+        "feeChargedStroops": "12150"
+      },
+      {
+        "hash": "eda4c001ac037b21476be365d6972e2ee8c5741beeaa3b2ee2b16fe6da158a11",
+        "ledger": 6374600,
+        "successful": false,
+        "feeChargedStroops": "12150"
+      }
+    ]
+  }
+}

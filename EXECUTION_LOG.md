@@ -1039,6 +1039,16 @@
 - Immediate continuation: commit and push the guarded fix and reproducible mask-10 proof; resolve a complete hosted successor. Then continue the exact accepted-inventory-to-canonical-output relation and suitable Soroban verifier experiments. Settlement stays disabled until sound binding exists.
 
 
+## 2026-12-21 23:46 UTC — nine-field verifier measured on Stellar Testnet
+
+- Pushed the bounded `four-cycle-net-outputs-v1` candidate as `a5fa224ad82ec09a06f82d8308c36f01e78470a3`. The relation binds three offset-encoded participant net positions to its fixed four-obligation primal/dual witness. Local source/R1CS pins and Soroban host-budget verification passed; the nine-field proof uses 28,702,921 CPU-model and 298,565 memory-model units in three identical samples.
+- Built a matching 26,020-byte Soroban verifier WASM and deployed it separately on Stellar Testnet at `CBW5PZQNPTAGKMBAVMZMWSQ4V62PW7WMP6ISUZOBFX6DUAP7I3PLU3L6`. A valid proof returned true at ledger `6374596`; an altered public output and a well-formed but invalid proof were rejected in submitted calls at ledgers `6374598` and `6374600`. The valid call declared 30,536,607 instructions and charged 12,152 stroops; each failed call declared 30,538,188 and charged 12,150 stroops.
+- This is a stateless verifier of synthetic Poseidon commitments and fixed topology. It exposes aggregate objectives and participant nets and still lacks accepted-set completeness against live roots, participant identity/signature proof, ciphertext/opening equality, freshness, MPC/operator privacy, a stateful settlement binding or financial receipt. No asset moved. Deployment and transaction hashes are in `deployments/testnet-groth16-netting-dual-four-net-outputs-v1.json`.
+- Hosted run `50927612838` is in progress for `a5fa224`; actionlint, guards and UltraHonk are green, while the remaining jobs are still running. Run `50924931696` passed all nine jobs for its predecessor. No claim is made that CI for `a5fa224` has completed.
+- The circuit and verifier scripts are CLI-only; no new video was captured in this environment. Existing original and captioned video artifacts remain preserved.
+- Next: resolve run `50927612838`, record the full hosted result, then implement exact live inventory/accepted-record and opening-to-output binding and continue the operator-private distributed computation work. Do not enable settlement from this fixed synthetic proof.
+
+
 ## 2026-12-21 23:37 UTC — Public participant net-output Groth16 candidate
 
 - Added versioned `four-cycle-net-outputs-v1` on the existing fixed four-obligation BN254 dual relation. It binds three participant net positions in addition to weighted discharge, total discharge and cash. Signed nets are offset by 16 into 5-bit public fields; the fixture encodes `[3,-2,-1]` as `[19,14,15]`. A changed net witness and changed final public field reject.
