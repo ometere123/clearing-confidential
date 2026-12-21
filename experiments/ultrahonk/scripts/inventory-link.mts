@@ -265,13 +265,11 @@ fn main(
         assert(reserve[i] <= 9 & reserve[i] <= balance[i]);
         assert(min_receipt[i] <= 9);
     }
-${templates}
-${openingRootMode?`    assert(!equal_digest(record_ids[0],record_ids[1])); assert(!equal_digest(record_ids[0],record_ids[2])); assert(!equal_digest(record_ids[0],record_ids[3]));
+${templates}${openingRootMode?`\n    assert(!equal_digest(record_ids[0],record_ids[1])); assert(!equal_digest(record_ids[0],record_ids[2])); assert(!equal_digest(record_ids[0],record_ids[3]));
     assert(!equal_digest(record_ids[1],record_ids[2])); assert(!equal_digest(record_ids[1],record_ids[3])); assert(!equal_digest(record_ids[2],record_ids[3]));`:''}
     assert(policy_root_hash == expected_policy_root);
     assert(inventory_root_hash == expected_inventory_root);
-    assert(accepted_root_hash == expected_accepted_root);
-${openingRootMode?'    assert(opening_root_hash == expected_opening_root);':''}
+    assert(accepted_root_hash == expected_accepted_root);${openingRootMode?'\n    assert(opening_root_hash == expected_opening_root);':''}
     assert(transfer_high <= 10 & transfer_low <= 10);
     let chosen = candidate(amount, balance, spend_cap, reserve, min_receipt, discharge[0], discharge[1], discharge[2], discharge[3]);
     assert(chosen.0);
@@ -333,8 +331,7 @@ ${templates}${dynamicIdUniqueness?`\n${dynamicIdUniqueness}`:''}
     let computed_inventory_root = if record_count == 2 { inventory_root_2_hash } else if record_count == 3 { inventory_root_3_hash } else { inventory_root_4_hash };
     let computed_accepted_root = if record_count == 2 { accepted_root_2_hash } else if record_count == 3 { accepted_root_3_hash } else { accepted_root_4_hash };
     assert(computed_inventory_root == expected_inventory_root);
-    assert(computed_accepted_root == expected_accepted_root);
-${openingRootMode?`    let computed_opening_root = if record_count == 2 { opening_root_2_hash } else if record_count == 3 { opening_root_3_hash } else { opening_root_4_hash };
+    assert(computed_accepted_root == expected_accepted_root);${openingRootMode?`\n    let computed_opening_root = if record_count == 2 { opening_root_2_hash } else if record_count == 3 { opening_root_3_hash } else { opening_root_4_hash };
     assert(computed_opening_root == expected_opening_root);`:''}
     assert(transfer_high <= 10 & transfer_low <= 10);
     let chosen = candidate(amount, balance, spend_cap, reserve, min_receipt, discharge[0], discharge[1], discharge[2], discharge[3]);

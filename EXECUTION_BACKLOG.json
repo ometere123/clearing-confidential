@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T15:25:00Z",
+  "updated_at": "2026-12-21T15:40:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_four_record_opening_root_relation_proved_synthetic_hosted_ci_pending",
+      "status": "bounded_four_record_opening_root_proof_synthetic_hosted_generator_fix_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -209,9 +209,10 @@
         "Fresh-process public-only verification passed without loading witness and rejected altered public input; proof/key/source pins are checked independently",
         "Local witness relation matched the inherited optimizer and independent certificate verifier; stale inventory/accepted/policy/attestation roots, changed ID/digest/output, changed commitment salt and nonoptimal discharge were rejected; ciphertext digest with fully rebound roots accepted",
         "Single local synthetic run: 49.437 s proving, 11.562 s verifying, 13.170 s key derivation, 1,051,803,648 bytes sampled process RSS, 358,013 ACIR gates (524,288 dyadic); no Soroban verifier or live Testnet proof",
-        "GitHub Actions run 50830130685 for e306753: seven jobs passed; localnet failed generated SDK docs freshness. Regenerated apps/web/content/generated/sdk.json locally; relation changes remain unhosted."
+        "GitHub Actions run 50830130685 for e306753: seven jobs passed; localnet failed generated SDK docs freshness. Regenerated apps/web/content/generated/sdk.json locally; relation changes remain unhosted.",
+        "GitHub Actions run 50834337476 for f32935c: actionlint, guards, contract, Rust and separate UltraHonk jobs passed; TypeScript failed at stale generated source for legacy partial-cycle-four-unique-v1; localnet/browser skipped. Full bounded-inventory CI block passed locally after fixing conditional blank-line generation and restoring legacy source pins."
       ],
-      "next_action": "Run full local tests/typecheck, docs and isolation guards, push the pinned relation/fixture/CI changes, and resolve the fresh hosted run. Then bind the relation to authenticated current Testnet state and expand the accepted inventory domain; measure Soroban feasibility before any settlement work."
+      "next_action": "Commit and push the conditional source-template whitespace repair; rerun hosted CI and resolve any concrete failure. Then bind the fixed relation to authenticated current Testnet state and assess a Soroban-compatible verifier before settlement."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
