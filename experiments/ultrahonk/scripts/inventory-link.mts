@@ -440,8 +440,9 @@ fn main(
 ) {
     ${openingRootDynamicSubsetMode?'assert(record_count == 4);':'assert(record_count >= 2 & record_count <= 4);'}
     for i in 0..4 {
-${openingRootDynamicSubsetMode?'        assert((accepted[i] & (amount[i] >= 1) & (amount[i] <= 4)) | (!accepted[i] & (amount[i] == 0)));\n':''}${openingRootDynamicSubsetMode?'':'        assert((record_count > i as u8) | ((amount[i] == 0) & (discharge[i] == 0)));\n        assert((record_count <= i as u8) | ((amount[i] >= 1) & (amount[i] <= 4)));\n'}
-${openingRootMixedDynamicCountMode ? '        assert((record_count > i as u8) | !partial_allowed[i]);\n' : ''}    }
+${openingRootDynamicSubsetMode
+  ? '        assert((accepted[i] & (amount[i] >= 1) & (amount[i] <= 4)) | (!accepted[i] & (amount[i] == 0)));\n\n'
+  : `        assert((record_count > i as u8) | ((amount[i] == 0) & (discharge[i] == 0)));\n        assert((record_count <= i as u8) | ((amount[i] >= 1) & (amount[i] <= 4)));\n${openingRootMixedDynamicCountMode ? '        assert((record_count > i as u8) | !partial_allowed[i]);\n' : ''}`}    }
     for i in 0..3 {
         assert(balance[i] >= 10 & balance[i] <= 19);
         assert(spend_cap[i] >= 10 & spend_cap[i] <= 19);

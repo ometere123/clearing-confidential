@@ -1,0 +1,33 @@
+{
+  "title": "Dynamic accepted-subset UltraHonk public verification",
+  "recorded_at_utc": "2026-12-21T19:14:21.055Z",
+  "source_commit": "f225c4cab5fa114fc0cf00d5497c5c1f0bff0024",
+  "worktree_dirty_for_evidence_script": true,
+  "command": "CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts",
+  "fixture": "fixtures-partial-cycle-opening-root-dynamic-subset-v1",
+  "proof_sha256": "294cb32170c7587e9e34deb8345f0b0cb1b9691bd61846a41c21acbaf86e8488",
+  "verification_key_sha256": "765a721639f82bc35d2d2296d820555a0a29f06cbaa17e4024d2a2c25443718c",
+  "verification": {
+    "status": "verified",
+    "witness_loaded": false,
+    "altered_public_input_rejected": true
+  },
+  "scope_note": "public fixture verification only; no Soroban or live inventory verification",
+  "resolution": "1920x1080",
+  "duration_seconds": 13.04,
+  "host": "linux x64",
+  "artifacts": {
+    "original_webm": {
+      "path": "dynamic-subset-public-verification-2026-12-21-original.webm",
+      "sha256": "180ab524bfb994d6a966211017071afab5311ff4066976039623ffe63876c628"
+    },
+    "sanitized_mp4": {
+      "path": "dynamic-subset-public-verification-2026-12-21-sanitized.mp4",
+      "sha256": "defbde8b28d39c3a2356e3629477d7860839ff5b3a2a774b44326bc3bf7ba0e0"
+    },
+    "captions_vtt": {
+      "path": "dynamic-subset-public-verification-2026-12-21-captions.vtt",
+      "sha256": "dbad71b96be8204b3fb32f8f5a1035069e8afbd81df16ff309e5e4f2ba4c7ecc"
+    }
+  }
+}

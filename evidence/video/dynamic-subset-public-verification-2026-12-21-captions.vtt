@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Clearing Confidential public-only UltraHonk proof verification. The fixture is synthetic and bounded.
+
+00:00:03.000 --> 00:00:06.000
+The proof verifies without loading a private witness. The statement contains 130 public fields.
+
+00:00:06.000 --> 00:00:09.000
+A modified public input is rejected by the independent verifier process.
+
+00:00:09.000 --> 00:00:12.500
+This does not demonstrate live state authentication, Soroban verification, operator privacy, or settlement.
