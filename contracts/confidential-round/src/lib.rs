@@ -39,6 +39,9 @@ pub enum Error {
     TooManyObligations = 14,
     UnresolvedObligations = 15,
     RootMismatch = 16,
+    OpeningAttestationMissing = 17,
+    OpeningAttestationMismatch = 18,
+    OpeningRootAlreadySealed = 19,
 }
 
 #[contracttype]
@@ -104,6 +107,36 @@ pub struct InventoryRoots {
     pub unresolved_count: u32,
 }
 
+/// Public metadata-only participant assertion that one creditor accepted the
+/// exact sealed commitment and ciphertext digest at one mutable record version.
+/// No plaintext opening, key, or signature bytes are stored by the contract.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct OpeningAttestation {
+    pub round_id: BytesN<32>,
+    pub id: BytesN<32>,
+    pub creditor: Address,
+    pub record_version: u32,
+    pub commitment: BytesN<32>,
+    pub ciphertext_hash: BytesN<32>,
+    pub digest: BytesN<32>,
+}
+
+/// Aggregate of all accepted-record attestations, explicitly bound to the
+/// exact sealed inventory roots and counts.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct OpeningAttestationRoot {
+    pub round_id: BytesN<32>,
+    pub policy_root: BytesN<32>,
+    pub inventory_root: BytesN<32>,
+    pub accepted_root: BytesN<32>,
+    pub attestation_root: BytesN<32>,
+    pub expires_ledger: u32,
+    pub declared_count: u32,
+    pub accepted_count: u32,
+}
+
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 enum DataKey {
@@ -111,6 +144,8 @@ enum DataKey {
     Round(BytesN<32>),
     Inventory(BytesN<32>),
     Obligation(BytesN<32>, BytesN<32>),
+    OpeningAttestation(BytesN<32>, BytesN<32>),
+    OpeningAttestationRoot(BytesN<32>),
 }
 
 fn ttl(env: &Env) -> (u32, u32) {
@@ -200,6 +235,108 @@ fn record_bytes(env: &Env, item: &ObligationCommitment) -> Bytes {
     put_u32(&mut bytes, item.version);
     bytes.extend_from_array(&(item.state as u32).to_be_bytes());
     bytes
+}
+
+fn opening_attestation_digest(
+    env: &Env,
+    round_id: &BytesN<32>,
+    item: &ObligationCommitment,
+) -> BytesN<32> {
+    let mut bytes = Bytes::new(env);
+    bytes.extend_from_array(b"CC-RECIPIENT-OPENING-ATTESTATION-V2");
+    bytes.extend_from_array(&env.ledger().network_id().to_array());
+    bytes.append(&env.current_contract_address().to_xdr(env));
+    bytes.extend_from_array(&round_id.to_array());
+    bytes.extend_from_array(&item.id.to_array());
+    bytes.append(&item.creditor.clone().to_xdr(env));
+    put_u32(&mut bytes, item.version);
+    bytes.extend_from_array(&item.commitment.to_array());
+    bytes.extend_from_array(&item.ciphertext_hash.to_array());
+    env.crypto().sha256(&bytes).into()
+}
+
+fn calculate_opening_attestation_root(
+    env: &Env,
+    round: &Round,
+    ids: &Vec<BytesN<32>>,
+    expected_inventory_root: &BytesN<32>,
+    expected_accepted_root: &BytesN<32>,
+) -> Result<BytesN<32>, Error> {
+    let mut inventory_header = Bytes::new(env);
+    inventory_header.extend_from_array(b"CC-ROUND-INVENTORY-V1");
+    inventory_header.extend_from_array(&env.ledger().network_id().to_array());
+    inventory_header.append(&env.current_contract_address().to_xdr(env));
+    inventory_header.append(&round.id.clone().to_xdr(env));
+    inventory_header.extend_from_array(&round.policy_root.to_array());
+    inventory_header.extend_from_array(&round.expires_ledger.to_be_bytes());
+    put_u32(&mut inventory_header, ids.len());
+    let mut inventory_bytes = inventory_header.clone();
+    let mut accepted_bytes = inventory_header;
+    accepted_bytes.extend_from_array(b"ACCEPTED");
+
+    let mut bytes = Bytes::new(env);
+    bytes.extend_from_array(b"CC-OPENING-ATTESTATION-ROOT-V1");
+    bytes.extend_from_array(&env.ledger().network_id().to_array());
+    bytes.append(&env.current_contract_address().to_xdr(env));
+    bytes.extend_from_array(&round.id.to_array());
+    bytes.extend_from_array(&round.policy_root.to_array());
+    bytes.extend_from_array(&expected_inventory_root.to_array());
+    bytes.extend_from_array(&expected_accepted_root.to_array());
+    put_u32(&mut bytes, round.expires_ledger);
+    put_u32(&mut bytes, round.declared_count);
+    put_u32(&mut bytes, round.accepted_count);
+
+    let mut accepted_count = 0u32;
+    for id in ids.iter() {
+        let item = load_obligation(env, &round.id, &id)?;
+        let encoded_record = record_bytes(env, &item);
+        inventory_bytes.append(&encoded_record);
+        match item.state {
+            ObligationState::Accepted => {
+                accepted_count = accepted_count.checked_add(1).ok_or(Error::BadState)?;
+                accepted_bytes.append(&encoded_record);
+                let key = DataKey::OpeningAttestation(round.id.clone(), item.id.clone());
+                let attestation: OpeningAttestation = env
+                    .storage()
+                    .persistent()
+                    .get(&key)
+                    .ok_or(Error::OpeningAttestationMissing)?;
+                bump(env, &key);
+                let expected_digest = opening_attestation_digest(env, &round.id, &item);
+                if attestation.round_id != round.id
+                    || attestation.id != item.id
+                    || attestation.creditor != item.creditor
+                    || attestation.record_version != item.version
+                    || attestation.commitment != item.commitment
+                    || attestation.ciphertext_hash != item.ciphertext_hash
+                    || attestation.digest != expected_digest
+                {
+                    return Err(Error::OpeningAttestationMismatch);
+                }
+                bytes.extend_from_array(&item.id.to_array());
+                put_u32(&mut bytes, item.version);
+                bytes.append(&item.creditor.to_xdr(env));
+                bytes.extend_from_array(&item.commitment.to_array());
+                bytes.extend_from_array(&item.ciphertext_hash.to_array());
+                bytes.extend_from_array(&attestation.digest.to_array());
+            }
+            ObligationState::Rejected => {}
+            ObligationState::Proposed => return Err(Error::UnresolvedObligations),
+        }
+    }
+    if ids.len() != round.declared_count || accepted_count != round.accepted_count {
+        return Err(Error::RootMismatch);
+    }
+    let calculated_inventory_root: BytesN<32> = env.crypto().sha256(&inventory_bytes).into();
+    let calculated_accepted_root: BytesN<32> = env.crypto().sha256(&accepted_bytes).into();
+    if calculated_inventory_root != round.inventory_root.clone().ok_or(Error::RootMismatch)?
+        || calculated_accepted_root != round.accepted_root.clone().ok_or(Error::RootMismatch)?
+        || round.inventory_root.as_ref() != Some(expected_inventory_root)
+        || round.accepted_root.as_ref() != Some(expected_accepted_root)
+    {
+        return Err(Error::RootMismatch);
+    }
+    Ok(env.crypto().sha256(&bytes).into())
 }
 
 fn calculate_roots(
@@ -293,6 +430,11 @@ impl ConfidentialRound {
             participant.address.require_auth();
         }
         let root = policy_root(&env, &id, &participants);
+        let inventory_key = DataKey::Inventory(id.clone());
+        env.storage()
+            .persistent()
+            .set(&inventory_key, &Vec::<BytesN<32>>::new(&env));
+        bump(&env, &inventory_key);
         save_round(
             &env,
             &Round {
@@ -480,6 +622,118 @@ impl ConfidentialRound {
         Ok(())
     }
 
+    /// A creditor attests to its private opening of one exact accepted record.
+    /// The contract stores only the public record metadata and a domain-separated
+    /// digest; this does not prove that decryption or commitment opening succeeded.
+    pub fn attest_accepted_opening(
+        env: Env,
+        round_id: BytesN<32>,
+        id: BytesN<32>,
+        expected_record_version: u32,
+        expected_commitment: BytesN<32>,
+        expected_ciphertext_hash: BytesN<32>,
+    ) -> Result<BytesN<32>, Error> {
+        let round = load_round(&env, &round_id)?;
+        if round.state != RoundState::Sealed {
+            return Err(Error::RoundNotOpen);
+        }
+        if round.expires_ledger < env.ledger().sequence() {
+            return Err(Error::RoundExpired);
+        }
+        if env
+            .storage()
+            .persistent()
+            .has(&DataKey::OpeningAttestationRoot(round_id.clone()))
+        {
+            return Err(Error::OpeningRootAlreadySealed);
+        }
+        let item = load_obligation(&env, &round_id, &id)?;
+        if item.state != ObligationState::Accepted
+            || item.version != expected_record_version
+            || item.commitment != expected_commitment
+            || item.ciphertext_hash != expected_ciphertext_hash
+        {
+            return Err(Error::OpeningAttestationMismatch);
+        }
+        item.creditor.require_auth();
+        let digest = opening_attestation_digest(&env, &round_id, &item);
+        let key = DataKey::OpeningAttestation(round_id.clone(), id.clone());
+        if env.storage().persistent().has(&key) {
+            return Err(Error::OpeningAttestationMismatch);
+        }
+        env.storage().persistent().set(
+            &key,
+            &OpeningAttestation {
+                round_id,
+                id,
+                creditor: item.creditor,
+                record_version: item.version,
+                commitment: item.commitment,
+                ciphertext_hash: item.ciphertext_hash,
+                digest: digest.clone(),
+            },
+        );
+        bump(&env, &key);
+        Ok(digest)
+    }
+
+    /// Seal one aggregate root after every accepted record has a creditor
+    /// assertion. All participants authorize the root's binding to the sealed
+    /// inventory, but it is not evidence that any private opening is valid.
+    pub fn seal_opening_attestations(
+        env: Env,
+        round_id: BytesN<32>,
+        expected_inventory_root: BytesN<32>,
+        expected_accepted_root: BytesN<32>,
+    ) -> Result<OpeningAttestationRoot, Error> {
+        let round = load_round(&env, &round_id)?;
+        if round.state != RoundState::Sealed {
+            return Err(Error::RoundNotOpen);
+        }
+        if round.expires_ledger < env.ledger().sequence() {
+            return Err(Error::RoundExpired);
+        }
+        if round.inventory_root.as_ref() != Some(&expected_inventory_root)
+            || round.accepted_root.as_ref() != Some(&expected_accepted_root)
+        {
+            return Err(Error::RootMismatch);
+        }
+        let root_key = DataKey::OpeningAttestationRoot(round_id.clone());
+        if env.storage().persistent().has(&root_key) {
+            return Err(Error::OpeningRootAlreadySealed);
+        }
+        let inventory_key = DataKey::Inventory(round_id.clone());
+        let ids: Vec<BytesN<32>> = env
+            .storage()
+            .persistent()
+            .get(&inventory_key)
+            .unwrap_or(Vec::new(&env));
+        bump(&env, &inventory_key);
+        let attestation_root = calculate_opening_attestation_root(
+            &env,
+            &round,
+            &ids,
+            &expected_inventory_root,
+            &expected_accepted_root,
+        )?;
+        for participant in round.participants.iter() {
+            participant.address.require_auth();
+        }
+        let result = OpeningAttestationRoot {
+            round_id: round_id.clone(),
+            policy_root: round.policy_root,
+            inventory_root: expected_inventory_root,
+            accepted_root: expected_accepted_root,
+            attestation_root,
+            expires_ledger: round.expires_ledger,
+            declared_count: round.declared_count,
+            accepted_count: round.accepted_count,
+        };
+        env.storage().persistent().set(&root_key, &result);
+        bump(&env, &root_key);
+        Ok(result)
+    }
+
     pub fn cancel_round(env: Env, round_id: BytesN<32>) -> Result<(), Error> {
         let mut round = load_round(&env, &round_id)?;
         if round.state != RoundState::Open && round.state != RoundState::Sealed {
@@ -516,6 +770,35 @@ impl ConfidentialRound {
         id: BytesN<32>,
     ) -> Result<ObligationCommitment, Error> {
         load_obligation(&env, &round_id, &id)
+    }
+
+    pub fn get_opening_attestation(
+        env: Env,
+        round_id: BytesN<32>,
+        id: BytesN<32>,
+    ) -> Result<OpeningAttestation, Error> {
+        let key = DataKey::OpeningAttestation(round_id, id);
+        let value = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::OpeningAttestationMissing)?;
+        bump(&env, &key);
+        Ok(value)
+    }
+
+    pub fn get_opening_attestation_root(
+        env: Env,
+        round_id: BytesN<32>,
+    ) -> Result<OpeningAttestationRoot, Error> {
+        let key = DataKey::OpeningAttestationRoot(round_id);
+        let value = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::OpeningAttestationMissing)?;
+        bump(&env, &key);
+        Ok(value)
     }
 
     /// Read a bounded slice of the exact registration-order inventory. This

@@ -137,6 +137,51 @@ describe("ConfidentialRoundClient v2", () => {
     expect(read.mock.calls.map((call) => call[2])).toEqual(["get_round", "get_inventory_page", "preview_roots"]);
   });
 
+  it("submits a creditor-only assertion from a freshly verified accepted inventory record", async () => {
+    const relayer = Keypair.random();
+    const debtor = Keypair.random();
+    const creditor = Keypair.random();
+    const { client, invoke, read } = harness();
+    const record = {
+      id: new Uint8Array(Buffer.from(digest, "hex")), debtor: debtor.publicKey(), creditor: creditor.publicKey(),
+      commitment: new Uint8Array(Buffer.from("ab".repeat(32), "hex")),
+      ciphertext_hash: new Uint8Array(Buffer.from("ef".repeat(32), "hex")), version: 2, state: 1,
+    };
+    const round = sealedRound([record]);
+    read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]).mockResolvedValueOnce(previewFor(round));
+    await client.submitCreditorOpeningAttestation(relayer, roundId, digest, creditor);
+    const call = invoke.mock.calls[0] as unknown as [Keypair, string, string, unknown[], Keypair[]];
+    expect(call[2]).toBe("attest_accepted_opening");
+    expect(call[4]).toEqual([creditor]);
+    expect(call[3]).toHaveLength(5);
+    expect(scValToNative(call[3][2] as any)).toBe(2);
+    expect(Buffer.from(scValToNative(call[3][3] as any))).toEqual(Buffer.from("ab".repeat(32), "hex"));
+    expect(Buffer.from(scValToNative(call[3][4] as any))).toEqual(Buffer.from("ef".repeat(32), "hex"));
+  });
+
+  it("refuses a non-creditor attestation and requires every participant for root sealing", async () => {
+    const relayer = Keypair.random();
+    const debtor = Keypair.random();
+    const creditor = Keypair.random();
+    const other = Keypair.random();
+    const { client, invoke, read } = harness();
+    const record = {
+      id: new Uint8Array(Buffer.from(digest, "hex")), debtor: debtor.publicKey(), creditor: creditor.publicKey(),
+      commitment: new Uint8Array(Buffer.from("ab".repeat(32), "hex")),
+      ciphertext_hash: new Uint8Array(Buffer.from("ef".repeat(32), "hex")), version: 2, state: 1,
+    };
+    const round = sealedRound([record]);
+    read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]).mockResolvedValueOnce(previewFor(round));
+    await expect(client.submitCreditorOpeningAttestation(relayer, roundId, digest, other)).rejects.toThrow(/creditor signer/);
+    expect(invoke).not.toHaveBeenCalled();
+
+    const participants = round.participants.map((entry) => entry.address);
+    const signers = participants.map((address) => [debtor, creditor].find((pair) => pair.publicKey() === address)!);
+    read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]).mockResolvedValueOnce(previewFor(round));
+    await expect(client.sealOpeningAttestations(relayer, roundId, signers.slice(0, 1))).rejects.toThrow(/exactly the listed participant signers/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it("fetches every page across the 32-record boundary without skipping entries", async () => {
     const { client, read } = harness();
     const participants = [Keypair.random(), Keypair.random()];

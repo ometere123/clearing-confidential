@@ -107,10 +107,106 @@ fn bilateral_acceptance_and_sealed_roots_bind_all_declared_records() {
     );
     let round = ctx.client.get_round(&ctx.id);
     assert_eq!(round.state, RoundState::Sealed);
-    assert_eq!(round.inventory_root, Some(before_seal.inventory_root));
-    assert_eq!(round.accepted_root, Some(before_seal.accepted_root));
+    assert_eq!(
+        round.inventory_root,
+        Some(before_seal.inventory_root.clone())
+    );
+    assert_eq!(round.accepted_root, Some(before_seal.accepted_root.clone()));
     assert_eq!(round.declared_count, 2);
     assert_eq!(round.accepted_count, 1);
+
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_seal_opening_attestations(
+                &ctx.id,
+                &before_seal.inventory_root,
+                &before_seal.accepted_root
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningAttestationMissing
+    );
+    let digest = ctx.client.mock_all_auths().attest_accepted_opening(
+        &ctx.id,
+        &id_accepted,
+        &2,
+        &h(&ctx.env, 31),
+        &h(&ctx.env, 41),
+    );
+    let attestation = ctx.client.get_opening_attestation(&ctx.id, &id_accepted);
+    assert_eq!(attestation.creditor, creditor);
+    assert_eq!(attestation.record_version, 2);
+    assert_eq!(attestation.digest, digest);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_attest_accepted_opening(
+                &ctx.id,
+                &id_accepted,
+                &1,
+                &h(&ctx.env, 31),
+                &h(&ctx.env, 41)
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningAttestationMismatch
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_seal_opening_attestations(&ctx.id, &h(&ctx.env, 88), &before_seal.accepted_root)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::RootMismatch
+    );
+    let attestation_root = ctx.client.mock_all_auths().seal_opening_attestations(
+        &ctx.id,
+        &before_seal.inventory_root,
+        &before_seal.accepted_root,
+    );
+    assert_eq!(attestation_root.declared_count, 2);
+    assert_eq!(attestation_root.accepted_count, 1);
+    assert_eq!(
+        ctx.client.get_opening_attestation_root(&ctx.id),
+        attestation_root
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_attest_accepted_opening(
+                &ctx.id,
+                &id_accepted,
+                &2,
+                &h(&ctx.env, 31),
+                &h(&ctx.env, 41)
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningRootAlreadySealed
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_seal_opening_attestations(
+                &ctx.id,
+                &before_seal.inventory_root,
+                &before_seal.accepted_root
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningRootAlreadySealed
+    );
 
     let first_page = ctx.client.get_inventory_page(&ctx.id, &0, &1);
     let second_page = ctx.client.get_inventory_page(&ctx.id, &1, &1);
@@ -133,6 +229,26 @@ fn bilateral_acceptance_and_sealed_roots_bind_all_declared_records() {
     assert_eq!(record.state, ObligationState::Accepted);
     assert_eq!(record.version, 2);
     // The on-chain record type has no invoice amount or ciphertext field.
+}
+
+#[test]
+fn empty_accepted_set_has_a_context_bound_attestation_root() {
+    let ctx = context();
+    open(&ctx);
+    let roots = ctx.client.preview_roots(&ctx.id);
+    assert_eq!(roots.declared_count, 0);
+    assert_eq!(roots.accepted_count, 0);
+    ctx.client
+        .mock_all_auths()
+        .seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root);
+    let attestation_root = ctx.client.mock_all_auths().seal_opening_attestations(
+        &ctx.id,
+        &roots.inventory_root,
+        &roots.accepted_root,
+    );
+    assert_eq!(attestation_root.declared_count, 0);
+    assert_eq!(attestation_root.accepted_count, 0);
+    assert_ne!(attestation_root.attestation_root, h(&ctx.env, 0));
 }
 
 #[test]
@@ -277,6 +393,65 @@ fn debtor_and_every_round_participant_must_authorize_their_action() {
         .try_seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root)
         .is_err());
     assert_eq!(ctx.client.get_round(&ctx.id).state, RoundState::Open);
+}
+
+#[test]
+fn opening_attestation_requires_the_accepted_creditor_and_exact_sealed_record() {
+    let ctx = context();
+    open(&ctx);
+    let debtor = ctx.parties[0].clone();
+    let creditor = ctx.parties[1].clone();
+    let id = h(&ctx.env, 111);
+    ctx.client.mock_all_auths().register_obligation(
+        &ctx.id,
+        &id,
+        &debtor,
+        &creditor,
+        &h(&ctx.env, 112),
+        &h(&ctx.env, 113),
+    );
+    ctx.client
+        .mock_all_auths()
+        .accept_obligation(&ctx.id, &id, &1);
+    let roots = ctx.client.preview_roots(&ctx.id);
+    ctx.client
+        .mock_all_auths()
+        .seal_round(&ctx.id, &roots.inventory_root, &roots.accepted_root);
+
+    let args = (&ctx.id, &id, &2u32, &h(&ctx.env, 112), &h(&ctx.env, 113)).into_val(&ctx.env);
+    let invoke = MockAuthInvoke {
+        contract: &ctx.contract,
+        fn_name: "attest_accepted_opening",
+        args,
+        sub_invokes: &[],
+    };
+    ctx.env.mock_auths(&[MockAuth {
+        address: &debtor,
+        invoke: &invoke,
+    }]);
+    assert!(ctx
+        .client
+        .try_attest_accepted_opening(&ctx.id, &id, &2, &h(&ctx.env, 112), &h(&ctx.env, 113))
+        .is_err());
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_attest_accepted_opening(&ctx.id, &id, &2, &h(&ctx.env, 199), &h(&ctx.env, 113))
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningAttestationMismatch
+    );
+    assert_eq!(
+        ctx.client
+            .try_get_opening_attestation(&ctx.id, &id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningAttestationMissing
+    );
 }
 
 #[test]

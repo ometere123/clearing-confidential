@@ -9,6 +9,7 @@ import {
 } from "./client";
 
 export const CONFIDENTIAL_ROUND_INTERFACE_VERSION = 2 as const;
+export const CONFIDENTIAL_OPENING_ATTESTATION_INTERFACE_VERSION = 1 as const;
 export const CONFIDENTIAL_ROUND_MAX_PARTICIPANTS = 64;
 export const CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE = 32;
 export const CONFIDENTIAL_ROUND_MAX_OBLIGATIONS = 512;
@@ -67,6 +68,27 @@ export interface ConfidentialSealedInventory {
   records: ConfidentialObligationRecord[];
   computed_accepted_count: number;
   preview: ConfidentialInventoryPreview;
+}
+
+export interface ConfidentialOpeningAttestation {
+  round_id: Uint8Array;
+  id: Uint8Array;
+  creditor: string;
+  record_version: number;
+  commitment: Uint8Array;
+  ciphertext_hash: Uint8Array;
+  digest: Uint8Array;
+}
+
+export interface ConfidentialOpeningAttestationRoot {
+  round_id: Uint8Array;
+  policy_root: Uint8Array;
+  inventory_root: Uint8Array;
+  accepted_root: Uint8Array;
+  attestation_root: Uint8Array;
+  expires_ledger: number;
+  declared_count: number;
+  accepted_count: number;
 }
 
 function validHex32(value: string, field: string): string {
@@ -310,6 +332,59 @@ export class ConfidentialRoundClient {
     return this.chain.invoke(relayer, this.contractId, "seal_round", [
       bytes32(roundId), bytes32(inventoryRoot), bytes32(acceptedRoot),
     ], participantSigners);
+  }
+
+  /**
+   * Record a creditor's on-chain assertion for one exact accepted record.
+   * Call this only after that creditor has independently opened and checked its
+   * encrypted envelope. The contract authenticates the creditor and binds the
+   * public record metadata; it cannot prove decryption or commitment opening.
+   */
+  async submitCreditorOpeningAttestation(relayer: Keypair, roundId: string, obligationId: string, creditorSigner: Keypair) {
+    validHex32(roundId, "roundId");
+    validHex32(obligationId, "obligationId");
+    const sealed = await this.getSealedInventory(relayer.publicKey(), roundId);
+    const record = sealed.records.find((candidate) => hex32(candidate.id, "obligation id") === obligationId);
+    if (!record || recordStateCode(record.state) !== 1) throw new Error("opening attestation requires an accepted sealed record");
+    if (record.creditor !== creditorSigner.publicKey()) throw new Error("opening attestation requires the accepted record's creditor signer");
+    return this.chain.invoke(relayer, this.contractId, "attest_accepted_opening", [
+      bytes32(roundId),
+      bytes32(obligationId),
+      u32(validVersion(record.version, "record version")),
+      bytes32(hex32(record.commitment, "commitment")),
+      bytes32(hex32(record.ciphertext_hash, "ciphertext hash")),
+    ], [creditorSigner]);
+  }
+
+  /** Seal creditor assertions against a freshly checked live inventory snapshot. */
+  async sealOpeningAttestations(relayer: Keypair, roundId: string, participantSigners: Keypair[]) {
+    validHex32(roundId, "roundId");
+    const sealed = await this.getSealedInventory(relayer.publicKey(), roundId);
+    const expected = sealed.round.participants.map(({ address }) => address).sort(compareAccountAddresses);
+    const supplied = participantSigners.map((pair) => pair.publicKey()).sort(compareAccountAddresses);
+    if (expected.length < 2 || expected.length > CONFIDENTIAL_ROUND_MAX_PARTICIPANTS
+      || supplied.length !== expected.length || supplied.some((address, index) => address !== expected[index])) {
+      throw new Error("sealOpeningAttestations requires exactly the listed participant signers");
+    }
+    if (!sealed.round.inventory_root || !sealed.round.accepted_root) throw new Error("sealed inventory roots are unavailable");
+    return this.chain.invoke(relayer, this.contractId, "seal_opening_attestations", [
+      bytes32(roundId),
+      bytes32(hex32(sealed.round.inventory_root, "inventory root")),
+      bytes32(hex32(sealed.round.accepted_root, "accepted root")),
+    ], participantSigners);
+  }
+
+  async getOpeningAttestation(source: string, roundId: string, obligationId: string) {
+    validHex32(roundId, "roundId");
+    validHex32(obligationId, "obligationId");
+    return this.chain.read<ConfidentialOpeningAttestation>(source, this.contractId, "get_opening_attestation", [
+      bytes32(roundId), bytes32(obligationId),
+    ]);
+  }
+
+  async getOpeningAttestationRoot(source: string, roundId: string) {
+    validHex32(roundId, "roundId");
+    return this.chain.read<ConfidentialOpeningAttestationRoot>(source, this.contractId, "get_opening_attestation_root", [bytes32(roundId)]);
   }
 
   async cancelRound(relayer: Keypair, roundId: string, participantSigners: Keypair[]) {

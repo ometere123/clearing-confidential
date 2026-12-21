@@ -339,6 +339,12 @@
           ]
         },
         {
+          "name": "CONFIDENTIAL_OPENING_ATTESTATION_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
           "name": "CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION",
           "kind": "const",
           "doc": "",
@@ -573,6 +579,112 @@
             {
               "name": "value",
               "type": "T",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningAttestation",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "record_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ciphertext_hash",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "digest",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningAttestationRoot",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "attestation_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
               "optional": false,
               "doc": ""
             }
@@ -857,6 +969,26 @@
             {
               "name": "sealRound",
               "signature": "(relayer: Keypair, roundId: string, inventoryRoot: string, acceptedRoot: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "submitCreditorOpeningAttestation",
+              "signature": "(relayer: Keypair, roundId: string, obligationId: string, creditorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Record a creditor's on-chain assertion for one exact accepted record.\nCall this only after that creditor has independently opened and checked its\nencrypted envelope. The contract authenticates the creditor and binds the\npublic record metadata; it cannot prove decryption or commitment opening."
+            },
+            {
+              "name": "sealOpeningAttestations",
+              "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Seal creditor assertions against a freshly checked live inventory snapshot."
+            },
+            {
+              "name": "getOpeningAttestation",
+              "signature": "(source: string, roundId: string, obligationId: string): Promise<ConfidentialOpeningAttestation>",
+              "doc": ""
+            },
+            {
+              "name": "getOpeningAttestationRoot",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialOpeningAttestationRoot>",
               "doc": ""
             },
             {
@@ -1468,7 +1600,7 @@
           "name": "signObligationAcceptance",
           "kind": "function",
           "doc": "",
-          "signature": "(input: { commitment: ObligationCommitment; binding: RoundBinding; participantKey: string; counterpartyKey: string; role: \"debtor\" | \"creditor\"; privateSeed: string; }): SignedAcceptance"
+          "signature": "(input: { commitment: ObligationCommitment; binding: RoundBinding; participantKey: string; counterpartyKey: string; role: \"creditor\" | \"debtor\"; privateSeed: string; }): SignedAcceptance"
         },
         {
           "name": "signRecipientKeyBinding",
@@ -2548,6 +2680,12 @@
           "signature": "(input: { contractId: string; networkPassphrase: string; roundId: string; participants: ConfidentialInventoryParticipant[]; }): string"
         },
         {
+          "name": "CONFIDENTIAL_OPENING_ATTESTATION_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
           "name": "CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION",
           "kind": "const",
           "doc": "",
@@ -2768,6 +2906,112 @@
           ]
         },
         {
+          "name": "ConfidentialOpeningAttestation",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "creditor",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "record_version",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ciphertext_hash",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "digest",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningAttestationRoot",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "attestation_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
           "name": "ConfidentialParticipantPolicy",
           "kind": "interface",
           "doc": "",
@@ -2952,6 +3196,26 @@
             {
               "name": "sealRound",
               "signature": "(relayer: Keypair, roundId: string, inventoryRoot: string, acceptedRoot: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "submitCreditorOpeningAttestation",
+              "signature": "(relayer: Keypair, roundId: string, obligationId: string, creditorSigner: Keypair): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Record a creditor's on-chain assertion for one exact accepted record.\nCall this only after that creditor has independently opened and checked its\nencrypted envelope. The contract authenticates the creditor and binds the\npublic record metadata; it cannot prove decryption or commitment opening."
+            },
+            {
+              "name": "sealOpeningAttestations",
+              "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Seal creditor assertions against a freshly checked live inventory snapshot."
+            },
+            {
+              "name": "getOpeningAttestation",
+              "signature": "(source: string, roundId: string, obligationId: string): Promise<ConfidentialOpeningAttestation>",
+              "doc": ""
+            },
+            {
+              "name": "getOpeningAttestationRoot",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialOpeningAttestationRoot>",
               "doc": ""
             },
             {

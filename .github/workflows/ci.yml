@@ -307,7 +307,9 @@ jobs:
           pnpm --dir apps/web build
       - uses: actions/download-artifact@v4
         with: { name: solver-wasm, path: apps/api/src/solver }
-      - run: pnpm --filter @clearing-confidential/web exec playwright install --with-deps chromium
+      # The hosted image supplies the browser runtime libraries. Download only
+      # Chromium so CI does not depend on external apt repositories being reachable.
+      - run: pnpm --filter @clearing-confidential/web exec playwright install chromium
       - name: Start isolated local API
         run: |
           set -euo pipefail

@@ -21,8 +21,8 @@ import type { ConfidentialObligationRecord } from "@clearing-confidential/soroba
 export { parseSnapshot, snapshotHash, verifyResult };
 export type { Snapshot, Verdict };
 export { buildPlan, obligationId, planId, Chain, TESTNET } from "@clearing-confidential/soroban";
-export { ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION } from "@clearing-confidential/soroban";
-export type { ConfidentialParticipantPolicy, ConfidentialInventoryParticipant, ConfidentialObligationRegistration, ConfidentialInventoryPreview, ConfidentialSealedInventory } from "@clearing-confidential/soroban";
+export { ConfidentialRoundClient, CONFIDENTIAL_ROUND_INTERFACE_VERSION, CONFIDENTIAL_OPENING_ATTESTATION_INTERFACE_VERSION } from "@clearing-confidential/soroban";
+export type { ConfidentialParticipantPolicy, ConfidentialInventoryParticipant, ConfidentialObligationRegistration, ConfidentialInventoryPreview, ConfidentialSealedInventory, ConfidentialOpeningAttestation, ConfidentialOpeningAttestationRoot } from "@clearing-confidential/soroban";
 export { ConfidentialProofGateClient, CONFIDENTIAL_PROOF_GATE_INTERFACE_VERSION, CONFIDENTIAL_PROOF_GATE_PUBLIC_INPUTS } from "@clearing-confidential/soroban";
 export type { CandidateGroth16ProofBls381, ConfidentialProofGateRound, ConfidentialInventoryRoundForGate } from "@clearing-confidential/soroban";
 // Experimental off-chain primitives only. Callers must authenticate identities,

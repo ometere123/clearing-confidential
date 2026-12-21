@@ -2,7 +2,16 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Latest continuation checkpoint — accepted-state MPC and proof work
+## Current checkpoint — creditor-authorized opening assertion root
+
+- Fetched `origin/work` at `e92762a` is an ancestor of the local branch. The verified local successor contains the remote bounded reserve/floor proof history; the branch is 24 commits ahead and zero behind, so it can be pushed as a fast-forward without replacing remote history.
+- Added a local Soroban extension that lets the exact creditor authorize an assertion for one accepted record and lets every participant seal an aggregate root only after all accepted records have assertions. The aggregate root recomputes the sealed inventory and accepted roots. This is public metadata and a participant assertion; it does not prove correct decryption/opening or hide the witness from the operator.
+- Local evidence: six contract host tests passed, contract Clippy passed, focused Soroban SDK tests passed 13/13, full Stellar tests passed 115/115, complete workspace tests passed across 13 projects, all workspace typechecks passed, docs check passed, and the isolation guard passed across 253 files. Stellar CLI 30.0.1 built the contract WASM at 28,035 bytes, SHA-256 `923744dbe091ce71b68d1552fc49138a5f770eaaf18dc726dc2322db417aefc2`. No instruction/fee benchmark or Testnet deployment was performed.
+- Hosted run `50821460039` for the prior `26b4f3d` checkpoint completed with Rust, contract, TypeScript, UltraHonk, localnet, guards and actionlint passing. Browser CI failed before tests because Playwright's apt-dependency installer received HTTP 403 from the hosted runner's Microsoft package source. The workflow now downloads Chromium without apt changes; the fix is unpushed and awaits hosted validation.
+- Settlement remains disabled. The accepted-inventory-to-opening-to-canonical-output proof, operator-private computation, proof-bound atomic settlement and financial receipts remain unimplemented.
+- Immediate continuation: push the verified fast-forward successor with the assertion-root work and browser CI fix, confirm hosted CI, then proceed to a separate Testnet deployment and proof-relation work.
+
+## Background checkpoint — accepted-state MPC and proof work
 
 - The prior pushed checkpoint was `850e9a3`; hosted run `50817429676` passed all eight CI jobs, including Rust, contract/WASM, TypeScript, UltraHonk, localnet three-signer integration, browser/accessibility, infrastructure guards and actionlint. The earlier docs freshness failure was resolved. The separate collaborative run `50803820698` timed out after 1,800 seconds in all three REP3 proof processes; no proof was emitted, and sanitized measurements are preserved in `experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json`.
 - The locally proved UltraHonk `partial-cycle-private-records-v1` relation remains bounded to 2–4 records, fixed graph/context and exact tie rejection. It binds private record IDs and ciphertext digests into both roots, but does not prove that ciphertext decrypts to the opening, participant-origin authorization, live current-root state or operator-private computation. Its proof/VK/source remain pinned; settlement is disabled.
