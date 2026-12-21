@@ -374,6 +374,42 @@ assert.deepEqual(
 );
 assert.throws(() => requirePinnedInventoryResearchCircuit(acceptedSubsetSource, acceptedSubsetKey, { ...acceptedSubsetResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 
+const dynamicSubsetSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-dynamic-subset-v1.nr`);
+const dynamicSubsetFixture = `${dir}/fixtures-partial-cycle-opening-root-dynamic-subset-v1`;
+const dynamicSubsetKey = readFileSync(`${dynamicSubsetFixture}/verification-key.bin`);
+const dynamicSubsetResult = JSON.parse(readFileSync(`${dynamicSubsetFixture}/result.json`, 'utf8'));
+const dynamicSubsetInputs = JSON.parse(readFileSync(`${dynamicSubsetFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(dynamicSubsetSource, dynamicSubsetKey, dynamicSubsetResult);
+assert.equal(dynamicSubsetResult.relation, 'partial-cycle-opening-root-dynamic-subset-v1');
+assert.deepEqual([dynamicSubsetResult.declared_count, dynamicSubsetResult.accepted_count, dynamicSubsetResult.rejected_count], [4, 2, 2]);
+assert.equal(dynamicSubsetResult.rejected_commitments_opened, false);
+assert.equal(dynamicSubsetResult.public_inputs, 130);
+assert.equal(dynamicSubsetResult.proof_bytes, 10304);
+assert.equal(dynamicSubsetResult.proof_sha256, '294cb32170c7587e9e34deb8345f0b0cb1b9691bd61846a41c21acbaf86e8488');
+assert.equal(dynamicSubsetResult.verification_key_sha256, '765a721639f82bc35d2d2296d820555a0a29f06cbaa17e4024d2a2c25443718c');
+assert.deepEqual(dynamicSubsetResult.circuit_sizes, [962709, 1048576]);
+assert.deepEqual(
+  [dynamicSubsetResult.public_output.weighted_discharge, dynamicSubsetResult.public_output.total_discharge, dynamicSubsetResult.public_output.cash_moved],
+  ['11', '7', '4'],
+);
+assert.match(dynamicSubsetSource.toString('utf8'), /accepted: \[bool; 4\]/);
+assert.match(dynamicSubsetSource.toString('utf8'), /let record_state_0: u32 = if accepted\[0\] \{ 1 \} else \{ 2 \};/);
+assert.match(dynamicSubsetSource.toString('utf8'), /let accepted_root_15_hash = fixed_sha256/);
+assert.equal(dynamicSubsetInputs.length, 130);
+assert.deepEqual(dynamicSubsetInputs.slice(128).map((value) => Number(BigInt(value))), [1, 3]);
+assert.deepEqual(
+  encodeInventoryResearchPublicStatement({
+    policyRoot: bytesToHex(dynamicSubsetInputs.slice(0, 32)),
+    inventoryRoot: bytesToHex(dynamicSubsetInputs.slice(32, 64)),
+    acceptedRoot: bytesToHex(dynamicSubsetInputs.slice(64, 96)),
+    openingAttestationRoot: bytesToHex(dynamicSubsetInputs.slice(96, 128)),
+    transferHigh: Number(BigInt(dynamicSubsetInputs[128]!)),
+    transferLow: Number(BigInt(dynamicSubsetInputs[129]!)),
+  }),
+  dynamicSubsetInputs,
+);
+assert.throws(() => requirePinnedInventoryResearchCircuit(dynamicSubsetSource, dynamicSubsetKey, { ...dynamicSubsetResult, verification_key_sha256: '0'.repeat(64) }), /pinned inventory research verification key/);
+
 const liveTestnetSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr`);
 const liveTestnetFixture = `${dir}/fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c`;
 const liveTestnetKey = readFileSync(`${liveTestnetFixture}/verification-key.bin`);

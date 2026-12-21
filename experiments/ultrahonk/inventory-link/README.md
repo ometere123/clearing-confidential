@@ -274,3 +274,20 @@ Reproduce proof verification and, while the round remains unexpired and both pub
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-bind-live-testnet.mts
 ```
+
+## Witness-selected accepted subset V1
+
+`partial-cycle-opening-root-dynamic-subset-v1` replaces the fixed two-accepted/two-rejected pattern with four private Boolean acceptance inputs. Each status is encoded into the full inventory record as the contract's exact big-endian `u32` state value. For each of the 16 status patterns, the circuit computes the corresponding accepted root and opening-attestation root, then selects the roots using the private status bits. Every accepted record's amount and commitment opening is checked; each rejected record contributes an opaque commitment digest to the complete inventory root without an opening. The circuit also checks the bounded canonical result and its two public transfer amounts.
+
+One full-ZK UltraHonk proof covers synthetic mask `0011` (records 0 and 1 accepted, records 2 and 3 rejected). It binds 130 public fields and is 10,304 bytes; the VK is 1,888 bytes. Proof SHA-256 `294cb32170c7587e9e34deb8345f0b0cb1b9691bd61846a41c21acbaf86e8488`, source SHA-256 `f44f2a1122092ab6bfaa8bb73e0c876bcbe51a8552c7eb6779107c72608fd278`, and VK SHA-256 `765a721639f82bc35d2d2296d820555a0a29f06cbaa17e4024d2a2c25443718c`. The single local sample used 962,709 gates (1,048,576 dyadic), 108.840 s proving, 28.077 s verification, 32.717 s key derivation, and 2,238,849,024 B sampled peak RSS. Fresh public-only verification passed without witness data and rejected an altered public input. The result records `source_commit=d4983ea` and `source_dirty=true`; its proof-generation environment was not a clean checkout, and this provenance is preserved.
+
+After correcting mutation-test indexing, witness/root/canonical checks passed for accepted masks 1, 3, 7, 8, 9, 11 and 15. They cover different accepted record positions, including a fully accepted four-record inventory. Empty inventory, receipt-floor-infeasible cases, other payer topologies and tied objectives are not supported by this relation; rejection in those cases is not evidence of general Clearing support. The fixed circuit only permits participant 0 to be the sole payer, has exactly three fixed participants and four fixed cycle records, amounts 1..4, balance/spend caps 10..19 and reserve/receipt floors 0..9. Some accepted subsets are rejected by that constrained output model.
+
+This relation proves consistency of its private witness with the supplied roots, not completeness against live chain state. Creditor signatures remain enforced by the separate round contract boundary, not by this circuit. Ciphertext digests are committed, but ciphertext-to-plaintext equality and encryption correctness are not proved. The local prover sees all accepted openings and policies, so this is not operator-private computation. Only aggregate net transfers are public in the proof statement, but those transfers can still reveal individual obligation facts. There is no Soroban verification, proof-bound authorization, atomic settlement, receipt or recovery path.
+
+Reproduce the pinned mask-3 proof verification and supported status witness checks:
+
+```sh
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+for mask in 1 3 7 8 9 11 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-v1 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+```
