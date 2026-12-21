@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:09:28Z",
+  "updated_at": "2026-12-21T00:09:47Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -103,7 +103,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "hosted_witness_config_failure_corrected_retry_needed",
+      "status": "hosted_tls_fix_retry_running",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -119,9 +119,10 @@
         ".github/workflows/collaborative-inventory.yml",
         "GitHub Actions run 50698137203 (witness processes exited 1)",
         "GitHub Actions run 50698460634 (cancelled after identifying obsolete TLS config)",
-        "experiments/co-noir-inventory/make_configs.py"
+        "experiments/co-noir-inventory/make_configs.py",
+        "GitHub Actions run 50698972938 (corrected TLS retry, running)"
       ],
-      "next_action": "Push the corrected current co-noir TLS configuration and rerun collaborative-inventory.yml. Run 50698137203 split synthetic inputs but all witness processes exited 1 immediately; private logs were discarded, so root cause was not proven. Its network configuration used the older co-noir TLS layout, unlike current upstream source. Run 50698460634 used the same obsolete configuration and was cancelled to avoid repetition. New schema tests pass; establish whether retry gets past witness generation, then verify any public proof and compare its 98 expected fields. Same-host synthetic processing is not operator-private or malicious-secure."
+      "next_action": "Check hosted corrected-TLS run 50698972938. If it fails, use fixed diagnostic categories and resource status; preserve any public proof only after verification and exact 98-field comparison. The prior run split synthetic inputs but all witness processes exited 1, and private logs were discarded. Current source uses the TLS schema in pinned upstream; local schema tests pass. All runs use one administrator and a centrally generated synthetic input, so they do not demonstrate operator privacy or malicious security. Latest full CI is run 50698967340."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
