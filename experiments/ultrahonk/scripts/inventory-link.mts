@@ -612,9 +612,11 @@ const variedDynamicCycleAmounts=()=>{
   return [first,second,1+sampleSmall(second-2),adjustedFourth];
 };
 const fourthFallback=()=>1+sampleSmall(3);
-const amounts=openingRootDynamicSubsetCanonicalTieMode?[1,0,0,1]:openingRootDynamicSubsetMode?[4,3,2,1].map((value,index)=>((acceptedMask>>index)&1)?value:0):openingRootAcceptedSubsetMode?[4,3,0,0]:openingRootCount2Mode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,0,0]):dynamicCountMode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,2,1].map((value,index)=>index<activeRecordCount?value:0)):partialCycleFourMode?[4,3,2,1]:partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
+const amounts=openingRootDynamicSubsetCanonicalTieMode
+  ? acceptedMask===9 ? [1,0,0,1] : acceptedMask===10 ? [0,4,0,4] : [4,3,2,1].map((value,index)=>((acceptedMask>>index)&1)?value:0)
+  : openingRootDynamicSubsetMode?[4,3,2,1].map((value,index)=>((acceptedMask>>index)&1)?value:0):openingRootAcceptedSubsetMode?[4,3,0,0]:openingRootCount2Mode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,0,0]):dynamicCountMode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,2,1].map((value,index)=>index<activeRecordCount?value:0)):partialCycleFourMode?[4,3,2,1]:partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
 const balances=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[10,10,10]:varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[16,15,14]):parties.map(()=>sampleSynthetic());
-const caps=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[1,10,10]:varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[13,12,13]):parties.map(()=>sampleSynthetic());
+const caps=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?acceptedMask===9?[1,10,10]:[4,10,10]:varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[13,12,13]):parties.map(()=>sampleSynthetic());
 const reserves=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[0,0,0]:varyCycleInputs?[0,sampleSmall(9),sampleSmall(9)]:varyFourCyclePolicies?[sampleSmall(Math.min(7,balances[0]-3)),sampleSmall(9),sampleSmall(9)]:[1,1,0]):partialPolicyMode?parties.map((_:string)=>sampleSmall(9)):[0,0,0];
 const minReceipts=partialCycleMode?(openingRootDynamicSubsetCanonicalTieMode?[0,0,0]:varyCycleInputs?[0,sampleSmall(amounts[0]-amounts[1]),sampleSmall(amounts[1]-amounts[2])]:varyFourCyclePolicies?[0,sampleSmall(2),sampleSmall(1)]:[0,1,0]):partialPolicyMode?[0,sampleSmall(9),sampleSmall(9)]:[0,0,0];
 const privatePolicies=parties.map((_:string,i:number)=>policy(i,String(balances[i]),String(caps[i]),String(reserves[i]),String(minReceipts[i])));
@@ -949,7 +951,7 @@ if (syntheticInputPath) {
   writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
 }
 const cycleScope=openingRootDynamicSubsetCanonicalTieMode
-  ? 'fixed synthetic metadata, exactly three participants and four declared cycle records; every accepted record is opened and accepted/rejected statuses bind the full inventory, accepted and opening roots; this fixture models the inherited optimizer’s observed lexicographically greatest-ID-first tie for larger discharge using a bounded base-5 score; only the parallel-edge mask-9 tie fixture is exercised'
+  ? 'fixed synthetic metadata, exactly three participants and four declared cycle records; every accepted record is opened and accepted/rejected statuses bind the full inventory, accepted and opening roots; this fixture models the inherited optimizer’s observed lexicographically greatest-ID-first tie for larger discharge using a bounded base-5 score; the parallel-edge mask-9 tie and mask-10 path branch are exercised'
   : openingRootDynamicSubsetMode
   ? 'fixed synthetic metadata, exactly three participants and four declared cycle records with witness-selected accepted/rejected states; every accepted record is opened, rejected commitments are opaque, statuses are bound into full, accepted and opening roots; only unique optima with participant 0 as sole payer and amounts 1..4/policies 10..19 are supported'
   : openingRootAcceptedSubsetMode

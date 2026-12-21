@@ -22,6 +22,7 @@ const variants: Array<{ label: string; env: Record<string, string> }> = [
   { label: 'rootpack-mask-15', env: { CC_INVENTORY_RELATION: 'partial-cycle-opening-root-dynamic-subset-rootpack-v1', CC_INVENTORY_ACCEPTED_MASK: '15', CC_INVENTORY_TEST_SEED: '15' } },
   { label: 'rootpack-tie-id-seed-1', env: { CC_INVENTORY_RELATION: 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1', CC_INVENTORY_ACCEPTED_MASK: '9', CC_INVENTORY_DYNAMIC_ID_SEED: '1', CC_INVENTORY_TEST_SEED: '11' } },
   { label: 'rootpack-tie-id-seed-15', env: { CC_INVENTORY_RELATION: 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1', CC_INVENTORY_ACCEPTED_MASK: '9', CC_INVENTORY_DYNAMIC_ID_SEED: '15', CC_INVENTORY_TEST_SEED: '15' } },
+  { label: 'rootpack-tie-mask-10', env: { CC_INVENTORY_RELATION: 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1', CC_INVENTORY_ACCEPTED_MASK: '10', CC_INVENTORY_DYNAMIC_ID_SEED: '7', CC_INVENTORY_TEST_SEED: '0' } },
 ];
 
 const hashes = new Map<string, { relation: string; hash: string; labels: string[] }>();
