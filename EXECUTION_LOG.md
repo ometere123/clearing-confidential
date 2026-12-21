@@ -614,3 +614,28 @@
 - Updated `verifyRoundInventory` to require the explicit round binding and exact participant-key roster from the caller. Every signed bilateral acceptance must match that binding; each roster member must sign exactly one inventory; out-of-roster signers, missing members, duplicate roster keys, omitted accepted pairs and mixed rounds reject. A deterministic domain-separated empty-set root lets participants with no accepted obligations sign their zero-entry inventory.
 - Added tests for one accepted obligation plus a roster member with no obligations, an all-empty accepted set, omitted/extra participants, omitted acceptance, stale/changed round, and the empty-root hash. Privacy-core suite passes 17/17. Workspace typecheck, docs check, infrastructure isolation scan and diff check passed.
 - This strengthens signed participant-origin declarations only. The verifier receives the full accepted-pair list and expected roster from its caller; the keys are not intrinsically mapped to institutional identities, and this API is not connected to the contract's live accepted root, the optimizer or a ZK relation. It does not detect an obligation omitted before all affected participants signed.
+
+
+## 2026-12-21 13:10 UTC hosted-run reconciliation
+
+- Hosted CI run `50806384536` for `19dddf9` was automatically cancelled after successor commit `bb406848821d0f53ed5a444cb14cf2f2eb5c4e58` was pushed. This is workflow supersession, not a test failure. Hosted CI run `50807388793` for the successor is in progress and includes the accepted-subset MPC, canonical parity and exact-roster inventory changes.
+- Collaborative run `50803820698` has completed its pinned co-noir build and synthetic witness generation; the shared-witness/full-ZK proof step remains in progress.
+
+
+## 2026-12-21 13:18 UTC — sealed inventory signer-to-record bridge
+
+- Added `verifySignedAcceptedInventoryAgainstSealedRound` in `packages/clearing-math/src/confidential.ts`. It recomputes the supplied sealed policy, inventory and accepted roots; checks declared/accepted counts, sealed lifecycle, expiry and exact participant roster; compares every signed inventory to the exact accepted commitment digest set; and binds debtor/creditor Ed25519 signers to the corresponding Stellar record endpoint addresses.
+- Added a re-rooted endpoint-substitution adversarial case: changing debtor and creditor in the sealed record while preserving old signatures is rejected even when the supplied inventory and accepted roots are recomputed consistently. Canonical suite passes 22/22. `pnpm -r --if-present typecheck` passes across 13 workspace projects; `pnpm docs:check` and `node scripts/check-infrastructure-isolation.mjs` pass; `git diff --check` and the updated JSON files parse cleanly.
+- The complete workspace test suite passed before the final endpoint assertion was added; the canonical package suite was rerun after it. No contracts, wallets, Testnet state, Workers, databases, Cron triggers or Vercel resources changed. Settlement remains disabled.
+- This is an off-chain trusted snapshot adapter, not a cryptographic proof. It does not authenticate the RPC response or institutional identity mapping, prove that encrypted ciphertext opens to the committed obligation, establish completeness beyond declared participant inventories, prove canonical output optimality inside a ZK relation, or provide operator privacy.
+- Latest hosted CI run `50807388793` was still running browser/localnet after contract/Rust, UltraHonk and guard jobs passed. Manual co-noir run `50803820698` remained in its shared-witness/full-proof phase after build and synthetic witness preflight; no proof success is claimed. Both statuses must be rechecked after the next push.
+- No new video recording was produced because no live desktop capture surface is available in this execution environment. Existing video evidence remains preserved and does not cover this milestone.
+- Immediate continuation: push the verified adapter, resolve the resulting hosted CI, then extend accepted record/root/output linkage in the proof relation while preserving the current no-settlement guard.
+
+
+## 2026-12-21 13:21 UTC — hosted CI reconciliation
+
+- Hosted run `50807388793` for `bb406848821d0f53ed5a444cb14cf2f2eb5c4e58` completed successfully across all eight jobs: contract/WASM, Rust/Clippy, TypeScript, UltraHonk, localnet, browser/accessibility, guards and actionlint. This CI run does not include the current local sealed-inventory bridge.
+- The current local adapter also rejects unknown record states; inventory root reconstruction rejects duplicate record IDs. Canonical package tests pass 22/22 after these adversarial checks, full workspace typecheck passes, docs check reports 40 articles/60 endpoints/60 OpenAPI operations/28 contract functions/8 CLI commands, and the infrastructure isolation scan passes across 253 active source/config files.
+- Co-noir run `50803820698` remains in the shared-witness/full-ZK proof step after build and synthetic witness preflight. No proof output or success is recorded while it remains unresolved. Its hosted run uses the prior `97060af` source and is not this adapter's validation.
+- Immediate continuation is to commit and push the local bridge, then check the new CI and continue proof/output relation work. The original Clearing repository remains read-only; no additional infrastructure or Testnet state changed.

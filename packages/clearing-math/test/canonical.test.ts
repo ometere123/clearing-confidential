@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
-import { createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, hashCanonicalJson, sealAuthenticatedForRecipient } from "@clearing-confidential/privacy-core";
+import { createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, hashCanonicalJson, sealAuthenticatedForRecipient, signAcceptedSetInventory, signObligationAcceptance } from "@clearing-confidential/privacy-core";
 import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
 import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from "@clearing-confidential/soroban";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
@@ -9,6 +9,8 @@ import {
   buildCanonicalClearingStatement,
   buildCanonicalSnapshotFromAcceptedInventory,
   confidentialPolicyCommitmentContext,
+  type ConfidentialRoundBinding,
+  verifySignedAcceptedInventoryAgainstSealedRound,
   verifyCanonicalClearingStatement,
   solveAndVerifyAcceptedInventory,
 } from "../src/confidential";
@@ -516,6 +518,140 @@ describe("canonical Clearing adapter", () => {
     }]);
     expect(checked.result.status).toBe("OPTIMAL");
     expect(checked.verification.verified).toBe(true);
+  });
+
+  it("binds signed participant inventories and bilateral acceptance to exact sealed Soroban roots", () => {
+    const networkPassphrase = "Test SDF Network ; September 2015";
+    const contractId = "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J";
+    const assetId = "native:XLM:stellar-testnet";
+    const roundId = "92".repeat(32);
+    const roundEpoch = "8";
+    const expiresLedger = 1_000;
+    const alice = createParticipantSigningKeyPair();
+    const bob = createParticipantSigningKeyPair();
+    const participantRows = [alice, bob].map((signer) => ({
+      signer,
+      address: StrKey.encodeEd25519PublicKey(Buffer.from(signer.publicKey, "base64url")),
+    })).sort((left, right) => Buffer.compare(
+      StrKey.decodeEd25519PublicKey(left.address), StrKey.decodeEd25519PublicKey(right.address),
+    ));
+    const participants = participantRows.map(({ address }, index) => ({
+      address,
+      version: 1,
+      commitment: new Uint8Array(32).fill(index + 1),
+    }));
+    const policyRoot = computeConfidentialPolicyRoot({ contractId, networkPassphrase, roundId, participants });
+    const obligationValue = {
+      schema_version: 1 as const,
+      obligation_id: "b2".repeat(32),
+      debtor: participantRows[0]!.address,
+      creditor: participantRows[1]!.address,
+      asset_id: assetId,
+      amount: "19",
+      obligation_version: 3,
+      inventory_record_version: 2,
+      weight: 5,
+      partial_allowed: true,
+    };
+    const binding: ConfidentialRoundBinding = {
+      networkPassphrase, contractId, assetId, roundEpoch, ledger: 10, objectiveVersion: 1,
+    };
+    const signedBinding = {
+      networkPassphrase, contractId, assetId, roundId, roundEpoch,
+      obligationVersion: obligationValue.obligation_version,
+      policyVersion: 1,
+      validUntilLedger: expiresLedger,
+    };
+    const commitment = createObligationCommitment(obligationValue, `${networkPassphrase}/${contractId}/${roundId}/${roundEpoch}`);
+    const debtorAcceptance = signObligationAcceptance({
+      commitment, binding: signedBinding,
+      participantKey: participantRows[0]!.signer.publicKey,
+      counterpartyKey: participantRows[1]!.signer.publicKey,
+      role: "debtor", privateSeed: participantRows[0]!.signer.privateSeed,
+    });
+    const creditorAcceptance = signObligationAcceptance({
+      commitment, binding: signedBinding,
+      participantKey: participantRows[1]!.signer.publicKey,
+      counterpartyKey: participantRows[0]!.signer.publicKey,
+      role: "creditor", privateSeed: participantRows[1]!.signer.privateSeed,
+    });
+    const acceptances = [{ debtor: debtorAcceptance, creditor: creditorAcceptance }];
+    const inventories = participantRows.map(({ signer }) => signAcceptedSetInventory({
+      binding: signedBinding,
+      participantKey: signer.publicKey,
+      obligationCommitmentDigests: [commitment.digest],
+      privateSeed: signer.privateSeed,
+    }));
+    const record = {
+      id: new Uint8Array(Buffer.from(obligationValue.obligation_id, "hex")),
+      debtor: obligationValue.debtor,
+      creditor: obligationValue.creditor,
+      commitment: new Uint8Array(Buffer.from(commitment.digest, "hex")),
+      ciphertext_hash: new Uint8Array(32).fill(9),
+      version: 2,
+      state: 1,
+    };
+    const rejectedRecord = {
+      id: new Uint8Array(Buffer.from("c3".repeat(32), "hex")),
+      debtor: obligationValue.creditor,
+      creditor: obligationValue.debtor,
+      commitment: new Uint8Array(32).fill(7),
+      ciphertext_hash: new Uint8Array(32).fill(8),
+      version: 2,
+      state: 2,
+    };
+    const roots = computeConfidentialInventoryRoots({
+      contractId, networkPassphrase, roundId, policyRoot, expiresLedger, records: [record, rejectedRecord],
+    });
+    const inventory = {
+      round: {
+        id: new Uint8Array(Buffer.from(roundId, "hex")), state: "Sealed" as const, participants,
+        policy_root: new Uint8Array(Buffer.from(policyRoot, "hex")), expires_ledger: expiresLedger,
+        inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+        accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+        declared_count: 2, accepted_count: 1,
+      },
+      records: [record, rejectedRecord], computed_accepted_count: 1,
+      preview: {
+        inventory_root: new Uint8Array(Buffer.from(roots.inventoryRoot, "hex")),
+        accepted_root: new Uint8Array(Buffer.from(roots.acceptedRoot, "hex")),
+        declared_count: 2, accepted_count: 1, unresolved_count: 0,
+      },
+    };
+    const input = { binding, inventory, obligationVersion: 3, policyVersion: 1, acceptances, inventories };
+
+    expect(verifySignedAcceptedInventoryAgainstSealedRound(input)).toBe(true);
+    expect(verifySignedAcceptedInventoryAgainstSealedRound({ ...input, acceptances: [] })).toBe(false);
+    expect(verifySignedAcceptedInventoryAgainstSealedRound({ ...input, inventories: inventories.slice(0, 1) })).toBe(false);
+    expect(verifySignedAcceptedInventoryAgainstSealedRound({
+      ...input,
+      inventory: { ...inventory, records: [record, { ...rejectedRecord, state: "Pending" }] },
+    })).toBe(false);
+    expect(verifySignedAcceptedInventoryAgainstSealedRound({
+      ...input,
+      inventory: { ...inventory, round: { ...inventory.round, accepted_root: new Uint8Array(32) } },
+    })).toBe(false);
+    expect(verifySignedAcceptedInventoryAgainstSealedRound({ ...input, obligationVersion: 4 })).toBe(false);
+    const endpointSubstitution = { ...record, debtor: record.creditor, creditor: record.debtor };
+    const substitutedRoots = computeConfidentialInventoryRoots({
+      contractId, networkPassphrase, roundId, policyRoot, expiresLedger,
+      records: [endpointSubstitution, rejectedRecord],
+    });
+    const substitutedInventory = {
+      ...inventory,
+      records: [endpointSubstitution, rejectedRecord],
+      round: {
+        ...inventory.round,
+        inventory_root: new Uint8Array(Buffer.from(substitutedRoots.inventoryRoot, "hex")),
+        accepted_root: new Uint8Array(Buffer.from(substitutedRoots.acceptedRoot, "hex")),
+      },
+      preview: {
+        ...inventory.preview,
+        inventory_root: new Uint8Array(Buffer.from(substitutedRoots.inventoryRoot, "hex")),
+        accepted_root: new Uint8Array(Buffer.from(substitutedRoots.acceptedRoot, "hex")),
+      },
+    };
+    expect(verifySignedAcceptedInventoryAgainstSealedRound({ ...input, inventory: substitutedInventory })).toBe(false);
   });
 
   it("builds and independently rechecks a versioned statement bound to sealed roots and canonical outputs", () => {

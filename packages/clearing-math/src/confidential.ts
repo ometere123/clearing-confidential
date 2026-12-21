@@ -4,7 +4,7 @@
  * exact accepted-record coverage; the caller sees every opening, so this is
  * not operator-private computation or a zero-knowledge clearing proof.
  */
-import { hashCanonicalJson, verifyAuthenticatedRecipientEnvelope, verifyObligationCommitment, type AuthenticatedRecipientEnvelope, type ObligationCommitment } from "@clearing-confidential/privacy-core";
+import { hashCanonicalJson, verifyAuthenticatedRecipientEnvelope, verifyObligationCommitment, verifyRoundInventory, type AuthenticatedRecipientEnvelope, type ObligationCommitment, type RoundBinding, type SignedAcceptance, type SignedAcceptedSetInventory } from "@clearing-confidential/privacy-core";
 import { StrKey } from "@stellar/stellar-sdk";
 import {
   computeConfidentialInventoryRoots,
@@ -113,6 +113,116 @@ function requireDigest(value: string, label: string): string {
 function requiredText(value: string, label: string): string {
   if (typeof value !== "string" || value.trim() === "") throw new TypeError(`${label} must be non-empty`);
   return value;
+}
+
+/**
+ * Verify participant-origin accepted-set declarations against one locally
+ * supplied sealed Soroban snapshot. This bridge supports one uniform
+ * obligation/policy version per round; callers must authenticate the snapshot
+ * and bind participant signing keys to the expected Stellar identities before
+ * using the result.
+ */
+export function verifySignedAcceptedInventoryAgainstSealedRound(input: {
+  binding: ConfidentialRoundBinding;
+  inventory: ConfidentialSealedInventory;
+  obligationVersion: number;
+  policyVersion: number;
+  acceptances: Array<{ debtor: SignedAcceptance; creditor: SignedAcceptance }>;
+  inventories: SignedAcceptedSetInventory[];
+}): boolean {
+  try {
+    const { binding, inventory, obligationVersion, policyVersion, acceptances, inventories } = input;
+    if (!Number.isSafeInteger(obligationVersion) || obligationVersion < 1
+      || !Number.isSafeInteger(policyVersion) || policyVersion < 1) return false;
+    if (!Number.isSafeInteger(binding.ledger) || binding.ledger < 1
+      || inventory.round.state !== "Sealed" && inventory.round.state !== 1 && inventory.round.state !== "1"
+      || binding.ledger > inventory.round.expires_ledger) return false;
+
+    const roundId = bytesToHex(inventory.round.id, "round id");
+    if (inventory.round.participants.some((participant) => participant.version !== policyVersion)) return false;
+    const policyRoot = computeConfidentialPolicyRoot({
+      contractId: binding.contractId,
+      networkPassphrase: binding.networkPassphrase,
+      roundId,
+      participants: inventory.round.participants,
+    });
+    if (policyRoot !== bytesToHex(inventory.round.policy_root, "policy root")) return false;
+
+    const roots = computeConfidentialInventoryRoots({
+      contractId: binding.contractId,
+      networkPassphrase: binding.networkPassphrase,
+      roundId,
+      policyRoot,
+      expiresLedger: inventory.round.expires_ledger,
+      records: inventory.records,
+    });
+    if (roots.inventoryRoot !== bytesToHex(inventory.round.inventory_root, "inventory root")
+      || roots.acceptedRoot !== bytesToHex(inventory.round.accepted_root, "accepted root")
+      || roots.inventoryRoot !== bytesToHex(inventory.preview.inventory_root, "preview inventory root")
+      || roots.acceptedRoot !== bytesToHex(inventory.preview.accepted_root, "preview accepted root")
+      || inventory.records.length !== inventory.round.declared_count
+      || inventory.records.length !== inventory.preview.declared_count
+      || inventory.round.accepted_count !== inventory.preview.accepted_count
+      || inventory.preview.unresolved_count !== 0) return false;
+
+    const participantAddresses = new Set(inventory.round.participants.map((participant) => participant.address));
+    if (participantAddresses.size !== inventory.round.participants.length
+      || inventory.records.some((record) => !participantAddresses.has(record.debtor) || !participantAddresses.has(record.creditor))) return false;
+    const recordIds = inventory.records.map((record) => bytesToHex(record.id, "obligation record ID"));
+    if (new Set(recordIds).size !== recordIds.length
+      || inventory.records.some((record) => !(
+        record.state === "Accepted" || record.state === 1 || record.state === "1"
+        || record.state === "Rejected" || record.state === 2 || record.state === "2"
+      ))) return false;
+
+    const acceptedRecords = inventory.records.filter((record) => record.state === "Accepted" || record.state === 1 || record.state === "1");
+    if (acceptedRecords.length !== inventory.round.accepted_count
+      || acceptedRecords.length !== inventory.preview.accepted_count
+      || acceptedRecords.length !== inventory.computed_accepted_count) return false;
+    const acceptedByDigest = new Map(acceptedRecords.map((record) => [
+      bytesToHex(record.commitment, "accepted commitment digest"),
+      record,
+    ]));
+    if (acceptedByDigest.size !== acceptedRecords.length || acceptances.length !== acceptedRecords.length) return false;
+    const signedDigests: string[] = [];
+    for (const pair of acceptances) {
+      const digest = pair.debtor.statement.commitment.digest;
+      const record = acceptedByDigest.get(digest);
+      if (!record) return false;
+      const debtorKey = Buffer.from(StrKey.decodeEd25519PublicKey(record.debtor)).toString("base64url");
+      const creditorKey = Buffer.from(StrKey.decodeEd25519PublicKey(record.creditor)).toString("base64url");
+      if (pair.debtor.statement.participantKey !== debtorKey
+        || pair.debtor.statement.counterpartyKey !== creditorKey
+        || pair.creditor.statement.participantKey !== creditorKey
+        || pair.creditor.statement.counterpartyKey !== debtorKey) return false;
+      signedDigests.push(digest);
+    }
+    const chainDigests = [...acceptedByDigest.keys()].sort();
+    signedDigests.sort();
+    if (JSON.stringify(chainDigests) !== JSON.stringify(signedDigests)) return false;
+
+    const participantKeys = inventory.round.participants.map((participant) =>
+      Buffer.from(StrKey.decodeEd25519PublicKey(participant.address)).toString("base64url"));
+    const roundBinding: RoundBinding = {
+      networkPassphrase: binding.networkPassphrase,
+      contractId: binding.contractId,
+      assetId: binding.assetId,
+      roundId,
+      roundEpoch: binding.roundEpoch,
+      obligationVersion,
+      policyVersion,
+      validUntilLedger: inventory.round.expires_ledger,
+    };
+    return verifyRoundInventory({
+      acceptances,
+      inventories,
+      participantKeys,
+      binding: roundBinding,
+      currentLedger: binding.ledger,
+    });
+  } catch {
+    return false;
+  }
 }
 
 /** Versioned context for the policy commitment opening used by this adapter. */

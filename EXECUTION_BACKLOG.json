@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T13:05:00Z",
+  "updated_at": "2026-12-21T13:18:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -84,7 +84,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "private_record_digest_relation_local_proof_verified_97060_hosted_ci_success_followup_pending",
+      "status": "sealed_snapshot_signed_inventory_bridge_local_tests_passed_proof_relation_incomplete",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -158,9 +158,14 @@
         "Counts 2/3/4 witness checks passed against the inherited optimizer/certificate verifier; stale ciphertext digest roots reject, correctly rebound roots accept, and duplicate IDs reject",
         "GitHub Actions run 50794489837 for 308ce6b: TS failed with generated-source whitespace mismatch; other core jobs passed, localnet/browser skipped. Local source generator spacing fix restores existing dynamic-count/private-ID pins.",
         "GitHub Actions run 50803808193 completed successfully across all eight jobs for pushed commit 97060af46b6468a511e096bf09bc6d4bab42bd06, including contract/WASM, Rust/Clippy, TypeScript, UltraHonk, localnet, browser/accessibility, guards and actionlint",
-        "packages/privacy-core/src/index.mjs and packages/privacy-core/test/privacy.test.mjs: signed accepted-inventory verifier now requires explicit round binding and exact roster, including deterministic empty-set roots; omitted/extra participant, omitted acceptance, mixed round and zero-obligation participant cases pass local tests (17/17)"
+        "packages/privacy-core/src/index.mjs and packages/privacy-core/test/privacy.test.mjs: signed accepted-inventory verifier now requires explicit round binding and exact roster, including deterministic empty-set roots; omitted/extra participant, omitted acceptance, mixed round and zero-obligation participant cases pass local tests (17/17)",
+        "packages/clearing-math/src/confidential.ts: verifySignedAcceptedInventoryAgainstSealedRound recomputes supplied sealed roots and binds signed acceptance roles to exact record endpoints",
+        "packages/clearing-math/test/canonical.test.ts: signed inventory bridge rejects missing acceptance/inventory, bad roots, stale versions, and re-rooted endpoint substitution; canonical suite 22/22",
+        "pnpm -r --if-present typecheck passed after the bridge change; docs and infrastructure isolation checks passed; no Testnet state changed",
+        "The adapter is off-chain only: the caller must authenticate the ledger snapshot and map Stellar accounts to institutional identities.",
+        "It does not prove ciphertext/opening equality, current-root membership inside a ZK verifier, canonical output optimality in a proof, operator privacy, or settlement authorization."
       ],
-      "next_action": "Integrate signed participant inventories with the authenticated Soroban accepted-root and circuit witness boundary; signed self-declarations are only complete relative to the supplied roster/declarations and do not prove real-world completeness. Continue ciphertext-to-opening equality and live-root proof work; settlement remains disabled."
+      "next_action": "Carry authenticated participant-origin inventories into a proof relation that binds exact accepted records, encrypted plaintext openings, policies and canonical public outputs. The local bridge trusts an authenticated snapshot/key mapping and is not a ZK relation; keep settlement disabled."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -202,7 +207,8 @@
         "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6",
         "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
         "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks",
-        "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling."
+        "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling.",
+        "GitHub Actions run 50806384536 for accepted-subset changes was automatically cancelled when successor commit bb40684 was pushed; latest hosted CI run 50807388793 includes those changes and is pending"
       ],
       "next_action": "Continue accepted-inventory-to-canonical-output proof work while extending MPC beyond the fixed cycle. Bind authenticated roots and exact outputs, preserve participant-origin input integrity, and implement collusion, abort, proof composition and recovery tests. Seek independent administrative domains if available; same-host runs do not establish operator privacy."
     },
