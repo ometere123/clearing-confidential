@@ -19,7 +19,45 @@
             },
             {
               "name": "obligations",
-              "type": "(ConfidentialOpening<ConfidentialObligationValue> & { ciphertextEnvelope: AuthenticatedRecipientEnvelope; })[]",
+              "type": "(ConfidentialOpening<ConfidentialObligationValue> & { ciphertextEnvelope: AuthenticatedRecipientEnvelope; recipientEncryptionPublicKey: string; recipientKeyBinding: SignedRecipientKeyBinding; recipientOpeningAttestation: SignedRecipientOpeningAttestation; })[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "AuthenticatedRecipientEnvelope",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "version",
+              "type": "1",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "senderPublicKey",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "recipientKeyFingerprint",
+              "type": "string",
+              "optional": false,
+              "doc": "SHA-256 domain-separated fingerprint of the intended raw X25519 recipient key."
+            },
+            {
+              "name": "envelope",
+              "type": "RecipientEnvelope",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signature",
+              "type": "string",
               "optional": false,
               "doc": ""
             }
@@ -30,6 +68,12 @@
           "kind": "function",
           "doc": "Open and validate every accepted obligation and every participant policy,\nthen construct the canonical Clearing snapshot. Rejected inventory records\nare deliberately excluded from the clearing edge set.",
           "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; openings: AcceptedInventoryOpenings; }): Snapshot"
+        },
+        {
+          "name": "buildCanonicalStatementFromSignedAcceptedInventory",
+          "kind": "function",
+          "doc": "Build the same public canonical statement only after the off-chain signed\ninventory check succeeds. The statement contains roots/counts and public\ntransfer outputs, but not the signatures or proof; it is not self-authenticating.",
+          "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; openings: AcceptedInventoryOpenings; obligationVersion: number; policyVersion: number; acceptances: { debtor: SignedAcceptance; creditor: SignedAcceptance; }[]; inventories: SignedAcceptedSetInventory[]; }): CanonicalClearingStatementV2"
         },
         {
           "name": "buildPlan",
@@ -1097,6 +1141,18 @@
           "signature": "(contractId: string, creditor: string, refHash: string): string"
         },
         {
+          "name": "openAuthenticatedForRecipient",
+          "kind": "function",
+          "doc": "",
+          "signature": "<T = unknown>(envelope: AuthenticatedRecipientEnvelope, recipientPrivateKey: string, expectedSenderPublicKey: string, expectedContext: string): T"
+        },
+        {
+          "name": "openCommittedObligationForRecipient",
+          "kind": "function",
+          "doc": "",
+          "signature": "<T = unknown>(input: { envelope: AuthenticatedRecipientEnvelope; recipientPrivateKey: string; expectedSenderPublicKey: string; expectedContext: string; expectedCommitmentDigest: string; expectedCiphertextHash: string; }): { value: T; commitment: ObligationCommitment; }"
+        },
+        {
           "name": "openSelectiveDisclosure",
           "kind": "function",
           "doc": "",
@@ -1229,6 +1285,12 @@
           ]
         },
         {
+          "name": "sealCommittedObligationForRecipient",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { value: unknown; recipientPublicKey: string; context: string; senderPrivateSeed: string; }): { commitment: Omit<ObligationCommitment, \"salt\">; envelope: AuthenticatedRecipientEnvelope; ciphertextHash: string; }"
+        },
+        {
           "name": "sealSelectiveDisclosure",
           "kind": "function",
           "doc": "",
@@ -1279,10 +1341,56 @@
           ]
         },
         {
+          "name": "signAcceptedSetInventory",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { binding: RoundBinding; participantKey: string; obligationCommitmentDigests: string[]; privateSeed: string; }): SignedAcceptedSetInventory"
+        },
+        {
           "name": "signDisclosureConsent",
           "kind": "function",
           "doc": "",
           "signature": "(input: { statement: DisclosureStatement; ownerKey: string; privateSeed: string; }): SignedDisclosureConsent"
+        },
+        {
+          "name": "SignedAcceptance",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "statement",
+              "type": "AcceptanceStatement",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signature",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "SignedAcceptedSetInventory",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "statement",
+              "type": "AcceptedSetInventoryStatement",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signature",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "SignedDisclosureConsent",
@@ -1331,10 +1439,42 @@
           ]
         },
         {
+          "name": "SignedRecipientOpeningAttestation",
+          "kind": "interface",
+          "doc": "Recipient-signed evidence that a specific envelope opened against a commitment.",
+          "signature": "",
+          "fields": [
+            {
+              "name": "statement",
+              "type": "RoundBinding & { version: 1; participantKey: string; obligationId: string; commitmentDigest: string; ciphertextHash: string; recipientKeyFingerprint: string; }",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "signature",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "signObligationAcceptance",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { commitment: ObligationCommitment; binding: RoundBinding; participantKey: string; counterpartyKey: string; role: \"debtor\" | \"creditor\"; privateSeed: string; }): SignedAcceptance"
+        },
+        {
           "name": "signRecipientKeyBinding",
           "kind": "function",
           "doc": "",
           "signature": "(input: { binding: RoundBinding; participantKey: string; encryptionPublicKey: string; privateSeed: string; }): SignedRecipientKeyBinding"
+        },
+        {
+          "name": "signRecipientOpeningAttestation",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { binding: RoundBinding; participantKey: string; encryptionPublicKey: string; privateSeed: string; envelope: AuthenticatedRecipientEnvelope; expectedSenderPublicKey: string; obligationId: string; commitmentDigest: string; ciphertextHash: string; recipientPrivateKey: string; }): SignedRecipientOpeningAttestation"
         },
         {
           "name": "Snapshot",
@@ -1399,6 +1539,12 @@
           "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; openings: AcceptedInventoryOpenings; }): CanonicalClearingResult & { snapshot: Snapshot; privacy_mode: \"trusted-openings\"; }"
         },
         {
+          "name": "solveAndVerifySignedAcceptedInventory",
+          "kind": "function",
+          "doc": "Verify participant-signed accepted inventories against the supplied sealed\nsnapshot before passing the trusted openings to the inherited optimizer.\nThis composes off-chain authorization checks with canonical computation; it\ndoes not prove either relation in zero knowledge or authenticate the RPC.",
+          "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; openings: AcceptedInventoryOpenings; obligationVersion: number; policyVersion: number; acceptances: { debtor: SignedAcceptance; creditor: SignedAcceptance; }[]; inventories: SignedAcceptedSetInventory[]; }): CanonicalClearingResult & { snapshot: Snapshot; privacy_mode: \"trusted-openings\"; participant_inventory_status: \"VERIFIED\"; }"
+        },
+        {
           "name": "SolverInputError",
           "kind": "class",
           "doc": "Raised when the optimizer rejects the snapshot (for example totals above 2^100 or malformed amounts).",
@@ -1456,16 +1602,52 @@
           ]
         },
         {
+          "name": "verifyAuthenticatedRecipientEnvelope",
+          "kind": "function",
+          "doc": "",
+          "signature": "(envelope: AuthenticatedRecipientEnvelope, expectedSenderPublicKey: string, expectedContext: string): boolean"
+        },
+        {
+          "name": "verifyBilateralAcceptance",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { debtor: SignedAcceptance; creditor: SignedAcceptance; currentLedger: number; }): boolean"
+        },
+        {
           "name": "verifyDisclosureConsents",
           "kind": "function",
           "doc": "",
           "signature": "(input: { statement: DisclosureStatement; consents: SignedDisclosureConsent[]; requiredOwners: string[]; currentLedger: number; }): boolean"
         },
         {
+          "name": "verifyRecipientKeyBinding",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { signedBinding: SignedRecipientKeyBinding; encryptionPublicKey: string; currentLedger: number; }): boolean"
+        },
+        {
+          "name": "verifyRecipientOpeningAttestation",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { signedAttestation: SignedRecipientOpeningAttestation; participantKey: string; encryptionPublicKey: string; currentLedger: number; }): boolean"
+        },
+        {
           "name": "verifyResult",
           "kind": "function",
           "doc": "",
           "signature": "(snapshot: Snapshot, result: any): Verdict"
+        },
+        {
+          "name": "verifyRoundInventory",
+          "kind": "function",
+          "doc": "",
+          "signature": "(input: { acceptances: { debtor: SignedAcceptance; creditor: SignedAcceptance; }[]; inventories: SignedAcceptedSetInventory[]; participantKeys: string[]; binding: RoundBinding; currentLedger: number; }): boolean"
+        },
+        {
+          "name": "verifySignedAcceptedInventoryAgainstSealedRound",
+          "kind": "function",
+          "doc": "Verify participant-origin accepted-set declarations against one locally\nsupplied sealed Soroban snapshot. This bridge supports one uniform\nobligation/policy version per round; callers must authenticate the snapshot\nand bind participant signing keys to the expected Stellar identities before\nusing the result.",
+          "signature": "(input: { binding: ConfidentialRoundBinding; inventory: ConfidentialSealedInventory; obligationVersion: number; policyVersion: number; acceptances: { debtor: SignedAcceptance; creditor: SignedAcceptance; }[]; inventories: SignedAcceptedSetInventory[]; }): boolean"
         }
       ]
     },

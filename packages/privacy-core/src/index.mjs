@@ -18,6 +18,7 @@ const ENVELOPE_DOMAIN = 'clearing-confidential/recipient-envelope/v1';
 const AUTHENTICATED_ENVELOPE_DOMAIN = 'clearing-confidential/authenticated-recipient-envelope/v1';
 const SIGNING_DOMAIN = 'clearing-confidential/accepted-obligation/v1';
 const INVENTORY_DOMAIN = 'clearing-confidential/accepted-set-inventory/v1';
+const OPENING_ATTESTATION_DOMAIN = 'clearing-confidential/recipient-opening-attestation/v1';
 const DISCLOSURE_DOMAIN = 'clearing-confidential/selective-disclosure-consent/v1';
 const ED25519_PRIVATE_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
 const ED25519_PUBLIC_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
@@ -185,6 +186,80 @@ export function verifyRecipientKeyBinding({ signedBinding, encryptionPublicKey, 
     const signature = decodeBase64Url(signedBinding.signature, 'recipient-key-binding signature', 64);
     const payload = Buffer.from(`clearing-confidential/recipient-key-binding/v1\0${canonicalizeJson(statement)}`, 'utf8');
     return verifyBytes(null, payload, publicSigningKey(decodeBase64Url(participantKey, 'participantKey', 32)), signature);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * After decrypting and opening an authenticated obligation envelope locally,
+ * the creditor can sign the exact round, commitment and ciphertext digests.
+ * This is an identity-authenticated assertion by the recipient, not a
+ * zero-knowledge proof that an arbitrary third party performed decryption.
+ */
+export function signRecipientOpeningAttestation({ binding, participantKey, encryptionPublicKey, privateSeed, envelope, expectedSenderPublicKey, obligationId, commitmentDigest, ciphertextHash, recipientPrivateKey }) {
+  if (!hasExactKeys(binding, ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'])) {
+    throw new TypeError('binding has missing or unexpected fields');
+  }
+  validateRoundBinding(binding);
+  validateParticipantKey(participantKey);
+  validateParticipantKey(expectedSenderPublicKey, 'expectedSenderPublicKey');
+  decodeHex(obligationId, 'obligationId');
+  decodeHex(commitmentDigest, 'commitmentDigest');
+  decodeHex(ciphertextHash, 'ciphertextHash');
+  const seed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  const derivedKey = publicKeyFromSeed(seed);
+  seed.fill(0);
+  if (derivedKey !== participantKey) throw new Error('private signing key does not match participantKey');
+  const recipientKeyFingerprint = fingerprintRecipientEncryptionKey(encryptionPublicKey);
+  if (envelope?.recipientKeyFingerprint !== recipientKeyFingerprint) throw new Error('envelope recipient fingerprint mismatch');
+  const context = `${binding.networkPassphrase}/${binding.contractId}/${binding.roundId}/${binding.roundEpoch}`;
+  const opened = openCommittedObligationForRecipient({
+    envelope,
+    recipientPrivateKey,
+    expectedSenderPublicKey,
+    expectedContext: context,
+    expectedCommitmentDigest: commitmentDigest,
+    expectedCiphertextHash: ciphertextHash,
+  });
+  if (!opened.value || typeof opened.value !== 'object' || opened.value.obligation_id !== obligationId
+    || opened.value.asset_id !== binding.assetId || opened.value.obligation_version !== binding.obligationVersion) {
+    throw new Error('decrypted obligation identity, asset, or version mismatch');
+  }
+  const statement = Object.freeze({
+    version: 1,
+    ...binding,
+    participantKey,
+    obligationId,
+    commitmentDigest,
+    ciphertextHash,
+    recipientKeyFingerprint,
+  });
+  const payload = Buffer.from(`${OPENING_ATTESTATION_DOMAIN}\0${canonicalizeJson(statement)}`, 'utf8');
+  const signingSeed = decodeBase64Url(privateSeed, 'privateSeed', 32);
+  const signature = signBytes(null, payload, signingKeyFromSeed(signingSeed)).toString('base64url');
+  signingSeed.fill(0);
+  return Object.freeze({ statement, signature });
+}
+
+/** Verify the recipient's round-bound assertion that it opened one ciphertext against one commitment. */
+export function verifyRecipientOpeningAttestation({ signedAttestation, participantKey, encryptionPublicKey, currentLedger }) {
+  try {
+    const statement = signedAttestation?.statement;
+    const bindingFields = ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'];
+    if (!hasExactKeys(statement, ['version', ...bindingFields, 'participantKey', 'obligationId', 'commitmentDigest', 'ciphertextHash', 'recipientKeyFingerprint'])
+      || statement.version !== 1 || statement.participantKey !== participantKey
+      || !Number.isSafeInteger(currentLedger) || currentLedger < 1) return false;
+    decodeHex(statement.obligationId, 'obligationId');
+    decodeHex(statement.commitmentDigest, 'commitmentDigest');
+    decodeHex(statement.ciphertextHash, 'ciphertextHash');
+    validateParticipantKey(statement.participantKey);
+    validateRoundBinding(statement);
+    if (statement.validUntilLedger < currentLedger
+      || statement.recipientKeyFingerprint !== fingerprintRecipientEncryptionKey(encryptionPublicKey)) return false;
+    const signature = decodeBase64Url(signedAttestation.signature, 'recipient opening attestation signature', 64);
+    const payload = Buffer.from(`${OPENING_ATTESTATION_DOMAIN}\0${canonicalizeJson(statement)}`, 'utf8');
+    return verifyBytes(null, payload, publicSigningKey(decodeBase64Url(statement.participantKey, 'participantKey', 32)), signature);
   } catch {
     return false;
   }

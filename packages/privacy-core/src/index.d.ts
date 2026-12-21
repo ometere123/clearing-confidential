@@ -86,6 +86,19 @@ export interface SignedRecipientKeyBinding {
   signature: string;
 }
 
+/** Recipient-signed evidence that a specific envelope opened against a commitment. */
+export interface SignedRecipientOpeningAttestation {
+  statement: RoundBinding & {
+    version: 1;
+    participantKey: string;
+    obligationId: string;
+    commitmentDigest: string;
+    ciphertextHash: string;
+    recipientKeyFingerprint: string;
+  };
+  signature: string;
+}
+
 export interface DisclosureStatement extends RoundBinding {
   version: 1;
   commitmentDigest: string;
@@ -121,6 +134,24 @@ export declare function signRecipientKeyBinding(input: {
 }): SignedRecipientKeyBinding;
 export declare function verifyRecipientKeyBinding(input: {
   signedBinding: SignedRecipientKeyBinding;
+  encryptionPublicKey: string;
+  currentLedger: number;
+}): boolean;
+export declare function signRecipientOpeningAttestation(input: {
+  binding: RoundBinding;
+  participantKey: string;
+  encryptionPublicKey: string;
+  privateSeed: string;
+  envelope: AuthenticatedRecipientEnvelope;
+  expectedSenderPublicKey: string;
+  obligationId: string;
+  commitmentDigest: string;
+  ciphertextHash: string;
+  recipientPrivateKey: string;
+}): SignedRecipientOpeningAttestation;
+export declare function verifyRecipientOpeningAttestation(input: {
+  signedAttestation: SignedRecipientOpeningAttestation;
+  participantKey: string;
   encryptionPublicKey: string;
   currentLedger: number;
 }): boolean;

@@ -17,10 +17,14 @@ export {
   createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
   signRecipientKeyBinding, signDisclosureConsent, verifyDisclosureConsents, sealSelectiveDisclosure, openSelectiveDisclosure,
   signObligationAcceptance, verifyBilateralAcceptance, signAcceptedSetInventory, verifyRoundInventory,
+  signRecipientOpeningAttestation, verifyRecipientOpeningAttestation,
+  sealCommittedObligationForRecipient, openCommittedObligationForRecipient, openAuthenticatedForRecipient,
+  verifyAuthenticatedRecipientEnvelope, verifyRecipientKeyBinding,
 } from "@clearing-confidential/privacy-core";
 export type {
   DisclosureStatement, SignedDisclosureConsent, SelectiveDisclosurePacket, SignedRecipientKeyBinding,
   ObligationCommitment, ParticipantSigningKeyPair, RecipientKeyPair, RoundBinding, SignedAcceptance, SignedAcceptedSetInventory,
+  AuthenticatedRecipientEnvelope, SignedRecipientOpeningAttestation,
 } from "@clearing-confidential/privacy-core";
 export {
   buildCanonicalSnapshotFromAcceptedInventory,

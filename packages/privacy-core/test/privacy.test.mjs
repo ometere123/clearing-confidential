@@ -20,6 +20,8 @@ import {
   fingerprintRecipientEncryptionKey,
   signRecipientKeyBinding,
   verifyRecipientKeyBinding,
+  signRecipientOpeningAttestation,
+  verifyRecipientOpeningAttestation,
   sealCommittedObligationForRecipient,
   openCommittedObligationForRecipient,
 } from '../src/index.mjs';
@@ -175,6 +177,69 @@ test('recipient checks encrypted opening against independently supplied commitme
   assert.throws(() => openCommittedObligationForRecipient({ ...input, recipientPrivateKey: createRecipientKeyPair().privateKeyPem }), /recipient mismatch/);
   const forged = sealAuthenticatedForRecipient({ value: { version: 1, value: fixture, salt: Buffer.alloc(32).toString('base64') }, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: sender.privateSeed });
   assert.throws(() => openCommittedObligationForRecipient({ ...input, envelope: forged, expectedCiphertextHash: hashCanonicalJson(forged) }), /commitment opening mismatch/);
+});
+
+test('recipient opening attestation signs only an authenticated commitment opening for the exact ciphertext and round', () => {
+  const recipient = createRecipientKeyPair();
+  const creditor = createParticipantSigningKeyPair();
+  const debtor = createParticipantSigningKeyPair();
+  const obligationId = 'a7'.repeat(32);
+  const value = { ...fixture, obligation_id: obligationId, obligation_version: round.obligationVersion, asset_id: round.assetId };
+  const context = `${round.networkPassphrase}/${round.contractId}/${round.roundId}/${round.roundEpoch}`;
+  const sealed = sealCommittedObligationForRecipient({
+    value,
+    recipientPublicKey: recipient.publicKeyPem,
+    context,
+    senderPrivateSeed: debtor.privateSeed,
+  });
+  const signedAttestation = signRecipientOpeningAttestation({
+    binding: round,
+    participantKey: creditor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    privateSeed: creditor.privateSeed,
+    envelope: sealed.envelope,
+    expectedSenderPublicKey: debtor.publicKey,
+    obligationId,
+    commitmentDigest: sealed.commitment.digest,
+    ciphertextHash: sealed.ciphertextHash,
+    recipientPrivateKey: recipient.privateKeyPem,
+  });
+  assert.equal(verifyRecipientOpeningAttestation({
+    signedAttestation,
+    participantKey: creditor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    currentLedger: 800,
+  }), true);
+  assert.equal(verifyRecipientOpeningAttestation({
+    signedAttestation,
+    participantKey: creditor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    currentLedger: 901,
+  }), false);
+  assert.equal(verifyRecipientOpeningAttestation({
+    signedAttestation,
+    participantKey: debtor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    currentLedger: 800,
+  }), false);
+  assert.throws(() => signRecipientOpeningAttestation({
+    binding: round,
+    participantKey: creditor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    privateSeed: creditor.privateSeed,
+    envelope: sealed.envelope,
+    expectedSenderPublicKey: debtor.publicKey,
+    obligationId,
+    commitmentDigest: '00'.repeat(32),
+    ciphertextHash: sealed.ciphertextHash,
+    recipientPrivateKey: recipient.privateKeyPem,
+  }), /commitment opening mismatch/);
+  assert.equal(verifyRecipientOpeningAttestation({
+    signedAttestation: { ...signedAttestation, statement: { ...signedAttestation.statement, ciphertextHash: '00'.repeat(32) } },
+    participantKey: creditor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    currentLedger: 800,
+  }), false);
 });
 
 const round = Object.freeze({

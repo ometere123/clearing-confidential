@@ -5,8 +5,10 @@ import { loadSolver, parseObligationCsv, verifyResult, ClearingClient, ClearingA
   createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
   signRecipientKeyBinding, signDisclosureConsent, sealSelectiveDisclosure, openSelectiveDisclosure,
   signObligationAcceptance, verifyBilateralAcceptance, signAcceptedSetInventory, verifyRoundInventory,
+  signRecipientOpeningAttestation, verifyRecipientOpeningAttestation,
   solveAndVerifySignedAcceptedInventory, buildCanonicalStatementFromSignedAcceptedInventory,
-  verifySignedAcceptedInventoryAgainstSealedRound } from "../src/index";
+  verifySignedAcceptedInventoryAgainstSealedRound, sealCommittedObligationForRecipient,
+  openCommittedObligationForRecipient } from "../src/index";
 import { fixtureToSnapshot, loadReferenceCases } from "@clearing-confidential/fixtures";
 
 const WASM = new URL("../../../apps/api/src/solver/clearing_optimizer.wasm", import.meta.url).pathname;
@@ -32,10 +34,44 @@ describe("experimental local disclosure exports", () => {
   });
 });
 
+describe("experimental recipient-side obligation checks", () => {
+  it("opens only the envelope whose round, commitment and ciphertext digest were independently pinned", () => {
+    const debtor = createParticipantSigningKeyPair();
+    const creditor = createRecipientKeyPair();
+    const context = "Test SDF Network ; September 2015/contract/round/1";
+    const value = { obligation_id: "ab".repeat(32), amount: "120", asset: "XLM" };
+    const sealed = sealCommittedObligationForRecipient({
+      value,
+      recipientPublicKey: creditor.publicKeyPem,
+      context,
+      senderPrivateSeed: debtor.privateSeed,
+    });
+    const opened = openCommittedObligationForRecipient({
+      envelope: sealed.envelope,
+      recipientPrivateKey: creditor.privateKeyPem,
+      expectedSenderPublicKey: debtor.publicKey,
+      expectedContext: context,
+      expectedCommitmentDigest: sealed.commitment.digest,
+      expectedCiphertextHash: sealed.ciphertextHash,
+    });
+    expect(opened.value).toEqual(value);
+    expect(() => openCommittedObligationForRecipient({
+      envelope: sealed.envelope,
+      recipientPrivateKey: creditor.privateKeyPem,
+      expectedSenderPublicKey: debtor.publicKey,
+      expectedContext: context,
+      expectedCommitmentDigest: sealed.commitment.digest,
+      expectedCiphertextHash: "00".repeat(32),
+    })).toThrow(/ciphertext hash mismatch/);
+  });
+});
+
 describe("experimental signed inventory SDK exports", () => {
   it("exposes participant acceptance, roster verification, and gated canonical solving", () => {
     expect(typeof signObligationAcceptance).toBe("function");
     expect(typeof verifyBilateralAcceptance).toBe("function");
+    expect(typeof signRecipientOpeningAttestation).toBe("function");
+    expect(typeof verifyRecipientOpeningAttestation).toBe("function");
     expect(typeof signAcceptedSetInventory).toBe("function");
     expect(typeof verifyRoundInventory).toBe("function");
     expect(typeof verifySignedAcceptedInventoryAgainstSealedRound).toBe("function");

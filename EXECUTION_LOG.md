@@ -665,3 +665,23 @@
 - Hosted CI run `50811873584` is in progress for pushed `7c8efa0`; this follow-up is local and not included. The older run `50810126145` also remains in progress.
 - No Testnet or cloud state changed. The operator still sees plaintext openings. No accepted-set proof, ciphertext/opening equality, on-chain verification, operator privacy, or settlement is established.
 - Immediate continuation: validate this builder under fresh full hosted CI, then continue the actual proof relation rather than treating the statement builder as completion.
+
+
+## 2026-12-21 13:37 UTC — creditor-bound recipient fingerprint
+
+- Extended accepted-opening inputs to include the creditor's `SignedRecipientKeyBinding` and X25519 public key. The trusted-opening adapter checks that the Ed25519 signer maps to the on-chain creditor address, the signed binding covers the exact network/contract/asset/round/obligation and creditor policy versions/expiry, the binding remains live at the caller ledger, and the envelope recipient fingerprint matches that bound key.
+- Added an adversarial test that substitutes another recipient public key while retaining the previous creditor signature; the adapter rejects it. The canonical package suite passes 23/23 and its typecheck passes.
+- This proves only that the creditor signing key declared a recipient key for that round and that the debtor-authenticated envelope names the same fingerprint. It does not prove the creditor holds the corresponding X25519 private key or that the operator's plaintext opening is the envelope's decrypted plaintext. A future recipient challenge, signed decryption attestation, or proof relation is still required. The operator still sees every opening.
+- Hosted run `50812537729` for pushed commit `9fcb8bb` is still in progress. This recipient-key binding follow-up is local and not included in that run. No Testnet or infrastructure changed; settlement remains disabled.
+- Immediate continuation: run full local typecheck/docs/guards, push the recipient-binding check, and continue with proof-level ciphertext/opening and canonical-output linkage.
+
+
+## 2026-12-21 13:48 UTC — recipient-authenticated opening assertion
+
+- Added `signRecipientOpeningAttestation`: the creditor client verifies the debtor-authenticated envelope, exact round context, ciphertext digest and commitment opening before signing the round, obligation ID, commitment digest, ciphertext hash and recipient-key fingerprint. The verifier checks the signature, exact fields and expiry. This creates participant-authenticated evidence against an operator substituting a ciphertext/opening pair after an honest recipient accepted the envelope.
+- Required the creditor attestation in the trusted-opening canonical adapter. The adapter checks all fields against sealed state and rejects altered ciphertext hashes. The recipient key binding remains required.
+- Reworked the canonical fixture to put the commitment salt inside the encrypted payload, as the actual recipient needs it to validate an opening. Added negative cases for incorrect commitment digest, expired/wrong signer attestation and altered adapter attestation.
+- Local results: privacy-core 18/18, clearing-math 8 Node + 23 Vitest, SDK 11/11; full workspace typecheck passed. `pnpm docs:gen` and `pnpm docs:check` passed (40 articles/60 endpoints/60 OpenAPI operations/28 contract functions/8 CLI commands), and infrastructure isolation passed across 253 active files.
+- Hosted CI run `50812537729` for pushed `9fcb8bb` completed with Rust, contract, TypeScript, UltraHonk, browser, guards and actionlint passing. Localnet failed its generated documentation freshness check because `apps/web/content/generated/sdk.json` was stale; regeneration updated it in this working tree. No application/runtime or contract test failure is attributed to the recipient-attestation work because it was not yet in that run.
+- This remains a trusted-opening assertion: a participant can bypass the helper and sign a false statement; the operator sees every plaintext; the attestation is not proof of private-key possession, decryption or canonical output in zero knowledge. No settlement, Testnet or cloud state changed.
+- Immediate continuation: commit and push code, tests, docs and generated SDK artifacts; rerun hosted CI; proceed with sound proof relation linking every current accepted record and ciphertext opening to canonical public outputs.

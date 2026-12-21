@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T13:34:00Z",
+  "updated_at": "2026-12-21T13:40:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -171,9 +171,17 @@
         "SDK package typecheck passes after signed-inventory export change; full workspace tests/typecheck passed immediately before that SDK-only change",
         "buildCanonicalStatementFromSignedAcceptedInventory gates public canonical transfer statement construction on the local signed inventory/root and canonical verifier checks; the statement contains no signatures or proof and remains NOT_PROVEN/NOT_SUBMITTED",
         "packages/clearing-math/test/canonical.test.ts verifies the gated statement matches the canonical public transfer plan and is rejected when a participant inventory is missing",
-        "SDK re-exports the gated statement builder; package tests/typecheck pass after export"
+        "SDK re-exports the gated statement builder; package tests/typecheck pass after export",
+        "The accepted-inventory opening bridge validates creditor-signed X25519 recipient-key binding against the exact round/network/contract/asset/versions/expiry and authenticated envelope recipient fingerprint",
+        "Adversarial canonical test substitutes a recipient public key while retaining the old creditor binding; trusted-opening snapshot construction rejects it",
+        "packages/sdk now exports sealCommittedObligationForRecipient/openCommittedObligationForRecipient; SDK test validates successful recipient-side decryption and rejection when the independently pinned ciphertext hash is wrong (11 SDK tests pass)",
+        "Node SDK recipient-side opening validation is not a proof that the optimizer used that same plaintext; caller must obtain expected digests, sender identity and context from authenticated current chain state",
+        "packages/privacy-core/src/index.mjs and test/privacy.test.mjs: signRecipientOpeningAttestation decrypts a debtor-authenticated envelope, checks the independently pinned commitment/ciphertext digests, and signs exact round/obligation/recipient fields; verification rejects expiry, signer substitution and altered ciphertext digest",
+        "packages/clearing-math/src/confidential.ts: trusted-opening adapter requires creditor-signed recipient opening attestation covering the sealed commitment and ciphertext hash; canonical adversarial test rejects tampering",
+        "Focused local validation: privacy-core 18/18, clearing-math 8 Node + 23 Vitest, SDK 11/11; full workspace typecheck, generated docs check and isolation guard pass",
+        "Hosted run 50812537729 completed with rust, contract, TypeScript, UltraHonk, browser, guards and actionlint jobs passing; localnet failed because generated sdk.json was stale at source 9fcb8bb. Regenerated docs are included in the next checkpoint; rerun hosted CI."
       ],
-      "next_action": "Bind accepted inventory, policy, ciphertext/opening relation, canonical outputs and fresh state in a sound proof. Current signed checks and output statement are trusted-opening/off-chain scaffolding only; no settlement."
+      "next_action": "Extend the signer assertion into a sound proof relation that links participant-authenticated ciphertext openings to every current accepted inventory record, policy constraints and canonical public outputs. The operator still sees openings; do not enable settlement."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -249,7 +257,7 @@
         "packages/stellar/src/confidential-round.ts",
         "packages/stellar/src/confidential-proof-gate.ts"
       ],
-      "next_action": "Add only workflows backed by implemented API/contract states; keep experimental proof-gate affordances visibly marked."
+      "next_action": "Integrate recipient-side attestation into a real participant workflow only after authenticated identity and current-root retrieval are wired; keep protocol research states distinct from supported production behavior."
     },
     {
       "id": "INFRA-BILLING-READ",

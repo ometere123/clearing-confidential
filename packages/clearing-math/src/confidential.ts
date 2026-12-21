@@ -4,7 +4,7 @@
  * exact accepted-record coverage; the caller sees every opening, so this is
  * not operator-private computation or a zero-knowledge clearing proof.
  */
-import { hashCanonicalJson, verifyAuthenticatedRecipientEnvelope, verifyObligationCommitment, verifyRoundInventory, type AuthenticatedRecipientEnvelope, type ObligationCommitment, type RoundBinding, type SignedAcceptance, type SignedAcceptedSetInventory } from "@clearing-confidential/privacy-core";
+import { fingerprintRecipientEncryptionKey, hashCanonicalJson, verifyAuthenticatedRecipientEnvelope, verifyObligationCommitment, verifyRecipientKeyBinding, verifyRecipientOpeningAttestation, verifyRoundInventory, type AuthenticatedRecipientEnvelope, type ObligationCommitment, type RoundBinding, type SignedAcceptance, type SignedAcceptedSetInventory, type SignedRecipientKeyBinding, type SignedRecipientOpeningAttestation } from "@clearing-confidential/privacy-core";
 import { StrKey } from "@stellar/stellar-sdk";
 import {
   computeConfidentialInventoryRoots,
@@ -47,7 +47,12 @@ export interface ConfidentialOpening<T> {
 
 export interface AcceptedInventoryOpenings {
   policies: ConfidentialOpening<ConfidentialPolicyValue>[];
-  obligations: Array<ConfidentialOpening<ConfidentialObligationValue> & { ciphertextEnvelope: AuthenticatedRecipientEnvelope }>;
+  obligations: Array<ConfidentialOpening<ConfidentialObligationValue> & {
+    ciphertextEnvelope: AuthenticatedRecipientEnvelope;
+    recipientEncryptionPublicKey: string;
+    recipientKeyBinding: SignedRecipientKeyBinding;
+    recipientOpeningAttestation: SignedRecipientOpeningAttestation;
+  }>;
 }
 
 type AcceptedObligationOpening = AcceptedInventoryOpenings["obligations"][number];
@@ -370,9 +375,53 @@ export function buildCanonicalSnapshotFromAcceptedInventory(input: {
       throw new Error(`accepted obligation commitment opening failed: ${id}`);
     }
     const senderPublicKey = Buffer.from(StrKey.decodeEd25519PublicKey(value.debtor)).toString("base64url");
+    const creditorPublicKey = Buffer.from(StrKey.decodeEd25519PublicKey(value.creditor)).toString("base64url");
+    const creditorPolicy = inventory.round.participants.find((participant) => participant.address === value.creditor);
+    if (!creditorPolicy) throw new Error(`accepted obligation creditor is missing from the sealed participant roster: ${id}`);
+    const recipientStatement = opening.recipientKeyBinding.statement;
+    if (recipientStatement.participantKey !== creditorPublicKey
+      || recipientStatement.networkPassphrase !== binding.networkPassphrase
+      || recipientStatement.contractId !== binding.contractId
+      || recipientStatement.assetId !== binding.assetId
+      || recipientStatement.roundId !== roundId
+      || recipientStatement.roundEpoch !== binding.roundEpoch
+      || recipientStatement.obligationVersion !== value.obligation_version
+      || recipientStatement.policyVersion !== creditorPolicy.version
+      || recipientStatement.validUntilLedger !== inventory.round.expires_ledger
+      || opening.ciphertextEnvelope.recipientKeyFingerprint !== fingerprintRecipientEncryptionKey(opening.recipientEncryptionPublicKey)
+      || !verifyRecipientKeyBinding({
+        signedBinding: opening.recipientKeyBinding,
+        encryptionPublicKey: opening.recipientEncryptionPublicKey,
+        currentLedger: binding.ledger,
+      })) {
+      throw new Error(`accepted obligation recipient key is not bound by its creditor to this round: ${id}`);
+    }
+    const ciphertextHash = bytesToHex(record.ciphertext_hash, "ciphertext hash");
     if (!verifyAuthenticatedRecipientEnvelope(opening.ciphertextEnvelope, senderPublicKey, obligationContext)
-      || hashCanonicalJson(opening.ciphertextEnvelope) !== bytesToHex(record.ciphertext_hash, "ciphertext hash")) {
+      || hashCanonicalJson(opening.ciphertextEnvelope) !== ciphertextHash) {
       throw new Error("accepted obligation ciphertext is not authenticated or does not match its sealed hash");
+    }
+    const openingAttestation = opening.recipientOpeningAttestation.statement;
+    if (openingAttestation.participantKey !== creditorPublicKey
+      || openingAttestation.networkPassphrase !== binding.networkPassphrase
+      || openingAttestation.contractId !== binding.contractId
+      || openingAttestation.assetId !== binding.assetId
+      || openingAttestation.roundId !== roundId
+      || openingAttestation.roundEpoch !== binding.roundEpoch
+      || openingAttestation.obligationVersion !== value.obligation_version
+      || openingAttestation.policyVersion !== creditorPolicy.version
+      || openingAttestation.validUntilLedger !== inventory.round.expires_ledger
+      || openingAttestation.obligationId !== id
+      || openingAttestation.commitmentDigest !== bytesToHex(record.commitment, "obligation commitment")
+      || openingAttestation.ciphertextHash !== ciphertextHash
+      || openingAttestation.recipientKeyFingerprint !== fingerprintRecipientEncryptionKey(opening.recipientEncryptionPublicKey)
+      || !verifyRecipientOpeningAttestation({
+        signedAttestation: opening.recipientOpeningAttestation,
+        participantKey: creditorPublicKey,
+        encryptionPublicKey: opening.recipientEncryptionPublicKey,
+        currentLedger: binding.ledger,
+      })) {
+      throw new Error(`accepted obligation lacks a creditor-authenticated ciphertext opening for this round: ${id}`);
     }
     return {
       id,

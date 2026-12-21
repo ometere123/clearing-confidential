@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
-import { createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, hashCanonicalJson, sealAuthenticatedForRecipient, signAcceptedSetInventory, signObligationAcceptance } from "@clearing-confidential/privacy-core";
+import { createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, hashCanonicalJson, openCommittedObligationForRecipient, sealAuthenticatedForRecipient, sealCommittedObligationForRecipient, signAcceptedSetInventory, signObligationAcceptance, signRecipientKeyBinding, signRecipientOpeningAttestation } from "@clearing-confidential/privacy-core";
 import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
 import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from "@clearing-confidential/soroban";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
@@ -780,6 +780,25 @@ describe("canonical Clearing adapter", () => {
       ...fixture,
       openings: { ...fixture.openings, obligations: [alteredCiphertext] },
     })).toThrow(/ciphertext is not authenticated or does not match its sealed hash/);
+    const substitutedRecipientKey = {
+      ...opening,
+      recipientEncryptionPublicKey: createRecipientKeyPair().publicKeyPem,
+    };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({
+      ...fixture,
+      openings: { ...fixture.openings, obligations: [substitutedRecipientKey] },
+    })).toThrow(/recipient key is not bound by its creditor to this round/);
+    const substitutedOpeningAttestation = {
+      ...opening,
+      recipientOpeningAttestation: {
+        ...opening.recipientOpeningAttestation,
+        statement: { ...opening.recipientOpeningAttestation.statement, ciphertextHash: "00".repeat(32) },
+      },
+    };
+    expect(() => buildCanonicalSnapshotFromAcceptedInventory({
+      ...fixture,
+      openings: { ...fixture.openings, obligations: [substitutedOpeningAttestation] },
+    })).toThrow(/lacks a creditor-authenticated ciphertext opening/);
     const record = fixture.inventory.records[0]!;
     const manipulated = { ...fixture.inventory, records: [{ ...record, debtor: Keypair.random().publicKey() }] };
     expect(() => buildCanonicalSnapshotFromAcceptedInventory({ ...fixture, inventory: manipulated })).toThrow(/reconstruct the sealed roots/);
@@ -868,13 +887,22 @@ function makeAcceptedInventoryFixture() {
     partial_allowed: true,
   };
   const obligationContext = `${networkPassphrase}/${contractId}/${roundId}/${roundEpoch}`;
-  const obligationCommitment = createObligationCommitment(obligationValue, obligationContext);
-  const ciphertextEnvelope = sealAuthenticatedForRecipient({
+  const sealedObligation = sealCommittedObligationForRecipient({
     value: obligationValue,
     recipientPublicKey: recipient.publicKeyPem,
     context: obligationContext,
     senderPrivateSeed: sender.privateSeed,
   });
+  const ciphertextEnvelope = sealedObligation.envelope;
+  const openedObligation = openCommittedObligationForRecipient({
+    envelope: ciphertextEnvelope,
+    recipientPrivateKey: recipient.privateKeyPem,
+    expectedSenderPublicKey: sender.publicKey,
+    expectedContext: obligationContext,
+    expectedCommitmentDigest: sealedObligation.commitment.digest,
+    expectedCiphertextHash: sealedObligation.ciphertextHash,
+  });
+  const obligationCommitment = openedObligation.commitment;
   const record = {
     id: new Uint8Array(Buffer.from(obligationId, "hex")),
     debtor,
@@ -886,6 +914,30 @@ function makeAcceptedInventoryFixture() {
   };
   const policyRoot = computeConfidentialPolicyRoot({ contractId, networkPassphrase, roundId, participants });
   const expiresLedger = 1_000;
+  const recipientKeyBinding = signRecipientKeyBinding({
+    binding: {
+      networkPassphrase, contractId, assetId, roundId, roundEpoch,
+      obligationVersion: obligationValue.obligation_version, policyVersion: 1, validUntilLedger: expiresLedger,
+    },
+    participantKey: creditorSigner.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    privateSeed: creditorSigner.privateSeed,
+  });
+  const recipientOpeningAttestation = signRecipientOpeningAttestation({
+    binding: {
+      networkPassphrase, contractId, assetId, roundId, roundEpoch,
+      obligationVersion: obligationValue.obligation_version, policyVersion: 1, validUntilLedger: expiresLedger,
+    },
+    participantKey: creditorSigner.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    privateSeed: creditorSigner.privateSeed,
+    envelope: ciphertextEnvelope,
+    expectedSenderPublicKey: sender.publicKey,
+    obligationId,
+    commitmentDigest: obligationCommitment.digest,
+    ciphertextHash: hashCanonicalJson(ciphertextEnvelope),
+    recipientPrivateKey: recipient.privateKeyPem,
+  });
   const roots = computeConfidentialInventoryRoots({ contractId, networkPassphrase, roundId, policyRoot, expiresLedger, records: [record] });
   const inventory = {
     round: {
@@ -911,7 +963,14 @@ function makeAcceptedInventoryFixture() {
   return {
     binding,
     inventory,
-    openings: { policies: policyOpenings, obligations: [{ commitment: obligationCommitment, value: obligationValue, ciphertextEnvelope }] },
+    openings: { policies: policyOpenings, obligations: [{
+      commitment: obligationCommitment,
+      value: obligationValue,
+      ciphertextEnvelope,
+      recipientEncryptionPublicKey: recipient.publicKeyPem,
+      recipientKeyBinding,
+      recipientOpeningAttestation,
+    }] },
     obligationId,
     parties,
     signers: { debtor: sender, creditor: creditorSigner },
