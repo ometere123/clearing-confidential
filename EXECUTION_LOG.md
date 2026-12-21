@@ -685,3 +685,26 @@
 - Hosted CI run `50812537729` for pushed `9fcb8bb` completed with Rust, contract, TypeScript, UltraHonk, browser, guards and actionlint passing. Localnet failed its generated documentation freshness check because `apps/web/content/generated/sdk.json` was stale; regeneration updated it in this working tree. No application/runtime or contract test failure is attributed to the recipient-attestation work because it was not yet in that run.
 - This remains a trusted-opening assertion: a participant can bypass the helper and sign a false statement; the operator sees every plaintext; the attestation is not proof of private-key possession, decryption or canonical output in zero knowledge. No settlement, Testnet or cloud state changed.
 - Immediate continuation: commit and push code, tests, docs and generated SDK artifacts; rerun hosted CI; proceed with sound proof relation linking every current accepted record and ciphertext opening to canonical public outputs.
+
+
+## 2026-12-21 13:51 UTC — pushed recipient attestation checkpoint
+
+- Committed the recipient-authenticated opening assertion, adapter requirement, adversarial tests, docs and regenerated SDK API artifacts as `c50ad5029b88425c0225dea64f1e63da3d50105b` and pushed it to the independent `work` branch.
+- Hosted CI run `50815190479` is in progress. Guards, actionlint and UltraHonk have passed; Rust, contract and TypeScript are still active at this checkpoint.
+- The preceding run `50812537729` completed with all jobs except localnet passing. Localnet's sole failure was stale generated SDK documentation; `apps/web/content/generated/sdk.json` was regenerated and included in `c50ad50`.
+- Immediate continuation: resolve run `50815190479`, fix any CI issues, then continue the sound accepted-inventory/ciphertext-opening/policy/canonical-output relation. This checkpoint does not enable settlement.
+
+
+## 2026-12-21 13:53 UTC — complete workspace test pass
+
+- Ran `pnpm -r --if-present test` after pushing `c50ad50`. All 13 test-bearing workspace projects completed successfully, including the 18 privacy-core tests, 23 canonical adapter cases, 11 SDK tests and the API, CLI, Stellar, optimizer, schema, verifier and baseline suites.
+- This full workspace test result does not assert confidential clearing, operator privacy or settlement; it validates current engineering regressions.
+- Hosted CI `50815190479` remains active, with Rust, contract, TypeScript, guards, actionlint and UltraHonk passed; localnet and browser jobs are pending/running.
+
+
+## 2026-12-21 14:02 UTC — hosted recipient-attestation validation
+
+- Hosted CI run `50815190479` passed all eight jobs for `c50ad5029b88425c0225dea64f1e63da3d50105b`: Rust/clippy, contract/WASM, TypeScript/docs, UltraHonk, localnet three-signer integration, browser/responsive/accessibility/playground, infrastructure guards and actionlint. This also confirms the regenerated SDK export docs resolved the prior localnet freshness failure.
+- The local full workspace test command, typechecks, docs check and infrastructure isolation guard all passed.
+- No cloud or Testnet mutation was part of this milestone. The operator still sees obligation openings; the recipient attestation is a signature assertion, not a ZK proof. The accepted inventory-to-canonical-output proof relation and atomic settlement remain incomplete.
+- Immediate continuation: extend the current UltraHonk/MPC work toward a dynamic accepted-inventory, ciphertext/opening, policy and canonical-output relation under exact financial bounds; no settlement until that relation and on-chain verifier are sound and measured.

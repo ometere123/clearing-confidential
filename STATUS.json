@@ -88,11 +88,11 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "Commit and push recipient opening-attestation implementation, package tests, regenerated SDK docs and accurate evidence; rerun hosted CI to confirm the stale generated-doc failure is resolved.",
-    "Build a sound current-inventory-to-canonical-output proof relation, including ciphertext/opening linkage, policy correctness, complete accepted inventory, exact arithmetic and fresh state; keep settlement disabled.",
+    "Implement a sound current-inventory-to-canonical-output proof relation, including authenticated ciphertext/opening linkage, policy correctness, complete accepted inventory, exact arithmetic and fresh state; keep settlement disabled.",
     "Continue distributed computation/proof composition and independently administered-node procedures; same-host results remain research only.",
-    "Implement proof-bound atomic settlement, receipts, selective disclosure and recovery only after proof binding and measured Soroban verification are established."
+    "Implement proof-bound atomic settlement, receipts, selective disclosure and recovery only after sound linkage and measured Soroban verification.",
+    "Integrate only implemented and proven workflow states into Confidential mode; distinguish research assertions from cryptographic proof."
   ],
-  "updated_at": "2026-12-21T13:48:00Z",
-  "latest_validation": "Hosted run 50812537729 for 9fcb8bb completed: Rust, contract, TypeScript, UltraHonk, browser, guards and actionlint passed; localnet failed only because generated sdk.json was stale. The working tree now regenerates the SDK export docs. New local recipient-opening attestation code passed privacy-core 18/18, clearing-math 8 Node + 23 Vitest and SDK 11/11; full workspace typecheck, docs check and isolation guard passed. The attestation is a participant signature after recipient-side decryption/commitment validation, not a ZK proof; the operator still sees all openings. Settlement remains disabled."
+  "updated_at": "2026-12-21T14:02:00Z",
+  "latest_validation": "Hosted CI run 50815190479 completed successfully across all eight jobs for c50ad5029b88425c0225dea64f1e63da3d50105b, including Rust, TypeScript, contract/WASM, UltraHonk, localnet three-signer integration, browser/accessibility, infrastructure guards and actionlint. The full local workspace test suite passed across 13 projects, as did workspace typecheck, docs check and isolation. Recipient opening attestation is a participant signature after local decryption/commitment validation, not a ZK proof; the operator still sees openings. No settlement, Testnet or cloud state changed."
 }

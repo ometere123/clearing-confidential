@@ -181,7 +181,7 @@
         "Focused local validation: privacy-core 18/18, clearing-math 8 Node + 23 Vitest, SDK 11/11; full workspace typecheck, generated docs check and isolation guard pass",
         "Hosted run 50812537729 completed with rust, contract, TypeScript, UltraHonk, browser, guards and actionlint jobs passing; localnet failed because generated sdk.json was stale at source 9fcb8bb. Regenerated docs are included in the next checkpoint; rerun hosted CI."
       ],
-      "next_action": "Extend the signer assertion into a sound proof relation that links participant-authenticated ciphertext openings to every current accepted inventory record, policy constraints and canonical public outputs. The operator still sees openings; do not enable settlement."
+      "next_action": "Implement the sound proof relation linking every current accepted record and creditor-authenticated ciphertext opening to private policy commitments, exact canonical Clearing outputs, and fresh chain state; keep settlement disabled."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
