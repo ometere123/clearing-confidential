@@ -2,6 +2,7 @@
 
 | Evidence ID | Artifact | Status / limits |
 |---|---|---|
+| E-CI-E92762A | GitHub Actions run `50762725891`, source commit `e92762a1b4feaa14466ce48d691af9f67300e678` | All eight hosted jobs passed: actionlint, infrastructure guards, Rust/Clippy and contract/WASM, TypeScript/API/SDK/CLI, UltraHonk, localnet and browser/accessibility/docs/playground checks. This validates `e92762a` only; the subsequent collaborative policy V2 workflow commit is locally tested but not yet hosted. |
 | E-CI-B91B4F4 | GitHub Actions run `50756549501`, source commit `b91b4f42f8360bd83984923fc2356901b0b8c86c` | All eight hosted jobs passed: actionlint, infrastructure guards, Rust/Clippy, TypeScript, UltraHonk (including the exhaustive partial-star oracle and initial MP-SPDZ fixture checks), contract/WASM, localnet and browser. Later cap/boundary/canonical test additions in `efd9f12` are separate. |
 | E-CI-E85C19D | GitHub Actions run `50753749184`, source commit `e85c19d78ec5dad1b156f081b3c78954b37e1875` | All eight hosted jobs passed: actionlint, guards, Rust, TypeScript, UltraHonk, contract/WASM, localnet and browser. |
 | E-PRD | `docs/source/Clearing_Confidential_PRD.txt` | Complete text extraction of the attached 12-page PRD; source PDF provided at task attachment path. |
