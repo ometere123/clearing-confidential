@@ -74,4 +74,17 @@ assert.match(uniqueCycleSource.toString('utf8'), /same_discharge/);
 assert.match(uniqueCycleSource.toString('utf8'), /!same_weight \| !same_total \| !same_cash \| same_discharge/);
 assert.equal(uniqueCycleResult.relation, 'partial-cycle-unique-v2');
 assert.throws(() => requirePinnedInventoryResearchCircuit(uniqueCycleSource, cycleKey, uniqueCycleResult), /pinned inventory research verification key/);
+
+const fourCycleSource = readFileSync(`${dir}/generated-partial-cycle-four-unique-v1.nr`);
+const fourCycleKey = readFileSync(`${dir}/fixtures-partial-cycle-four-unique-v1/verification-key.bin`);
+const fourCycleResult = JSON.parse(readFileSync(`${dir}/fixtures-partial-cycle-four-unique-v1/result.json`, 'utf8'));
+requirePinnedInventoryResearchCircuit(fourCycleSource, fourCycleKey, fourCycleResult);
+assert.equal(fourCycleResult.relation, 'partial-cycle-four-unique-v1');
+assert.equal(fourCycleResult.public_output.weighted_discharge, '19');
+assert.equal(fourCycleResult.public_output.total_discharge, '10');
+assert.equal(fourCycleResult.public_output.cash_moved, '3');
+assert.deepEqual(fourCycleResult.public_output.transfers.map((transfer: { amount: string }) => transfer.amount), ['2', '1']);
+assert.match(fourCycleSource.toString('utf8'), /amount: \[u8; 4\]/);
+assert.match(fourCycleSource.toString('utf8'), /salts: \[\[u8; 32\]; 7\]/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(fourCycleSource, uniqueCycleKey, fourCycleResult), /pinned inventory research verification key/);
 console.log('Pinned circuit and verification-key checks passed; forged fixture metadata rejected.');

@@ -87,3 +87,18 @@ Reproduce the source-level differential and adversarial witness checks, followed
 CC_INVENTORY_RELATION=partial-cycle-unique-v2 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-unique-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Four-edge cycle unique-optimum relation V1
+
+`CC_INVENTORY_RELATION=partial-cycle-four-unique-v1` is a separate fixed-shape relation with three participants and four accepted divisible obligations. It reconstructs all four obligation commitments and the accepted/inventory roots, searches all `5^4=625` discharge vectors, applies weights `[2,1,3,2]`, and rejects distinct candidates tied on weighted discharge, total discharge and cash movement. Its pinned fixture agrees with the inherited optimizer and independent certificate verifier: discharges `[4,3,2,1]`, `(W,D,cash)=(19,10,3)`, public transfers `[2,1]`. No per-obligation discharge appears in the 98-field public statement.
+
+The full-ZK UltraHonk proof is 9,920 bytes with a 1,888-byte verification key. Local generation took 43.082 s, public verification 12.863 s, key generation 11.695 s and sampled peak RSS 1,025,257,472 bytes. A fresh process verified the public fixture without a witness and rejected a modified public field. The circuit source hash is `4cafd85efcacd2c34c45d9e385014595048d742e1af898a19c07fdd2eaf98070`; verification-key hash is `c1deda4a7e695b28e08eb08f50759ee2e3a5faede92bf6395613f2aa6a5ac768`.
+
+This expands only the fixed accepted-record count from three to four. Participants, round, asset, IDs, ciphertext digests, topology and amount/policy bounds remain compiled or fixed. It is one local synthetic proof; tied outcomes are rejected. There is no operator-private prover, participant signature proof, ciphertext/opening equality, dynamic current-state linkage, Soroban verification, settlement or recovery.
+
+Reproduce the bounded witness checks and fresh-process public verification with:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-four-unique-v1 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-four-unique-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
