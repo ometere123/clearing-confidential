@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T07:17:54Z",
+  "updated_at": "2026-12-21T07:33:06Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -73,13 +73,14 @@
         "packages/clearing-math/test/canonical.test.ts",
         "MATHEMATICAL_SPECIFICATION.md",
         "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
-        "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)"
+        "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)",
+        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity."
       ],
-      "next_action": "Extend differential cases for cumulative budget state transitions, deadline-derived weights over representative workloads, arithmetic bounds and larger networks. Targeted zero-liquidity offsetting cycles and objective ties now agree with an exhaustive tiny oracle and the inherited verifier. Existing generated cases and these fixtures do not establish general parity or proof soundness."
+      "next_action": "Extend differential cases for cumulative budget state transitions, deadline-derived weights over representative workloads, arithmetic bounds and larger networks; develop equivalent proof relations beyond the fixed star topology. Existing generated cases and targeted cycles/ties remain bounded same-repository evidence."
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_local_proof_snapshot_preflight",
+      "status": "bounded_partial_star_local_proof_verified",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -97,13 +98,17 @@
         "evidence/video/inventory-link-local-proof-v2-recording.json",
         "experiments/ultrahonk/scripts/inventory-state.mts",
         "experiments/ultrahonk/scripts/inventory-state-test.mts",
-        "experiments/ultrahonk/inventory-link/fixtures-state-v1/result.json"
+        "experiments/ultrahonk/inventory-link/fixtures-state-v1/result.json",
+        "experiments/ultrahonk/inventory-link/generated-partial-star.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-star-v1/result.json",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
+        "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input"
       ],
-      "next_action": "Connect a compatible verifier to authenticated current on-chain inventory, context and authorized participant outputs; bind ciphertext to its opening and enforce replay-safe settlement before enabling transfers. Local preflight validates the fixed research snapshot and exact public field order but cannot authenticate its source, enforce freshness atomically, establish signatures, or verify ciphertext plaintext. The fixed synthetic round is not live and there is no Soroban UltraHonk verifier. Expand supported semantics without changing canonical mathematics."
+      "next_action": "Generalize beyond the fixed three-party/two-obligation star and bind authenticated current accepted roots, participant authorization, ciphertext/opening consistency and canonical public outputs. Preserve exact Clearing semantics and explicit arithmetic bounds; do not enable settlement until an on-chain-compatible verifier proves the full relation."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "local_synthetic_share_merge_proof_verified_hosted_inventory_failed_diagnostic_summary_writer_tested_retry_pending",
+      "status": "same_host_sha_merge_verified_hosted_inventory_failure_diagnostics_unavailable",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -129,9 +134,10 @@
         "GitHub Actions runs 50698972938, 50699518159 and 50748506059 failed in the co-noir witness/proof step; diagnostic artifact was absent in 50748506059",
         "experiments/co-noir-inventory/summarize_run.py and test_summarize_run.py",
         "GitHub Actions run 50699511982 failed only at generated SDK documentation freshness; fixed locally and docs:check passes",
-        "GitHub Actions run 50748490730 passed all eight jobs for commit 21f25fc"
+        "GitHub Actions run 50748490730 passed all eight jobs for commit 21f25fc",
+        "GitHub Actions run 50750197837 failed during shared witness/proof generation for merge_inputs=true; GitHub lists a 284-byte sanitized artifact, but archive download was denied and its contents could not be inspected; raw logs are unavailable"
       ],
-      "next_action": "Push the strict-allowlist summary writer, source-pinned proof verification and updated evidence. Then check full CI and dispatch collaborative-inventory with merge_inputs=true. The next run writes sanitized-run.json in an always-executed job step and tests redaction rules. Download only the one-day public artifact to inspect phase/exit/category data; fix the reported local failure and rerun. Keep the work explicitly same-host, synthetic and semi-honest. The local proof merges two separately split inputs, but it is one SHA compression statement and does not establish the Clearing relation, authenticated contributions, operator privacy or malicious security."
+      "next_action": "Keep the failure cause open. Reproduce the pinned co-noir witness/proof phase locally from synthetic grouped inputs and capture only allow-listed phase/exit categories; retry hosted only after the local failure mode is understood. Do not claim independent administration or operator privacy."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

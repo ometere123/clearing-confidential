@@ -30,4 +30,15 @@ for (let i = 0; i < inputs.length; i++) {
 }
 assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.slice(1)), /exactly 98 fields/);
 assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.map((v, i) => i === 0 ? '0x100' : v)), /canonical bounded integer/);
+
+const partialSource = readFileSync(`${dir}/generated-partial-star.nr`);
+const partialKey = readFileSync(`${dir}/fixtures-partial-star-v1/verification-key.bin`);
+const partialResult = JSON.parse(readFileSync(`${dir}/fixtures-partial-star-v1/result.json`, 'utf8'));
+requirePinnedInventoryResearchCircuit(partialSource, partialKey, partialResult);
+assert.throws(() => requirePinnedInventoryResearchCircuit(source, partialKey, partialResult), /pinned inventory research circuit/);
+const partialKeyFlip = Buffer.from(partialKey);
+partialKeyFlip[0] = partialKeyFlip[0]! ^ 1;
+assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, partialKeyFlip, partialResult), /pinned inventory research verification key/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, partialKey, { ...partialResult, relation: 'unexpected' }), /unsupported inventory research relation/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, partialKey, { ...partialResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 console.log('Pinned circuit and verification-key checks passed; forged fixture metadata rejected.');

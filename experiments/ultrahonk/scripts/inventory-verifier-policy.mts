@@ -2,8 +2,16 @@ import { createHash } from 'node:crypto';
 
 // These pins identify this fixed research circuit and its pinned-in-repository
 // verification key. A fixture's own metadata is not a trust anchor.
-export const INVENTORY_RESEARCH_SOURCE_SHA256 = '450b8d5371820c8fa4fef0a79925a7fd2dd21d171bcc05bffc55f4520f313050';
-export const INVENTORY_RESEARCH_VK_SHA256 = '720b18854e31575307f1fba1bbcc3222f532f9550f9d4f6a9293eb301a5bbe6a';
+export const INVENTORY_RESEARCH_PINS = {
+  'indivisible-star-v1': {
+    source: '450b8d5371820c8fa4fef0a79925a7fd2dd21d171bcc05bffc55f4520f313050',
+    verificationKey: '720b18854e31575307f1fba1bbcc3222f532f9550f9d4f6a9293eb301a5bbe6a',
+  },
+  'partial-star-v1': {
+    source: '08f54acbc5fc4d65189b3d58b3dc9679fbd8cb7e771c0d86086ec1f95a68616e',
+    verificationKey: 'b5f72275762765b72b12248c4fd798c15de214b7ce3ceda22e73bcd47922c4af',
+  },
+} as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 
@@ -33,10 +41,17 @@ export function encodeInventoryResearchPublicStatement(statement: InventoryResea
 export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verificationKey: Uint8Array, metadata: unknown): void {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) throw new TypeError('Fixture metadata must be an object');
   const result = metadata as Record<string, unknown>;
-  if (sha256(source) !== INVENTORY_RESEARCH_SOURCE_SHA256 || result.source_sha256 !== INVENTORY_RESEARCH_SOURCE_SHA256) {
+  // Older committed fixtures predate the relation field and are the original
+  // indivisible-star circuit. New artifacts must name one of the pinned modes.
+  const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1') {
+    throw new Error('Fixture names an unsupported inventory research relation');
+  }
+  const pins = INVENTORY_RESEARCH_PINS[relation];
+  if (sha256(source) !== pins.source || result.source_sha256 !== pins.source) {
     throw new Error('Fixture is not for the pinned inventory research circuit');
   }
-  if (sha256(verificationKey) !== INVENTORY_RESEARCH_VK_SHA256 || result.verification_key_sha256 !== INVENTORY_RESEARCH_VK_SHA256) {
+  if (sha256(verificationKey) !== pins.verificationKey || result.verification_key_sha256 !== pins.verificationKey) {
     throw new Error('Fixture does not use the pinned inventory research verification key');
   }
 }

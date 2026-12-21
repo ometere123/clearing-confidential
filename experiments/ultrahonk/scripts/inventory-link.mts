@@ -21,7 +21,10 @@ import { requireExpectedInventoryPublicInputs } from './inventory-verifier-polic
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const dir = path.join(root, 'experiments/ultrahonk/inventory-link');
 const workRoot = process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work');
-const project = path.join(workRoot, 'inventory-link-project');
+const relation = process.env.CC_INVENTORY_RELATION ?? 'indivisible-star-v1';
+if (!['indivisible-star-v1', 'partial-star-v1'].includes(relation)) throw new Error('Unsupported bounded inventory relation');
+const partialMode = relation === 'partial-star-v1';
+const project = path.join(workRoot, partialMode ? 'inventory-partial-star-project' : 'inventory-link-project');
 const fixture = JSON.parse(readFileSync(path.join(root, 'examples/flagship-snapshot.json'), 'utf8'));
 const manifest = JSON.parse(readFileSync(path.join(root, 'deployments/testnet-confidential-round-v2.json'), 'utf8'));
 const network = 'Test SDF Network ; September 2015';
@@ -43,10 +46,10 @@ const block = (data:Uint8Array) => `[${Array.from(data).join(',')}]`;
 const policyContext = (p:string) => `CC-POLICY-COMMITMENT-V1/${hashCanonicalJson({networkPassphrase:network,contractId:contract,assetId:asset,roundId,roundEpoch:epoch,participant:p,policyVersion:1})}`;
 const obligationContext = `${network}/${contract}/${roundId}/${epoch}`;
 const policy = (i:number, balance:string, cap:string) => ({address:parties[i], balance, max_debit:cap, min_receipt:'0', policy_version:1, reserve:'0'});
-const obligation = (i:number,amount:string) => ({schema_version:1,obligation_id:ids[i],debtor:parties[0],creditor:parties[i+1],asset_id:asset,amount,obligation_version:1,inventory_record_version:2,weight:i===0?2:1,partial_allowed:false});
+const obligation = (i:number,amount:string,partialAllowed=false) => ({schema_version:1,obligation_id:ids[i],debtor:parties[0],creditor:parties[i+1],asset_id:asset,amount,obligation_version:1,inventory_record_version:2,weight:i===0?2:1,partial_allowed:partialAllowed});
 const ciphertexts = [sha('synthetic ciphertext record 0'),sha('synthetic ciphertext record 1')];
 const policies = parties.map((_:string,i:number)=>policy(i,'123','123'));
-const obligations = [obligation(0,'123'),obligation(1,'123')];
+const obligations = [obligation(0,'123',partialMode),obligation(1,'123',partialMode)];
 
 function commitmentTemplate(name:string, value:unknown, context:string, saltIndex:number, patches:Array<[string,string]>):string {
   const pre = Buffer.from(obligationCommitmentPreimage(value,context,new Uint8Array(32)));
@@ -88,13 +91,15 @@ const templates = [
   rootTemplate('inventory_root',[...invHeader,...recs]),
   rootTemplate('accepted_root',[...invHeader,ascii('ACCEPTED'),...recs]),
 ].join('\n');
-const source = `${hashSource}\n${financial}\nfn main(\n    expected_policy_root: pub [u8; 32], expected_inventory_root: pub [u8; 32], expected_accepted_root: pub [u8; 32],\n    transfer_high: pub u16, transfer_low: pub u16,\n    amount: [u8; 2], balance: [u8; 3], spend_cap: [u8; 3], salts: [[u8; 32]; 5], selected_high: bool, selected_low: bool,\n) {\n    for i in 0..2 { assert(amount[i] >= 100 & amount[i] <= 199); }\n    for i in 0..3 { assert(balance[i] >= 100 & balance[i] <= 199); assert(spend_cap[i] >= 100 & spend_cap[i] <= 199); }\n${templates}\n    assert(policy_root_hash == expected_policy_root);\n    assert(inventory_root_hash == expected_inventory_root);\n    assert(accepted_root_hash == expected_accepted_root);\n    let reserve: [u8; 3] = [0,0,0];\n    let floor: [u8; 3] = [0,0,0];\n    let chosen = candidate(amount[0], amount[1], balance, reserve, spend_cap, floor, selected_high, selected_low);\n    assert(chosen.0);\n    let alternatives = [candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,false,false), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,false,true), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,true,false), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,true,true)];\n    for i in 0..4 { let other=alternatives[i]; assert(!other.0 | (chosen.1 > other.1) | ((chosen.1 == other.1) & (chosen.2 > other.2)) | ((chosen.1 == other.1) & (chosen.2 == other.2) & (chosen.3 <= other.3))); }\n    assert(transfer_high == if selected_high { amount[0] as u16 } else { 0 });\n    assert(transfer_low == if selected_low { amount[1] as u16 } else { 0 });\n}\n`;
+const indivisibleSource = `${hashSource}\n${financial}\nfn main(\n    expected_policy_root: pub [u8; 32], expected_inventory_root: pub [u8; 32], expected_accepted_root: pub [u8; 32],\n    transfer_high: pub u16, transfer_low: pub u16,\n    amount: [u8; 2], balance: [u8; 3], spend_cap: [u8; 3], salts: [[u8; 32]; 5], selected_high: bool, selected_low: bool,\n) {\n    for i in 0..2 { assert(amount[i] >= 100 & amount[i] <= 199); }\n    for i in 0..3 { assert(balance[i] >= 100 & balance[i] <= 199); assert(spend_cap[i] >= 100 & spend_cap[i] <= 199); }\n${templates}\n    assert(policy_root_hash == expected_policy_root);\n    assert(inventory_root_hash == expected_inventory_root);\n    assert(accepted_root_hash == expected_accepted_root);\n    let reserve: [u8; 3] = [0,0,0];\n    let floor: [u8; 3] = [0,0,0];\n    let chosen = candidate(amount[0], amount[1], balance, reserve, spend_cap, floor, selected_high, selected_low);\n    assert(chosen.0);\n    let alternatives = [candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,false,false), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,false,true), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,true,false), candidate(amount[0],amount[1],balance,reserve,spend_cap,floor,true,true)];\n    for i in 0..4 { let other=alternatives[i]; assert(!other.0 | (chosen.1 > other.1) | ((chosen.1 == other.1) & (chosen.2 > other.2)) | ((chosen.1 == other.1) & (chosen.2 == other.2) & (chosen.3 <= other.3))); }\n    assert(transfer_high == if selected_high { amount[0] as u16 } else { 0 });\n    assert(transfer_low == if selected_low { amount[1] as u16 } else { 0 });\n}\n`;
+const partialSource = `${hashSource}\nfn main(\n    expected_policy_root: pub [u8; 32], expected_inventory_root: pub [u8; 32], expected_accepted_root: pub [u8; 32],\n    transfer_high: pub u16, transfer_low: pub u16,\n    amount: [u8; 2], balance: [u8; 3], spend_cap: [u8; 3], salts: [[u8; 32]; 5], discharge_high: u8, discharge_low: u8,\n) {\n    for i in 0..2 { assert(amount[i] >= 100 & amount[i] <= 199); }\n    for i in 0..3 { assert(balance[i] >= 100 & balance[i] <= 199); assert(spend_cap[i] >= 100 & spend_cap[i] <= 199); }\n${templates}\n    assert(policy_root_hash == expected_policy_root);\n    assert(inventory_root_hash == expected_inventory_root);\n    assert(accepted_root_hash == expected_accepted_root);\n    let capacity = if balance[0] < spend_cap[0] { balance[0] } else { spend_cap[0] };\n    let high = if amount[0] < capacity { amount[0] } else { capacity };\n    let remaining = capacity - high;\n    let low = if amount[1] < remaining { amount[1] } else { remaining };\n    assert(discharge_high == high);\n    assert(discharge_low == low);\n    assert(transfer_high == discharge_high as u16);\n    assert(transfer_low == discharge_low as u16);\n}\n`;
+const source = partialMode ? partialSource : indivisibleSource;
 mkdirSync(dir,{recursive:true});
-const sourcePath=path.join(dir,'generated.nr');
+const sourcePath=path.join(dir,partialMode?'generated-partial-star.nr':'generated.nr');
 if (process.argv.includes('--write-source')) writeFileSync(sourcePath,source);
 else if (readFileSync(sourcePath,'utf8') !== source) throw new Error('Generated circuit source is stale; regenerate and review');
 mkdirSync(path.join(project,'src'),{recursive:true,mode:0o700});
-writeFileSync(path.join(project,'Nargo.toml'),'[package]\nname = "cc_inventory_link"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n');
+writeFileSync(path.join(project,'Nargo.toml'),`[package]\nname = "${partialMode?'cc_inventory_partial_star':'cc_inventory_link'}"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n`);
 writeFileSync(path.join(project,'src/main.nr'),source,{mode:0o600});
 
 const testSeed=process.env.CC_INVENTORY_TEST_SEED;
@@ -105,7 +110,7 @@ const amounts=[sampleSynthetic(),sampleSynthetic()];
 const balances=parties.map(()=>sampleSynthetic());
 const caps=parties.map(()=>sampleSynthetic());
 const privatePolicies=parties.map((_:string,i:number)=>policy(i,String(balances[i]),String(caps[i])));
-const privateObligations=amounts.map((v,i)=>obligation(i,String(v)));
+const privateObligations=amounts.map((v,i)=>obligation(i,String(v),partialMode));
 const policyCommits=privatePolicies.map((v:unknown,i:number)=>createObligationCommitment(v,policyContext(parties[i])));
 const obligationCommits=privateObligations.map((v:unknown)=>createObligationCommitment(v,obligationContext));
 const participants=parties.map((address:string,i:number)=>({address,version:1,commitment:Buffer.from(policyCommits[i].digest,'hex')}));
@@ -113,28 +118,40 @@ const policyRoot=computeConfidentialPolicyRoot({contractId:contract,networkPassp
 const records=ids.map((id:string,i:number)=>({id:Buffer.from(id,'hex'), debtor:parties[0],creditor:parties[i+1],commitment:Buffer.from(obligationCommits[i].digest,'hex'),ciphertext_hash:ciphertexts[i],version:2,state:1}));
 const roots=computeConfidentialInventoryRoots({contractId:contract,networkPassphrase:network,roundId,policyRoot,expiresLedger,records});
 let chosen={high:false,low:false,w:-1,d:-1,cash:0};
-for (const [high,low] of [[false,false],[false,true],[true,false],[true,true]]) {
-  const a=high?amounts[0]:0, b=low?amounts[1]:0, cash=a+b;
-  if (cash > balances[0] || cash > caps[0]) continue;
-  const w=2*a+b, d=a+b;
-  if (w>chosen.w || (w===chosen.w && (d>chosen.d || (d===chosen.d && cash<chosen.cash)))) chosen={high,low,w,d,cash};
+let dischargeHigh=0, dischargeLow=0;
+if (partialMode) {
+  const capacity=Math.min(balances[0],caps[0]);
+  dischargeHigh=Math.min(amounts[0],capacity);
+  dischargeLow=Math.min(amounts[1],Math.max(0,capacity-dischargeHigh));
+  chosen={high:dischargeHigh>0,low:dischargeLow>0,w:2*dischargeHigh+dischargeLow,d:dischargeHigh+dischargeLow,cash:dischargeHigh+dischargeLow};
+} else {
+  for (const [high,low] of [[false,false],[false,true],[true,false],[true,true]]) {
+    const a=high?amounts[0]:0, b=low?amounts[1]:0, cash=a+b;
+    if (cash > balances[0] || cash > caps[0]) continue;
+    const w=2*a+b, d=a+b;
+    if (w>chosen.w || (w===chosen.w && (d>chosen.d || (d===chosen.d && cash<chosen.cash)))) chosen={high,low,w,d,cash};
+  }
+  dischargeHigh=chosen.high?amounts[0]:0;
+  dischargeLow=chosen.low?amounts[1]:0;
 }
 const snapshot={network,contract_id:contract,token_id:asset,ledger:1,objective_version:1,
   parties:privatePolicies,edges:privateObligations.map(v=>({id:v.obligation_id,debtor:v.debtor,creditor:v.creditor,amount:v.amount,version:v.obligation_version,weight:v.weight,partial_allowed:v.partial_allowed}))};
 const checked=solveAndVerifyCanonicalSnapshot(snapshot);
 if (checked.verification.status !== 'OPTIMAL' || checked.result.W !== String(chosen.w) || checked.result.D !== String(chosen.d) || checked.result.cash_moved !== String(chosen.cash)) throw new Error('Canonical optimizer and fixed-domain oracle disagree');
 const canonicalDischarge=new Map(checked.result.discharge.map((entry:{id:string;amount:string})=>[entry.id,entry.amount]));
-if (canonicalDischarge.get(ids[0]) !== String(chosen.high?amounts[0]:0) || canonicalDischarge.get(ids[1]) !== String(chosen.low?amounts[1]:0)) throw new Error('Canonical optimizer selected different obligations');
+if (canonicalDischarge.get(ids[0]) !== String(dischargeHigh) || canonicalDischarge.get(ids[1]) !== String(dischargeLow)) throw new Error('Canonical optimizer selected different obligations');
 const expectedTransfers = [
-  ...(chosen.high ? [{from:parties[0],to:parties[1],amount:String(amounts[0])}] : []),
-  ...(chosen.low ? [{from:parties[0],to:parties[2],amount:String(amounts[1])}] : []),
+  ...(dischargeHigh > 0 ? [{from:parties[0],to:parties[1],amount:String(dischargeHigh)}] : []),
+  ...(dischargeLow > 0 ? [{from:parties[0],to:parties[2],amount:String(dischargeLow)}] : []),
 ];
 if (!Array.isArray(checked.result.transfers) || checked.result.transfers.length !== expectedTransfers.length
   || expectedTransfers.some((expected,i) => {
     const actual=checked.result.transfers[i];
     return !actual || actual.from!==expected.from || actual.to!==expected.to || actual.amount!==expected.amount;
   })) throw new Error('Canonical deterministic transfer plan differs from the fixed graph output');
-const vals = { expected_policy_root:[...Buffer.from(policyRoot,'hex')],expected_inventory_root:[...Buffer.from(roots.inventoryRoot,'hex')],expected_accepted_root:[...Buffer.from(roots.acceptedRoot,'hex')],transfer_high:chosen.high?amounts[0]:0,transfer_low:chosen.low?amounts[1]:0,amount:amounts,balance:balances,spend_cap:caps,salts:[...policyCommits,...obligationCommits].map(c=>[...Buffer.from(c.salt,'base64')]),selected_high:chosen.high,selected_low:chosen.low };
+const vals = partialMode
+  ? { expected_policy_root:[...Buffer.from(policyRoot,'hex')],expected_inventory_root:[...Buffer.from(roots.inventoryRoot,'hex')],expected_accepted_root:[...Buffer.from(roots.acceptedRoot,'hex')],transfer_high:dischargeHigh,transfer_low:dischargeLow,amount:amounts,balance:balances,spend_cap:caps,salts:[...policyCommits,...obligationCommits].map(c=>[...Buffer.from(c.salt,'base64')]),discharge_high:dischargeHigh,discharge_low:dischargeLow }
+  : { expected_policy_root:[...Buffer.from(policyRoot,'hex')],expected_inventory_root:[...Buffer.from(roots.inventoryRoot,'hex')],expected_accepted_root:[...Buffer.from(roots.acceptedRoot,'hex')],transfer_high:dischargeHigh,transfer_low:dischargeLow,amount:amounts,balance:balances,spend_cap:caps,salts:[...policyCommits,...obligationCommits].map(c=>[...Buffer.from(c.salt,'base64')]),selected_high:chosen.high,selected_low:chosen.low };
 // This snapshot is synthetic and assembled by the local prover, not authenticated chain state.
 const expectedPublicInputs = expectedInputsFromInventoryResearchSnapshot({
   network, contractId:contract, currentLedger:1, transferHigh:vals.transfer_high, transferLow:vals.transfer_low,
@@ -161,8 +178,10 @@ for (const key of ['amount','balance','spend_cap'] as const) {
   const changed=[...vals[key]]; changed[0]=changed[0]===199?198:changed[0]+1;
   let accepted=false; try { await noir.execute({...vals,[key]:changed}); accepted=true; } catch {} if (accepted) throw new Error(`Changed ${key} opening accepted`);
 }
-const wrongSelection={...vals,selected_high:!chosen.high,selected_low:!chosen.low,
-  transfer_high:!chosen.high?amounts[0]:0,transfer_low:!chosen.low?amounts[1]:0};
+const wrongSelection=partialMode
+  ? {...vals,discharge_high:dischargeHigh-1}
+  : {...vals,selected_high:!chosen.high,selected_low:!chosen.low,
+      transfer_high:!chosen.high?amounts[0]:0,transfer_low:!chosen.low?amounts[1]:0};
 let nonoptimalAccepted=false; try { await noir.execute(wrongSelection); nonoptimalAccepted=true; } catch {} if (nonoptimalAccepted) throw new Error('Wrong selection accepted');
 // Optional same-host MPC research input. Values originate only from this script's
 // synthetic generator; the resulting file and its shares are private scratch.
@@ -180,9 +199,9 @@ if (syntheticInputPath) {
   const toml=Object.entries(vals).map(([name,value])=>`${name} = ${render(value)}`).join('\n')+'\n';
   writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
 }
-const result:Record<string,unknown>={status:'witness_checks_passed',elapsed_ms:Date.now()-started,source_sha256:sha(source).toString('hex'),synthetic_test_seed:testSeed??null,supported:'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap','wrong selection'],limitations:['synthetic witness seen by local prover','fixed identities, round, asset and ciphertext digests','no authenticated chain-state or participant authorizations','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations'],fixture_round_id:roundId};
+const result:Record<string,unknown>={status:'witness_checks_passed',relation,elapsed_ms:Date.now()-started,source_sha256:sha(source).toString('hex'),synthetic_test_seed:testSeed??null,supported:partialMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1, star graph':'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',partialMode?'nonoptimal partial discharge':'wrong selection'],limitations:['synthetic witness seen by local prover','fixed identities, round, asset and ciphertext digests','no authenticated chain-state or participant authorizations','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations'],fixture_round_id:roundId};
 if (process.argv.includes('--prove')) {
-  const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? 'fixtures-v1';
+  const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? (partialMode?'fixtures-partial-star-v1':'fixtures-v1');
   if (!/^fixtures-[a-z0-9-]+$/.test(fixtureName)) throw new Error('Fixture name must start with fixtures- and use lowercase letters, digits and hyphens');
   const output=path.join(dir,fixtureName);
   if (existsSync(output)) throw new Error('Proof fixture already exists; refusing to overwrite historical evidence');
