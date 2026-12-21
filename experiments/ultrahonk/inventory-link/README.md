@@ -142,3 +142,20 @@ done
 CC_INVENTORY_RELATION=partial-cycle-private-ids-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_COUNT=4 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-ids-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --write-source --prove
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-ids-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Private record digest relation
+
+`CC_INVENTORY_RELATION=partial-cycle-private-records-v1` extends the private-ID circuit with four private ciphertext-digest inputs. Every active digest is included in the exact inventory and accepted-root record encoding. The witness harness confirms that changing a digest while keeping roots stale fails, and that a changed digest with the corresponding recomputed inventory and accepted roots passes. It also repeats the private-ID uniqueness attack. Counts 2, 3 and 4 match the inherited optimizer and independent certificate verifier under the same circuit source.
+
+The count-4 seed-7 full-ZK UltraHonk fixture has 9,920 proof bytes, 98 public fields and a 1,888-byte VK. A fresh process verified it from public artifacts only and rejected a modified public input. The measured single run took 66.445 s to prove, 16.186 s to verify and 18.806 s to derive the VK, with 1,305,100,288 B peak RSS and 457,152 ACIR gates (524,288 dyadic). The output matches `(W,D,cash)=(19,10,3)` and transfers `[2,1]`. Source hash `518d90cec58554a4387d98cc81f35717e9feb1ff21a4d7691506badf2a7b82f6`, VK hash `aaace65d479437deccd6dc2c3f439c768a469ad94d7a8617c806a174a42ef5fd`, proof hash `f4228d4fae768987bec03164efacd3a6d3b310b7491b6289ecc27d3ec44e146f`. A private aggregate fingerprint is `205b15c54322bfdf1f864aae2f31ce5862595b959be637fac5784a7dae853e81`; individual digests are not stored in the public fixture.
+
+The ciphertext digest is a private witness field bound to the root, but the relation does not prove that any ciphertext decrypts to the committed obligation opening. It still fixes participant addresses, topology, round, asset label and policy set; the local prover sees the witness; tied objective outputs are unsupported; no authenticated current chain state, participant-origin proof, Soroban verification, settlement or recovery exists. This improves private record-field flexibility, not operator privacy.
+
+Reproduce the 2/3/4 witness checks and verify the public fixture with:
+
+```sh
+for count in 2 3 4; do
+  CC_INVENTORY_RELATION=partial-cycle-private-records-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+done
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-records-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```

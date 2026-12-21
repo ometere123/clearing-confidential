@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T11:50:08Z",
+  "updated_at": "2026-12-21T12:04:12Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -84,7 +84,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_private_id_relation_proof_verified_locally_hosted_validation_pending",
+      "status": "private_record_digest_relation_local_proof_verified_hosted_fix_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -152,9 +152,13 @@
         "GitHub Actions run 50791783464 completed all eight jobs for commit 0a47b45829a96bb340065c1091a1eda1cf448011, including localnet and browser/accessibility; private-ID follow-up is uncommitted and is not covered by this run.",
         "pnpm -r --if-present typecheck passed for all 13 configured workspace projects after private-ID source/verifier changes",
         "pnpm -r --if-present test passed all workspace suites, including 111 API, 113 Stellar, 38 verifier, 19 canonical math, 16 privacy-core and remaining package tests",
-        "pnpm docs:check passed; scripts/check-infrastructure-isolation.mjs passed across 253 active source/config files; git diff --check and STATUS/EXECUTION_BACKLOG JSON parsing passed"
+        "pnpm docs:check passed; scripts/check-infrastructure-isolation.mjs passed across 253 active source/config files; git diff --check and STATUS/EXECUTION_BACKLOG JSON parsing passed",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-private-records-v1.nr: private ID and ciphertext-digest witnesses are included in V2 inventory/accepted roots; source hash 518d90cec58554a4387d98cc81f35717e9feb1ff21a4d7691506badf2a7b82f6",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-private-records-v1-count4-seed7: proof f4228d4fae768987bec03164efacd3a6d3b310b7491b6289ecc27d3ec44e146f; VK aaace65d479437deccd6dc2c3f439c768a469ad94d7a8617c806a174a42ef5fd; fresh public-only verification accepted and changed input rejected",
+        "Counts 2/3/4 witness checks passed against the inherited optimizer/certificate verifier; stale ciphertext digest roots reject, correctly rebound roots accept, and duplicate IDs reject",
+        "GitHub Actions run 50794489837 for 308ce6b: TS failed with generated-source whitespace mismatch; other core jobs passed, localnet/browser skipped. Local source generator spacing fix restores existing dynamic-count/private-ID pins."
       ],
-      "next_action": "Commit and push the locally validated private-ID relation, fixtures and CI checks. Resolve its own hosted run, then continue participant-origin authorization, ciphertext/opening equality and authenticated current-state root work. Settlement remains disabled."
+      "next_action": "Commit and push the local source-spacing correction and private-record relation/proof/pins/CI checks. Resolve its hosted run; then proceed to participant-origin authorization, ciphertext/opening equality and current-root binding. Settlement remains disabled."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
