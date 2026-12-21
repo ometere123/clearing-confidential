@@ -257,6 +257,40 @@ describe("canonical Clearing adapter", () => {
     expect([second.result.W, second.result.D, second.result.cash_moved]).toEqual(["4", "3", "0"]);
   });
 
+  it("reproduces the inherited optimizer's deterministic output for equal canonical objectives", () => {
+    const [cycleA, cycleB, cycleC] = [partyA, partyB, partyC].sort((left, right) =>
+      Buffer.compare(StrKey.decodeEd25519PublicKey(left), StrKey.decodeEd25519PublicKey(right)));
+    const parties = [cycleA!, cycleB!, cycleC!].map((address) => ({
+      address,
+      balance: "10",
+      reserve: "9",
+      max_debit: "10",
+      min_receipt: address === partyB ? "1" : "0",
+      policy_version: 1,
+    }));
+    const ids = [
+      "89c2b53fbae1d32ccb3f905cec00447bd7777ef19e005bc99002f3a79f1cae21",
+      "5f42b1fe3b1d86c526509b16ded4109f92f36fc23268b533151df4877ecb0485",
+      "55dd9b1bdbed599c9e95981baec346a5d49acd67ea083672ec6ae16e9a113cb7",
+      "ae1f0eaf4ad9ccf7a8bead932e3649f47c05c3812296f8aa9d778c9be97e1714",
+    ];
+    const edges = [
+      { id: ids[0], debtor: cycleA, creditor: cycleB, amount: "1", version: 1, weight: 2, partial_allowed: true },
+      { id: ids[1], debtor: cycleB, creditor: cycleC, amount: "4", version: 1, weight: 1, partial_allowed: false },
+      { id: ids[2], debtor: cycleC, creditor: cycleA, amount: "4", version: 1, weight: 3, partial_allowed: false },
+      { id: ids[3], debtor: cycleA, creditor: cycleB, amount: "1", version: 1, weight: 2, partial_allowed: true },
+    ];
+    const round = makeSnapshot(parties, edges);
+    const first = solveAndVerifyCanonicalSnapshot(round);
+    const shuffled = solveAndVerifyCanonicalSnapshot(makeSnapshot([...parties].reverse(), [...edges].reverse()));
+    const selected = new Map(first.result.discharge.map((entry: any) => [entry.id, entry.amount]));
+    const shuffledSelected = new Map(shuffled.result.discharge.map((entry: any) => [entry.id, entry.amount]));
+    expect(first.verification.verified).toBe(true);
+    expect([first.result.W, first.result.D, first.result.cash_moved]).toEqual(["2", "1", "1"]);
+    expect(selected).toEqual(new Map([[ids[0], "0"], [ids[1], "0"], [ids[2], "0"], [ids[3], "1"]]));
+    expect(shuffledSelected).toEqual(selected);
+  });
+
   it("differentially matches generated one-edge workloads where both objectives are equivalent", () => {
     let state = 0x6d2b79f5;
     const next = () => {

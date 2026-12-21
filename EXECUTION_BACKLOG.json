@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T10:44:28Z",
+  "updated_at": "2026-12-21T10:57:54Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -77,9 +77,10 @@
         "The fixed partial-star proof relation was differentially checked on deterministic seeds 0–15, but this is not general parity.",
         "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally",
         "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)",
-        "packages/clearing-math/test/canonical.test.ts: bounded three-edge cycle MPC fixture matches inherited optimizer and independent certificate verifier (discharges 4/3/2; W=17, D=9, cash=2; owner net positions [2,-1,-1]); canonical suite 18/18 passed locally"
+        "packages/clearing-math/test/canonical.test.ts: bounded three-edge cycle MPC fixture matches inherited optimizer and independent certificate verifier (discharges 4/3/2; W=17, D=9, cash=2; owner net positions [2,-1,-1]); canonical suite 18/18 passed locally",
+        "packages/clearing-math/test/canonical.test.ts: a four-record parallel-obligation objective tie reproduces the inherited optimizer output and remains invariant under reversed participant/edge input order; canonical suite 19/19 passed locally"
       ],
-      "next_action": "Extend representative and adversarial parity with offsetting cycles, objective ties, deadline-derived weights, checked arithmetic bounds and supported stateful budgets. The 100-participant test is off-chain optimizer/verifier evidence only; general accepted-inventory proof linkage and independently reproduced proof/settlement benchmarks remain."
+      "next_action": "Expand tie and adversarial cases across graph shapes and record-ID permutations. Do not assume a generalized ID-order tie-break from the reference solver; the accepted proof relations reject distinct objective ties until their behavior is formally specified and proven equivalent."
     },
     {
       "id": "ZK-ACCEPTED-SET",
@@ -135,7 +136,7 @@
         "GitHub Actions run 50781247105 passed all eight jobs for source commit 5c6c308c6778bdc6ed2dcbf8a4f47f5a11fda4cb, including the 16-opening cycle seed sweep; the four-record relation was added after this run and needs hosted validation",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-four-unique-v1/result.json: fixed four-record cycle, 625 bounded discharge vectors, canonical optimizer/certificate match [4,3,2,1], W=19, D=10, cash=3, net transfers [2,1]; 9,920-byte UltraHonk proof, 43.082 s proving / 12.863 s verify / 1,025,257,472 B sampled RSS; separate public-only verification passed and mutated public input rejected"
       ],
-      "next_action": "After hosted validation, implement a bounded relation with dynamic record count and participant fields that agrees byte-for-byte with authenticated state roots and canonical outputs. Add participant-origin authorization, ciphertext-to-opening consistency, current-ledger/root binding, omitted/duplicate/stale-record rejection and explicit unsupported-case handling. Keep settlement disabled until a Soroban-compatible verifier binds all of these."
+      "next_action": "Generalize accepted inventory and policy openings beyond fixed IDs/addresses/context while preserving canonical integer objectives and explicitly rejecting unsupported cases. Add participant-origin authorization, ciphertext-to-opening equality, current ledger/root binding and dynamic completeness. Tied objective outputs are rejected until their canonical behavior is formalized and proven. Continue collaborative proving experiments; do not enable settlement until a Soroban-compatible proof binds all state and exact outputs."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
