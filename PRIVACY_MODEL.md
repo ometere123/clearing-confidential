@@ -18,6 +18,7 @@
 | Ciphertext, ephemeral public key, salt/nonce | Yes | Yes if shared | Not submitted by this prototype | No remote service | None |
 | Groth16 amount and blinding witness | The local circuit/proof operator knows it | Not supplied by the experiment | Not in proof statement | **Yes** | Not revealed by a valid proof under Groth16 assumptions |
 | Weighted subset circuit obligation amounts/policies | The local circuit/proof operator knows them | Not supplied by the experiment | Not in the circuit statement | **Yes** | Not revealed by a valid proof under Groth16 assumptions; fixed participant topology and selected edges remain exposed |
+| Fixed four-edge net-output Groth16 candidate witness | **Yes** | Not supplied by the experiment | Per-obligation amounts/discharges are absent, but objective values and participant net positions are **public** | **Yes** | Not revealed by the proof alone under Groth16 assumptions; public net positions, fixed graph, roots and timing remain leakage channels |
 | Commitment and cap | If generating the proof | Not an envelope function | **Yes** | Yes | **Yes** |
 | Weighted circuit domain tag, obligation/policy commitments, selected bits | Yes | No real obligation exists | **Yes** in the Testnet verifier call; selected bits/commitments are public and synthetic | **Yes** | **Yes** |
 | Proof bytes, caller, contract, timing and fee | N/A | N/A | **Yes** | Yes | Yes |
@@ -70,3 +71,6 @@ Any public root, proof size, output amount, wallet address, contract invocation,
 ## Required per-tier disclosure
 
 For each future mode, state who sees accepted input set, ciphertext, commitments, topology, amounts, policies, solver witness, proof inputs, settlement outputs, timing and audit openings; identify collusion thresholds, key holders, operator role and omitted classes. Public residual transfers remain observable unless a separately validated confidential-cash protocol covers them.
+
+
+The local `four-cycle-net-outputs-v1` candidate demonstrates witness confidentiality only for its fixed synthetic Groth16 relation under its single-contributor setup assumptions. It publishes the weighted/total/cash objectives and each participant's net position (`[3,-2,-1]` in the fixture); these aggregates can reveal commercial exposures. The local proof operator knows every amount, policy and discharge. The proof does not use actual inventory-contract roots or provide operator-private computation, and there is no Stellar settlement in this candidate.

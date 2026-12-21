@@ -8,7 +8,8 @@
     "netting-dual:prove": "node netting-dual/build-prove.mjs three-cycle-v1",
     "netting-dual:prove-four": "node netting-dual/build-prove.mjs four-cycle-narrow-dual-v1",
     "netting-dual:prove-four-wide": "node netting-dual/build-prove.mjs four-cycle-wide-v1",
-    "netting-dual:prove-four-bounded": "node netting-dual/build-prove.mjs four-cycle-bounded-potential-v2"
+    "netting-dual:prove-four-bounded": "node netting-dual/build-prove.mjs four-cycle-bounded-potential-v2",
+    "netting-dual:prove-four-net-outputs": "node netting-dual/build-prove.mjs four-cycle-net-outputs-v1"
   },
   "devDependencies": {
     "circom2": "0.2.23",

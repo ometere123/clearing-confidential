@@ -208,3 +208,8 @@ The updated workflow now compiles four synthetic verifier WASM variants and runs
 `packages/privacy-core/src/proof-field-encoding.mjs` now encodes a 32-byte SHA-256 state root as two zero-extended 128-bit big-endian field scalars and decodes only that canonical representation. Its 128-bit limbs are below both BN254 and BLS12-381 scalar moduli, so it does not reduce the root modulo a field or introduce aliases. The SDK exports the helper; privacy-core tests cover byte order, round-trip, maximum-width values and over-width rejection, and SDK tests cover the public export.
 
 The codec is used by the experimental root-packed UltraHonk relations, which constrain all four full roots to eight zero-extended `u128` limbs and expose two `u16` transfers (10 public fields total). The SDK codec is not yet consumed by a matching Groth16/Soroban verifier or settlement contract. This reduces public-input arity; it does not hide public roots or transfers. No Soroban resource result exists for the clearing relation.
+
+
+## Public net-output candidate — 2026-12-21 23:37 UTC
+
+A new versioned fixed four-edge BN254 proof binds three participant net positions to the proof witness. It has 9 public inputs, 4,183 constraints, a 256-byte proof, and passed all 13 local Soroban verifier tests including default-budget verification. Three host samples were 28.703M CPU-model and 298,565 memory-model units. The source and public fixture are in `experiments/groth16/netting-dual/`. This uses synthetic Poseidon commitments, not live inventory roots; it does not prove ID-based tie behavior or live accepted-set completeness and exposes net positions. It is not deployed and cannot authorize settlement. Hosted validation is pending after push.

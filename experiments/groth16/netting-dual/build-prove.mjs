@@ -39,6 +39,13 @@ const { buildPoseidon } = await import(path.join(toolRoot, "node_modules/circoml
 const snarkjsApi = await import(path.join(toolRoot, "node_modules/snarkjs/build/main.cjs"));
 const timings = {};
 
+function sourceRevision() {
+  const revision = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" });
+  const status = spawnSync("git", ["status", "--porcelain"], { cwd: repo, encoding: "utf8" });
+  if (revision.status !== 0 || status.status !== 0) throw new Error("Could not capture local Git source provenance.");
+  return { source_commit: revision.stdout.trim(), source_dirty: status.stdout.trim().length > 0 };
+}
+
 function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }
 function must(executable, args, options = {}) {
   const result = spawnSync(executable, args, { cwd: repo, encoding: "utf8", maxBuffer: 32 * 1024 * 1024, ...options });
@@ -136,6 +143,15 @@ try {
 
   const poseidon = await buildPoseidon();
   const input = structuredClone(profile.input);
+  if (Number.isSafeInteger(profile.public_net_offset)) {
+    const [d0, d1, d2, d3] = input.discharge.map(BigInt);
+    const net = [d0 + d3 - d2, d1 - d0 - d3, d2 - d1];
+    net.forEach((value, index) => {
+      const encoded = value + BigInt(profile.public_net_offset);
+      if (encoded < 0n || encoded >= (1n << 5n)) throw new Error(`Net position ${index} is outside the offset-encoded 5-bit range.`);
+      input[`output_net_${index}`] = encoded.toString();
+    });
+  }
   input.inventory_commitment = poseidonDecimal(poseidon, [input.domain_tag, input.inventory_salt, ...input.amount]);
   input.policy_commitment = poseidonDecimal(poseidon, [
     input.domain_tag, input.policy_salt,
@@ -158,6 +174,12 @@ try {
   const invalidOutputPath = path.join(tempDir, "invalid-output.json");
   writeFileSync(invalidOutputPath, JSON.stringify(invalidOutput), { mode: 0o600 });
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, invalidOutputPath, path.join(tempDir, "invalid-output.wtns")]);
+  if (Number.isSafeInteger(profile.public_net_offset)) {
+    const invalidNetOutput = { ...input, output_net_0: (BigInt(input.output_net_0) + 1n).toString() };
+    const invalidNetOutputPath = path.join(tempDir, "invalid-net-output.json");
+    writeFileSync(invalidNetOutputPath, JSON.stringify(invalidNetOutput), { mode: 0o600 });
+    expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, invalidNetOutputPath, path.join(tempDir, "invalid-net-output.wtns")]);
+  }
   const invalidPotential = { ...input, potential: ["32770", ...input.potential.slice(1)] };
   const invalidPotentialPath = path.join(tempDir, "invalid-potential.json");
   writeFileSync(invalidPotentialPath, JSON.stringify(invalidPotential), { mode: 0o600 });
@@ -212,7 +234,8 @@ try {
   const verificationKeyCanonical = JSON.stringify(verificationKey);
   if (publicInputs.length !== profile.public_inputs || verificationKey.nPublic !== profile.public_inputs || verificationKey.IC.length !== profile.public_inputs + 1) throw new Error("Unexpected public statement shape.");
   const alteredPublic = [...publicInputs];
-  alteredPublic[5] = (BigInt(alteredPublic[5]) + 1n).toString();
+  const alteredPublicIndex = publicInputs.length - 1;
+  alteredPublic[alteredPublicIndex] = (BigInt(alteredPublic[alteredPublicIndex]) + 1n).toString();
   const alteredPublicPath = path.join(tempDir, "altered-public.json");
   writeFileSync(alteredPublicPath, JSON.stringify(alteredPublic), { mode: 0o600 });
   expectFailure(snarkjs, ["groth16", "verify", vkPath, alteredPublicPath, proofPath]);
@@ -223,6 +246,7 @@ try {
   const fixtureManifest = {
     schema_version: profile.result_schema,
     status: "experimental_bounded_proof_valid; local_single_contributor_setup; no_inventory_auth_or_settlement",
+    ...sourceRevision(),
     source_sha256: sourceHash,
     r1cs_sha256: r1csHash,
     constraints,
@@ -243,8 +267,16 @@ try {
       output_weighted: input.output_weighted,
       output_total: input.output_total,
       output_cash: input.output_cash,
+      ...(Number.isSafeInteger(profile.public_net_offset)
+        ? { net_positions_encoded: [input.output_net_0, input.output_net_1, input.output_net_2] }
+        : {}),
     },
-    public_disclosure: "domain tag, two Poseidon commitments and aggregate (weighted discharge,total discharge,cash); no per-obligation amount, discharge or participant policy is public",
+    ...(Number.isSafeInteger(profile.public_net_offset)
+      ? { signed_net_position_encoding: `public_net_i = signed_net_i + ${profile.public_net_offset}; fixed supported graph proves values in [8,24]` }
+      : {}),
+      public_disclosure: Number.isSafeInteger(profile.public_net_offset)
+        ? "domain tag, two Poseidon commitments, weighted/total/cash objective and offset-encoded participant net positions; no per-obligation amount, discharge or participant policy is public"
+        : "domain tag, two Poseidon commitments and aggregate (weighted discharge,total discharge,cash); no per-obligation amount, discharge or participant policy is public",
     proof_relation: profile.proof_relation,
     dual_potential_bits: profile.dual_potential_bits,
     derived_dual_potential_upper_bound: profile.derived_dual_potential_upper_bound,

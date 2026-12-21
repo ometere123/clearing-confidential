@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T23:22:07.491Z",
+  "updated_at": "2026-12-21T23:37:16Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -95,7 +95,7 @@
         "MATHEMATICAL_SPECIFICATION.md",
         "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)",
-        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0–15, but this is not general parity.",
+        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity.",
         "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally",
         "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)",
         "packages/clearing-math/test/canonical.test.ts: bounded three-edge cycle MPC fixture matches inherited optimizer and independent certificate verifier (discharges 4/3/2; W=17, D=9, cash=2; owner net positions [2,-1,-1]); canonical suite 18/18 passed locally",
@@ -121,7 +121,7 @@
         "experiments/flow-dual/README.md and BENCHMARKS.md describe the current scope and explicit exclusions",
         "experiments/groth16/netting-dual/three-cycle.circom: circuitized bounded scalarized objective and residual dual conditions for one fixed 3-edge cycle; this does not establish general canonical Clearing certificate coverage",
         "experiments/flow-dual/test-netting-certificate.mjs and results-certificate.json: added two distinct parallel-edge discharge vectors with identical (weighted,total,cash), confirmed the primal/dual witness proves the tuple but does not select a record-level tie; exact 10^15-unit cycle verifies objective (9e15,3e15,0)",
-        "Latest 100-participant/200-obligation three-sample host median was 122.524 ms (range 106.865–140.569 ms), versus prior commit 44.377 ms; same declared EPYC/Node host, short-run variance remains high and no stable throughput claim is made",
+        "Latest 100-participant/200-obligation three-sample host median was 122.524 ms (range 106.865\u2013140.569 ms), versus prior commit 44.377 ms; same declared EPYC/Node host, short-run variance remains high and no stable throughput claim is made",
         "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs now reject non-BigInt primal and dual fields without throwing; final local run passed both malformed type cases, 65 feasible / 17 infeasible seeded cases, two valid tied discharge vectors, and exact 10^15-unit arithmetic"
       ],
       "next_action": "Add differential cases for deadline-derived weights, cumulative budget boundaries, reserves/receipt floors and ties against canonical Clearing; isolate supported proof subset and derive any circuit bounds from its exact residual graph. Keep indivisible/discrete and global tie branches excluded until parity is established."
@@ -137,7 +137,7 @@
         "experiments/ultrahonk/scripts/regenerate-inventory-sources.mts: local check confirmed all 18 synthetic source families match; `--write` provides a reviewed refresh path after generator changes",
         "experiments/ultrahonk/inventory-link/README.md: source reproducibility procedure and limitation scope",
         ".github/workflows/ci.yml: generated-source invariance gate before proof-relation validation",
-        "Local result: source_reproducibility_passed for eight variants; matching source SHA-256 values e59f93bf…, d009fc5e…, f03a07a7…, and 480dce13…",
+        "Local result: source_reproducibility_passed for eight variants; matching source SHA-256 values e59f93bf\u2026, d009fc5e\u2026, f03a07a7\u2026, and 480dce13\u2026",
         "Local `inventory-source-repro-test.mts` passed nine witness-only variants; the same four relation source hashes remained stable across count, mask, ID and ciphertext cases.",
         "Local `regenerate-inventory-sources.mts` matched all 18 synthetic generated source families. CI run 50921055499 completed its UltraHonk job successfully, but the separate Groth16 job failed in an over-broad potential-boundary test; its full run was cancelled/superseded before the matrix completed.",
         "The boundary mutation now runs only when `enforce_derived_dual_potential_bound=true`, which is set only on `four-cycle-bounded-potential-v2`. Local fresh V1 proof generation and local V2 boundary/plus-one proof generation both pass; a hosted full successor remains required."
@@ -146,7 +146,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "four_edge_fixed_graph_proof_and_testnet_verifier_measured; accepted_inventory_and_operator_private_linkage_open; successor_ci_pending",
+      "status": "four_edge_fixed_graph_proof_and_testnet_verifier_measured; accepted_inventory_and_operator_private_linkage_open; successor_ci_pending; fixed_four_edge_net_output_candidate_locally_host_verified; live_accepted_set_linkage_open",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -177,7 +177,7 @@
         "Three seeded policy/opening/canonical-parity checks (seeds 0, 7, 15)",
         "Exhaustive bounded policy oracle: 59,136 feasible and 26,880 infeasible cases; 887,216 feasible assignments",
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
-        "Seeded partial-star witness/canonical parity checks 0–15; independent public-only fixture verification rejects a changed public input",
+        "Seeded partial-star witness/canonical parity checks 0\u201315; independent public-only fixture verification rejects a changed public input",
         "experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts: exhaustive 2,100-case small-domain comparison over 60,125 feasible discharge pairs; hosted CI run 50764763142 passed for source 7f8f340",
         "experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1/result.json: hosted same-host co-noir REP3 proof for partial-star-policy-v2, merged synthetic inputs, separate verification and changed-public-input rejection (run 50764775307)",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-v1.nr",
@@ -194,7 +194,7 @@
         "RESEARCH_REGISTER.md R37",
         "Local partial-cycle-unique-v2 full-ZK UltraHonk proof; 9,536 B; 98 public inputs; fresh-process public-only verification passed; altered public field rejected; 39.406 s prove / 10.217 s verify / 1,005,428,736 B peak RSS in one run",
         "GitHub Actions run 50773370384 passed all eight jobs for prior checkpoint e81b034; V2 changes have not yet run hosted CI",
-        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-video-2026-12-21/result.json: second locally generated proof and fresh public-only verification; proof hash ebc04d2d…, 34.887 s proving, 8.618 s in-process verification, 913,051,648 B peak RSS",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-video-2026-12-21/result.json: second locally generated proof and fresh public-only verification; proof hash ebc04d2d\u2026, 34.887 s proving, 8.618 s in-process verification, 913,051,648 B peak RSS",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-seed7/result.json: non-fixture deterministic amount/policy opening; proof hash 17359d29661154346b06fbb97044b881093081bf12f33ec00b952207e0073d92; 36.496 s proving, 9.107 s verification, 933,826,560 B peak RSS; fresh public-only verification passed and altered input rejected",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-four-unique-v1/result.json: four accepted records; 625 bounded candidates; proof hash f556ef2f4c63cd2b14a2d9bedda290f2636b81dff219eebf479c96b68577d433; 43.082 s proving, 12.863 s verification, 1,025,257,472 B peak RSS; canonical result [4,3,2,1], W=19, D=10, cash=3, transfers [2,1]; fresh public-only verification and changed-input rejection passed",
         "evidence/video/ultrahonk-partial-cycle-unique-v2-2026-12-21-original.webm and -sanitized.mp4: continuous 1920x1080 proof-generation/verification evidence; SRT sidecar and capture manifest included",
@@ -272,7 +272,7 @@
         "Current local workspace validation: pnpm -r --if-present test, pnpm -r --if-present typecheck, pnpm docs:check, infrastructure isolation (254 source/config files), verifier policy test, public-only proof verification, jq JSON parse and git diff --check passed",
         "GitHub Actions run 50857257592 passed all eight jobs for pushed commit a47f9146a9b6da0e911f160abe1eba8b5d763493; it does not include the current mixed relation",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr; source SHA-256 d531d31ce162f86c891b7fa2057245e8a6bf1be9d351f805e68732ec49a14a88",
-        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4/result.json: source d531d31c…, VK f1f05676…, proof a0747c8b…; 10,304 bytes/130 public fields; 605,191 gates / 1,048,576 dyadic; one run 80.862 s proving, 18.533 s verification, 19.978 s key generation, 1,668,616,192 B sampled RSS; fresh public-only verification and changed-statement rejection passed",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4/result.json: source d531d31c\u2026, VK f1f05676\u2026, proof a0747c8b\u2026; 10,304 bytes/130 public fields; 605,191 gates / 1,048,576 dyadic; one run 80.862 s proving, 18.533 s verification, 19.978 s key generation, 1,668,616,192 B sampled RSS; fresh public-only verification and changed-statement rejection passed",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-witness-checks.json: count 2/3/4 optimizer/certificate parity; stale-root flag substitution and partial discharge of an indivisible record rejected",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15/result.json",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7/result.json",
@@ -303,7 +303,7 @@
         "The first root-packed tie attempt was archived after varied-ID checks showed it did not patch record_id into the obligation-commitment preimage; that proof is not exact ID-to-opening evidence.",
         "The corrected tie relation patches the witness record ID into every accepted obligation commitment and passes four varied-ID canonical witness cases (seeds 1, 2, 7 and 15) with a stable generated source hash.",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1.nr and fixture result: source 480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158; VK 2ddc2a182686cecfa2c51f878939a04478896aed6b77f9ad13df42c3a8f72d23; proof 30b2f32c29a40a497414429ad955e0fe1bb586977421dc42376821c98c15091b; 10,304 bytes, 10 public fields, 971,991 gates / 1,048,576 dyadic; one run 107.840 s proving, 25.630 s verification, 31.315 s VK derivation and 2,520,596,480 B sampled peak RSS; fresh public-only verification passed and altered public input rejected.",
-        "Current-source witness/canonical runs for dynamic ID seeds 1, 2, 7 and 15 passed with dynamic_ids_varied=true and identical source hash 480dce13…; these are witness/oracle checks, not four additional full-ZK proof artifacts.",
+        "Current-source witness/canonical runs for dynamic ID seeds 1, 2, 7 and 15 passed with dynamic_ids_varied=true and identical source hash 480dce13\u2026; these are witness/oracle checks, not four additional full-ZK proof artifacts.",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1-pre-id-binding.nr and archived fixture: preserved failed attempt; it must not be treated as exact ID-to-opening linkage.",
         "packages/clearing-math/test/canonical.test.ts: asserts greater-ID discharge preference for all 24 assignments in the same fixed parallel-edge graph; this does not establish global tie semantics.",
         "Local current-worktree verification: all workspace test suites and typechecks passed; fresh public-only proof verification reported witness_loaded=false and altered_public_input_rejected=true; generated docs, docs check, verifier policy, contract fmt, JSON parse, infrastructure isolation and diff checks passed. No hosted successor CI result yet.",
@@ -316,13 +316,14 @@
         "deployments/testnet-groth16-netting-dual-four-narrow-v1.json: separate stateless Testnet verifier accepted optimized four-edge proof and rejected changed public output and altered valid-curve proof point; no state writes or transfers",
         "The previously omitted mask-10 noncontiguous path branch now passes the dynamic-subset canonical witness checks. Across all 16 masks, eight are supported by this fixed topology/payer fixture; the other eight are infeasible or outside its public transfer topology.",
         "The stronger root-packed tie relation now has a mask-10 full-ZK proof fixture with dynamic record IDs bound into each accepted obligation commitment preimage: source `480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158`, VK `2ddc2a182686cecfa2c51f878939a04478896aed6b77f9ad13df42c3a8f72d23`, proof `6b49a7508fe4237fbc44643795bedd7877f01923ec9030c5169208f73b070e36`; 10 public inputs, 10,304-byte proof, 971,991 gates / 1,048,576 dyadic, 103.932 s proving, 26.368 s verification, 29.418 s VK derivation and 2,399,002,624 B sampled peak RSS.",
-        "A fresh process verified the mask-10 proof without witness files and rejected a changed public input. The verifier output explicitly reports no independently supplied public statement and no statement authentication. This remains an UltraHonk/EVM-target synthetic circuit; no Soroban verification or settlement."
+        "A fresh process verified the mask-10 proof without witness files and rejected a changed public input. The verifier output explicitly reports no independently supplied public statement and no statement authentication. This remains an UltraHonk/EVM-target synthetic circuit; no Soroban verification or settlement.",
+        "experiments/groth16/netting-dual/four-cycle-net-outputs.circom: 9-public-input fixed four-edge candidate binds net positions [3,-2,-1] as offset fields [19,14,15]; 4,183 constraints; no ID tie-break/uniqueness proof; synthetic Poseidon roots, no live inventory or settlement"
       ],
       "next_action": "Extend only against the canonical Clearing semantics: authenticated participant-origin acceptance, exact ciphertext/opening consistency, fresh live-root binding, and supported settlement outputs. Benchmark an exact proof on Soroban before any settlement integration; keep current experimental gates settlement-disabled."
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
-      "status": "fixed_three_and_four_edge_bn254_groth16_proofs_verified_on_native_soroban_and_testnet; explicit_dual_bound_v2_local_host_verified; exact_rootpacked_relation_open; successor_ci_pending",
+      "status": "fixed_three_and_four_edge_bn254_groth16_proofs_verified_on_native_soroban_and_testnet; explicit_dual_bound_v2_local_host_verified; exact_rootpacked_relation_open; successor_ci_pending; nine_public_input_fixed_flow_output_candidate_passes_local_default_host_budget; exact live root-packed relation open",
       "depends_on": [
         "ZK-ACCEPTED-SET"
       ],
@@ -344,13 +345,14 @@
         "experiments/groth16/netting-dual/fixtures-four-cycle-v1/wasm-build.json and fixtures-four-cycle-narrow-dual-v1/wasm-build.json: both four-edge six-input profiles built to 14,270-byte WASM; wide baseline was not deployed, optimized profile was separately deployed/tested",
         "experiments/groth16/netting-dual/fixtures-four-cycle-bounded-potential-v2/experiment-results.json: explicit `0..9516` potential bound; boundary witness accepted and 9517 rejected; source 84f8563395327c6295c45a89963267ef7cb4bf40ba5602b74d99581425eae24d, R1CS 384282f58c08fc99c0b7389613e41f59e47eca3756b8704adc00e8a847a0f9c1; 4,235 constraints / 4,046 wires; single-run setup/proof 88.830 s / 711 ms",
         "Native Soroban host tests against the regenerated bounded-potential V2 proof passed 11/11; three samples each used 27,674,520 CPU-cost / 287,827 memory-cost units. No Testnet deployment; same six-input arity as earlier fixed profiles.",
-        "A 10-field root-packed UltraHonk proof now exists for mask 10, but it uses an EVM verifier and has no Soroban implementation. This is not Soroban arity evidence; exact proof-system verification remains open."
+        "A 10-field root-packed UltraHonk proof now exists for mask 10, but it uses an EVM verifier and has no Soroban implementation. This is not Soroban arity evidence; exact proof-system verification remains open.",
+        "Local `four-cycle-net-outputs-v1` Soroban SDK 30.1.0 host model: 13/13 tests pass; default budget accepts proof; three samples 28,702,921 CPU / 298,565 memory model units. Not Testnet evidence."
       ],
       "next_action": "Build a pinned Groth16/Soroban verifier for the exact bounded root-packed clearing relation or document a measured incompatibility; record host and Testnet resource costs against the 10-field statement. Do not infer compatibility from this six-field fixed-cycle result or enable settlement from it."
     },
     {
       "id": "GROTH16-NETTING-DUAL-EXPERIMENT",
-      "status": "three_and_four_edge_fixed_cycle_profiles_reproduced_host_verified_and_testnet_verified; accepted_inventory_linkage_and_operator_private_proving_open; updated_ci_pending",
+      "status": "three_and_four_edge_fixed_cycle_profiles_reproduced_host_verified_and_testnet_verified; accepted_inventory_linkage_and_operator_private_proving_open; updated_ci_pending; fixed_four_edge_net_output_candidate_locally_host_verified; live_accepted_set_linkage_open",
       "depends_on": [
         "OPTIMALITY-DUAL-FLOW-RESEARCH",
         "SOROBAN-VERIFIER-ARITY"
@@ -367,7 +369,8 @@
         "contracts/groth16-verifier host suite: optimized four-edge proof passed 11/11 including default budget, changed statement and malformed proof checks; three resource samples were 27,674,520 CPU and 287,827 memory units",
         "deployments/testnet-groth16-netting-dual-four-narrow-v1.json and DEPLOYMENT_MANIFEST.md: valid, changed-statement and changed-valid-curve-proof Testnet receipts; stateless verification only",
         "GitHub Actions run 50912090326: all nine jobs passed for predecessor 8f591b57c37626560c6f4e9b2b9594af24823339; updated workflow now adds four-edge optimized proof generation/verification and requires a successor run",
-        "Workspace tests and typechecks, docs check, isolation guard, Rust formatting, Node syntax, JSON parsing and git diff check passed locally after profile and certificate test changes; new hosted CI job awaits push"
+        "Workspace tests and typechecks, docs check, isolation guard, Rust formatting, Node syntax, JSON parsing and git diff check passed locally after profile and certificate test changes; new hosted CI job awaits push",
+        "experiments/groth16/netting-dual/four-cycle-net-outputs.circom: 9-public-input fixed four-edge candidate binds net positions [3,-2,-1] as offset fields [19,14,15]; 4,183 constraints; no ID tie-break/uniqueness proof; synthetic Poseidon roots, no live inventory or settlement"
       ],
       "next_action": "Implement the exact link from complete authenticated accepted inventory and participant policy roots to canonical Clearing outputs. Compare the public statement with the 10-field root-packed UltraHonk relation, and measure an equivalent Groth16/Soroban candidate only when its integer, tie and inventory encoding is sound. Keep settlement disabled until identity, freshness, authorization, outputs and replay are bound."
     },
@@ -428,13 +431,13 @@
         "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output",
         "GitHub Actions run 50756578704: merged-input proof generated under 4 GiB per-process cap, three proof outputs identical, separate verification succeeded and altered public input was rejected; public-only fixture in experiments/co-noir-inventory/fixtures-merge-v2",
         "GitHub Actions run 50764775307: partial-star-policy-v2, merge_inputs=true, seed 11; proof generation and separate public verification passed, altered public input rejected, identical proof outputs across three same-host REP3 processes; public-only fixture in experiments/co-noir-inventory/fixtures-partial-star-policy-v2-merge-v1",
-        "Run 50764775307 measured 431.05–431.13 seconds proof time and 3,341,160–3,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
+        "Run 50764775307 measured 431.05\u2013431.13 seconds proof time and 3,341,160\u20133,378,556 KiB peak RSS per process on four vCPU AMD EPYC 9V45; runner memory cap 4 GiB; these are hosted same-machine measurements, not independently administered MPC",
         "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6",
         "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
         "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks",
-        "experiments/mp-spdz/cc_four_record_cycle.mpc and RESULTS-2026-12-21-four-record-cycle.json: 625-candidate four-record Rep3 search; seven all-accepted/tie/empty/malformed/infeasible scenarios match an independent exact oracle. Owner-scoped outputs only; protocol samples 7.113–8.486 s, 469.13 MB global traffic, 14,263 approximate rounds and 563.44–563.62 MB sampled process-group RSS.",
+        "experiments/mp-spdz/cc_four_record_cycle.mpc and RESULTS-2026-12-21-four-record-cycle.json: 625-candidate four-record Rep3 search; seven all-accepted/tie/empty/malformed/infeasible scenarios match an independent exact oracle. Owner-scoped outputs only; protocol samples 7.113\u20138.486 s, 469.13 MB global traffic, 14,263 approximate rounds and 563.44\u2013563.62 MB sampled process-group RSS.",
         "packages/clearing-math/test/canonical.test.ts: all-accepted four-record case independently matches Clearing's inherited optimizer and certificate verifier (discharges [4,3,2,1], W=19,D=10,cash=3, net [3,-2,-1]). Local MP-SPDZ and canonical tests pass; same-host only.",
-        "Bounded-cycle owner-scoped output rerun: valid runs 1.804–2.257 s; invalid cases 1.842–3.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45–186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling.",
+        "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling.",
         "GitHub Actions run 50806384536 for accepted-subset changes was automatically cancelled when successor commit bb40684 was pushed; latest hosted CI run 50807388793 includes those changes and is pending",
         "Hosted co-noir run 50803820698 built current co-noir and generated the synthetic witness, but all three same-host REP3 proof processes hit the configured 1,800 s phase timeout (peak RSS 2,011,904/1,520,232/1,469,804 KiB); no proof artifact or verification result",
         "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence"

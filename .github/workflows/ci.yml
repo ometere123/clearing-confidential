@@ -239,6 +239,10 @@ jobs:
         env:
           CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four-bounded
         run: npm --prefix experiments/groth16 run netting-dual:prove-four-bounded
+      - name: Recompile and prove the public participant net-output candidate
+        env:
+          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four-net-outputs
+        run: npm --prefix experiments/groth16 run netting-dual:prove-four-net-outputs
       - name: Verify generated three-obligation clearing proof in Soroban host model
         env:
           VERIFIER_RESOURCE_BENCH: netting-dual
@@ -257,6 +261,12 @@ jobs:
           VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded/verification-key.json
           VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded
         run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
+      - name: Verify public net-output proof and measure Soroban host cost
+        env:
+          VERIFIER_RESOURCE_BENCH: netting-dual-net-outputs
+          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-net-outputs/verification-key.json
+          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-net-outputs
+        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
       - uses: actions/upload-artifact@v4
         with:
           name: groth16-netting-dual-public-evidence
@@ -264,6 +274,7 @@ jobs:
             experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three
             experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
             experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded
+            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-net-outputs
           if-no-files-found: error
 
   ts:

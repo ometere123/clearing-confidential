@@ -36,3 +36,8 @@ The proof gate reads the sealed round from an inventory-contract address fixed a
 ## Evidence required for a future tier
 
 Publish the exact statement/adversary model; audit circuit and setup; demonstrate hostile proof and state-transition tests; capture XDR, events, RPC/indexer, browser/network, database/object contents, logs, crash reports, video, exports, proof bytes and timing; run known-value/dictionary/linkage probes across repeated rounds; test key rotation/recovery, interruptions and abort behavior. Independent review is required before strong ZK or institutional privacy claims.
+
+
+## Fixed-cycle public net-output candidate
+
+The new `four-cycle-net-outputs-v1` BN254 Groth16 fixture exposes `(weighted,total,cash)` and three offset-encoded participant net positions. A verifier sees these public values and the synthetic Poseidon commitments. A proof operator sees the complete witness. The proof's local Soroban host verification demonstrates verifier feasibility for this fixed relation only; it does not authenticate the sealed SHA-256 inventory roots, participant-origin signatures, or ciphertext openings. It does not implement or prove the canonical record-ID tie-break, has no independent setup, and does not perform settlement. Public net positions remain a direct aggregate leakage channel.

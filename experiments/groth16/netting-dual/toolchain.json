@@ -232,6 +232,20 @@
       "result_schema": "cc-groth16-four-cycle-bounded-potential-v2",
       "enforce_derived_dual_potential_bound": true,
       "proof_relation": "Same fixed four-obligation divisible cycle as the narrow V1 profile, with each normalized dual potential explicitly constrained to 0..9,516. This is an arithmetic-bound candidate, not a general network proof."
+    },
+    "four-cycle-net-outputs-v1": {
+      "extends": "four-cycle-narrow-dual-v1",
+      "source": "four-cycle-net-outputs.circom",
+      "source_sha256": "bea02ac9dda068b7a962dfcdbc925a4751e03672f1c34943e625766ab9370530",
+      "r1cs_sha256": "427385bc4a2965180f6c509025aaec799f842b36be4b68d97e988c835e455496",
+      "constraints": 4183,
+      "wires": 3999,
+      "public_inputs": 9,
+      "private_inputs": 32,
+      "fixture_directory": "fixtures-four-cycle-net-outputs-v1",
+      "result_schema": "cc-groth16-four-cycle-net-outputs-v1",
+      "public_net_offset": 16,
+      "proof_relation": "Fixed three-participant/four-obligation divisible cycle; proves the bounded weighted/total/cash optimum and binds three offset-encoded participant net positions. The relation does not encode the canonical record-ID tie-break and is supported only when the optimum is unique. Poseidon commitments are synthetic and do not equal the deployed SHA-256 inventory roots."
     }
   },
   "note": "Source and R1CS hashes are deterministic pins. The temporary local powers-of-tau and Groth16 keys use randomized contributions; proof and verification-key hashes are expected to differ across runs. No setup is security-qualified. The four-cycle-wide-v1 profile is retained as a reproducible baseline; four-cycle-narrow-dual-v1 uses a derived 14-bit normalized potential bound."

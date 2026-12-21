@@ -16,11 +16,17 @@ Latest pushed checkpoint is `1d5fb47851d333c9174d92644d72022e2310a992` on the in
 - The previous dynamic accepted-inventory UltraHonk relations and all other research remain preserved. Their local prover visibility, fixed topology/policy bounds, public transfer inference, no matching Soroban verifier/state linkage, and lack of settlement remain outstanding.
 - Historical generated-circuit CI failures were traced to deterministic stale checked-in source after generator edits, not random output. A single `regenerate-inventory-sources.mts --write` command now refreshes 18 synthetic sources; default mode checks all 18, and a separate eight-variant test checks witness-only input invariance. A context-specific Testnet source is excluded from the synthetic command. Local checks passed; the successor hosted run remains pending.
 
-## Latest continuation update — 2026-12-21 23:24 UTC
+## Latest continuation update — 2026-12-21 23:37 UTC
 
 The stronger root-packed tie relation now has a mask-10 fixture as well as mask-9. Fresh witness-free verification passed and the altered public input was rejected. It uses the existing fixed three-party/four-record synthetic relation, 10 public fields, 10,304-byte proof, 971,991 gates, 103.932 s one-run proof time and 2,399,002,624 B sampled peak RSS. It is not a Soroban proof or settlement authorization.
 
 The current uncommitted Groth16 fix restricts the exact 9,516/9,517 boundary mutation to the V2 profile that declares enforcement. Local V1 fresh proof and V2 boundary checks pass. The current `50922713326` run for the pre-fix commit has failed its Groth16 job for this test mismatch, while UltraHonk passed; it is still running other jobs. Next: finish the run, commit and push the fix plus mask-10 artifact/docs, then resolve a full hosted successor.
+
+## Net-output proof continuation
+
+- Circuit/R1CS SHA-256 `bea02ac9dda068b7a962dfcdbc925a4751e03672f1c34943e625766ab9370530` / `427385bc4a2965180f6c509025aaec799f842b36be4b68d97e988c835e455496`; 4,183 constraints, 3,999 wires, 9 public fields.
+- Local fixture matches `(W,D,cash)=(19,10,3)` and net positions `[3,-2,-1]`, offset-encoded as `[19,14,15]`. 256-byte proof; 86.680 s disposable setup, 585 ms witness, 794 ms prove, 339 ms verify. Local Soroban host verification fits default budget and is 28.703M CPU / 298,565 memory units in each of three samples.
+- It does not prove canonical ID tie-break or uniqueness, uses synthetic Poseidon roots, and is not operator-private or linked to live accepted inventory. No Testnet deployment or settlement.
 
 ## Next executable work
 

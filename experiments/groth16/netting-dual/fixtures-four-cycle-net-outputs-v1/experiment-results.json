@@ -1,0 +1,74 @@
+{
+  "schema_version": "cc-groth16-four-cycle-net-outputs-v1",
+  "status": "experimental_bounded_proof_valid; local_single_contributor_setup; no_inventory_auth_or_settlement",
+  "source_sha256": "bea02ac9dda068b7a962dfcdbc925a4751e03672f1c34943e625766ab9370530",
+  "r1cs_sha256": "427385bc4a2965180f6c509025aaec799f842b36be4b68d97e988c835e455496",
+  "constraints": 4183,
+  "wires": 3999,
+  "public_inputs": 9,
+  "private_inputs": 32,
+  "proof_bytes": 256,
+  "verification_key_canonical_json_bytes": 3918,
+  "verification_key_canonical_json_sha256": "80bf3cc0e409081c29d905035f401e0083c77afd4e9c39d39335bb3b8e2c13d6",
+  "verification_key_file_bytes": 4727,
+  "verification_key_file_sha256": "2dc258f6b8fbe5081d382ccc278f4a4865733cbea54125eaf6a1baae1083aec5",
+  "proof_sha256": "24171c52169ad51e036d9c0bd228cb5d5204a724b82a57a5e27ccc335b7c7674",
+  "public_inputs_sha256": "adac1dc3e7b871d328cc55e1c0f6b092b61582b4033fb29872fba85b138c3af7",
+  "public_statement": {
+    "domain_tag": "20261221",
+    "inventory_commitment": "15457156477892516912138916554353406362305255862851479405990075754920074008675",
+    "policy_commitment": "898554738904428061704608152342338374514270067137718763348250850702575373089",
+    "output_weighted": "19",
+    "output_total": "10",
+    "output_cash": "3",
+    "net_positions_encoded": [
+      "19",
+      "14",
+      "15"
+    ]
+  },
+  "signed_net_position_encoding": "public_net_i = signed_net_i + 16; fixed supported graph proves values in [8,24]",
+  "public_disclosure": "domain tag, two Poseidon commitments, weighted/total/cash objective and offset-encoded participant net positions; no per-obligation amount, discharge or participant policy is public",
+  "proof_relation": "Fixed three-participant/four-obligation divisible cycle; proves the bounded weighted/total/cash optimum and binds three offset-encoded participant net positions. The relation does not encode the canonical record-ID tie-break and is supported only when the optimum is unique. Poseidon commitments are synthetic and do not equal the deployed SHA-256 inventory roots.",
+  "dual_potential_bits": 14,
+  "derived_dual_potential_upper_bound": 9516,
+  "setup": "BN254 Groth16; disposable local powers-of-tau power 13 and one contributor; not independently contributed or security-qualified",
+  "toolchain": {
+    "compiler": "Circom 2.2.3",
+    "npm_packages": {
+      "circom2": "0.2.23",
+      "circomlib": "2.0.5",
+      "circomlibjs": "0.1.7",
+      "snarkjs": "0.8.1"
+    },
+    "node": "v24.22.3"
+  },
+  "timing_ms": {
+    "circuit_compile_ms": 4756.924,
+    "disposable_single_contributor_setup_ms": 86679.805,
+    "witness_generation_ms": 585.268,
+    "proof_generation_ms": 793.695,
+    "public_verification_ms": 339.281
+  },
+  "adversarial_checks": {
+    "altered_public_output_rejected": true,
+    "invalid_primal_output_witness_rejected": true,
+    "invalid_dual_potential_witness_rejected": true,
+    "derived_potential_boundary_accepted": null,
+    "derived_potential_boundary_plus_one_rejected": null,
+    "amount_above_supported_range_rejected": true,
+    "policy_balance_above_supported_range_rejected": true,
+    "dual_potential_above_supported_range_rejected": true
+  },
+  "limitations": [
+    "The fixed circuit proves only its synthetic fixed-topology obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",
+    "No participant identity/acceptance signatures, ciphertext-opening relation, asset or ledger freshness binding, MPC, operator-private proving, settlement or receipt is included.",
+    "The public aggregate cash and objective values may leak information; this relation does not hide settlement transfers or define selective disclosure.",
+    "The verifier setup is single-contributor and experimental; no independent cryptographic audit or trusted ceremony is claimed.",
+    "The host-side circuit is fixed to one topology and narrow arithmetic bounds; no scalability claim beyond this statement is established.",
+    "The circuit does not implement the canonical record-ID tie-break; only unique-optimum inputs are supported for canonical compatibility. The current fixture is unique, but general uniqueness is not established by this proof.",
+    "Public participant net positions reveal aggregate financial exposure even though per-obligation amounts and discharge values are private."
+  ],
+  "source_commit": "8db1eed18c4201c62528a620bfaf0322dc3ffca7",
+  "source_dirty": true
+}
