@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T15:58:00Z",
+  "updated_at": "2026-12-21T16:15:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_four_record_opening_root_proof_synthetic_hosted_ci_passed",
+      "status": "bounded_two_and_four_record_opening_root_proofs_local_synthetic",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -212,9 +212,16 @@
         "GitHub Actions run 50830130685 for e306753: seven jobs passed; localnet failed generated SDK docs freshness. Regenerated apps/web/content/generated/sdk.json locally; relation changes remain unhosted.",
         "GitHub Actions run 50834337476 for f32935c: actionlint, guards, contract, Rust and separate UltraHonk jobs passed; TypeScript failed at stale generated source for legacy partial-cycle-four-unique-v1; localnet/browser skipped. Full bounded-inventory CI block passed locally after fixing conditional blank-line generation and restoring legacy source pins.",
         "GitHub Actions run 50836882559 passed all eight jobs for 508219173444d05dc1872aa189bcb78f4a2999b4.",
-        "Read-only Testnet V3 root recheck: contract CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK, round 7acb66c6b9c911d3d8515bbeb56b4dcae7ce92a772bda3efe0c583abb522b2ef, two accepted records, root 9df3fb25d21fdcbb904c00d078dea86161c654161eeeee98bb1ec4a57307d97e; no secret loaded or transaction submitted; metadata-only, not proof evidence."
+        "Read-only Testnet V3 root recheck: contract CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK, round 7acb66c6b9c911d3d8515bbeb56b4dcae7ce92a772bda3efe0c583abb522b2ef, two accepted records, root 9df3fb25d21fdcbb904c00d078dea86161c654161eeeee98bb1ec4a57307d97e; no secret loaded or transaction submitted; metadata-only, not proof evidence.",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-count2-v1.nr: exact two-active-record relation; source SHA-256 f3072b218ebd8eac80ec9655d31eea3b298fa4de9560e8e4b30b0401b12b83aa",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-count2-v1-seed7: public proof 3ff7c4879047715d35d327f9944221a8f51b4d20e7ead2e9db795d3ebb6b6dc8, VK 0183a1a10e4453b7f29b8b3b35e187edce326a0bbd7941b72b56353e110c8c43, 9,536 bytes, 130 public fields; fresh public-only verification passed and altered input rejected",
+        "One local count-two proof run: 29.910 s proving, 7.646 s verification, 9.308 s key derivation, 966,471,680 B sampled peak RSS, 218,318 ACIR gates (262,144 dyadic)",
+        "Count-two witness/canonical differential checks with varied amount and balance/cap/reserve/receipt-floor policy inputs passed for seeds 0, 7 and 15; each matched inherited optimizer and independent certificate verifier",
+        "Count-two proof context and roots are synthetic, not bound to the existing live Testnet V3 round; no Soroban verification or settlement",
+        "Full bounded-inventory CI section passed locally, including all 13 public fixture verifications, canonical exhaustive oracles, 16-seed cycle coverage, MPC/co-noir helper tests and three varied count-two witness runs.",
+        "pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck, docs check, JSON validation, infrastructure isolation across 254 active files and git diff --check passed."
       ],
-      "next_action": "Implement a distinct bounded two-record opening-root relation for V3-shaped inventories, then validate exact proof roots/context against fresh chain state while synthetic openings are still in-process. Preserve the four-record fixture and canonical semantics. Measure verifier feasibility; settlement remains disabled until exact proof/state/output binding is sound."
+      "next_action": "Commit and push the locally verified two-record relation and fixture, then resolve hosted CI. Next implement a private ephemeral V3 proof-input bridge with exact fresh-chain state binding; the committed fixture remains synthetic and must not be presented as a Testnet proof."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",

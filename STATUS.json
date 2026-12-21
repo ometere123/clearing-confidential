@@ -88,18 +88,19 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "Resolve hosted run 50825588067, including browser and localnet jobs; fix any actual failure.",
-    "Commit and push the V3 harness, deployment evidence, acceptance matrix and current handover.",
-    "Implement a sound bounded accepted-inventory/opening/policy-to-canonical-output proof relation tied to current roots and exact public transfers; keep settlement disabled."
+    "Commit/push the locally validated bounded two-record opening-root relation, proof fixture, verification pins and CI checks.",
+    "Inspect hosted CI and resolve any real failures.",
+    "Implement an ephemeral V3 proof-input bridge that keeps synthetic openings in process and binds proof roots/context to a fresh read-only contract snapshot and current ledger.",
+    "Measure proof verifier feasibility on Soroban. Keep settlement disabled until proof/inventory/output/current-state binding is sound."
   ],
-  "updated_at": "2026-12-21T15:55:00Z",
-  "latest_validation": "Pushed checkpoint 508219173444d05dc1872aa189bcb78f4a2999b4. Hosted Actions run 50836882559 passed all eight jobs: actionlint, guards, Rust/Clippy, contract/WASM, UltraHonk, TypeScript, localnet and browser/accessibility. Read-only V3 Testnet verification independently recomputed policy/inventory/accepted roots and attestation root 9df3fb25d21fdcbb904c00d078dea86161c654161eeeee98bb1ec4a57307d97e for a two-record round without loading wallet secrets or submitting a transaction. This is metadata root verification only. The UltraHonk opening-root proof remains synthetic, fixed to four records/context and not Soroban-verifiable; no operator privacy or settlement has been shown. Next: bind a supported relation to fresh current Testnet state and measure Soroban compatibility.",
+  "updated_at": "2026-12-21T16:15:00Z",
+  "latest_validation": "Pushed base checkpoint 56d34da901267982ba0517d2a432a5c6511754ab has hosted run 50836882559 passing all eight jobs. New local count-two opening-root work generated public proof 3ff7c4879047715d35d327f9944221a8f51b4d20e7ead2e9db795d3ebb6b6dc8 (9,536 bytes, 130 public fields); public-only verification passed and changed input rejected. Varied witness/canonical checks for seeds 0/7/15 passed. The full bounded inventory CI block and all public fixture checks, workspace tests/typechecks, docs and isolation checks passed locally. Hosted CI for these changes is pending. The proof roots/context are synthetic; no current Testnet state proof, Soroban verification, operator privacy or settlement exists.",
   "branch_reconciliation": {
     "base_checkpoint": "e1db2c0e15e3daf7baf4b271e7cc3f8ed5b4187d",
-    "remote_work": "e92762a1b4feaa14466ce48d691af9f67300e678",
-    "ahead": 24,
+    "remote_work": "56d34da901267982ba0517d2a432a5c6511754ab",
+    "ahead": 0,
     "behind": 0,
-    "status": "remote work is an ancestor of the verified local successor; fast-forward push only"
+    "status": "local worktree is clean at pushed checkpoint before the current two-record relation changes; normal fast-forward push only"
   },
   "confidential_protocol_checkpoint": {
     "opening_assertion_registry": "deployed experimental V3 on Stellar Testnet; two synthetic creditors asserted exact accepted-record metadata and all participants authorized the root; missing/stale/duplicate-root simulation failures were observed",
