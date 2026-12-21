@@ -1,0 +1,64 @@
+name: Collaborative synthetic inventory experiment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-inventory:
+    # Standard runner for this public repository. Three processes share one administrator.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build pinned current co-noir
+        env:
+          CC_CO_NOIR_UPSTREAM: ${{ runner.temp }}/co-snarks
+        run: |
+          git init "$CC_CO_NOIR_UPSTREAM"
+          git -C "$CC_CO_NOIR_UPSTREAM" remote add origin https://github.com/TaceoLabs/co-snarks.git
+          git -C "$CC_CO_NOIR_UPSTREAM" fetch --depth=1 origin f761f0d8bff8b9f66cc4711c802f293de5ed67e7
+          git -C "$CC_CO_NOIR_UPSTREAM" checkout --detach FETCH_HEAD
+          test "$(git -C "$CC_CO_NOIR_UPSTREAM" rev-parse HEAD)" = f761f0d8bff8b9f66cc4711c802f293de5ed67e7
+          rustc -Vv
+          cargo -V
+          df -h "$RUNNER_TEMP"
+          cargo build --manifest-path "$CC_CO_NOIR_UPSTREAM/Cargo.toml" --locked --release --bin co-noir -j 2
+      - name: Generate public circuit and disposable synthetic input
+        env:
+          CC_INVENTORY_CIRCUIT_WORK_DIR: ${{ runner.temp }}/cc-inventory-circuit
+          CC_INVENTORY_WORK_DIR: ${{ runner.temp }}/cc-inventory-work
+          CC_SYNTHETIC_MPC_INPUT_PATH: ${{ runner.temp }}/cc-mpc/synthetic-input.toml
+          CC_INVENTORY_TEST_SEED: '11'
+        run: |
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/cc-mpc"
+          pnpm install --frozen-lockfile
+          npm ci --prefix experiments/ultrahonk --ignore-scripts
+          bash scripts/build-solver-wasm.sh
+          node experiments/ultrahonk/scripts/export-inventory-circuit.mjs
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+      - name: Attempt shared witness and zero-knowledge proof
+        env:
+          CC_CO_NOIR_UPSTREAM: ${{ runner.temp }}/co-snarks
+          CC_CO_NOIR_BIN: ${{ runner.temp }}/co-snarks/target/release/co-noir
+          CC_CIRCUIT: ${{ runner.temp }}/cc-inventory-circuit/circuit.json
+          CC_SYNTHETIC_INPUT: ${{ runner.temp }}/cc-mpc/synthetic-input.toml
+          CC_MPC_WORK: ${{ runner.temp }}/cc-mpc
+        run: bash experiments/co-noir-inventory/run.sh
+      - name: Save only public proof artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-inventory-public-proof
+          path: ${{ runner.temp }}/cc-mpc/public/
+          if-no-files-found: error
+          retention-days: 1

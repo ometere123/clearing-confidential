@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Same-host synthetic experiment only. No real financial data or independently administered nodes.
+set -euo pipefail
+umask 077
+: "${CC_CO_NOIR_BIN:?absolute path to pinned current co-noir}"
+: "${CC_CO_NOIR_UPSTREAM:?absolute path to pinned co-snarks source}"
+: "${CC_CIRCUIT:?absolute path to public compiled research circuit}"
+: "${CC_SYNTHETIC_INPUT:?absolute path to generated synthetic-only TOML}"
+: "${CC_MPC_WORK:?absolute path to owner-only disposable scratch directory}"
+cc_repo="$(git rev-parse --show-toplevel)"
+cc_work="$(realpath "$CC_MPC_WORK")"
+case "$cc_work/" in "$cc_repo/"*) printf 'Scratch must be outside the repository\n' >&2; exit 1;; esac
+[ "$(stat -c '%a' "$cc_work")" = 700 ] || { printf 'Scratch must be owner-only\n' >&2; exit 1; }
+[[ "$CC_SYNTHETIC_INPUT" = "$cc_work/synthetic-input.toml" ]] || { printf 'Synthetic input must be inside disposable scratch\n' >&2; exit 1; }
+for cc_file in "$CC_CO_NOIR_BIN" "$CC_CIRCUIT" "$CC_SYNTHETIC_INPUT"; do
+  [[ "$cc_file" = /* ]] && [ -f "$cc_file" ] || { printf 'Required absolute input is missing\n' >&2; exit 1; }
+done
+[ "$(stat -c '%a' "$CC_SYNTHETIC_INPUT")" = 600 ] || { printf 'Synthetic input must be owner-only\n' >&2; exit 1; }
+test "$(git -C "$CC_CO_NOIR_UPSTREAM" rev-parse HEAD)" = f761f0d8bff8b9f66cc4711c802f293de5ed67e7
+test "$(realpath "$CC_CO_NOIR_BIN")" = "$(realpath "$CC_CO_NOIR_UPSTREAM/target/release/co-noir")"
+cc_g1="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir-common/src/crs/bn254_g1.dat"
+cc_g2="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir-common/src/crs/bn254_g2.dat"
+cc_data="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir/examples/data"
+[ "$(sha256sum "$cc_g1" | cut -d' ' -f1)" = a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec ]
+[ "$(sha256sum "$cc_g2" | cut -d' ' -f1)" = 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f ]
+mkdir -p "$cc_work/configs" "$cc_work/output" "$cc_work/public"
+# Delete only disposable synthetic plaintext, shares and logs from this run.
+trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
+for cc_id in 0 1 2; do
+  cc_config="$cc_work/configs/party$cc_id.toml"
+  printf '[network]\nmy_id = %s\nbind_addr = "127.0.0.1:%s"\nkey_path = "%s/key%s.der"\nmax_frame_length = 100_000_000\n' "$cc_id" "$((21210+cc_id))" "$cc_data" "$cc_id" > "$cc_config"
+  for cc_peer in 0 1 2; do printf '\n[[network.parties]]\nid = %s\ndns_name = "127.0.0.1:%s"\ncert_path = "%s/cert%s.der"\n' "$cc_peer" "$((21210+cc_peer))" "$cc_data" "$cc_peer" >> "$cc_config"; done
+done
+cd "$cc_work"
+"$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1
+cc_basename="$(basename "$CC_SYNTHETIC_INPUT")"
+cc_phase() {
+  local cc_name="$1" cc_id cc_pid cc_failed=0 cc_status
+  local -a cc_pids=()
+  for cc_id in 0 1 2; do
+    if [ "$cc_name" = witness ]; then
+      (ulimit -v 2097152; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" generate-witness --input "output/$cc_basename.$cc_id.shared" --circuit "$CC_CIRCUIT" --protocol REP3 --config "configs/party$cc_id.toml" --out "output/inventory.$cc_id.shared" > "output/$cc_name-$cc_id.log" 2>&1) &
+    else
+      local -a cc_extra=(); if [ "$cc_id" -eq 0 ]; then cc_extra+=(--public-input public/public-input); fi
+      (ulimit -v 2097152; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" build-and-generate-proof --witness "output/inventory.$cc_id.shared" --circuit "$CC_CIRCUIT" --crs "$cc_g1" --protocol REP3 --hasher keccak --config "configs/party$cc_id.toml" --out "output/proof.$cc_id" --vk public/verification-key "${cc_extra[@]}" > "output/$cc_name-$cc_id.log" 2>&1) &
+    fi
+    cc_pids+=("$!")
+  done
+  for cc_pid in "${cc_pids[@]}"; do
+    cc_status=0; wait "$cc_pid" || cc_status=$?
+    if [ "$cc_status" -ne 0 ]; then printf '%s process exited %s\n' "$cc_name" "$cc_status" >&2; cc_failed=1; fi
+  done
+  [ "$cc_failed" -eq 0 ] || return 1
+  printf '%s phase elapsed-seconds and max-RSS-KiB by process:\n' "$cc_name"
+  for cc_id in 0 1 2; do cat "output/time-$cc_name-$cc_id"; done
+}
+cc_phase witness
+"$CC_CO_NOIR_BIN" create-vk --circuit "$CC_CIRCUIT" --crs "$cc_g1" --hasher keccak --vk public/verification-key
+cc_phase prove
+cmp -s output/proof.0 output/proof.1 && cmp -s output/proof.0 output/proof.2
+cp output/proof.0 public/proof
+"$CC_CO_NOIR_BIN" verify --proof public/proof --public-input public/public-input --vk public/verification-key --hasher keccak --crs "$cc_g2"
+python3 - <<'PY'
+from pathlib import Path
+p=bytearray(Path('public/public-input').read_bytes()); p[-1]^=1; Path('output/altered-public-input').write_bytes(p)
+PY
+if "$CC_CO_NOIR_BIN" verify --proof public/proof --public-input output/altered-public-input --vk public/verification-key --hasher keccak --crs "$cc_g2" > output/invalid-proof-check.log 2>&1; then
+  printf 'Altered public input unexpectedly accepted\n' >&2; exit 1
+fi
+printf 'Same-host synthetic distributed witness and proof verified; altered public input rejected. This is not operator-private deployment.\n'
+sha256sum public/proof public/public-input public/verification-key

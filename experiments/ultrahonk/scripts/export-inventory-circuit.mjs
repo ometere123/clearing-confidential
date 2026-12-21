@@ -18,5 +18,5 @@ const { program } = await compile_program(createFileManager(work), work, () => {
 const data = Buffer.from(JSON.stringify(program));
 const output = path.join(work, 'circuit.json');
 writeFileSync(output, data, { flag: 'wx', mode: 0o600 });
-console.log(JSON.stringify({ circuit_path: output, circuit_sha256: sha(data), source_sha256: sha(source), noir_version: program.noir_version,
+console.log(JSON.stringify({ circuit_path: output, circuit_sha256: sha(data), bytecode_sha256: sha(Buffer.from(program.bytecode, 'base64')), source_sha256: sha(source), noir_version: program.noir_version,
   scope: 'public fixed research circuit only; no inputs, witness, proof or settlement' }));

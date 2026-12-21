@@ -1,7 +1,7 @@
 #!/usr/bin/env -S pnpm exec tsx
 /** Fixed-shape local research relation. No witness material is written to disk. */
 import { createHash, randomInt } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
 import os from 'node:os';
@@ -164,6 +164,22 @@ for (const key of ['amount','balance','spend_cap'] as const) {
 const wrongSelection={...vals,selected_high:!chosen.high,selected_low:!chosen.low,
   transfer_high:!chosen.high?amounts[0]:0,transfer_low:!chosen.low?amounts[1]:0};
 let nonoptimalAccepted=false; try { await noir.execute(wrongSelection); nonoptimalAccepted=true; } catch {} if (nonoptimalAccepted) throw new Error('Wrong selection accepted');
+// Optional same-host MPC research input. Values originate only from this script's
+// synthetic generator; the resulting file and its shares are private scratch.
+const syntheticInputPath=process.env.CC_SYNTHETIC_MPC_INPUT_PATH;
+if (syntheticInputPath) {
+  if (testSeed === undefined || process.argv.includes('--prove') || !path.isAbsolute(syntheticInputPath)) throw new Error('Synthetic MPC input requires a seed, absolute path, and no --prove');
+  const parent=realpathSync(path.dirname(syntheticInputPath));
+  if (parent === root || parent.startsWith(`${root}${path.sep}`)) throw new Error('Synthetic MPC input must stay outside the repository');
+  const render=(value:unknown):string => {
+    if (Array.isArray(value)) return `[${value.map(render).join(', ')}]`;
+    if (typeof value === 'boolean') return String(value);
+    if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return `"${value}"`;
+    throw new TypeError('Unsupported synthetic MPC input field');
+  };
+  const toml=Object.entries(vals).map(([name,value])=>`${name} = ${render(value)}`).join('\n')+'\n';
+  writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
+}
 const result:Record<string,unknown>={status:'witness_checks_passed',elapsed_ms:Date.now()-started,source_sha256:sha(source).toString('hex'),synthetic_test_seed:testSeed??null,supported:'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap','wrong selection'],limitations:['synthetic witness seen by local prover','fixed identities, round, asset and ciphertext digests','no authenticated chain-state or participant authorizations','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations'],fixture_round_id:roundId};
 if (process.argv.includes('--prove')) {
   const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? 'fixtures-v1';
