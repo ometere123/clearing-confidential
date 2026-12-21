@@ -327,6 +327,9 @@ export function assertConfidentialOpeningRootStatementMatchesSealedState(input: 
     throw new TypeError("current ledger must be a positive u32");
   }
   const round = inventory.round;
+  if (round.state !== "Sealed" && round.state !== 1 && round.state !== "1") {
+    throw new Error("confidential proof statement requires an active sealed round");
+  }
   const roundId = hex32(round.id, "round id");
   const policyRoot = hex32(round.policy_root, "policy root");
   const inventoryRoot = hex32(round.inventory_root, "inventory root");

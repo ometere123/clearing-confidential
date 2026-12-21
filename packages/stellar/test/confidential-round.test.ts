@@ -306,6 +306,13 @@ describe("ConfidentialRoundClient v2", () => {
     expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
       contractId, networkPassphrase: passphrase, currentLedger: 501, inventory, attestations, onChainRoot, statement,
     })).toThrow(/expired round/);
+    for (const state of ["Open", 0, "Cancelled", 2, "Expired", 3]) {
+      expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+        contractId, networkPassphrase: passphrase, currentLedger: 400,
+        inventory: { ...inventory, round: { ...round, state } },
+        attestations, onChainRoot, statement,
+      })).toThrow(/active sealed round/);
+    }
     expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
       contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations: attestations.slice(0, 1), onChainRoot, statement,
     })).toThrow(/exactly one assertion/);

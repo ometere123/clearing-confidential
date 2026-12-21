@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T18:07:49Z",
+  "updated_at": "2026-12-21T18:17:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_mixed_testnet_context_proof_verified_locally_and_state_bound_via_public_rpc; hosted_ci_pending",
+      "status": "bounded_mixed_testnet_context_proof_verified_locally_and_state_bound_via_public_rpc; run_50866308557_ts_source_failure_fixed_locally; rerun_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -242,7 +242,8 @@
         "MATHEMATICAL_SPECIFICATION.md: dynamic-count relation records exact u8/u32/i16/u16 bounds and proves no wraparound only within its narrow fixed domain",
         "Hosted workflow run 50850925736 for commit 4dc1f9f6 passed all eight jobs, including UltraHonk, TypeScript, contract/WASM, Rust/Clippy, actionlint, infrastructure guards, localnet and browser/accessibility",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr and fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c: public-only proof verifies, altered public root rejected; 10,304 B proof, 130 public fields, source SHA a17dfad1f598b344cbd6a9457c2a316fe9768389f01365ed554abadf9b0b5951, VK SHA 32c998c002e65d9c68f488c4ef7619b350209b296427c1fe5de438da936acc47.",
-        "experiments/ultrahonk/scripts/inventory-bind-live-testnet.mts and evidence/testnet/confidential-opening-root-testnet-proof-v1-*.json: at Testnet ledger 6370557 a public RPC read matched the proof roots to sealed V3 state for round 572011a5158c398196f2177d80b0721620ab342a799738a563b3a51000a6a454; no settlement was submitted. This is not independent ledger authentication or an on-chain proof check."
+        "experiments/ultrahonk/scripts/inventory-bind-live-testnet.mts and evidence/testnet/confidential-opening-root-testnet-proof-v1-*.json: at Testnet ledger 6370557 a public RPC read matched the proof roots to sealed V3 state for round 572011a5158c398196f2177d80b0721620ab342a799738a563b3a51000a6a454; no settlement was submitted. This is not independent ledger authentication or an on-chain proof check.",
+        "Hosted CI run 50866308557: contract, guards, UltraHonk and actionlint passed; TypeScript failed at the historical indivisible dynamic-count witness source check because its generated round context drifted from the pinned circuit. Restored the original `CC synthetic inventory proof opening-root cycle fixture v1` context tag; counts 2/3/4 now pass locally with the original pinned source SHA 1ee9551888904b61ecff1c78e0184885f9141059d7b40fd2f680498410591218. New commit rerun pending."
       ],
       "next_action": "Replace trusted-RPC root freshness with an authenticated ledger/state path usable by a verifier; prove exact participant-origin acceptance and ciphertext/opening linkage. Then design and benchmark a verifier that can check this relation against current contract state. Keep settlement disabled until sound proof-to-inventory/output/state binding is enforced on-chain."
     },
@@ -374,7 +375,8 @@
         "packages/stellar/test/confidential-round.test.ts: full read path, root mismatch, expired round, missing assertions, malformed roots, transfer bounds, and zero-ledger tests",
         "packages/sdk/src/index.ts: public SDK export",
         "Focused Stellar suite 118/118 passed; Stellar and SDK typechecks and pnpm docs:check passed locally.",
-        "Local proof fixture plus scripts/ultrahonk/inventory-bind-live-testnet.mts: proof independently verified without witness, altered public root rejected, and fresh public RPC response at ledger 6370557 matched sealed policy/inventory/accepted/opening roots and exact transfer fields. RPC source was not independently authenticated; no chain settlement."
+        "Local proof fixture plus scripts/ultrahonk/inventory-bind-live-testnet.mts: proof independently verified without witness, altered public root rejected, and fresh public RPC response at ledger 6370557 matched sealed policy/inventory/accepted/opening roots and exact transfer fields. RPC source was not independently authenticated; no chain settlement.",
+        "Pure state-binding helper now rejects caller-supplied Open, Cancelled and Expired round snapshots even if their roots match; Soroban suite passes 118/118 including these six enum representations and the Stellar package typecheck passes."
       ],
       "next_action": "Add independently verifiable ledger inclusion or a quorum-authenticated state source; then bind the proof verifier to that state and reject expired or changed roots at the contract boundary. No settlement authorization."
     }

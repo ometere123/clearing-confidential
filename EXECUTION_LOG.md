@@ -843,3 +843,10 @@
 - Hosted CI remains pending for this local milestone. The earlier mixed-branch CI TypeScript failure was a generator source-compatibility regression in an unrelated pinned dynamic-count circuit. Relation-specific conditional template fragments restored the old byte-for-byte source on local runs while preserving this new source.
 - Focused policy/verifier checks passed; mixed witness relation counts 2/3/4 passed; the pinned public fixture and live Testnet binding passed; full workspace tests and typechecks, `pnpm docs:check`, the infrastructure-isolation guard, JSON parsing and diff checks passed.
 - Immediate continuation: commit and push this verified checkpoint, inspect hosted CI, then implement authenticated chain-state binding and exact accepted-record participant-origin/ciphertext-opening linkage. Keep settlement disabled.
+
+## 2026-12-21 18:17 UTC — Hosted source drift fixed and stale-state guard
+
+- Hosted CI run `50866308557` for `7fe0c793` passed contract, infrastructure guards, UltraHonk and actionlint. The TypeScript job failed when the indivisible dynamic-count witness runner generated a different synthetic round tag from the checked-in pinned circuit; local CI had not exercised that exact branch in the recent pre-push checks. This is a source reproducibility failure, not a proof verification failure.
+- Restored the historical opening-root round tag for the indivisible relation. Exact CI count-2/count-3 and count-4 commands pass locally and preserve source SHA `1ee9551888904b61ecff1c78e0184885f9141059d7b40fd2f680498410591218`. The original proof/VK artifacts remain untouched.
+- The pure state-binding helper now requires `round.state` to be Sealed. Caller-supplied Open, Cancelled and Expired states reject even when roots otherwise match. Focused Soroban SDK suite passed 118/118 and package typecheck passed. Settlement remains disabled.
+- Immediate continuation: commit/push the source-template and sealed-state fixes, then inspect hosted CI; continue with authenticated chain-state and participant-origin/ciphertext-opening relation work.
