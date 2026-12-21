@@ -1,6 +1,12 @@
 name: Collaborative synthetic inventory experiment
 on:
   workflow_dispatch:
+    inputs:
+      merge_inputs:
+        description: Merge separately split synthetic top-level input groups
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 jobs:
@@ -54,6 +60,7 @@ jobs:
           CC_CIRCUIT: ${{ runner.temp }}/cc-inventory-circuit/circuit.json
           CC_SYNTHETIC_INPUT: ${{ runner.temp }}/cc-mpc/synthetic-input.toml
           CC_MPC_WORK: ${{ runner.temp }}/cc-mpc
+          CC_CO_NOIR_MERGE_INPUTS: ${{ inputs.merge_inputs && '1' || '0' }}
         run: bash experiments/co-noir-inventory/run.sh
       - name: Save only public proof artifacts
         uses: actions/upload-artifact@v4

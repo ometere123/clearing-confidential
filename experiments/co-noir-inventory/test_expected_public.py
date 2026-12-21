@@ -8,6 +8,7 @@ import unittest
 
 SCRIPT = Path(__file__).with_name('expected_public.py')
 CONFIG_SCRIPT = Path(__file__).with_name('make_configs.py')
+PARTITION_SCRIPT = Path(__file__).with_name('partition_synthetic.py')
 
 
 class PublicEncodingTests(unittest.TestCase):
@@ -51,6 +52,37 @@ class PublicEncodingTests(unittest.TestCase):
                 self.assertEqual(network['parties'], [{'id': peer, 'dns_name': f'127.0.0.1:{21210 + peer}'} for peer in range(3)])
                 self.assertNotIn('key_path', network)
             self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+
+    def test_synthetic_input_groups_cover_each_field_once(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('CC_TEST_TMP', os.getcwd())) as directory:
+            root = Path(directory)
+            source, output = root / 'synthetic.toml', root / 'groups'
+            output.mkdir()
+            root_value = '[' + ', '.join('"1"' for _ in range(32)) + ']'
+            salt_value = '[' + ', '.join(root_value for _ in range(5)) + ']'
+            source.write_text(f'expected_policy_root = {root_value}\nexpected_inventory_root = {root_value}\n'
+                              f'expected_accepted_root = {root_value}\ntransfer_high = "0"\ntransfer_low = "0"\n'
+                              f'amount = ["101", "102"]\nbalance = ["103", "104", "105"]\nspend_cap = ["106", "107", "108"]\n'
+                              f'salts = {salt_value}\nselected_high = true\nselected_low = false\n')
+            args = [sys.executable, str(PARTITION_SCRIPT), str(source), str(output)]
+            self.assertEqual(subprocess.run(args, capture_output=True).returncode, 0)
+            with source.open('rb') as handle:
+                original = tomllib.load(handle)
+            combined = {}
+            for name in ('public-and-amounts', 'policies', 'openings-and-selection'):
+                path = output / f'{name}.toml'
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                with path.open('rb') as handle:
+                    group = tomllib.load(handle)
+                self.assertTrue(set(combined).isdisjoint(group))
+                combined.update(group)
+            self.assertEqual(combined, original)
+            self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+            for path in output.iterdir():
+                path.unlink()
+            source.write_text(source.read_text().replace('"101"', '"99"'))
+            self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
+            self.assertFalse(any(output.iterdir()))
 
 
 if __name__ == '__main__':

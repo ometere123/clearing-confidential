@@ -39,7 +39,34 @@ for cc_id in 0 1 2; do
   for cc_peer in 0 1 2; do printf '\n[[network.parties]]\nid = %s\ndns_name = "127.0.0.1:%s"\ncert_path = "data/cert%s.der"\n' "$cc_peer" "$((cc_base+cc_peer))" "$cc_peer" >> "$cc_config"; done
 done
 cd "$cc_work"
-"$CC_CO_NOIR_BIN" split-input --circuit fixture/circuit.json --input fixture/Prover.toml --protocol REP3 --out-dir output
+cc_merge="${CC_CO_NOIR_MERGE_INPUTS:-0}"
+if [ "$cc_merge" = 1 ]; then
+  # Public upstream synthetic values are divided by top-level ABI field. The
+  # local partitioning process sees both inputs and all parties share one host.
+  python3 - <<'PY'
+import json, tomllib
+from pathlib import Path
+with Path('fixture/Prover.toml').open('rb') as source: value=tomllib.load(source)
+if set(value) != {'input', 'state'}: raise SystemExit('Unexpected public synthetic fixture')
+for name in ('input', 'state'):
+    if not isinstance(value[name], list) or not all(isinstance(x, str) for x in value[name]): raise SystemExit('Unexpected synthetic input shape')
+    Path(f'fixture/{name}.toml').write_text(f'{name} = '+json.dumps(value[name])+'\n')
+PY
+  for cc_owner in input state; do
+    "$CC_CO_NOIR_BIN" split-input --circuit fixture/circuit.json --input "fixture/$cc_owner.toml" --protocol REP3 --out-dir output > "output/split-$cc_owner.log" 2>&1
+  done
+  for cc_id in 0 1 2; do
+    "$CC_CO_NOIR_BIN" merge-input-shares --circuit fixture/circuit.json --protocol REP3 --inputs "output/input.toml.$cc_id.shared" --inputs "output/state.toml.$cc_id.shared" --out "output/Prover.toml.$cc_id.shared" > "output/merge-$cc_id.log" 2>&1
+  done
+  if "$CC_CO_NOIR_BIN" merge-input-shares --circuit fixture/circuit.json --protocol REP3 --inputs output/input.toml.0.shared --inputs output/input.toml.0.shared --out output/duplicate.shared > output/duplicate.log 2>&1; then
+    printf 'Duplicate private input shares unexpectedly merged\n' >&2; exit 1
+  fi
+  printf 'Separate synthetic input contributions merged; duplicate private input rejected.\n'
+elif [ "$cc_merge" = 0 ]; then
+  "$CC_CO_NOIR_BIN" split-input --circuit fixture/circuit.json --input fixture/Prover.toml --protocol REP3 --out-dir output
+else
+  printf 'CC_CO_NOIR_MERGE_INPUTS must be 0 or 1\n' >&2; exit 1
+fi
 cc_run_all() {
   local cc_phase="$1" cc_fail=0 cc_id cc_pid
   local -a cc_pids=()

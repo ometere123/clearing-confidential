@@ -31,12 +31,12 @@ printf 'CPU count: '; nproc
 awk -F: '/model name/ {sub(/^ +/, "", $2); print "CPU model: " $2; exit}' /proc/cpuinfo
 awk '/MemTotal:/ {print "Host memory KiB: " $2; exit}' /proc/meminfo
 printf 'Per-process virtual memory limit: 2097152 KiB; per-phase timeout: 900 seconds\n'
-for cc_dir in configs output public; do
+for cc_dir in configs inputs output public; do
   [ ! -e "$cc_work/$cc_dir" ] || { printf 'Refusing to overwrite existing experiment output\n' >&2; exit 1; }
 done
-mkdir "$cc_work/configs" "$cc_work/output" "$cc_work/public"
+mkdir "$cc_work/configs" "$cc_work/inputs" "$cc_work/output" "$cc_work/public"
 # Delete only disposable synthetic plaintext, shares and logs from this run.
-trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
+trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/inputs/*.toml "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
 python3 "$cc_repo/experiments/co-noir-inventory/make_configs.py" "$cc_data" "$cc_work/configs"
 cd "$cc_work"
 python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input
@@ -46,18 +46,38 @@ cc_diagnose() {
   elif grep -qiE 'parse error|deserializ|invalid input format' "$1"; then printf 'Diagnostic category: input parsing\n' >&2
   else printf 'Diagnostic category: unclassified; private process log discarded\n' >&2; fi
 }
-if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1; then
-  printf 'Synthetic input splitting failed\n' >&2
-  cc_diagnose output/split.log
-  exit 1
+cc_merge="${CC_CO_NOIR_MERGE_INPUTS:-0}"
+if [ "$cc_merge" = 1 ]; then
+  python3 "$cc_repo/experiments/co-noir-inventory/partition_synthetic.py" "$CC_SYNTHETIC_INPUT" inputs
+  for cc_group in public-and-amounts policies openings-and-selection; do
+    if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "inputs/$cc_group.toml" --protocol REP3 --out-dir output > "output/split-$cc_group.log" 2>&1; then
+      printf 'Synthetic input group splitting failed\n' >&2; cc_diagnose "output/split-$cc_group.log"; exit 1
+    fi
+  done
+  for cc_id in 0 1 2; do
+    if ! "$CC_CO_NOIR_BIN" merge-input-shares --circuit "$CC_CIRCUIT" --protocol REP3 --inputs "output/public-and-amounts.toml.$cc_id.shared" --inputs "output/policies.toml.$cc_id.shared" --inputs "output/openings-and-selection.toml.$cc_id.shared" --out "output/merged.$cc_id.shared" > "output/merge-$cc_id.log" 2>&1; then
+      printf 'Synthetic input group merging failed\n' >&2; cc_diagnose "output/merge-$cc_id.log"; exit 1
+    fi
+  done
+  if "$CC_CO_NOIR_BIN" merge-input-shares --circuit "$CC_CIRCUIT" --protocol REP3 --inputs output/policies.toml.0.shared --inputs output/policies.toml.0.shared --out output/duplicate.shared > output/duplicate.log 2>&1; then
+    printf 'Duplicate private input unexpectedly merged\n' >&2; exit 1
+  fi
+  cc_share_prefix=output/merged
+  printf 'Synthetic top-level input groups merged; duplicate private input rejected.\n'
+elif [ "$cc_merge" = 0 ]; then
+  if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1; then
+    printf 'Synthetic input splitting failed\n' >&2; cc_diagnose output/split.log; exit 1
+  fi
+  cc_share_prefix="output/$(basename "$CC_SYNTHETIC_INPUT")"
+else
+  printf 'CC_CO_NOIR_MERGE_INPUTS must be 0 or 1\n' >&2; exit 1
 fi
-cc_basename="$(basename "$CC_SYNTHETIC_INPUT")"
 cc_phase() {
   local cc_name="$1" cc_id cc_pid cc_failed=0 cc_status
   local -a cc_pids=()
   for cc_id in 0 1 2; do
     if [ "$cc_name" = witness ]; then
-      (ulimit -v 2097152; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" generate-witness --input "output/$cc_basename.$cc_id.shared" --circuit "$CC_CIRCUIT" --protocol REP3 --config "configs/party$cc_id.toml" --out "output/inventory.$cc_id.shared" > "output/$cc_name-$cc_id.log" 2>&1) &
+      (ulimit -v 2097152; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" generate-witness --input "$cc_share_prefix.$cc_id.shared" --circuit "$CC_CIRCUIT" --protocol REP3 --config "configs/party$cc_id.toml" --out "output/inventory.$cc_id.shared" > "output/$cc_name-$cc_id.log" 2>&1) &
     else
       local -a cc_extra=(); if [ "$cc_id" -eq 0 ]; then cc_extra+=(--public-input public/public-input); fi
       (ulimit -v 2097152; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" build-and-generate-proof --witness "output/inventory.$cc_id.shared" --circuit "$CC_CIRCUIT" --crs "$cc_g1" --protocol REP3 --hasher keccak --config "configs/party$cc_id.toml" --out "output/proof.$cc_id" --vk public/verification-key "${cc_extra[@]}" > "output/$cc_name-$cc_id.log" 2>&1) &

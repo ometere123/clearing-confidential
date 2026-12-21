@@ -398,3 +398,8 @@
 ## Canonical cycle and tie regression cases
 
 - Added three targeted indivisible-obligation workloads: a three-party zero-liquidity offsetting cycle, equal weighted discharge resolved by greater total discharge, and equal weighted/total discharge resolved by lower net cash movement. Each matches the separate exhaustive tiny oracle and the inherited optimizer plus independent certificate verifier. Local math tests pass 8 Node and 15 Vitest cases; typecheck passes. These tests do not establish general parity, budget-state transitions, large-network bounds or proof soundness.
+
+## Synthetic multi-contributor share merge
+
+- Extended the existing co-noir v0.7.0 SHA fixture reproducer to split the public synthetic input and state as separate top-level contributions, merge one share of each per local computing process and reject duplicate private contributions. The local merge and duplicate-rejection steps succeeded; the associated witness/proof run is still in progress. The partitioner initially saw both public example values and all processes share one administrator.
+- Added an optional `merge_inputs` path for the exact fixed inventory circuit: a synthetic-only generator partitions validated top-level fields, independently splits the groups, merges each process share and rejects a duplicate group before witness generation. Local schema/partition/encoding tests pass; the exact-circuit merge has not yet been run. Grouped balances/salts, precomputed selection, central synthetic generation, semi-honest MPC and shared administration prevent an operator-private or participant-authenticated claim.

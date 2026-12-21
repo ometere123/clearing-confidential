@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T00:10:39Z",
+  "updated_at": "2026-12-21T00:14:02Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -120,9 +120,11 @@
         "GitHub Actions run 50698137203 (witness processes exited 1)",
         "GitHub Actions run 50698460634 (cancelled after identifying obsolete TLS config)",
         "experiments/co-noir-inventory/make_configs.py",
-        "GitHub Actions run 50698972938 (corrected TLS retry, running)"
+        "GitHub Actions run 50698972938 (corrected TLS retry, running)",
+        "experiments/co-noir-sha/reproduce.sh (CC_CO_NOIR_MERGE_INPUTS=1)",
+        "experiments/co-noir-inventory/partition_synthetic.py"
       ],
-      "next_action": "Check hosted corrected-TLS run 50698972938. If it fails, use fixed diagnostic categories and resource status; preserve any public proof only after verification and exact 98-field comparison. The prior run split synthetic inputs but all witness processes exited 1, and private logs were discarded. Current source uses the TLS schema in pinned upstream; local schema tests pass. All runs use one administrator and a centrally generated synthetic input, so they do not demonstrate operator privacy or malicious security. Latest full CI is run 50698967340."
+      "next_action": "Check corrected-TLS hosted run 50698972938 and the local co-noir SHA merge proof. The latter has already merged two separately split synthetic top-level inputs and rejected a duplicate; its proof is still running and all processes share one administrator. The exact inventory workflow now has an optional synthetic multi-group merge path with only local partition/schema tests so far; dispatch with merge_inputs=true after resolving the baseline hosted run. Neither setup establishes authenticated independent inputs, operator privacy or malicious security. Use gh run list --branch work to find current full CI."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
