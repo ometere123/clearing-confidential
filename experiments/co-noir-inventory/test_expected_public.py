@@ -45,6 +45,7 @@ class PublicEncodingTests(unittest.TestCase):
                     network = tomllib.load(source)['network']
                 self.assertEqual(network['my_id'], index)
                 self.assertEqual(network['bind_addr'], f'127.0.0.1:{21210 + index}')
+                self.assertEqual(network['max_frame_length'], 469_762_056)
                 self.assertEqual(network['tls']['key'], str(data / f'key{index}.der'))
                 self.assertEqual(network['tls']['certs'], [str(data / f'cert{peer}.der') for peer in range(3)])
                 self.assertEqual(network['parties'], [{'id': peer, 'dns_name': f'127.0.0.1:{21210 + peer}'} for peer in range(3)])

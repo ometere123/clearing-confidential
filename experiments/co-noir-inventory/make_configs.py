@@ -16,7 +16,7 @@ for index in range(3):
 q = lambda value: json.dumps(str(value), ensure_ascii=True)
 certs = ', '.join(q(data / f'cert{index}.der') for index in range(3))
 for index in range(3):
-    lines = ['[network]', f'my_id = {index}', f'bind_addr = "127.0.0.1:{21210 + index}"', 'max_frame_length = 100_000_000']
+    lines = ['[network]', f'my_id = {index}', f'bind_addr = "127.0.0.1:{21210 + index}"', 'max_frame_length = 469_762_056']
     for peer in range(3):
         lines += ['', '[[network.parties]]', f'id = {peer}', f'dns_name = "127.0.0.1:{21210 + peer}"']
     lines += ['', '[network.tls]', f'key = {q(data / f"key{index}.der")}', f'certs = [{certs}]', '']
