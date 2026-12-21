@@ -184,7 +184,7 @@ test('recipient opening attestation signs only an authenticated commitment openi
   const creditor = createParticipantSigningKeyPair();
   const debtor = createParticipantSigningKeyPair();
   const obligationId = 'a7'.repeat(32);
-  const value = { ...fixture, obligation_id: obligationId, obligation_version: round.obligationVersion, asset_id: round.assetId };
+  const value = { ...fixture, obligation_id: obligationId, obligation_version: round.obligationVersion, inventory_record_version: 2, asset_id: round.assetId };
   const context = `${round.networkPassphrase}/${round.contractId}/${round.roundId}/${round.roundEpoch}`;
   const sealed = sealCommittedObligationForRecipient({
     value,
@@ -200,6 +200,7 @@ test('recipient opening attestation signs only an authenticated commitment openi
     envelope: sealed.envelope,
     expectedSenderPublicKey: debtor.publicKey,
     obligationId,
+    inventoryRecordVersion: 2,
     commitmentDigest: sealed.commitment.digest,
     ciphertextHash: sealed.ciphertextHash,
     recipientPrivateKey: recipient.privateKeyPem,
@@ -230,12 +231,19 @@ test('recipient opening attestation signs only an authenticated commitment openi
     envelope: sealed.envelope,
     expectedSenderPublicKey: debtor.publicKey,
     obligationId,
+    inventoryRecordVersion: 2,
     commitmentDigest: '00'.repeat(32),
     ciphertextHash: sealed.ciphertextHash,
     recipientPrivateKey: recipient.privateKeyPem,
   }), /commitment opening mismatch/);
   assert.equal(verifyRecipientOpeningAttestation({
     signedAttestation: { ...signedAttestation, statement: { ...signedAttestation.statement, ciphertextHash: '00'.repeat(32) } },
+    participantKey: creditor.publicKey,
+    encryptionPublicKey: recipient.publicKeyPem,
+    currentLedger: 800,
+  }), false);
+  assert.equal(verifyRecipientOpeningAttestation({
+    signedAttestation: { ...signedAttestation, statement: { ...signedAttestation.statement, inventoryRecordVersion: 3 } },
     participantKey: creditor.publicKey,
     encryptionPublicKey: recipient.publicKeyPem,
     currentLedger: 800,

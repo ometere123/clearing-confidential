@@ -89,9 +89,10 @@ export interface SignedRecipientKeyBinding {
 /** Recipient-signed evidence that a specific envelope opened against a commitment. */
 export interface SignedRecipientOpeningAttestation {
   statement: RoundBinding & {
-    version: 1;
+    version: 2;
     participantKey: string;
     obligationId: string;
+    inventoryRecordVersion: number;
     commitmentDigest: string;
     ciphertextHash: string;
     recipientKeyFingerprint: string;
@@ -145,9 +146,14 @@ export declare function signRecipientOpeningAttestation(input: {
   envelope: AuthenticatedRecipientEnvelope;
   expectedSenderPublicKey: string;
   obligationId: string;
+  /** Exact mutable inventory-record version read from the accepted chain record. */
+  inventoryRecordVersion: number;
   commitmentDigest: string;
   ciphertextHash: string;
   recipientPrivateKey: string;
+  /** When supplied by an authenticated chain record, require these exact endpoint addresses in the opening. */
+  expectedDebtorAddress?: string;
+  expectedCreditorAddress?: string;
 }): SignedRecipientOpeningAttestation;
 export declare function verifyRecipientOpeningAttestation(input: {
   signedAttestation: SignedRecipientOpeningAttestation;

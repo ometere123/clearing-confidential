@@ -16,13 +16,13 @@
     "@clearing-confidential/privacy-core": "workspace:*",
     "@clearing-confidential/schema": "workspace:*",
     "@clearing-confidential/soroban": "workspace:*",
-    "@clearing-confidential/verifier": "workspace:*"
+    "@clearing-confidential/verifier": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
     "vitest": "^3.2.0",
-    "@clearing-confidential/fixtures": "workspace:*",
-    "@stellar/stellar-sdk": "17.5.0"
+    "@clearing-confidential/fixtures": "workspace:*"
   },
   "description": "TypeScript SDK for Clearing: API client, local WASM solver, independent verifier and CSV import (Stellar Testnet research release).",
   "license": "MIT",

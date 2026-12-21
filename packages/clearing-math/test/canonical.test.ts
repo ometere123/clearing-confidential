@@ -937,6 +937,7 @@ function makeAcceptedInventoryFixture() {
     commitmentDigest: obligationCommitment.digest,
     ciphertextHash: hashCanonicalJson(ciphertextEnvelope),
     recipientPrivateKey: recipient.privateKeyPem,
+    inventoryRecordVersion: obligationValue.inventory_record_version,
   });
   const roots = computeConfidentialInventoryRoots({ contractId, networkPassphrase, roundId, policyRoot, expiresLedger, records: [record] });
   const inventory = {

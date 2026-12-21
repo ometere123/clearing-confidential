@@ -26,6 +26,12 @@
           ]
         },
         {
+          "name": "attestAcceptedObligationOpening",
+          "kind": "function",
+          "doc": "Open an exact accepted on-chain record locally and return only the\ncreditor-signed attestation. The caller must authenticate the RPC snapshot\nand its participant/account mapping. The attestation is an identity-bound\nparticipant assertion; it is not a zero-knowledge decryption proof and does\nnot make the caller's machine operator-private.",
+          "signature": "(input: { binding: RoundBinding; currentLedger: number; record: ConfidentialObligationRecord; envelope: AuthenticatedRecipientEnvelope; recipientSigningKey: ParticipantSigningKeyPair; recipientEncryptionKey: RecipientKeyPair; recipientKeyBinding: SignedRecipientKeyBinding; }): SignedRecipientOpeningAttestation"
+        },
+        {
           "name": "AuthenticatedRecipientEnvelope",
           "kind": "interface",
           "doc": "",
@@ -1446,7 +1452,7 @@
           "fields": [
             {
               "name": "statement",
-              "type": "RoundBinding & { version: 1; participantKey: string; obligationId: string; commitmentDigest: string; ciphertextHash: string; recipientKeyFingerprint: string; }",
+              "type": "RoundBinding & { version: 2; participantKey: string; obligationId: string; inventoryRecordVersion: number; commitmentDigest: string; ciphertextHash: string; recipientKeyFingerprint: string; }",
               "optional": false,
               "doc": ""
             },
@@ -1474,7 +1480,7 @@
           "name": "signRecipientOpeningAttestation",
           "kind": "function",
           "doc": "",
-          "signature": "(input: { binding: RoundBinding; participantKey: string; encryptionPublicKey: string; privateSeed: string; envelope: AuthenticatedRecipientEnvelope; expectedSenderPublicKey: string; obligationId: string; commitmentDigest: string; ciphertextHash: string; recipientPrivateKey: string; }): SignedRecipientOpeningAttestation"
+          "signature": "(input: { binding: RoundBinding; participantKey: string; encryptionPublicKey: string; privateSeed: string; envelope: AuthenticatedRecipientEnvelope; expectedSenderPublicKey: string; obligationId: string; inventoryRecordVersion: number; commitmentDigest: string; ciphertextHash: string; recipientPrivateKey: string; expectedDebtorAddress?: string | undefined; expectedCreditorAddress?: string | undefined; }): SignedRecipientOpeningAttestation"
         },
         {
           "name": "Snapshot",

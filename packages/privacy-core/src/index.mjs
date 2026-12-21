@@ -18,7 +18,7 @@ const ENVELOPE_DOMAIN = 'clearing-confidential/recipient-envelope/v1';
 const AUTHENTICATED_ENVELOPE_DOMAIN = 'clearing-confidential/authenticated-recipient-envelope/v1';
 const SIGNING_DOMAIN = 'clearing-confidential/accepted-obligation/v1';
 const INVENTORY_DOMAIN = 'clearing-confidential/accepted-set-inventory/v1';
-const OPENING_ATTESTATION_DOMAIN = 'clearing-confidential/recipient-opening-attestation/v1';
+const OPENING_ATTESTATION_DOMAIN = 'clearing-confidential/recipient-opening-attestation/v2';
 const DISCLOSURE_DOMAIN = 'clearing-confidential/selective-disclosure-consent/v1';
 const ED25519_PRIVATE_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
 const ED25519_PUBLIC_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
@@ -197,7 +197,7 @@ export function verifyRecipientKeyBinding({ signedBinding, encryptionPublicKey, 
  * This is an identity-authenticated assertion by the recipient, not a
  * zero-knowledge proof that an arbitrary third party performed decryption.
  */
-export function signRecipientOpeningAttestation({ binding, participantKey, encryptionPublicKey, privateSeed, envelope, expectedSenderPublicKey, obligationId, commitmentDigest, ciphertextHash, recipientPrivateKey }) {
+export function signRecipientOpeningAttestation({ binding, participantKey, encryptionPublicKey, privateSeed, envelope, expectedSenderPublicKey, obligationId, inventoryRecordVersion, commitmentDigest, ciphertextHash, recipientPrivateKey, expectedDebtorAddress, expectedCreditorAddress }) {
   if (!hasExactKeys(binding, ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'])) {
     throw new TypeError('binding has missing or unexpected fields');
   }
@@ -205,6 +205,9 @@ export function signRecipientOpeningAttestation({ binding, participantKey, encry
   validateParticipantKey(participantKey);
   validateParticipantKey(expectedSenderPublicKey, 'expectedSenderPublicKey');
   decodeHex(obligationId, 'obligationId');
+  if (!Number.isSafeInteger(inventoryRecordVersion) || inventoryRecordVersion < 1 || inventoryRecordVersion > 0xffffffff) {
+    throw new TypeError('inventoryRecordVersion must be a positive u32');
+  }
   decodeHex(commitmentDigest, 'commitmentDigest');
   decodeHex(ciphertextHash, 'ciphertextHash');
   const seed = decodeBase64Url(privateSeed, 'privateSeed', 32);
@@ -223,14 +226,20 @@ export function signRecipientOpeningAttestation({ binding, participantKey, encry
     expectedCiphertextHash: ciphertextHash,
   });
   if (!opened.value || typeof opened.value !== 'object' || opened.value.obligation_id !== obligationId
-    || opened.value.asset_id !== binding.assetId || opened.value.obligation_version !== binding.obligationVersion) {
+    || opened.value.asset_id !== binding.assetId || opened.value.obligation_version !== binding.obligationVersion
+    || opened.value.inventory_record_version !== inventoryRecordVersion) {
     throw new Error('decrypted obligation identity, asset, or version mismatch');
   }
+  if ((expectedDebtorAddress !== undefined && opened.value.debtor !== expectedDebtorAddress)
+    || (expectedCreditorAddress !== undefined && opened.value.creditor !== expectedCreditorAddress)) {
+    throw new Error('decrypted obligation endpoints do not match the sealed record');
+  }
   const statement = Object.freeze({
-    version: 1,
+    version: 2,
     ...binding,
     participantKey,
     obligationId,
+    inventoryRecordVersion,
     commitmentDigest,
     ciphertextHash,
     recipientKeyFingerprint,
@@ -247,9 +256,11 @@ export function verifyRecipientOpeningAttestation({ signedAttestation, participa
   try {
     const statement = signedAttestation?.statement;
     const bindingFields = ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'];
-    if (!hasExactKeys(statement, ['version', ...bindingFields, 'participantKey', 'obligationId', 'commitmentDigest', 'ciphertextHash', 'recipientKeyFingerprint'])
-      || statement.version !== 1 || statement.participantKey !== participantKey
+    if (!hasExactKeys(statement, ['version', ...bindingFields, 'participantKey', 'obligationId', 'inventoryRecordVersion', 'commitmentDigest', 'ciphertextHash', 'recipientKeyFingerprint'])
+      || statement.version !== 2 || statement.participantKey !== participantKey
       || !Number.isSafeInteger(currentLedger) || currentLedger < 1) return false;
+    if (!Number.isSafeInteger(statement.inventoryRecordVersion) || statement.inventoryRecordVersion < 1
+      || statement.inventoryRecordVersion > 0xffffffff) return false;
     decodeHex(statement.obligationId, 'obligationId');
     decodeHex(statement.commitmentDigest, 'commitmentDigest');
     decodeHex(statement.ciphertextHash, 'ciphertextHash');

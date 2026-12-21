@@ -409,6 +409,7 @@ export function buildCanonicalSnapshotFromAcceptedInventory(input: {
       || openingAttestation.roundId !== roundId
       || openingAttestation.roundEpoch !== binding.roundEpoch
       || openingAttestation.obligationVersion !== value.obligation_version
+      || openingAttestation.inventoryRecordVersion !== record.version
       || openingAttestation.policyVersion !== creditorPolicy.version
       || openingAttestation.validUntilLedger !== inventory.round.expires_ledger
       || openingAttestation.obligationId !== id
