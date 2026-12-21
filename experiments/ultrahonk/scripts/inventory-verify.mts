@@ -19,6 +19,7 @@ const relation = result && typeof result === 'object' && 'relation' in result &&
   ? result.relation : 'indivisible-star-v1';
 const sourceName = relation === 'partial-star-v1' ? 'generated-partial-star.nr'
   : relation === 'partial-star-policy-v2' ? 'generated-partial-star-policy-v2.nr'
+    : relation === 'partial-cycle-dynamic-count-v1' ? 'generated-partial-cycle-dynamic-count-v1.nr'
     : relation === 'partial-cycle-four-unique-v1' ? 'generated-partial-cycle-four-unique-v1.nr'
     : relation === 'partial-cycle-unique-v2' ? 'generated-partial-cycle-unique-v2.nr'
       : relation === 'partial-cycle-v1' ? 'generated-partial-cycle-v1.nr'
