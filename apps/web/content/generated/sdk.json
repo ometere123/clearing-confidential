@@ -26,6 +26,12 @@
           ]
         },
         {
+          "name": "assertConfidentialOpeningRootStatementMatchesSealedState",
+          "kind": "function",
+          "doc": "Bind a verifier-decoded public statement to a freshly fetched V3 snapshot.\nThis checks state/root freshness only; callers must separately verify the\nproof and authenticate the source of the contract snapshot.",
+          "signature": "(input: { contractId: string; networkPassphrase: string; currentLedger: number; inventory: ConfidentialSealedInventory; attestations: ConfidentialOpeningAttestation[]; onChainRoot: ConfidentialOpeningAttestationRoot; statement: ConfidentialOpeningRootPublicStatement; }): ConfidentialOpeningRootStateBinding"
+        },
+        {
           "name": "attestAcceptedObligationOpening",
           "kind": "function",
           "doc": "Open an exact accepted on-chain record locally and return only the\ncreditor-signed attestation. The caller must authenticate the RPC snapshot\nand its participant/account mapping. The attestation is an identity-bound\nparticipant assertion; it is not a zero-knowledge decryption proof and does\nnot make the caller's machine operator-private.",
@@ -684,6 +690,94 @@
             },
             {
               "name": "accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningRootPublicStatement",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "policyRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventoryRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "acceptedRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "openingAttestationRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningRootStateBinding",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "status",
+              "type": "\"state_bound_proof_unverified\"",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "currentLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expiresLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
               "type": "number",
               "optional": false,
               "doc": ""
@@ -2311,6 +2405,12 @@
           "signature": "(a: string): ScVal"
         },
         {
+          "name": "assertConfidentialOpeningRootStatementMatchesSealedState",
+          "kind": "function",
+          "doc": "Bind a verifier-decoded public statement to a freshly fetched V3 snapshot.\nThis checks state/root freshness only; callers must separately verify the\nproof and authenticate the source of the contract snapshot.",
+          "signature": "(input: { contractId: string; networkPassphrase: string; currentLedger: number; inventory: ConfidentialSealedInventory; attestations: ConfidentialOpeningAttestation[]; onChainRoot: ConfidentialOpeningAttestationRoot; statement: ConfidentialOpeningRootPublicStatement; }): ConfidentialOpeningRootStateBinding"
+        },
+        {
           "name": "assertObligationMatches",
           "kind": "function",
           "doc": "Compare one snapshot edge with the obligation the chain itself reports. Every field the optimizer or the contract relies on must agree.",
@@ -3011,6 +3111,94 @@
             },
             {
               "name": "accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningRootPublicStatement",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "policyRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventoryRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "acceptedRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "openingAttestationRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningRootStateBinding",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "status",
+              "type": "\"state_bound_proof_unverified\"",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "currentLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expiresLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
               "type": "number",
               "optional": false,
               "doc": ""

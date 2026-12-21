@@ -91,6 +91,24 @@ export interface ConfidentialOpeningAttestationRoot {
   accepted_count: number;
 }
 
+export interface ConfidentialOpeningRootPublicStatement {
+  policyRoot: string;
+  inventoryRoot: string;
+  acceptedRoot: string;
+  openingAttestationRoot: string;
+  transferHigh: number;
+  transferLow: number;
+}
+
+export interface ConfidentialOpeningRootStateBinding {
+  status: "state_bound_proof_unverified";
+  roundId: string;
+  currentLedger: number;
+  expiresLedger: number;
+  transferHigh: number;
+  transferLow: number;
+}
+
 function validHex32(value: string, field: string): string {
   if (!/^[0-9a-f]{64}$/.test(value)) throw new TypeError(`${field} must be 32 lowercase hexadecimal bytes`);
   return value;
@@ -288,6 +306,72 @@ export function computeConfidentialOpeningAttestationRoot(input: {
     ...attestationRecords,
   ]);
   return Buffer.from(hash(rootBytes)).toString("hex");
+}
+
+/**
+ * Bind a verifier-decoded public statement to a freshly fetched V3 snapshot.
+ * This checks state/root freshness only; callers must separately verify the
+ * proof and authenticate the source of the contract snapshot.
+ */
+export function assertConfidentialOpeningRootStatementMatchesSealedState(input: {
+  contractId: string;
+  networkPassphrase: string;
+  currentLedger: number;
+  inventory: ConfidentialSealedInventory;
+  attestations: ConfidentialOpeningAttestation[];
+  onChainRoot: ConfidentialOpeningAttestationRoot;
+  statement: ConfidentialOpeningRootPublicStatement;
+}): ConfidentialOpeningRootStateBinding {
+  const { contractId, networkPassphrase, currentLedger, inventory, attestations, onChainRoot, statement } = input;
+  if (!Number.isSafeInteger(currentLedger) || currentLedger < 1 || currentLedger > 0xffff_ffff) {
+    throw new TypeError("current ledger must be a positive u32");
+  }
+  const round = inventory.round;
+  const roundId = hex32(round.id, "round id");
+  const policyRoot = hex32(round.policy_root, "policy root");
+  const inventoryRoot = hex32(round.inventory_root, "inventory root");
+  const acceptedRoot = hex32(round.accepted_root, "accepted root");
+  const expiresLedger = validLedger(round.expires_ledger);
+  if (currentLedger > expiresLedger) throw new Error("confidential proof statement is bound to an expired round");
+
+  if (hex32(onChainRoot.round_id, "on-chain opening root round id") !== roundId
+    || hex32(onChainRoot.policy_root, "on-chain opening root policy root") !== policyRoot
+    || hex32(onChainRoot.inventory_root, "on-chain opening root inventory root") !== inventoryRoot
+    || hex32(onChainRoot.accepted_root, "on-chain opening root accepted root") !== acceptedRoot
+    || validLedger(onChainRoot.expires_ledger) !== expiresLedger
+    || validU32(onChainRoot.declared_count, "on-chain opening root declared count") !== round.declared_count
+    || validU32(onChainRoot.accepted_count, "on-chain opening root accepted count") !== round.accepted_count) {
+    throw new Error("on-chain opening root metadata does not match the sealed inventory snapshot");
+  }
+
+  const recomputedOpeningRoot = computeConfidentialOpeningAttestationRoot({
+    contractId,
+    networkPassphrase,
+    inventory,
+    attestations,
+  });
+  if (recomputedOpeningRoot !== hex32(onChainRoot.attestation_root, "on-chain opening attestation root")) {
+    throw new Error("recomputed opening-attestation root differs from current contract state");
+  }
+  if (validHex32(statement.policyRoot, "statement policy root") !== policyRoot
+    || validHex32(statement.inventoryRoot, "statement inventory root") !== inventoryRoot
+    || validHex32(statement.acceptedRoot, "statement accepted root") !== acceptedRoot
+    || validHex32(statement.openingAttestationRoot, "statement opening attestation root") !== recomputedOpeningRoot) {
+    throw new Error("public proof statement roots do not match the fresh sealed inventory");
+  }
+  if (!Number.isSafeInteger(statement.transferHigh) || statement.transferHigh < 0 || statement.transferHigh > 0xffff
+    || !Number.isSafeInteger(statement.transferLow) || statement.transferLow < 0 || statement.transferLow > 0xffff) {
+    throw new TypeError("public proof transfers must be canonical u16 integers");
+  }
+
+  return {
+    status: "state_bound_proof_unverified",
+    roundId,
+    currentLedger,
+    expiresLedger,
+    transferHigh: statement.transferHigh,
+    transferLow: statement.transferLow,
+  };
 }
 
 /** Recompute the contract's CC-POLICY-ROOT-V1 encoding from the returned participant commitments. */

@@ -5,6 +5,7 @@ import {
   CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE,
   CONFIDENTIAL_ROUND_INTERFACE_VERSION,
   ConfidentialRoundClient,
+  assertConfidentialOpeningRootStatementMatchesSealedState,
   computeConfidentialOpeningAttestationRoot,
   computeConfidentialInventoryRoots,
   computeConfidentialPolicyRoot,
@@ -253,6 +254,73 @@ describe("ConfidentialRoundClient v2", () => {
       inventory,
       attestations: [attestation, attestation],
     })).toThrow(/duplicate record assertions/);
+  });
+
+  it("binds public proof roots to the exact fresh sealed state and labels the proof unverified", () => {
+    const a = Keypair.random();
+    const b = Keypair.random();
+    const c = Keypair.random();
+    const records = [
+      { id: new Uint8Array(Buffer.from("11".repeat(32), "hex")), debtor: a.publicKey(), creditor: b.publicKey(), commitment: new Uint8Array(Buffer.from("21".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("31".repeat(32), "hex")), version: 2, state: 1 },
+      { id: new Uint8Array(Buffer.from("12".repeat(32), "hex")), debtor: b.publicKey(), creditor: c.publicKey(), commitment: new Uint8Array(Buffer.from("22".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("32".repeat(32), "hex")), version: 2, state: 1 },
+    ];
+    const round = sealedRound(records);
+    const inventory = { round, records, computed_accepted_count: 2, preview: previewFor(round) };
+    const attestations = records.map((record) => openingAttestationFor(round, record));
+    const openingRoot = computeConfidentialOpeningAttestationRoot({ contractId, networkPassphrase: passphrase, inventory, attestations });
+    const onChainRoot = {
+      round_id: round.id,
+      policy_root: round.policy_root,
+      inventory_root: round.inventory_root!,
+      accepted_root: round.accepted_root!,
+      attestation_root: new Uint8Array(Buffer.from(openingRoot, "hex")),
+      expires_ledger: round.expires_ledger,
+      declared_count: round.declared_count,
+      accepted_count: round.accepted_count,
+    };
+    const statement = {
+      policyRoot: Buffer.from(round.policy_root).toString("hex"),
+      inventoryRoot: Buffer.from(round.inventory_root!).toString("hex"),
+      acceptedRoot: Buffer.from(round.accepted_root!).toString("hex"),
+      openingAttestationRoot: openingRoot,
+      transferHigh: 1,
+      transferLow: 3,
+    };
+    expect(assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations, onChainRoot, statement,
+    })).toEqual({
+      status: "state_bound_proof_unverified",
+      roundId,
+      currentLedger: 400,
+      expiresLedger: 500,
+      transferHigh: 1,
+      transferLow: 3,
+    });
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations, onChainRoot,
+      statement: { ...statement, acceptedRoot: "ff".repeat(32) },
+    })).toThrow(/public proof statement roots/);
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 501, inventory, attestations, onChainRoot, statement,
+    })).toThrow(/expired round/);
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations: attestations.slice(0, 1), onChainRoot, statement,
+    })).toThrow(/exactly one assertion/);
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations,
+      onChainRoot: { ...onChainRoot, inventory_root: new Uint8Array(32).fill(9) }, statement,
+    })).toThrow(/metadata does not match/);
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations, onChainRoot,
+      statement: { ...statement, policyRoot: statement.policyRoot.toUpperCase() },
+    })).toThrow(/lowercase hexadecimal/);
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 400, inventory, attestations, onChainRoot,
+      statement: { ...statement, transferLow: 0x1_0000 },
+    })).toThrow(/canonical u16/);
+    expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId, networkPassphrase: passphrase, currentLedger: 0, inventory, attestations, onChainRoot, statement,
+    })).toThrow(/current ledger must be a positive u32/);
   });
 
   it("fetches every page across the 32-record boundary without skipping entries", async () => {
