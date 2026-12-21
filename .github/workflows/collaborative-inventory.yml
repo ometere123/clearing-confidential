@@ -13,6 +13,7 @@ on:
         options:
           - indivisible-star-v1
           - partial-star-policy-v2
+          - partial-cycle-private-records-v1
         required: true
         default: indivisible-star-v1
 permissions:
@@ -65,6 +66,11 @@ jobs:
           pnpm install --frozen-lockfile
           npm ci --prefix experiments/ultrahonk --ignore-scripts
           bash scripts/build-solver-wasm.sh
+          if [ "$CC_INVENTORY_RELATION" = partial-cycle-private-records-v1 ]; then
+            export CC_INVENTORY_DYNAMIC_ID_SEED=11
+            export CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=11
+            export CC_INVENTORY_DYNAMIC_COUNT=4
+          fi
           node experiments/ultrahonk/scripts/export-inventory-circuit.mjs
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
       - name: Attempt shared witness and zero-knowledge proof
@@ -77,6 +83,7 @@ jobs:
           CC_MPC_WORK: ${{ runner.temp }}/cc-mpc
           CC_CO_NOIR_MERGE_INPUTS: ${{ inputs.merge_inputs && '1' || '0' }}
           CC_INVENTORY_RELATION: ${{ inputs.relation }}
+          CC_CO_NOIR_PHASE_TIMEOUT_SECONDS: ${{ inputs.relation == 'partial-cycle-private-records-v1' && '1800' || '900' }}
         run: bash experiments/co-noir-inventory/run.sh
       - name: Write sanitized result summary
         if: always()

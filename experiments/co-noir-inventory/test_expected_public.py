@@ -30,6 +30,27 @@ class PublicEncodingTests(unittest.TestCase):
             self.assertNotEqual(subprocess.run([sys.executable, str(SCRIPT), str(source), str(output)], capture_output=True).returncode, 0)
             self.assertFalse(output.exists())
 
+    def test_private_record_openings_are_not_added_to_public_statement_bytes(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('CC_TEST_TMP', os.getcwd())) as directory:
+            root = Path(directory)
+            source, output = root / 'synthetic.toml', root / 'public.bin'
+            roots = [[str(value)] * 32 for value in (7, 11, 13)]
+            source.write_text(
+                f'expected_policy_root = {roots[0]}\nexpected_inventory_root = {roots[1]}\n'
+                f'expected_accepted_root = {roots[2]}\ntransfer_high = "2"\ntransfer_low = "1"\n'
+                'record_count = "4"\namount = ["4", "3", "2", "1"]\n'
+                'record_ids = [[' + ', '.join('"21"' for _ in range(32)) + ']]\n'
+                'ciphertext_hashes = [[' + ', '.join('"22"' for _ in range(32)) + ']]\n'
+                'discharge = ["4", "3", "2", "1"]\n',
+                encoding='utf-8',
+            )
+            result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(output)], capture_output=True)
+            self.assertEqual(result.returncode, 0)
+            encoded = output.read_bytes()
+            self.assertEqual(len(encoded), 98 * 32)
+            self.assertEqual([int.from_bytes(encoded[i:i + 32], 'big') for i in range(0, len(encoded), 32)],
+                             [7] * 32 + [11] * 32 + [13] * 32 + [2, 1])
+
     def test_current_tls_config_schema_and_no_overwrite(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('CC_TEST_TMP', os.getcwd())) as directory:
             root = Path(directory)

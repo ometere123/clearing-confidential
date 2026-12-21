@@ -17,6 +17,9 @@ class SanitizedRunSummaryTest(unittest.TestCase):
                 'witness\t1\t1\tmemory_allocation\n'
                 'prove\t2\t124\tunclassified\n'
                 'preflight\trunner\t1\tunclassified\n'
+                'witness\t0\t127\tmissing_file\n'
+                'prove\t1\t1\tmpc_transport\n'
+                'prove\t2\t124\tphase_timeout\n'
                 'witness\t1\t1\tprivate-secret-value\n'
                 'unknown\t1\t1\tinput_parsing\n'
                 'merge\tGSECRET\t1\tinput_parsing\n',
@@ -31,6 +34,9 @@ class SanitizedRunSummaryTest(unittest.TestCase):
                 {'phase': 'witness', 'party': '1', 'exit_code': 1, 'category': 'memory_allocation'},
                 {'phase': 'prove', 'party': '2', 'exit_code': 124, 'category': 'unclassified'},
                 {'phase': 'preflight', 'party': 'runner', 'exit_code': 1, 'category': 'unclassified'},
+                {'phase': 'witness', 'party': '0', 'exit_code': 127, 'category': 'missing_file'},
+                {'phase': 'prove', 'party': '1', 'exit_code': 1, 'category': 'mpc_transport'},
+                {'phase': 'prove', 'party': '2', 'exit_code': 124, 'category': 'phase_timeout'},
             ])
             encoded = json.dumps(result)
             self.assertNotIn('GSECRET', encoded)
@@ -52,6 +58,8 @@ class SanitizedRunSummaryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             result = summarize(Path(temporary), 'success', True, 'partial-star-policy-v2')
             self.assertEqual(result['relation'], 'partial-star-policy-v2')
+            private_records = summarize(Path(temporary), 'success', True, 'partial-cycle-private-records-v1')
+            self.assertEqual(private_records['relation'], 'partial-cycle-private-records-v1')
             unsafe = summarize(Path(temporary) / 'other', 'success', True, 'private-witness-name')
             self.assertEqual(unsafe['relation'], 'unknown')
 

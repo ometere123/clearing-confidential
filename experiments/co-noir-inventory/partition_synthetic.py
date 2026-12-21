@@ -27,6 +27,13 @@ elif relation == 'partial-star-policy-v2':
         'policies': ('balance', 'spend_cap', 'reserve', 'min_receipt'),
         'openings-and-selection': ('salts', 'discharge_high', 'discharge_low'),
     }
+elif relation == 'partial-cycle-private-records-v1':
+    groups = {
+        'public-and-amounts': ('expected_policy_root', 'expected_inventory_root', 'expected_accepted_root',
+                               'transfer_high', 'transfer_low', 'record_count', 'amount'),
+        'policies': ('balance', 'spend_cap', 'reserve', 'min_receipt'),
+        'openings-and-selection': ('record_ids', 'ciphertext_hashes', 'salts', 'discharge'),
+    }
 else:
     raise SystemExit('Unsupported collaborative research relation')
 if set(values) != {name for fields in groups.values() for name in fields}:
@@ -41,25 +48,54 @@ if not all(array_of(values[name], 32, 0, 255) for name in ('expected_policy_root
     raise SystemExit('Malformed synthetic public roots')
 if not all(bounded(values[name], 0, 65535) for name in ('transfer_high', 'transfer_low')):
     raise SystemExit('Malformed synthetic transfers')
-if not array_of(values['amount'], 2, 100, 199) or not all(array_of(values[name], 3, 100, 199) for name in ('balance', 'spend_cap')):
-    raise SystemExit('Synthetic financial fields are outside the fixed circuit domain')
-if not isinstance(values['salts'], list) or len(values['salts']) != 5 or not all(array_of(salt, 32, 0, 255) for salt in values['salts']):
-    raise SystemExit('Malformed synthetic salts')
+if relation == 'partial-cycle-private-records-v1':
+    if not bounded(values['record_count'], 2, 4):
+        raise SystemExit('Synthetic inventory count is outside the supported exact-count domain')
+    count = int(values['record_count'])
+    if not isinstance(values['amount'], list) or len(values['amount']) != 4:
+        raise SystemExit('Malformed synthetic cycle amount openings')
+    for index, amount in enumerate(values['amount']):
+        if index < count and not bounded(amount, 1, 4):
+            raise SystemExit('Synthetic cycle amount is outside its active/inactive slot domain')
+        if index >= count and amount != '0':
+            raise SystemExit('Synthetic cycle amount is outside its active/inactive slot domain')
+    if not all(array_of(values[name], 3, 10, 19) for name in ('balance', 'spend_cap')):
+        raise SystemExit('Synthetic participant policy is outside the bounded circuit domain')
+    if not all(array_of(values[name], 3, 0, 9) for name in ('reserve', 'min_receipt')):
+        raise SystemExit('Synthetic reserve or receipt-floor value is outside the relation domain')
+    if not isinstance(values['discharge'], list) or len(values['discharge']) != 4:
+        raise SystemExit('Malformed synthetic cycle discharge')
+    if not all(bounded(value, 0, int(values['amount'][index])) for index, value in enumerate(values['discharge']) if index < count):
+        raise SystemExit('Synthetic cycle discharge exceeds its accepted amount')
+    if any(values['discharge'][index] != '0' for index in range(count, 4)):
+        raise SystemExit('Inactive cycle discharge slots must be zero')
+    if not all(isinstance(values[name], list) and len(values[name]) == 4 and all(array_of(record, 32, 0, 255) for record in values[name])
+               for name in ('record_ids', 'ciphertext_hashes')):
+        raise SystemExit('Malformed private inventory IDs or ciphertext digests')
+    if not isinstance(values['salts'], list) or len(values['salts']) != 7 or not all(array_of(salt, 32, 0, 255) for salt in values['salts']):
+        raise SystemExit('Malformed private policy/obligation salts')
+elif relation in ('indivisible-star-v1', 'partial-star-policy-v2'):
+    if not array_of(values['amount'], 2, 100, 199) or not all(array_of(values[name], 3, 100, 199) for name in ('balance', 'spend_cap')):
+        raise SystemExit('Synthetic financial fields are outside the fixed circuit domain')
+    if not isinstance(values['salts'], list) or len(values['salts']) != 5 or not all(array_of(salt, 32, 0, 255) for salt in values['salts']):
+        raise SystemExit('Malformed synthetic salts')
 if relation == 'indivisible-star-v1':
     if not all(isinstance(values[name], bool) for name in ('selected_high', 'selected_low')):
         raise SystemExit('Malformed synthetic selection')
-else:
+elif relation == 'partial-star-policy-v2':
     if not all(array_of(values[name], 3, 0, 9) for name in ('reserve', 'min_receipt')):
         raise SystemExit('Synthetic reserve or receipt-floor value is outside the policy relation domain')
     if not all(bounded(values[name], 0, 199) for name in ('discharge_high', 'discharge_low')):
         raise SystemExit('Synthetic partial discharge is outside the policy relation domain')
-for group, fields in groups.items():
+def allowed(value):
     # The laboratory generator emits strings, booleans and arrays only. Reject
-    # other TOML values instead of serializing arbitrary caller-supplied data.
-    def allowed(value):
-        return isinstance(value, (str, bool)) or (isinstance(value, list) and all(allowed(item) for item in value))
-    if not all(allowed(values[name]) for name in fields):
-        raise SystemExit('Unexpected synthetic value type')
+    # other TOML values before creating any group to avoid partial output.
+    return isinstance(value, (str, bool)) or (isinstance(value, list) and all(allowed(item) for item in value))
+
+if not all(allowed(values[name]) for fields in groups.values() for name in fields):
+    raise SystemExit('Unexpected synthetic value type')
+
+for group, fields in groups.items():
     text = ''.join(f'{name} = {json.dumps(values[name])}\n' for name in fields)
     fd = os.open(output / f'{group}.toml', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, 'w', encoding='utf-8') as target:

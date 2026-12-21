@@ -7,10 +7,12 @@ from pathlib import Path
 import sys
 
 PHASES = {'preflight', 'split', 'merge', 'witness', 'prove'}
-CATEGORIES = {'memory_allocation', 'unsupported_operation', 'input_parsing', 'unclassified'}
+CATEGORIES = {'memory_allocation', 'unsupported_operation', 'mpc_transport', 'prover_panic',
+              'missing_file', 'command_missing', 'permission_denied', 'process_launcher_failure',
+              'input_parsing', 'phase_timeout', 'unclassified'}
 PARTIES = {'all', 'runner', 'public-and-amounts', 'policies', 'openings-and-selection'}
 OUTCOMES = {'success', 'failure', 'cancelled', 'skipped'}
-RELATIONS = {'indivisible-star-v1', 'partial-star-policy-v2'}
+RELATIONS = {'indivisible-star-v1', 'partial-star-policy-v2', 'partial-cycle-private-records-v1'}
 
 
 def summarize(output_dir: Path, outcome: str, merge_inputs: bool, relation: str = 'indivisible-star-v1') -> dict:

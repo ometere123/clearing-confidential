@@ -10,8 +10,9 @@ umask 077
 cc_repo="$(git rev-parse --show-toplevel)"
 cc_work="$(realpath "$CC_MPC_WORK")"
 cc_memory_limit_kib="${CC_CO_NOIR_VIRTUAL_MEMORY_KIB:-4194304}"
+cc_phase_timeout_seconds="${CC_CO_NOIR_PHASE_TIMEOUT_SECONDS:-900}"
 cc_relation="${CC_INVENTORY_RELATION:-indivisible-star-v1}"
-case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
+case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2|partial-cycle-private-records-v1) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
 case "$cc_work/" in "$cc_repo/"*) printf 'Scratch must be outside the repository\n' >&2; exit 1;; esac
 [ "$(stat -c '%a' "$cc_work")" = 700 ] || { printf 'Scratch must be owner-only\n' >&2; exit 1; }
 
@@ -39,6 +40,11 @@ if ! [[ "$cc_memory_limit_kib" =~ ^[0-9]+$ ]] || [ "$cc_memory_limit_kib" -lt 20
   cc_record_unhandled_failure 1
   exit 1
 fi
+if ! [[ "$cc_phase_timeout_seconds" =~ ^[0-9]+$ ]] || [ "$cc_phase_timeout_seconds" -lt 60 ] || [ "$cc_phase_timeout_seconds" -gt 1800 ]; then
+  printf 'Per-phase timeout must be between 60 and 1800 seconds\n' >&2
+  cc_record_unhandled_failure 1
+  exit 1
+fi
 
 [[ "$CC_SYNTHETIC_INPUT" = "$cc_work/synthetic-input.toml" ]] || { printf 'Synthetic input must be inside disposable scratch\n' >&2; cc_record_unhandled_failure 1; exit 1; }
 for cc_file in "$CC_CO_NOIR_BIN" "$CC_CIRCUIT" "$CC_SYNTHETIC_INPUT"; do
@@ -59,7 +65,7 @@ uname -srm
 printf 'CPU count: '; nproc
 awk -F: '/model name/ {sub(/^ +/, "", $2); print "CPU model: " $2; exit}' /proc/cpuinfo
 awk '/MemTotal:/ {print "Host memory KiB: " $2; exit}' /proc/meminfo
-printf 'Per-process virtual memory limit: %s KiB; per-phase timeout: 900 seconds\n' "$cc_memory_limit_kib"
+printf 'Per-process virtual memory limit: %s KiB; per-phase timeout: %s seconds\n' "$cc_memory_limit_kib" "$cc_phase_timeout_seconds"
 # Delete only disposable synthetic plaintext, shares and logs from this run.
 trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/inputs/*.toml "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
 python3 "$cc_repo/experiments/co-noir-inventory/make_configs.py" "$cc_data" "$cc_work/configs"
@@ -69,12 +75,18 @@ python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHET
 cc_diagnose() {
   if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "$1"; then printf 'memory_allocation'
   elif grep -qiE 'unsupported|not implemented' "$1"; then printf 'unsupported_operation'
+  elif grep -qiE 'certificate|handshake|connection refused|connection reset|tls|transport' "$1"; then printf 'mpc_transport'
+  elif grep -qiE 'panicked|panic at|thread .*panic' "$1"; then printf 'prover_panic'
+  elif grep -qiE 'no such file|cannot find.*file' "$1"; then printf 'missing_file'
+  elif grep -qiE 'command not found|executable file not found' "$1"; then printf 'command_missing'
+  elif grep -qiE 'permission denied|operation not permitted' "$1"; then printf 'permission_denied'
+  elif grep -qiE 'could not execute|failed to spawn|failed to launch' "$1"; then printf 'process_launcher_failure'
   elif grep -qiE 'parse error|deserializ|invalid input format' "$1"; then printf 'input_parsing'
   else printf 'unclassified'; fi
 }
 cc_record_failure() {
   local cc_phase_name="$1" cc_party="$2" cc_status="$3" cc_log="$4" cc_category
-  cc_category="$(cc_diagnose "$cc_log")"
+  if [ "$cc_status" -eq 124 ]; then cc_category=phase_timeout; else cc_category="$(cc_diagnose "$cc_log")"; fi
   printf '%s process %s exited %s\nDiagnostic category: %s; private process log discarded\n' "$cc_phase_name" "$cc_party" "$cc_status" "$cc_category" >&2
   printf '%s\t%s\t%s\t%s\n' "$cc_phase_name" "$cc_party" "$cc_status" "$cc_category" >> public/diagnostics.tsv
   cc_failure_recorded=1
@@ -116,10 +128,10 @@ cc_phase() {
   local -a cc_pids=()
   for cc_id in 0 1 2; do
     if [ "$cc_name" = witness ]; then
-      (ulimit -v "$cc_memory_limit_kib"; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" generate-witness --input "$cc_share_prefix.$cc_id.shared" --circuit "$CC_CIRCUIT" --protocol REP3 --config "configs/party$cc_id.toml" --out "output/inventory.$cc_id.shared" > "output/$cc_name-$cc_id.log" 2>&1) &
+      (ulimit -v "$cc_memory_limit_kib"; RAYON_NUM_THREADS=1 python3 "$cc_repo/experiments/co-noir-inventory/timed_process.py" --timeout-seconds "$cc_phase_timeout_seconds" --stats-file "output/time-$cc_name-$cc_id" -- "$CC_CO_NOIR_BIN" generate-witness --input "$cc_share_prefix.$cc_id.shared" --circuit "$CC_CIRCUIT" --protocol REP3 --config "configs/party$cc_id.toml" --out "output/inventory.$cc_id.shared" > "output/$cc_name-$cc_id.log" 2>&1) &
     else
       local -a cc_extra=(); if [ "$cc_id" -eq 0 ]; then cc_extra+=(--public-input public/public-input); fi
-      (ulimit -v "$cc_memory_limit_kib"; RAYON_NUM_THREADS=1 /usr/bin/time -f '%e %M' -o "output/time-$cc_name-$cc_id" timeout 900 "$CC_CO_NOIR_BIN" build-and-generate-proof --witness "output/inventory.$cc_id.shared" --circuit "$CC_CIRCUIT" --crs "$cc_g1" --protocol REP3 --hasher keccak --config "configs/party$cc_id.toml" --out "output/proof.$cc_id" --vk public/verification-key "${cc_extra[@]}" > "output/$cc_name-$cc_id.log" 2>&1) &
+      (ulimit -v "$cc_memory_limit_kib"; RAYON_NUM_THREADS=1 python3 "$cc_repo/experiments/co-noir-inventory/timed_process.py" --timeout-seconds "$cc_phase_timeout_seconds" --stats-file "output/time-$cc_name-$cc_id" -- "$CC_CO_NOIR_BIN" build-and-generate-proof --witness "output/inventory.$cc_id.shared" --circuit "$CC_CIRCUIT" --crs "$cc_g1" --protocol REP3 --hasher keccak --config "configs/party$cc_id.toml" --out "output/proof.$cc_id" --vk public/verification-key "${cc_extra[@]}" > "output/$cc_name-$cc_id.log" 2>&1) &
     fi
     cc_pids+=("$!")
   done
