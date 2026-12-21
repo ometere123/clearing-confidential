@@ -1,5 +1,15 @@
 # Execution log
 
+## 2026-12-21 12:57 UTC continuation — accepted-state MPC and canonical differential parity
+
+- Extended `experiments/mp-spdz/cc_bounded_cycle.mpc` so both endpoints must agree on each edge's acceptance bit and rejected edges have zero possible discharge while remaining part of the declared synthetic input. This is a local same-host REP3 research experiment, not a Soroban-root or participant-signature binding.
+- Ran MP-SPDZ 0.4.4 Rep3 against the independent exact Python oracle for three acceptance subsets: only edge `2 -> 0` accepted (three runs, nets `[-2,0,2]`); edges `0 -> 1` and `2 -> 0` accepted (three runs, nets `[2,-4,2]`); and no accepted edges (two runs, all-zero outputs). The independent Python oracle reports objective tuples `(6,2,2)`, `(14,6,4)` and `(0,0,0)` respectively; MPC objective aggregates were not opened. A separate inconsistent-endpoint fixture remains rejected. Protocol times across subset runs were 1.85933–4.21525 s, aggregate communication 91.5191 MB, about 2,901 rounds and sampled group RSS 162.74–162.91 MB. Exact raw benchmark numbers and local environment are recorded in `experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json`.
+- Added direct differential checks against the inherited optimizer and independent certificate verifier for each recorded subset. Added a 24-permutation four-record ID tie case covering reversed participant/record input order. The canonical Vitest suite passed 21/21 locally; bounded-cycle and partial-star Python suites passed 4/4 and 5/5.
+- The current MP-SPDZ source SHA-256 is `3d1daba84327a46645f0748b9ae21c7c5a93b7c0d0e987125f976e416751c2af`; the benchmark harness SHA-256 is pinned in the result JSON. The earlier all-accepted measurements remain preserved as historical results.
+- Hosted CI run `50803808193` for pushed commit `97060af46b6468a511e096bf09bc6d4bab42bd06` still had localnet and browser in progress; contract, Rust, TS, UltraHonk, guards and actionlint were green at this checkpoint. Manual collaborative run `50803820698` was still building pinned co-noir. The 900-second local shared-witness proof timeout remains a no-proof outcome.
+- No Testnet or cloud infrastructure was modified, and settlement remains disabled. Same-host processes do not establish operator privacy; these acceptance bits are not authenticated to the Soroban accepted root, and no confidential clearing proof or atomic transfer was produced.
+- Next: resolve the two hosted runs, then continue with an accepted-subset proof relation bound to live inventory state, participant-origin authority and ciphertext/opening consistency.
+
 ## 2026-12-21 10:30 UTC continuation — seeded cycle openings and proof
 
 - Resumed local `work` at `e524a9b939951f58fbe6d6e4d90375c1cdb1ed0b`. The fetched `origin/work` tracking ref was the ancestor `e92762a`; GitHub had no Actions run associated with e524 yet. Prior hosted run `50773370384` passed all eight jobs for `e81b034`; it did not cover e524.
@@ -589,3 +599,11 @@
 - Scope remains experimental: fixed participant addresses/topology/round/asset/policies; private digest roots but no ciphertext plaintext proof; no participant-origin authorization, current-state freshness, general inventory fields, operator privacy or Soroban verifier. No Testnet state changed and no settlement was enabled. The previous failed run is not presented as passing.
 - No new video was recorded because this environment's capture path does not provide 1080p recording; prior recordings remain preserved and do not cover this work.
 - Immediate continuation: commit and push this follow-up, resolve a fresh full hosted run, then advance authenticated participant-origin records, ciphertext/opening equality and current-root binding. Continue keeping settlement disabled.
+
+## 2026-12-21 13:00 UTC hosted CI follow-up
+
+- GitHub Actions run `50803808193` for pushed commit `97060af46b6468a511e096bf09bc6d4bab42bd06` completed successfully across all eight jobs, including contract/WASM, Rust/Clippy, TypeScript, UltraHonk, localnet, browser/accessibility, guards and actionlint.
+- Manual collaborative inventory run `50803820698` is still running the pinned co-noir experiment; its build/proof outcome is not yet known. No full co-noir clearing proof is claimed.
+- The current accepted-subset MPC and math differential changes are local follow-up work and are not part of run `50803808193`; they will receive their own CI run after push.
+- Local validation passed `pnpm -r --if-present test` across all 13 configured workspace projects, `pnpm -r --if-present typecheck`, `pnpm docs:check` (40 articles, 60 endpoints, 60 OpenAPI operations, 28 contract functions and 8 CLI commands), the infrastructure isolation scan (253 source/config files), both MP-SPDZ test suites, `git diff --check`, and JSON parsing for status/backlog/evidence.
+- No actual video recording was produced for this CLI experiment: the execution environment has no `DISPLAY`; `ffmpeg` is installed, but no live desktop surface is available to capture. Existing video evidence remains preserved; this milestone is not represented as video evidence.

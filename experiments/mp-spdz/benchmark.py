@@ -41,6 +41,13 @@ BOUNDED_CYCLE_FIXTURES = {
     "unaccepted-edge": [[4, 2, 1, 1, 6, 1, 3, 0], [3, 4, 1, 1, 5, 1, 2, 1], [2, 3, 1, 0, 4, 0, 3, 0]],
     "infeasible-floors": [[4, 2, 1, 1, 6, 1, 3, 4], [3, 4, 1, 1, 5, 1, 2, 4], [2, 3, 1, 1, 4, 0, 3, 4]],
     "invalid-range": [[5, 2, 1, 1, 6, 1, 3, 0], [3, 5, 1, 1, 5, 1, 2, 1], [2, 3, 1, 1, 4, 0, 3, 0]],
+    # Edge 2 (party 2 -> party 0) is accepted by both endpoints. Edges 0 and 1
+    # are rejected by both endpoints and remain in the declared inventory.
+    "accepted-subset-one-edge": [[4, 2, 0, 1, 6, 1, 3, 0], [3, 4, 0, 0, 5, 1, 2, 0], [2, 3, 1, 0, 4, 0, 3, 0]],
+    # Edges 0 and 2 are accepted; edge 1 is rejected.
+    "accepted-subset-two-edges": [[4, 2, 1, 1, 6, 1, 3, 0], [3, 4, 0, 1, 5, 1, 2, 0], [2, 3, 1, 0, 4, 0, 3, 0]],
+    # A declared inventory can be fully rejected; the exact result is empty.
+    "accepted-subset-empty": [[4, 2, 0, 0, 6, 1, 3, 0], [3, 4, 0, 0, 5, 1, 2, 0], [2, 3, 0, 0, 4, 0, 3, 0]],
 }
 
 
@@ -102,13 +109,15 @@ def bounded_cycle_oracle(values: list[list[int]]) -> dict:
     domain_ok = domain_ok and all(0 <= balance <= 20 and 0 <= reserve <= balance and 0 <= cap <= 20 and 0 <= floor <= 4
                                   for balance, reserve, cap, floor in policies)
     openings_match = all(outgoing[i] == incoming[(i + 1) % 3] for i in range(3))
-    accepted = all(outgoing_accept[i] == 1 and incoming_accept[(i + 1) % 3] == 1 for i in range(3))
+    accepted = [outgoing_accept[i] for i in range(3)]
+    acceptance_consistent = all(accepted[i] == incoming_accept[(i + 1) % 3] for i in range(3))
 
     best = None
-    if domain_ok and openings_match and accepted:
-        for discharge_0 in range(outgoing[0] + 1):
-            for discharge_1 in range(outgoing[1] + 1):
-                for discharge_2 in range(outgoing[2] + 1):
+    if domain_ok and openings_match and acceptance_consistent:
+        limits = [outgoing[i] if accepted[i] else 0 for i in range(3)]
+        for discharge_0 in range(limits[0] + 1):
+            for discharge_1 in range(limits[1] + 1):
+                for discharge_2 in range(limits[2] + 1):
                     discharges = [discharge_0, discharge_1, discharge_2]
                     net = [discharge_0 - discharge_2, discharge_1 - discharge_0, discharge_2 - discharge_1]
                     feasible = all(

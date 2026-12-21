@@ -172,5 +172,202 @@
     "each participant learns its own net position and feasibility, which may still reveal information; no objective aggregate or per-obligation discharge is explicitly opened",
     "no zero-knowledge proof, Soroban verification, settlement, recovery, or selective auditor disclosure",
     "single synthetic run group; measurements are descriptive and not a scaling claim"
-  ]
+  ],
+  "current_source_sha256": "3d1daba84327a46645f0748b9ae21c7c5a93b7c0d0e987125f976e416751c2af",
+  "current_benchmark_sha256": "d080656fa11d0ae60be3e21d007de284f41aa14f6bb7cccdd63298280f6887ea",
+  "accepted_subset_experiment": {
+    "status": "three_bounded_subsets_executed_and_matched_independent_exact_oracle",
+    "scenarios": [
+      "accepted-subset-one-edge",
+      "accepted-subset-two-edges",
+      "accepted-subset-empty"
+    ],
+    "source_sha256": "3d1daba84327a46645f0748b9ae21c7c5a93b7c0d0e987125f976e416751c2af",
+    "benchmark_sha256": "d080656fa11d0ae60be3e21d007de284f41aa14f6bb7cccdd63298280f6887ea",
+    "working_tree_at_run": "synthetic-only local source and harness; exact source and harness are pinned by hashes above and included in the checkpoint recording these results",
+    "timestamp_utc": "2026-12-21T12:55:23.561645+00:00",
+    "limits": [
+      "synthetic inputs only",
+      "same-host parties under one administrator",
+      "fixed three-edge cycle and weights 2,1,3",
+      "amounts bounded to 1..4",
+      "acceptance is not authenticated to Soroban inventory roots",
+      "no zero-knowledge proof, settlement, receipt or independent administration"
+    ]
+  },
+  "accepted_subset_experiments": {
+    "accepted-subset-one-edge": {
+      "accepted_edges": [
+        "2->0"
+      ],
+      "rejected_edges": [
+        "0->1",
+        "1->2"
+      ],
+      "runs": [
+        {
+          "wall_seconds_including_compile_startup": 7.72803068801295,
+          "mp_spdz_seconds_including_offline_and_online": 3.01078,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.74,
+          "max_sampled_single_process_rss_mb": 71.05
+        },
+        {
+          "wall_seconds_including_compile_startup": 6.556294990004972,
+          "mp_spdz_seconds_including_offline_and_online": 3.22053,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.9,
+          "max_sampled_single_process_rss_mb": 71.06
+        },
+        {
+          "wall_seconds_including_compile_startup": 8.681836556992494,
+          "mp_spdz_seconds_including_offline_and_online": 4.21525,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.8,
+          "max_sampled_single_process_rss_mb": 71.05
+        }
+      ],
+      "protocol": "MP-SPDZ 0.4.4 Rep3, malicious 64-bit ring configuration",
+      "endpoint_acceptance": "both endpoints supplied and agreed on every edge state",
+      "source_sha256": "3d1daba84327a46645f0748b9ae21c7c5a93b7c0d0e987125f976e416751c2af",
+      "benchmark_sha256": "d080656fa11d0ae60be3e21d007de284f41aa14f6bb7cccdd63298280f6887ea",
+      "oracle_expected": {
+        "feasible": true,
+        "weighted": 6,
+        "total": 2,
+        "cash": 2,
+        "owner_scoped_net_positions": [
+          -2,
+          0,
+          2
+        ]
+      },
+      "mpc_observed": {
+        "feasible": true,
+        "owner_scoped_net_positions": [
+          -2,
+          0,
+          2
+        ]
+      }
+    },
+    "accepted-subset-two-edges": {
+      "accepted_edges": [
+        "0->1",
+        "2->0"
+      ],
+      "rejected_edges": [
+        "1->2"
+      ],
+      "runs": [
+        {
+          "wall_seconds_including_compile_startup": 6.404685729998164,
+          "mp_spdz_seconds_including_offline_and_online": 2.71225,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.85,
+          "max_sampled_single_process_rss_mb": 71.05
+        },
+        {
+          "wall_seconds_including_compile_startup": 6.137805575010134,
+          "mp_spdz_seconds_including_offline_and_online": 2.10391,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.91,
+          "max_sampled_single_process_rss_mb": 71.05
+        },
+        {
+          "wall_seconds_including_compile_startup": 4.789069777994882,
+          "mp_spdz_seconds_including_offline_and_online": 1.85933,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.84,
+          "max_sampled_single_process_rss_mb": 71.05
+        }
+      ],
+      "protocol": "MP-SPDZ 0.4.4 Rep3, malicious 64-bit ring configuration",
+      "endpoint_acceptance": "both endpoints supplied and agreed on every edge state",
+      "source_sha256": "3d1daba84327a46645f0748b9ae21c7c5a93b7c0d0e987125f976e416751c2af",
+      "benchmark_sha256": "d080656fa11d0ae60be3e21d007de284f41aa14f6bb7cccdd63298280f6887ea",
+      "oracle_expected": {
+        "feasible": true,
+        "weighted": 14,
+        "total": 6,
+        "cash": 4,
+        "owner_scoped_net_positions": [
+          2,
+          -4,
+          2
+        ]
+      },
+      "mpc_observed": {
+        "feasible": true,
+        "owner_scoped_net_positions": [
+          2,
+          -4,
+          2
+        ]
+      }
+    },
+    "accepted-subset-empty": {
+      "accepted_edges": [],
+      "rejected_edges": [
+        "0->1",
+        "1->2",
+        "2->0"
+      ],
+      "runs": [
+        {
+          "wall_seconds_including_compile_startup": 6.401699650014052,
+          "mp_spdz_seconds_including_offline_and_online": 2.71934,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.87,
+          "max_sampled_single_process_rss_mb": 71.01
+        },
+        {
+          "wall_seconds_including_compile_startup": 5.894247427990194,
+          "mp_spdz_seconds_including_offline_and_online": 2.78745,
+          "party0_sent_mb": 30.5064,
+          "party0_rounds_approx": 2901,
+          "all_party_sent_mb": 91.5191,
+          "max_sampled_process_group_rss_mb": 162.75,
+          "max_sampled_single_process_rss_mb": 71.05
+        }
+      ],
+      "protocol": "MP-SPDZ 0.4.4 Rep3, malicious 64-bit ring configuration",
+      "endpoint_acceptance": "both endpoints supplied and agreed on every edge state",
+      "source_sha256": "3d1daba84327a46645f0748b9ae21c7c5a93b7c0d0e987125f976e416751c2af",
+      "benchmark_sha256": "d080656fa11d0ae60be3e21d007de284f41aa14f6bb7cccdd63298280f6887ea",
+      "oracle_expected": {
+        "feasible": true,
+        "weighted": 0,
+        "total": 0,
+        "cash": 0,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mpc_observed": {
+        "feasible": true,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
 }

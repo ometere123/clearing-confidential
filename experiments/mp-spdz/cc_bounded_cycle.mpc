@@ -36,8 +36,9 @@ bilateral_acceptance = sint(1)
 for debtor in range(3):
     creditor = (debtor + 1) % 3
     openings_match = openings_match * (outgoing_amount[debtor] == incoming_amount[creditor])
-    bilateral_acceptance = bilateral_acceptance * (outgoing_accepted[debtor] == 1)
-    bilateral_acceptance = bilateral_acceptance * (incoming_accepted[creditor] == 1)
+    # Both endpoints must agree on the edge's accepted state. Rejected edges
+    # remain part of the declared inventory but cannot carry discharge.
+    bilateral_acceptance = bilateral_acceptance * (outgoing_accepted[debtor] == incoming_accepted[creditor])
 
 best_found = sint(0)
 best_weighted = sint(0)
@@ -59,9 +60,9 @@ for discharge_0 in range(5):
             floor_ok_1 = (receipt_floor[1] == 0) + (receipt_floor[1] != 0) * (net_1 <= -receipt_floor[1])
             floor_ok_2 = (receipt_floor[2] == 0) + (receipt_floor[2] != 0) * (net_2 <= -receipt_floor[2])
             feasible = domain_ok * openings_match * bilateral_acceptance
-            feasible = feasible * (discharge_0 <= outgoing_amount[0])
-            feasible = feasible * (discharge_1 <= outgoing_amount[1])
-            feasible = feasible * (discharge_2 <= outgoing_amount[2])
+            feasible = feasible * (discharge_0 <= outgoing_amount[0] * outgoing_accepted[0])
+            feasible = feasible * (discharge_1 <= outgoing_amount[1] * outgoing_accepted[1])
+            feasible = feasible * (discharge_2 <= outgoing_amount[2] * outgoing_accepted[2])
             feasible = feasible * (net_0 <= spend_cap[0]) * (balance[0] - net_0 >= reserve[0]) * floor_ok_0
             feasible = feasible * (net_1 <= spend_cap[1]) * (balance[1] - net_1 >= reserve[1]) * floor_ok_1
             feasible = feasible * (net_2 <= spend_cap[2]) * (balance[2] - net_2 >= reserve[2]) * floor_ok_2

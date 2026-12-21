@@ -21,6 +21,18 @@ class BoundedCycleTest(unittest.TestCase):
                 output = bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES[name])
                 self.assertFalse(output["feasible"])
                 self.assertEqual(output["net_positions"], [0, 0, 0])
+        self.assertEqual(
+            bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["accepted-subset-one-edge"]),
+            {"feasible": True, "weighted": 6, "total": 2, "cash": 2, "net_positions": [-2, 0, 2]},
+        )
+        self.assertEqual(
+            bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["accepted-subset-two-edges"]),
+            {"feasible": True, "weighted": 14, "total": 6, "cash": 4, "net_positions": [2, -4, 2]},
+        )
+        self.assertEqual(
+            bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["accepted-subset-empty"]),
+            {"feasible": True, "weighted": 0, "total": 0, "cash": 0, "net_positions": [0, 0, 0]},
+        )
 
     def test_input_fixtures_have_exact_shape_and_fail_closed(self):
         for name, values in BOUNDED_CYCLE_FIXTURES.items():
@@ -29,6 +41,7 @@ class BoundedCycleTest(unittest.TestCase):
                 self.assertTrue(all(len(party) == 8 for party in values))
         self.assertFalse(bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["mismatched-opening"])["feasible"])
         self.assertFalse(bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["unaccepted-edge"])["feasible"])
+        self.assertTrue(bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["accepted-subset-one-edge"])["feasible"])
 
     def test_party_output_parser_requires_owner_scope_and_rejects_aggregate_output(self):
         expected = bounded_cycle_oracle(BOUNDED_CYCLE_FIXTURES["valid"])
@@ -49,8 +62,8 @@ class BoundedCycleTest(unittest.TestCase):
     def test_recorded_source_hashes_match_current_experiment(self):
         metadata = json.loads((ROOT / "RESULTS-2026-12-21-bounded-cycle.json").read_text(encoding="utf-8"))
         for field, path in (
-            ("source_sha256", ROOT / "cc_bounded_cycle.mpc"),
-            ("benchmark_sha256", ROOT / "benchmark.py"),
+            ("current_source_sha256", ROOT / "cc_bounded_cycle.mpc"),
+            ("current_benchmark_sha256", ROOT / "benchmark.py"),
         ):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), metadata[field], field)
 

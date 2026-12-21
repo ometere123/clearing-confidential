@@ -218,6 +218,43 @@ describe("canonical Clearing adapter", () => {
     expect(checked.result.net_positions.map((item: any) => item.net)).toEqual(expected.owner_scoped_net_positions.map(String));
   });
 
+  it("differentially verifies MPC results for rejected-edge subsets against canonical Clearing", () => {
+    const parties = [
+      { address: partyA, balance: "6", reserve: "1", max_debit: "3", min_receipt: "0", policy_version: 1 },
+      { address: partyB, balance: "5", reserve: "1", max_debit: "2", min_receipt: "0", policy_version: 1 },
+      { address: partyC, balance: "4", reserve: "0", max_debit: "3", min_receipt: "0", policy_version: 1 },
+    ];
+    const edges = [
+      { id: "1".padStart(64, "0"), debtor: partyA, creditor: partyB, amount: "4", version: 1, weight: 2, partial_allowed: true },
+      { id: "2".padStart(64, "0"), debtor: partyB, creditor: partyC, amount: "3", version: 1, weight: 1, partial_allowed: true },
+      { id: "3".padStart(64, "0"), debtor: partyC, creditor: partyA, amount: "2", version: 1, weight: 3, partial_allowed: true },
+    ];
+    const cases = [
+      { name: "accepted-subset-one-edge", mask: 0b100 },
+      { name: "accepted-subset-two-edges", mask: 0b101 },
+      { name: "accepted-subset-empty", mask: 0b000 },
+    ] as const;
+
+    for (const { name, mask } of cases) {
+      const round = makeSnapshot(parties, edges.filter((_, index) => (mask & (1 << index)) !== 0));
+      const canonical = solveAndVerifyCanonicalSnapshot(round);
+      const independent = exhaustiveCanonicalOracle(round);
+      const expected = boundedCycleMpc.accepted_subset_experiments[name].oracle_expected;
+      const observed = boundedCycleMpc.accepted_subset_experiments[name].mpc_observed;
+      expect(canonical.verification.verified, name).toBe(true);
+      expect(observed.feasible, `${name} MPC feasibility output`).toBe(true);
+      expect(independent, `${name} exhaustive objective`).toEqual({
+        w: BigInt(expected.weighted), d: BigInt(expected.total), cash: BigInt(expected.cash),
+      });
+      expect([canonical.result.W, canonical.result.D, canonical.result.cash_moved], `${name} objective`)
+        .toEqual([String(expected.weighted), String(expected.total), String(expected.cash)]);
+      expect(canonical.result.net_positions.map((item: any) => item.net), `${name} participant nets`)
+        .toEqual(expected.owner_scoped_net_positions.map(String));
+      expect(canonical.result.net_positions.map((item: any) => item.net), `${name} MPC output parity`)
+        .toEqual(observed.owner_scoped_net_positions.map(String));
+    }
+  });
+
   it("settles a zero-liquidity offsetting cycle without requiring gross funding", () => {
     const parties = [partyA, partyB, partyC].map((address) => ({ address, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 }));
     const edges = [[partyA, partyB], [partyB, partyC], [partyC, partyA]].map(([debtor, creditor], i) => ({
@@ -289,6 +326,43 @@ describe("canonical Clearing adapter", () => {
     expect([first.result.W, first.result.D, first.result.cash_moved]).toEqual(["2", "1", "1"]);
     expect(selected).toEqual(new Map([[ids[0], "0"], [ids[1], "0"], [ids[2], "0"], [ids[3], "1"]]));
     expect(shuffledSelected).toEqual(selected);
+  });
+
+  it("preserves canonical objective parity across every four-record ID assignment in an offsetting-cycle tie", () => {
+    const [cycleA, cycleB, cycleC] = [partyA, partyB, partyC].sort((left, right) =>
+      Buffer.compare(StrKey.decodeEd25519PublicKey(left), StrKey.decodeEd25519PublicKey(right)));
+    const parties = [cycleA!, cycleB!, cycleC!].map((address) => ({
+      address,
+      balance: "10",
+      reserve: "9",
+      max_debit: "10",
+      min_receipt: "0",
+      policy_version: 1,
+    }));
+    const ids = [1, 2, 3, 4].map((value) => value.toString(16).padStart(64, "0"));
+    const templates = [
+      { debtor: cycleA, creditor: cycleB, amount: "1", weight: 2, partial_allowed: true },
+      { debtor: cycleB, creditor: cycleC, amount: "4", weight: 1, partial_allowed: false },
+      { debtor: cycleC, creditor: cycleA, amount: "4", weight: 3, partial_allowed: false },
+      { debtor: cycleA, creditor: cycleB, amount: "1", weight: 2, partial_allowed: true },
+    ];
+    const permute = (values: number[]): number[][] => values.length === 0
+      ? [[]]
+      : values.flatMap((value, index) => permute(values.filter((_, other) => other !== index)).map((tail) => [value, ...tail]));
+
+    for (const [caseIndex, assignment] of permute([0, 1, 2, 3]).entries()) {
+      const edges = templates.map((edge, index) => ({ ...edge, id: ids[assignment[index]!]!, version: 1 }));
+      const round = makeSnapshot(parties, edges);
+      const canonical = solveAndVerifyCanonicalSnapshot(round);
+      const oracle = exhaustiveCanonicalOracle(round);
+      const reversed = solveAndVerifyCanonicalSnapshot(makeSnapshot([...parties].reverse(), [...edges].reverse()));
+
+      expect(canonical.verification.verified, `tie assignment ${caseIndex}`).toBe(true);
+      expect(oracle, `feasible tie assignment ${caseIndex}`).toBeDefined();
+      expect([canonical.result.W, canonical.result.D, canonical.result.cash_moved], `objective parity ${caseIndex}`)
+        .toEqual([oracle!.w.toString(), oracle!.d.toString(), oracle!.cash.toString()]);
+      expect(reversed.result, `input-order invariance ${caseIndex}`).toEqual(canonical.result);
+    }
   });
 
   it("differentially matches generated one-edge workloads where both objectives are equivalent", () => {
