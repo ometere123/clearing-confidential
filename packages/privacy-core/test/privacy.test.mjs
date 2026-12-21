@@ -234,14 +234,54 @@ test('signed participant inventories cover exactly the accepted obligations in o
     signAcceptedSetInventory({ binding: round, participantKey: carol.publicKey, obligationCommitmentDigests: [secondDigest], privateSeed: carol.privateSeed }),
   ];
   const acceptances = [first, second];
-  assert.equal(verifyRoundInventory({ acceptances, inventories, currentLedger: 800 }), true);
+  const participantKeys = [alice.publicKey, bob.publicKey, carol.publicKey];
+  assert.equal(verifyRoundInventory({ acceptances, inventories, participantKeys, binding: round, currentLedger: 800 }), true);
+  assert.equal(verifyRoundInventory({ acceptances: [first], inventories, participantKeys, binding: round, currentLedger: 800 }), false);
   const otherRound = Object.freeze({ ...round, roundId: 'cd'.repeat(32), roundEpoch: '8' });
   const crossRound = makeAcceptedObligation({ amount: '1', asset: 'CCLAB', debtor: 'bob', creditor: 'carol' }, bob, carol, 'cross-round', otherRound);
-  assert.equal(verifyRoundInventory({ acceptances: [first, crossRound], inventories, currentLedger: 800 }), false);
-  assert.equal(verifyRoundInventory({ acceptances, inventories: inventories.slice(1), currentLedger: 800 }), false);
-  assert.equal(verifyRoundInventory({ acceptances, inventories: [inventories[0], inventories[1], { ...inventories[2], statement: { ...inventories[2].statement, root: '00'.repeat(32) } }], currentLedger: 800 }), false);
-  assert.equal(verifyRoundInventory({ acceptances: [first, first, second], inventories, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances: [first, crossRound], inventories, participantKeys, binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories: inventories.slice(1), participantKeys, binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories: [inventories[0], inventories[1], { ...inventories[2], statement: { ...inventories[2].statement, root: '00'.repeat(32) } }], participantKeys, binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances: [first, first, second], inventories, participantKeys, binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories, participantKeys: participantKeys.slice(0, 2), binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories, participantKeys: [...participantKeys, createParticipantSigningKeyPair().publicKey], binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories, participantKeys: [alice.publicKey, alice.publicKey, carol.publicKey], binding: round, currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories, participantKeys, binding: otherRound, currentLedger: 800 }), false);
   const altered = { ...inventories[0], statement: { ...inventories[0].statement, obligationCommitmentDigests: [firstDigest] } };
-  assert.equal(verifyRoundInventory({ acceptances, inventories: [altered, ...inventories.slice(1)], currentLedger: 800 }), false);
+  assert.equal(verifyRoundInventory({ acceptances, inventories: [altered, ...inventories.slice(1)], participantKeys, binding: round, currentLedger: 800 }), false);
   assert.throws(() => signAcceptedSetInventory({ binding: round, participantKey: alice.publicKey, obligationCommitmentDigests: [firstDigest, firstDigest], privateSeed: alice.privateSeed }), /duplicate/);
+});
+
+test('explicit roster inventories include a participant with no accepted records and allow an empty accepted set', () => {
+  const alice = createParticipantSigningKeyPair();
+  const bob = createParticipantSigningKeyPair();
+  const carol = createParticipantSigningKeyPair();
+  const participantKeys = [alice.publicKey, bob.publicKey, carol.publicKey];
+  const accepted = makeAcceptedObligation({ amount: '17', asset: 'CCLAB', debtor: 'alice', creditor: 'bob' }, alice, bob, 'one-accepted');
+  const acceptedDigest = accepted.debtor.statement.commitment.digest;
+  const inventories = participantKeys.map((participantKey, index) => signAcceptedSetInventory({
+    binding: round,
+    participantKey,
+    obligationCommitmentDigests: index === 0 || index === 1 ? [acceptedDigest] : [],
+    privateSeed: [alice.privateSeed, bob.privateSeed, carol.privateSeed][index],
+  }));
+  assert.equal(verifyRoundInventory({ acceptances: [accepted], inventories, participantKeys, binding: round, currentLedger: 800 }), true);
+  assert.equal(verifyRoundInventory({ acceptances: [accepted], inventories: inventories.slice(0, 2), participantKeys, binding: round, currentLedger: 800 }), false);
+  // An empty accepted set cannot contain a participant digest. Each roster member
+  // must sign the exact empty inventory for this round.
+  const emptyInventories = participantKeys.map((participantKey, index) => signAcceptedSetInventory({
+    binding: round,
+    participantKey,
+    obligationCommitmentDigests: [],
+    privateSeed: [alice.privateSeed, bob.privateSeed, carol.privateSeed][index],
+  }));
+  assert.equal(emptyInventories[0].statement.count, 0);
+  assert.equal(emptyInventories[0].statement.root, createHash('sha256').update('clearing-confidential/inventory-empty/v1\0').digest('hex'));
+  assert.equal(verifyRoundInventory({ acceptances: [], inventories: emptyInventories, participantKeys, binding: round, currentLedger: 800 }), true);
+  assert.equal(verifyRoundInventory({ acceptances: [], inventories: emptyInventories.slice(0, 2), participantKeys, binding: round, currentLedger: 800 }), false);
+  const alteredEmptyRoot = { ...emptyInventories[2], statement: { ...emptyInventories[2].statement, root: '00'.repeat(32) } };
+  assert.equal(verifyRoundInventory({ acceptances: [], inventories: [...emptyInventories.slice(0, 2), alteredEmptyRoot], participantKeys, binding: round, currentLedger: 800 }), false);
+  const outsider = createParticipantSigningKeyPair();
+  const outsiderInventory = signAcceptedSetInventory({ binding: round, participantKey: outsider.publicKey, obligationCommitmentDigests: [], privateSeed: outsider.privateSeed });
+  assert.equal(verifyRoundInventory({ acceptances: [], inventories: [...emptyInventories, outsiderInventory], participantKeys, binding: round, currentLedger: 800 }), false);
 });

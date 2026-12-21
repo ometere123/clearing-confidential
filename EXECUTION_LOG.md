@@ -607,3 +607,10 @@
 - The current accepted-subset MPC and math differential changes are local follow-up work and are not part of run `50803808193`; they will receive their own CI run after push.
 - Local validation passed `pnpm -r --if-present test` across all 13 configured workspace projects, `pnpm -r --if-present typecheck`, `pnpm docs:check` (40 articles, 60 endpoints, 60 OpenAPI operations, 28 contract functions and 8 CLI commands), the infrastructure isolation scan (253 source/config files), both MP-SPDZ test suites, `git diff --check`, and JSON parsing for status/backlog/evidence.
 - No actual video recording was produced for this CLI experiment: the execution environment has no `DISPLAY`; `ffmpeg` is installed, but no live desktop surface is available to capture. Existing video evidence remains preserved; this milestone is not represented as video evidence.
+
+
+## 2026-12-21 13:05 UTC continuation — exact participant inventory roster
+
+- Updated `verifyRoundInventory` to require the explicit round binding and exact participant-key roster from the caller. Every signed bilateral acceptance must match that binding; each roster member must sign exactly one inventory; out-of-roster signers, missing members, duplicate roster keys, omitted accepted pairs and mixed rounds reject. A deterministic domain-separated empty-set root lets participants with no accepted obligations sign their zero-entry inventory.
+- Added tests for one accepted obligation plus a roster member with no obligations, an all-empty accepted set, omitted/extra participants, omitted acceptance, stale/changed round, and the empty-root hash. Privacy-core suite passes 17/17. Workspace typecheck, docs check, infrastructure isolation scan and diff check passed.
+- This strengthens signed participant-origin declarations only. The verifier receives the full accepted-pair list and expected roster from its caller; the keys are not intrinsically mapped to institutional identities, and this API is not connected to the contract's live accepted root, the optimizer or a ZK relation. It does not detect an obligation omitted before all affected participants signed.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T13:00:00Z",
+  "updated_at": "2026-12-21T13:05:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -157,9 +157,10 @@
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-private-records-v1-count4-seed7: proof f4228d4fae768987bec03164efacd3a6d3b310b7491b6289ecc27d3ec44e146f; VK aaace65d479437deccd6dc2c3f439c768a469ad94d7a8617c806a174a42ef5fd; fresh public-only verification accepted and changed input rejected",
         "Counts 2/3/4 witness checks passed against the inherited optimizer/certificate verifier; stale ciphertext digest roots reject, correctly rebound roots accept, and duplicate IDs reject",
         "GitHub Actions run 50794489837 for 308ce6b: TS failed with generated-source whitespace mismatch; other core jobs passed, localnet/browser skipped. Local source generator spacing fix restores existing dynamic-count/private-ID pins.",
-        "GitHub Actions run 50803808193 completed successfully across all eight jobs for pushed commit 97060af46b6468a511e096bf09bc6d4bab42bd06, including contract/WASM, Rust/Clippy, TypeScript, UltraHonk, localnet, browser/accessibility, guards and actionlint"
+        "GitHub Actions run 50803808193 completed successfully across all eight jobs for pushed commit 97060af46b6468a511e096bf09bc6d4bab42bd06, including contract/WASM, Rust/Clippy, TypeScript, UltraHonk, localnet, browser/accessibility, guards and actionlint",
+        "packages/privacy-core/src/index.mjs and packages/privacy-core/test/privacy.test.mjs: signed accepted-inventory verifier now requires explicit round binding and exact roster, including deterministic empty-set roots; omitted/extra participant, omitted acceptance, mixed round and zero-obligation participant cases pass local tests (17/17)"
       ],
-      "next_action": "Resolve collaborative co-noir run 50803820698; if it produces no public proof, record the exact sanitized failure and continue. Then extend the bounded private-record relation with authenticated accepted subsets, participant-origin authority, ciphertext-to-opening equality and live-root binding. Settlement remains disabled."
+      "next_action": "Integrate signed participant inventories with the authenticated Soroban accepted-root and circuit witness boundary; signed self-declarations are only complete relative to the supplied roster/declarations and do not prove real-world completeness. Continue ciphertext-to-opening equality and live-root proof work; settlement remains disabled."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",

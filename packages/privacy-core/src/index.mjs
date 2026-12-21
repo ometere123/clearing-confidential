@@ -110,9 +110,15 @@ function inventoryLeaf(commitmentDigest) {
 }
 
 function inventoryRoot(digests) {
-  if (!Array.isArray(digests) || digests.length === 0) throw new TypeError('inventory must contain at least one obligation');
+  if (!Array.isArray(digests)) throw new TypeError('inventory must be an array of commitment digests');
   const sorted = [...digests].sort();
   if (sorted.some((value, i) => i > 0 && value === sorted[i - 1])) throw new TypeError('inventory contains duplicate obligation commitments');
+  if (sorted.length === 0) {
+    return {
+      sorted,
+      root: createHash('sha256').update('clearing-confidential/inventory-empty/v1\0').digest('hex'),
+    };
+  }
   let level = sorted.map(inventoryLeaf);
   while (level.length > 1) {
     const next = [];
@@ -274,25 +280,34 @@ export function signAcceptedSetInventory({ binding, participantKey, obligationCo
   return Object.freeze({ statement, signature });
 }
 
-/** Verify signature, root, duplicate rejection, and exact coverage of the supplied accepted pairs. */
-export function verifyRoundInventory({ acceptances, inventories, currentLedger }) {
+/** Verify participant-signed accepted inventories against one explicit round and roster. */
+export function verifyRoundInventory({ acceptances, inventories, participantKeys, binding, currentLedger }) {
   try {
-    if (!Array.isArray(acceptances) || !Array.isArray(inventories) || inventories.length === 0) return false;
+    if (!Array.isArray(acceptances) || !Array.isArray(inventories) || inventories.length === 0
+      || !Array.isArray(participantKeys) || participantKeys.length === 0) return false;
     if (!Number.isSafeInteger(currentLedger) || currentLedger < 1) return false;
+    if (!hasExactKeys(binding, ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'])) return false;
+    validateRoundBinding(binding);
+    if (binding.validUntilLedger < currentLedger) return false;
+    const expectedParticipants = new Set();
+    for (const participantKey of participantKeys) {
+      validateParticipantKey(participantKey);
+      if (expectedParticipants.has(participantKey)) return false;
+      expectedParticipants.add(participantKey);
+    }
     const participantDigests = new Map();
     const seenObligations = new Set();
     const bindingFields = ['networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger'];
-    let expectedBinding;
     for (const pair of acceptances) {
       if (!verifyBilateralAcceptance({ ...pair, currentLedger })) return false;
       const { debtor, creditor } = pair;
       const roundBinding = Object.fromEntries(bindingFields.map((field) => [field, debtor.statement[field]]));
-      if (expectedBinding === undefined) expectedBinding = roundBinding;
-      else if (canonicalizeJson(expectedBinding) !== canonicalizeJson(roundBinding)) return false;
+      if (canonicalizeJson(binding) !== canonicalizeJson(roundBinding)) return false;
       const id = debtor.statement.commitment.digest;
       if (seenObligations.has(id)) return false;
       seenObligations.add(id);
       for (const party of [debtor.statement.participantKey, creditor.statement.participantKey]) {
+        if (!expectedParticipants.has(party)) return false;
         const values = participantDigests.get(party) ?? [];
         values.push(id);
         participantDigests.set(party, values);
@@ -303,9 +318,9 @@ export function verifyRoundInventory({ acceptances, inventories, currentLedger }
       const s = inventory?.statement;
       const inventoryKeys = ['version', 'networkPassphrase', 'contractId', 'assetId', 'roundId', 'roundEpoch', 'obligationVersion', 'policyVersion', 'validUntilLedger', 'participantKey', 'count', 'root', 'obligationCommitmentDigests'];
       if (!hasExactKeys(s, inventoryKeys)) return false;
-      if (!s || s.version !== 1 || seenParticipants.has(s.participantKey)) return false;
+      if (!s || s.version !== 1 || seenParticipants.has(s.participantKey) || !expectedParticipants.has(s.participantKey)) return false;
       const inventoryBinding = Object.fromEntries(bindingFields.map((field) => [field, s[field]]));
-      if (expectedBinding === undefined || canonicalizeJson(expectedBinding) !== canonicalizeJson(inventoryBinding)) return false;
+      if (canonicalizeJson(binding) !== canonicalizeJson(inventoryBinding)) return false;
       validateRoundBinding(s);
       validateParticipantKey(s.participantKey);
       const { sorted, root } = inventoryRoot(s.obligationCommitmentDigests);
@@ -319,7 +334,8 @@ export function verifyRoundInventory({ acceptances, inventories, currentLedger }
       if (!verifyBytes(null, payload, key, signature)) return false;
       seenParticipants.add(s.participantKey);
     }
-    return seenParticipants.size === participantDigests.size;
+    return seenParticipants.size === expectedParticipants.size
+      && [...expectedParticipants].every((participantKey) => seenParticipants.has(participantKey));
   } catch {
     return false;
   }

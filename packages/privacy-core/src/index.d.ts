@@ -183,5 +183,7 @@ export declare function signAcceptedSetInventory(input: {
 export declare function verifyRoundInventory(input: {
   acceptances: Array<{ debtor: SignedAcceptance; creditor: SignedAcceptance }>;
   inventories: SignedAcceptedSetInventory[];
+  participantKeys: string[];
+  binding: RoundBinding;
   currentLedger: number;
 }): boolean;
