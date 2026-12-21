@@ -37,11 +37,7 @@ done
 mkdir "$cc_work/configs" "$cc_work/output" "$cc_work/public"
 # Delete only disposable synthetic plaintext, shares and logs from this run.
 trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
-for cc_id in 0 1 2; do
-  cc_config="$cc_work/configs/party$cc_id.toml"
-  printf '[network]\nmy_id = %s\nbind_addr = "127.0.0.1:%s"\nkey_path = "%s/key%s.der"\nmax_frame_length = 100_000_000\n' "$cc_id" "$((21210+cc_id))" "$cc_data" "$cc_id" > "$cc_config"
-  for cc_peer in 0 1 2; do printf '\n[[network.parties]]\nid = %s\ndns_name = "127.0.0.1:%s"\ncert_path = "%s/cert%s.der"\n' "$cc_peer" "$((21210+cc_peer))" "$cc_data" "$cc_peer" >> "$cc_config"; done
-done
+python3 "$cc_repo/experiments/co-noir-inventory/make_configs.py" "$cc_data" "$cc_work/configs"
 cd "$cc_work"
 python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input
 cc_diagnose() {

@@ -3,9 +3,11 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 SCRIPT = Path(__file__).with_name('expected_public.py')
+CONFIG_SCRIPT = Path(__file__).with_name('make_configs.py')
 
 
 class PublicEncodingTests(unittest.TestCase):
@@ -26,6 +28,28 @@ class PublicEncodingTests(unittest.TestCase):
             source.write_text(source.read_text().replace('transfer_high = "123"', 'transfer_high = "65536"'))
             self.assertNotEqual(subprocess.run([sys.executable, str(SCRIPT), str(source), str(output)], capture_output=True).returncode, 0)
             self.assertFalse(output.exists())
+
+    def test_current_tls_config_schema_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('CC_TEST_TMP', os.getcwd())) as directory:
+            root = Path(directory)
+            data, configs = root / 'test-data', root / 'configs'
+            data.mkdir()
+            configs.mkdir()
+            for index in range(3):
+                (data / f'key{index}.der').write_bytes(b'public-test-fixture')
+                (data / f'cert{index}.der').write_bytes(b'public-test-fixture')
+            args = [sys.executable, str(CONFIG_SCRIPT), str(data), str(configs)]
+            self.assertEqual(subprocess.run(args, capture_output=True).returncode, 0)
+            for index in range(3):
+                with (configs / f'party{index}.toml').open('rb') as source:
+                    network = tomllib.load(source)['network']
+                self.assertEqual(network['my_id'], index)
+                self.assertEqual(network['bind_addr'], f'127.0.0.1:{21210 + index}')
+                self.assertEqual(network['tls']['key'], str(data / f'key{index}.der'))
+                self.assertEqual(network['tls']['certs'], [str(data / f'cert{peer}.der') for peer in range(3)])
+                self.assertEqual(network['parties'], [{'id': peer, 'dns_name': f'127.0.0.1:{21210 + peer}'} for peer in range(3)])
+                self.assertNotIn('key_path', network)
+            self.assertNotEqual(subprocess.run(args, capture_output=True).returncode, 0)
 
 
 if __name__ == '__main__':
