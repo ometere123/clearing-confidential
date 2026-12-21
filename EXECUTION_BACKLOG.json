@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T13:30:00Z",
+  "updated_at": "2026-12-21T13:34:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -168,9 +168,12 @@
         "packages/clearing-math/test/canonical.test.ts: authenticated accepted-inventory wrapper solves and verifies a valid synthetic round and rejects a missing participant inventory; canonical suite 23/23",
         "Hosted co-noir run 50803820698 for partial-cycle-private-records-v1 timed out after 1,800 seconds in all three REP3 proof processes; no proof emitted (sanitized fixture preserved)",
         "packages/sdk/src/index.ts exports signed obligation acceptance, exact-roster inventory checks, verifySignedAcceptedInventoryAgainstSealedRound, and solveAndVerifySignedAcceptedInventory; SDK tests pass 10/10 after export change",
-        "SDK package typecheck passes after signed-inventory export change; full workspace tests/typecheck passed immediately before that SDK-only change"
+        "SDK package typecheck passes after signed-inventory export change; full workspace tests/typecheck passed immediately before that SDK-only change",
+        "buildCanonicalStatementFromSignedAcceptedInventory gates public canonical transfer statement construction on the local signed inventory/root and canonical verifier checks; the statement contains no signatures or proof and remains NOT_PROVEN/NOT_SUBMITTED",
+        "packages/clearing-math/test/canonical.test.ts verifies the gated statement matches the canonical public transfer plan and is rejected when a participant inventory is missing",
+        "SDK re-exports the gated statement builder; package tests/typecheck pass after export"
       ],
-      "next_action": "The local wrapper composes signed inventory/root checks with canonical solving but still trusts the caller snapshot and openings. Continue to a sound proof relation for current accepted roots, ciphertext/opening linkage and canonical outputs; do not enable settlement."
+      "next_action": "Bind accepted inventory, policy, ciphertext/opening relation, canonical outputs and fresh state in a sound proof. Current signed checks and output statement are trusted-opening/off-chain scaffolding only; no settlement."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",

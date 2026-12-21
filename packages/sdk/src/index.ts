@@ -27,6 +27,7 @@ export {
   confidentialPolicyCommitmentContext,
   solveAndVerifyAcceptedInventory,
   solveAndVerifySignedAcceptedInventory,
+  buildCanonicalStatementFromSignedAcceptedInventory,
   verifySignedAcceptedInventoryAgainstSealedRound,
 } from "@clearing-confidential/clearing-math-reference/confidential";
 export type {

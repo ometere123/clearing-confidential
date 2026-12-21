@@ -448,7 +448,31 @@ export function buildCanonicalClearingStatement(input: {
   inventory: ConfidentialSealedInventory;
   openings: AcceptedInventoryOpenings;
 }): CanonicalClearingStatementV2 {
-  const checked = solveAndVerifyAcceptedInventory(input);
+  return buildCanonicalClearingStatementFromResult(input, solveAndVerifyAcceptedInventory(input));
+}
+
+/**
+ * Build the same public canonical statement only after the off-chain signed
+ * inventory check succeeds. The statement contains roots/counts and public
+ * transfer outputs, but not the signatures or proof; it is not self-authenticating.
+ */
+export function buildCanonicalStatementFromSignedAcceptedInventory(input: {
+  binding: ConfidentialRoundBinding;
+  inventory: ConfidentialSealedInventory;
+  openings: AcceptedInventoryOpenings;
+  obligationVersion: number;
+  policyVersion: number;
+  acceptances: Array<{ debtor: SignedAcceptance; creditor: SignedAcceptance }>;
+  inventories: SignedAcceptedSetInventory[];
+}): CanonicalClearingStatementV2 {
+  return buildCanonicalClearingStatementFromResult(input, solveAndVerifySignedAcceptedInventory(input));
+}
+
+function buildCanonicalClearingStatementFromResult(input: {
+  binding: ConfidentialRoundBinding;
+  inventory: ConfidentialSealedInventory;
+  openings: AcceptedInventoryOpenings;
+}, checked: CanonicalClearingResult & { snapshot: Snapshot; privacy_mode: "trusted-openings" }): CanonicalClearingStatementV2 {
   if (!checked.verification.verified || !checked.verification.snapshotHash) {
     throw new Error("canonical verifier did not verify the accepted-inventory result");
   }

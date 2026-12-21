@@ -5,7 +5,8 @@ import { loadSolver, parseObligationCsv, verifyResult, ClearingClient, ClearingA
   createObligationCommitment, createParticipantSigningKeyPair, createRecipientKeyPair, fingerprintRecipientEncryptionKey,
   signRecipientKeyBinding, signDisclosureConsent, sealSelectiveDisclosure, openSelectiveDisclosure,
   signObligationAcceptance, verifyBilateralAcceptance, signAcceptedSetInventory, verifyRoundInventory,
-  solveAndVerifySignedAcceptedInventory, verifySignedAcceptedInventoryAgainstSealedRound } from "../src/index";
+  solveAndVerifySignedAcceptedInventory, buildCanonicalStatementFromSignedAcceptedInventory,
+  verifySignedAcceptedInventoryAgainstSealedRound } from "../src/index";
 import { fixtureToSnapshot, loadReferenceCases } from "@clearing-confidential/fixtures";
 
 const WASM = new URL("../../../apps/api/src/solver/clearing_optimizer.wasm", import.meta.url).pathname;
@@ -39,6 +40,7 @@ describe("experimental signed inventory SDK exports", () => {
     expect(typeof verifyRoundInventory).toBe("function");
     expect(typeof verifySignedAcceptedInventoryAgainstSealedRound).toBe("function");
     expect(typeof solveAndVerifySignedAcceptedInventory).toBe("function");
+    expect(typeof buildCanonicalStatementFromSignedAcceptedInventory).toBe("function");
   });
 });
 

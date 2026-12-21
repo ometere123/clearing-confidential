@@ -7,6 +7,7 @@ import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
 import {
   buildCanonicalClearingStatement,
+  buildCanonicalStatementFromSignedAcceptedInventory,
   buildCanonicalSnapshotFromAcceptedInventory,
   confidentialPolicyCommitmentContext,
   type ConfidentialRoundBinding,
@@ -570,7 +571,13 @@ describe("canonical Clearing adapter", () => {
     expect(checked.privacy_mode).toBe("trusted-openings");
     expect(checked.result.status).toBe("OPTIMAL");
     expect(checked.verification.verified).toBe(true);
+    const statement = buildCanonicalStatementFromSignedAcceptedInventory(input);
+    expect(statement.proof_status).toBe("NOT_PROVEN");
+    expect(statement.settlement_status).toBe("NOT_SUBMITTED");
+    expect(statement.public_settlement.transfers).toHaveLength(1);
+    expect(verifyCanonicalClearingStatement({ ...fixture, statement })).toMatchObject({ verified: true });
     expect(() => solveAndVerifySignedAcceptedInventory({ ...input, inventories: inventories.slice(0, 1) })).toThrow(/signed inventories do not match/);
+    expect(() => buildCanonicalStatementFromSignedAcceptedInventory({ ...input, inventories: inventories.slice(0, 1) })).toThrow(/signed inventories do not match/);
   });
 
   it("binds signed participant inventories and bilateral acceptance to exact sealed Soroban roots", () => {

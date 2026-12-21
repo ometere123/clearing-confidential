@@ -656,3 +656,12 @@
 - Exported participant obligation acceptance, bilateral acceptance verification, signed inventory creation/verification, sealed-snapshot bridge and `solveAndVerifySignedAcceptedInventory` through `@clearing-confidential/sdk`. Updated the SDK reference to label the workflow experimental and trusted-opening, and to require callers to authenticate the RPC state and institution/key mapping.
 - Added an SDK test asserting the complete signed-inventory surface is exported; SDK tests pass 10/10 and package typecheck passes. The preceding full workspace tests/typecheck passed for the wrapper; this SDK-only change was validated directly and will receive full hosted CI after push.
 - No API or UI action was added because no public proof or settlement is yet established. No Testnet or infrastructure state changed. Private openings remain visible to the local caller.
+
+
+## 2026-12-21 13:34 UTC — signed inventory gated public statement
+
+- Added `buildCanonicalStatementFromSignedAcceptedInventory`. It reuses the participant-inventory gate and inherited optimizer/certificate verifier before deriving the V2 public statement's sealed roots/counts and deterministic transfer plan. It returns the existing `NOT_PROVEN` and `NOT_SUBMITTED` markers; it emits neither the off-chain signatures nor any proof, so the result is not self-authenticating.
+- Added canonical assertions that the gated statement contains the expected transfer plan, verifies against the trusted openings, and fails if a participant inventory is missing. Canonical tests pass 23/23. The SDK exports the statement builder; SDK tests/typecheck pass 10/10. Package typechecks pass; docs and infrastructure-isolation checks are green for the adjacent changes.
+- Hosted CI run `50811873584` is in progress for pushed `7c8efa0`; this follow-up is local and not included. The older run `50810126145` also remains in progress.
+- No Testnet or cloud state changed. The operator still sees plaintext openings. No accepted-set proof, ciphertext/opening equality, on-chain verification, operator privacy, or settlement is established.
+- Immediate continuation: validate this builder under fresh full hosted CI, then continue the actual proof relation rather than treating the statement builder as completion.
