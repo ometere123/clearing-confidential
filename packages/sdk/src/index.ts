@@ -40,6 +40,12 @@ export type {
   ObligationCommitment, ParticipantSigningKeyPair, RecipientKeyPair, RoundBinding, SignedAcceptance, SignedAcceptedSetInventory,
   AuthenticatedRecipientEnvelope, SignedRecipientOpeningAttestation,
 } from "@clearing-confidential/privacy-core";
+// Versioned byte-to-field encoding for binding public SHA-256 state roots into
+// proof systems that accept canonical BN254/BLS12-381 field scalars.
+export {
+  splitSha256RootInto128BitFields,
+  join128BitFieldsIntoSha256Root,
+} from "@clearing-confidential/privacy-core/proof-field-encoding";
 export {
   buildCanonicalSnapshotFromAcceptedInventory,
   confidentialPolicyCommitmentContext,

@@ -71,6 +71,10 @@ export const INVENTORY_RESEARCH_PINS = {
     source: 'f44f2a1122092ab6bfaa8bb73e0c876bcbe51a8552c7eb6779107c72608fd278',
     verificationKey: '765a721639f82bc35d2d2296d820555a0a29f06cbaa17e4024d2a2c25443718c',
   },
+  'partial-cycle-opening-root-dynamic-subset-rootpack-v1': {
+    source: 'f03a07a75d9c7ee95db7ba092483ddb6e5dc227c0132b38a6fbb0144ac53c1eb',
+    verificationKey: 'd3f20ba455dc8e576953b0a3f077c4167812071cb3f4b740787ea5547d37416c',
+  },
 } as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -100,6 +104,23 @@ export function encodeInventoryResearchPublicStatement(statement: InventoryResea
   return fields;
 }
 
+/** Encode four 32-byte roots as eight injective zero-extended u128 limbs plus two u16 transfers. */
+export function encodePackedInventoryResearchPublicStatement(statement: InventoryResearchPublicStatement): string[] {
+  const fields: string[] = [];
+  const roots = [statement.policyRoot, statement.inventoryRoot, statement.acceptedRoot,
+    ...(statement.openingAttestationRoot === undefined ? [] : [statement.openingAttestationRoot])];
+  if (roots.length !== 4) throw new TypeError('Packed inventory research statements require four 32-byte roots');
+  for (const root of roots) {
+    if (typeof root !== 'string' || !/^[0-9a-f]{64}$/.test(root)) throw new TypeError('Public roots must be 32 lowercase hexadecimal bytes');
+    fields.push(`0x${root.slice(0, 32).padStart(64, '0')}`, `0x${root.slice(32).padStart(64, '0')}`);
+  }
+  for (const transfer of [statement.transferHigh, statement.transferLow]) {
+    if (!Number.isSafeInteger(transfer) || transfer < 0 || transfer > 0xffff) throw new TypeError('Public transfers must be u16 integers');
+    fields.push(`0x${transfer.toString(16).padStart(64, '0')}`);
+  }
+  return fields;
+}
+
 /** Only identifies this local research fixture; it authenticates no chain state. */
 export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verificationKey: Uint8Array, metadata: unknown): void {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) throw new TypeError('Fixture metadata must be an object');
@@ -107,7 +128,7 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
   // Older committed fixtures predate the relation field and are the original
   // indivisible-star circuit. New artifacts must name one of the pinned modes.
   const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
-  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1' && relation !== 'partial-cycle-opening-root-count2-v1' && relation !== 'partial-cycle-opening-root-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-indivisible-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-testnet-context-v1' && relation !== 'partial-cycle-opening-root-accepted-subset-v1' && relation !== 'partial-cycle-opening-root-dynamic-subset-v1') {
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1' && relation !== 'partial-cycle-opening-root-count2-v1' && relation !== 'partial-cycle-opening-root-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-indivisible-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-testnet-context-v1' && relation !== 'partial-cycle-opening-root-accepted-subset-v1' && relation !== 'partial-cycle-opening-root-dynamic-subset-v1' && relation !== 'partial-cycle-opening-root-dynamic-subset-rootpack-v1') {
     throw new Error('Fixture names an unsupported inventory research relation');
   }
   const pins = INVENTORY_RESEARCH_PINS[relation];
@@ -123,14 +144,15 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
  * The caller is responsible for obtaining that expectation from trusted state.
  */
 export function requireExpectedInventoryPublicInputs(actual: unknown, expected: unknown): void {
-  if (!Array.isArray(actual) || !Array.isArray(expected) || ![98, 130].includes(expected.length) || actual.length !== expected.length) {
-    throw new TypeError('Public statements must contain either 98 fields or 130 fields with an opening-attestation root');
+  if (!Array.isArray(actual) || !Array.isArray(expected) || ![10, 98, 130].includes(expected.length) || actual.length !== expected.length) {
+    throw new TypeError('Public statements must contain 10 packed-root fields, 98 byte-root fields, or 130 byte-root fields with an opening-attestation root');
   }
-  const rootByteCount = expected.length - 2;
+  const rootByteCount = expected.length === 10 ? 0 : expected.length - 2;
   for (let i = 0; i < expected.length; i++) {
     for (const value of [actual[i], expected[i]]) {
+      const bound = expected.length === 10 ? (i < 8 ? (1n << 128n) - 1n : 65535n) : (i < rootByteCount ? 255n : 65535n);
       if (typeof value !== 'string' || !/^0x[0-9a-f]{64}$/.test(value)
-        || BigInt(value) > (i < rootByteCount ? 255n : 65535n)) {
+        || BigInt(value) > bound) {
         throw new TypeError(`Public statement field ${i} is not a canonical bounded integer`);
       }
     }

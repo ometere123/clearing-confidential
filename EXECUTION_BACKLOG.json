@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T20:15:34Z",
+  "updated_at": "2026-12-21T20:23:01Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -264,7 +264,7 @@
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
-      "status": "local_equivalent_statement_host_measurements_msm_and_guarded_fixture_reproduction_verified; hosted_wasm_and_resource_test_pending",
+      "status": "local_equivalent_statement_host_measurements_and_guarded_fixture_reproduction_verified; hosted_wasm_build_resource_tests_and_localnet_passed_in_50889995603; hosted_run_conclusion_failed_only_at_rust_workspace_format_check_fixed_locally",
       "depends_on": [
         "ZK-ACCEPTED-SET"
       ],
@@ -279,7 +279,27 @@
         "contracts/groth16-bls381-verifier/src/lib.rs and tests",
         ".github/workflows/ci.yml: no-deployment arity WASM builds and host-budget tests"
       ],
-      "next_action": "Resolve hosted compile/test job and record optimized WASM hashes/sizes. Then reduce the accepted-inventory proof's public-root arity with a sound byte-to-field encoding and verify the resulting statement on Soroban. The synthetic Boolean statement is not a clearing proof; validate MSM and root compression on the real bounded relation and investigate live Testnet resource limits. Do not enable settlement from this experiment."
+      "next_action": "Add hosted CI for the pinned root-packed accepted-inventory proof, then benchmark actual Groth16/Soroban verification of a clearing-specific relation rather than infer compatibility from the separate boolean microbenchmark. The synthetic Boolean statement is not a clearing proof; no verifier was deployed. Do not enable settlement from this experiment."
+    },
+    {
+      "id": "ROOT-FIELD-COMPRESSION",
+      "status": "injective_128_bit_pair_codec_exported_and_tested; root-packed dynamic-subset UltraHonk circuit and proof verified in a fresh process with 10 public fields; not consumed by a Soroban verifier",
+      "depends_on": [
+        "ZK-ACCEPTED-SET",
+        "SOROBAN-VERIFIER-ARITY"
+      ],
+      "acceptance": "A proof circuit recomputes each SHA-256 inventory/policy/accepted/opening root and binds its exact 32 bytes to two zero-extended 128-bit public field elements; the Soroban adapter constructs the same canonical public scalars, rejects noncanonical encodings and measures verifier resource use against the 130-byte-input relation.",
+      "evidence": [
+        "packages/privacy-core/src/proof-field-encoding.mjs",
+        "packages/privacy-core/test/proof-field-encoding.test.mjs",
+        "packages/sdk/src/index.ts",
+        "packages/sdk/test/sdk.test.ts",
+        "Privacy-core tests pass 21/21 for byte ordering, round-trip, high-bit/max-width and over-width rejection; SDK tests pass 13/13 and typecheck passes.",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-v1/result.json: 10 fields, source f03a07a7..., VK d3f20ba4..., proof ce7251ac..., 964105 gates / 1048576 dyadic; fresh process accepts proof and rejects changed public input.",
+        "Pinned-seed source regeneration and witness/oracle checks reproduced source hash f03a07a75d9c7ee95db7ba092483ddb6e5dc227c0132b38a6fbb0144ac53c1eb."
+      ],
+      "next_action": "Keep the 130-field proof as a differential baseline, add hosted fresh-process verification of the 10-field root-packed proof, and implement a matching pinned Groth16/Soroban clearing relation before claiming on-chain support. Root and limb mutation tests pass in the UltraHonk research circuit; this EVM-target proof has not been consumed by Soroban. Do not treat compression alone as settlement authorization."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -416,5 +436,5 @@
       "next_action": "Replace endpoint agreement with authenticated ledger inclusion or another cryptographic chain-state proof and enforce proof/state freshness at the on-chain boundary. Two public responses are a consistency signal only; no settlement authorization."
     }
   ],
-  "next_action": "Commit and push the guarded Soroban verifier resource experiment, native MSM implementation and CI-only WASM/test jobs; resolve the new hosted run. Then continue general accepted-inventory-to-canonical-output proof work, participant-origin acceptance, ciphertext/opening equality, operator-private computation and authenticated current-state binding. Keep settlement disabled until those claims are enforced on-chain."
+  "next_action": "Commit and push the verified formatter fixes, root codec, pinned root-packed circuit/proof fixture and CI reproducibility gate. Resolve successor hosted CI and correct any failures. Continue a production-consumed bounded accepted-inventory-to-canonical-output relation, matching Soroban verifier/resource path, authenticated participant acceptance, ciphertext-opening consistency, distributed computation and operator-private proving. Keep settlement disabled until sound on-chain linkage is established."
 }

@@ -294,3 +294,18 @@ CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1-all-accepted pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 for mask in 1 3 7 8 9 11 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-v1 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
 ```
+
+## Root-packed dynamic accepted-subset relation V1
+
+`partial-cycle-opening-root-dynamic-subset-rootpack-v1` is generated from the dynamic-subset source through a deterministic transformation. Each public 32-byte policy, inventory, accepted-set and opening-attestation root is split into two big-endian 16-byte values and constrained as public `u128`s. This keeps every root byte bound in-circuit without field reduction. Two public `u16` net transfer values complete the statement, reducing its arity from 130 public fields to 10. The privacy-core helper uses the same big-endian, zero-extended scalar convention, though this Noir experiment currently has its own typed input conversion.
+
+The mask-3 fixture uses seed 11. Source SHA-256 is `f03a07a75d9c7ee95db7ba092483ddb6e5dc227c0132b38a6fbb0144ac53c1eb`, VK SHA-256 `d3f20ba455dc8e576953b0a3f077c4167812071cb3f4b740787ea5547d37416c`, and proof SHA-256 `ce7251ac3be552eab99060788a612e26ecbd0e79c04efb9b227e6211f936fa41`. The proof is 10,304 bytes; the circuit is 964,105 ACIR gates / 1,048,576 dyadic; one single-thread WASM sample used 109.790 s proving, 28.593 s public verification, 29.065 s VK derivation and 2,219,950,080 B sampled peak RSS. CRS and exact tool/environment provenance are preserved in the fixture `result.json`. A separate fresh process verified the pinned public fixture without loading a witness and rejected a modified public limb.
+
+Reproduce source bytes and witness/canonical/mutation checks, then independently verify the public proof:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=3 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
+
+This is an experimental UltraHonk EVM-target proof and is not a Soroban verifier result. It does not authenticate live chain state, creditor signatures, plaintext/ciphertext equality or operator-private computation, and no settlement is enabled. Public transfers `[1,3]` reveal the two discharges in this narrow topology. It remains restricted to three synthetic participants, four cycle records, amounts 1..4, policies 10..19, one payer topology and unique canonical optima. An injective public-root encoding lowers input arity; it does not make public outputs private.

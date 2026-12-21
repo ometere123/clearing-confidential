@@ -2,6 +2,18 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
+## Current continuation checkpoint — 2026-12-21
+
+Latest pushed commit: `3d1b73e` on `work`. Hosted run `50889995603` completed with a failed conclusion only because the Rust job's explicit contracts-workspace format check found two differences; localnet integration, contract WASM/resource checks, TypeScript, UltraHonk, guards and actionlint passed. The format differences are fixed locally. A deterministic root-packed relation now proves equality of four full 32-byte roots to eight public zero-extended `u128` limbs and binds two public `u16` transfers. Its 10-field UltraHonk/EVM proof was verified in a fresh witness-free process, changed input rejected, and pinned-seed source regeneration reproduced the source hash. Local experiment/policy tests pass. It is not a Soroban verifier path, does not authenticate live inventory, and does not make the public transfers private; settlement remains disabled.
+
+### Root-packed relation checkpoint
+
+- Circuit/source `f03a07a75d9c7ee95db7ba092483ddb6e5dc227c0132b38a6fbb0144ac53c1eb`; VK `d3f20ba455dc8e576953b0a3f077c4167812071cb3f4b740787ea5547d37416c`; proof `ce7251ac3be552eab99060788a612e26ecbd0e79c04efb9b227e6211f936fa41`.
+- 10,304-byte proof; 10 public fields; 964,105 gates / 1,048,576 dyadic; one run 109.790 s prove, 28.593 s verify, 29.065 s VK derivation, 2,219,950,080 B sampled peak RSS.
+- Fresh-process verification used no witness and rejected a changed public input. The deterministic source generator rerun produced identical source SHA and witness checks matched the inherited optimizer/certificate path.
+- Public transfers are `[1,3]`; this fixed three-participant path makes them reveal both discharge values. The local prover sees all private witness data. No Soroban proof verifier, current-ledger authentication, participant signature relation, ciphertext/opening equality, operator-private computation, atomic settlement or receipt exists in this experiment.
+- Next: push the verified experiment, resolve fresh hosted CI, then implement a Soroban-compatible clearing proof relation and matching public-statement adapter while continuing authenticated inventory, operator-private computation and settlement-blocking checks.
+
 ## Current checkpoint — mixed accepted-opening relation
 
 - Latest pushed checkpoint `a47f9146a9b6da0e911f160abe1eba8b5d763493` passed all eight jobs in hosted run `50857257592`. Runs `50853799316` and `50850925736` also passed for `13b8b5b` and `4dc1f9f6`.
@@ -177,3 +189,9 @@ Witness, root and canonical checks pass for masks 1, 3, 7, 8, 9, 11 and 15. Full
 A test-only equivalent-statement experiment constrains 130 Boolean values on BN254 and BLS12-381. Replacing the verifier's repeated G1 scalar multiply/add loop with the SDK 30.1.0 native G1 MSM for statements of five or more public fields reduced the 130-field host cost to 69,254,910 CPU model units / 727,514 memory units for BN254 and 234,835,158 / 907,939 for BLS12-381. The 5-field fixtures also improved (27,340,234 and 50,043,335 respectively). BN254 at 130 fields and both one-field packed variants passed the local 100M default host-budget test; raw BLS12-381 at 130 fields was rejected. The packed public value still reveals the 130 bits; it is not confidentiality. These are native host-model measurements only, not Testnet simulation or clearing proof results. Full data and limits are in `experiments/groth16/verifier-scale-bench/host-cost-results.json`.
 
 The updated workflow now compiles four synthetic verifier WASM variants and runs the matching host-budget/proof-rejection tests without deployment. This CI gate is pending on the next hosted run. The local environment lacks Stellar CLI 30.0.1 and system development headers, so it has not produced official optimized WASM-size measurements.
+
+## Root public-input encoding experiment
+
+`packages/privacy-core/src/proof-field-encoding.mjs` now encodes a 32-byte SHA-256 state root as two zero-extended 128-bit big-endian field scalars and decodes only that canonical representation. Its 128-bit limbs are below both BN254 and BLS12-381 scalar moduli, so it does not reduce the root modulo a field or introduce aliases. The SDK exports the helper; privacy-core tests cover byte order, round-trip, maximum-width values and over-width rejection, and SDK tests cover the public export.
+
+This codec is not yet wired into any proof circuit, public-input verifier adapter or Soroban contract. The existing inventory relation remains 130 public fields. A future circuit must recompute each full 32-byte root and constrain both limbs before the SDK uses them for a verifier call; public roots remain public. No live root-packed proof or Soroban resource result exists yet.

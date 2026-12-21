@@ -79,9 +79,7 @@ fn main() {
             public_input_count, 1,
             "the packed resource benchmark must use the one-input synthetic key"
         ),
-        Ok(_) => panic!(
-            "VERIFIER_RESOURCE_BENCH only accepts explicit values 130 or packed-130"
-        ),
+        Ok(_) => panic!("VERIFIER_RESOURCE_BENCH only accepts explicit values 130 or packed-130"),
         Err(_) => assert_eq!(
             public_input_count, 5,
             "the deployable experimental statement has five public inputs"

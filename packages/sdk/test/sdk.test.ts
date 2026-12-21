@@ -8,7 +8,8 @@ import { loadSolver, parseObligationCsv, verifyResult, ClearingClient, ClearingA
   signRecipientOpeningAttestation, verifyRecipientOpeningAttestation,
   solveAndVerifySignedAcceptedInventory, buildCanonicalStatementFromSignedAcceptedInventory,
   verifySignedAcceptedInventoryAgainstSealedRound, sealCommittedObligationForRecipient,
-  openCommittedObligationForRecipient, attestAcceptedObligationOpening } from "../src/index";
+  openCommittedObligationForRecipient, attestAcceptedObligationOpening,
+  splitSha256RootInto128BitFields, join128BitFieldsIntoSha256Root } from "../src/index";
 import { fixtureToSnapshot, loadReferenceCases } from "@clearing-confidential/fixtures";
 
 const WASM = new URL("../../../apps/api/src/solver/clearing_optimizer.wasm", import.meta.url).pathname;
@@ -147,6 +148,16 @@ describe("experimental signed inventory SDK exports", () => {
     expect(typeof verifySignedAcceptedInventoryAgainstSealedRound).toBe("function");
     expect(typeof solveAndVerifySignedAcceptedInventory).toBe("function");
     expect(typeof buildCanonicalStatementFromSignedAcceptedInventory).toBe("function");
+  });
+});
+
+describe("experimental root field encoding exports", () => {
+  it("preserves a 32-byte SHA root as two canonical 128-bit field limbs", () => {
+    const root = Uint8Array.from({ length: 32 }, (_, index) => (index * 29 + 7) & 255);
+    const [high, low] = splitSha256RootInto128BitFields(root);
+    expect(high.subarray(0, 16).every((byte) => byte === 0)).toBe(true);
+    expect(low.subarray(0, 16).every((byte) => byte === 0)).toBe(true);
+    expect(join128BitFieldsIntoSha256Root(high, low)).toEqual(root);
   });
 });
 

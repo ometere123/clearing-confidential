@@ -11,6 +11,18 @@
     "Three native MSM or packed samples were exactly identical per curve in this host build.",
     "The packed statement encodes the same 130 Boolean bits little-endian into one Fr scalar; its public value reveals all bits."
   ],
+  "hostedWasmBuild": {
+    "runId": 50889995603,
+    "sourceCommit": "3d1b73ef5e40cfdebbbf64384d8c4ff0d9696f09",
+    "jobConclusion": "success",
+    "target": "wasm32v1-none optimized release via Stellar CLI in hosted GitHub Actions; no deployment",
+    "candidates": [
+      { "curve": "bn254", "publicInputs": 130, "bytes": 20756, "sha256": "0ef45ad2faa6eb53473e4ea2a0c128c2caf948208c24422350300288eef2975c" },
+      { "curve": "bn254", "publicInputs": 1, "bytes": 12550, "sha256": "851eeb60e9f753bf6710f4793482f842e14201dbd545dda029caa0a08ddd5141" },
+      { "curve": "bls12381", "publicInputs": 130, "bytes": 26300, "sha256": "8616d66aefb34a3441d7e0337e500e399839ec4f6ff6bdb120ede22f8ba191aa" },
+      { "curve": "bls12381", "publicInputs": 1, "bytes": 13964, "sha256": "80059ec5b7999df7f1bef763fcaf8a8f6e8d35c8353cb9c26c39cce9bbb0bae0" }
+    ]
+  },
   "measurements": [
     {
       "curve": "bn254",

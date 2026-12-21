@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { encodeInventoryResearchPublicStatement, requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
+import { encodeInventoryResearchPublicStatement, encodePackedInventoryResearchPublicStatement, requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
 
 const dir = fileURLToPath(new URL('../inventory-link/', import.meta.url));
 const source = readFileSync(`${dir}/generated.nr`);
@@ -28,8 +28,33 @@ for (let i = 0; i < inputs.length; i++) {
   changed[i] = `0x${(BigInt(changed[i]!) ^ 1n).toString(16).padStart(64, '0')}`;
   assert.throws(() => requireExpectedInventoryPublicInputs(inputs, changed), /differs from the supplied expectation/);
 }
-assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.slice(1)), /either 98 fields or 130 fields/);
+assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.slice(1)), /10 packed-root fields, 98 byte-root fields, or 130 byte-root fields/);
 assert.throws(() => requireExpectedInventoryPublicInputs(inputs, inputs.map((v, i) => i === 0 ? '0x100' : v)), /canonical bounded integer/);
+
+const packedStatement = {
+  policyRoot: '00112233445566778899aabbccddeeffffeeddccbbaa99887766554433221100',
+  inventoryRoot: '102132435465768798a9bacbdcedfe0f0ffedccbbbaa99887766554433221100',
+  acceptedRoot: 'fedcba98765432100123456789abcdef0123456789abcdeffedcba9876543210',
+  openingAttestationRoot: 'ffffffff00000000ffffffff0000000000000000ffffffff00000000ffffffff',
+  transferHigh: 123,
+  transferLow: 0,
+};
+const packedInputs = encodePackedInventoryResearchPublicStatement(packedStatement);
+assert.equal(packedInputs.length, 10);
+assert.deepEqual(packedInputs.slice(0, 2), [
+  '0x0000000000000000000000000000000000112233445566778899aabbccddeeff',
+  '0x00000000000000000000000000000000ffeeddccbbaa99887766554433221100',
+]);
+assert.deepEqual(packedInputs.slice(-2), ['0x' + '0'.repeat(62) + '7b', '0x' + '0'.repeat(64)]);
+requireExpectedInventoryPublicInputs(packedInputs, [...packedInputs]);
+for (let i = 0; i < packedInputs.length; i++) {
+  const changed = [...packedInputs];
+  changed[i] = `0x${(BigInt(changed[i]!) ^ 1n).toString(16).padStart(64, '0')}`;
+  assert.throws(() => requireExpectedInventoryPublicInputs(packedInputs, changed), /differs from the supplied expectation/);
+}
+assert.throws(() => requireExpectedInventoryPublicInputs(packedInputs, packedInputs.map((value, i) => i === 0 ? `0x${(1n << 128n).toString(16).padStart(64, '0')}` : value)), /canonical bounded integer/);
+assert.throws(() => encodePackedInventoryResearchPublicStatement({ ...packedStatement, openingAttestationRoot: undefined }), /require four 32-byte roots/);
+assert.throws(() => encodePackedInventoryResearchPublicStatement({ ...packedStatement, transferHigh: 65536 }), /u16/);
 
 const partialSource = readFileSync(`${dir}/generated-partial-star.nr`);
 const partialKey = readFileSync(`${dir}/fixtures-partial-star-v1/verification-key.bin`);
@@ -64,7 +89,7 @@ const cycleStatement = { policyRoot: cycleRoots[0]!, inventoryRoot: cycleRoots[1
 assert.deepEqual(encodeInventoryResearchPublicStatement(cycleStatement), cycleInputs);
 assert.equal(cycleStatement.transferHigh, 1);
 assert.equal(cycleStatement.transferLow, 1);
-assert.throws(() => requireExpectedInventoryPublicInputs(cycleInputs, cycleInputs.slice(1)), /either 98 fields or 130 fields/);
+assert.throws(() => requireExpectedInventoryPublicInputs(cycleInputs, cycleInputs.slice(1)), /10 packed-root fields, 98 byte-root fields, or 130 byte-root fields/);
 
 const uniqueCycleSource = readFileSync(`${dir}/generated-partial-cycle-unique-v2.nr`);
 const uniqueCycleKey = readFileSync(`${dir}/fixtures-partial-cycle-unique-v2/verification-key.bin`);
@@ -409,6 +434,31 @@ assert.deepEqual(
   dynamicSubsetInputs,
 );
 assert.throws(() => requirePinnedInventoryResearchCircuit(dynamicSubsetSource, dynamicSubsetKey, { ...dynamicSubsetResult, verification_key_sha256: '0'.repeat(64) }), /pinned inventory research verification key/);
+
+const rootPackedSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr`);
+const rootPackedFixture = `${dir}/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-v1`;
+const rootPackedKey = readFileSync(`${rootPackedFixture}/verification-key.bin`);
+const rootPackedResult = JSON.parse(readFileSync(`${rootPackedFixture}/result.json`, 'utf8'));
+const rootPackedInputs = JSON.parse(readFileSync(`${rootPackedFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(rootPackedSource, rootPackedKey, rootPackedResult);
+assert.equal(rootPackedResult.relation, 'partial-cycle-opening-root-dynamic-subset-rootpack-v1');
+assert.equal(rootPackedResult.public_inputs, 10);
+assert.equal(rootPackedResult.proof_bytes, 10304);
+assert.equal(rootPackedResult.proof_sha256, 'ce7251ac3be552eab99060788a612e26ecbd0e79c04efb9b227e6211f936fa41');
+assert.equal(rootPackedResult.verification_key_sha256, 'd3f20ba455dc8e576953b0a3f077c4167812071cb3f4b740787ea5547d37416c');
+assert.deepEqual(rootPackedResult.circuit_sizes, [964105, 1048576]);
+assert.equal(rootPackedInputs.length, 10);
+assert.match(rootPackedSource.toString('utf8'), /expected_policy_root_hi: pub u128/);
+assert.match(rootPackedSource.toString('utf8'), /assert\(root_limb\(computed_opening_root, 16\) == expected_opening_root_lo\)/);
+const rootFromPackedLimbs = (hi: string, lo: string) => `${BigInt(hi).toString(16).padStart(32, '0')}${BigInt(lo).toString(16).padStart(32, '0')}`;
+const rootPackedRoots = [0, 2, 4, 6].map((offset) => rootFromPackedLimbs(rootPackedInputs[offset]!, rootPackedInputs[offset + 1]!));
+assert.deepEqual(encodePackedInventoryResearchPublicStatement({
+  policyRoot: rootPackedRoots[0]!, inventoryRoot: rootPackedRoots[1]!, acceptedRoot: rootPackedRoots[2]!,
+  openingAttestationRoot: rootPackedRoots[3]!, transferHigh: Number(BigInt(rootPackedInputs[8]!)), transferLow: Number(BigInt(rootPackedInputs[9]!)),
+}), rootPackedInputs);
+assert.deepEqual(rootPackedInputs.slice(8).map((value) => Number(BigInt(value))), [1, 3]);
+requireExpectedInventoryPublicInputs(rootPackedInputs, [...rootPackedInputs]);
+assert.throws(() => requirePinnedInventoryResearchCircuit(rootPackedSource, rootPackedKey, { ...rootPackedResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 
 const liveTestnetSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr`);
 const liveTestnetFixture = `${dir}/fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c`;

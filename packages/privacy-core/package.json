@@ -11,6 +11,10 @@
     "./commitment-format": {
       "types": "./src/commitment-format.d.ts",
       "import": "./src/commitment-format.mjs"
+    },
+    "./proof-field-encoding": {
+      "types": "./src/proof-field-encoding.d.ts",
+      "import": "./src/proof-field-encoding.mjs"
     }
   },
   "description": "Experimental local commitments, envelopes, bilateral acceptance signatures, and signed inventory roots; not a clearing proof system",
