@@ -31,8 +31,9 @@ test('bilaterally consented opening is encrypted to the bound auditor and indepe
   const s = setup();
   assert.equal(verifyDisclosureConsents({ ...s, currentLedger: 99 }), true);
   const packet = sealSelectiveDisclosure(s.issue);
-  assert.equal(JSON.stringify(packet).includes(s.value.invoice), false);
-  assert.equal(JSON.stringify(packet).includes(s.commitment.salt), false);
+  const serialized = JSON.stringify(packet);
+  for (const secret of [s.value.invoice, s.commitment.salt, s.owners[0].privateSeed, s.owners[1].privateSeed,
+    s.auditor.privateSeed, s.recipient.privateKeyPem]) assert.equal(serialized.includes(secret), false);
   const opened = openSelectiveDisclosure({ packet, expectedStatement: s.statement, requiredOwners: s.requiredOwners,
     currentLedger: 99, recipientPrivateKey: s.recipient.privateKeyPem });
   assert.deepEqual(opened.value, s.value);
