@@ -189,6 +189,107 @@ export function computeConfidentialInventoryRoots(input: {
   };
 }
 
+/** Recompute the V1 aggregate root from a sealed snapshot and every accepted record's assertion. */
+export function computeConfidentialOpeningAttestationRoot(input: {
+  contractId: string;
+  networkPassphrase: string;
+  inventory: ConfidentialSealedInventory;
+  attestations: ConfidentialOpeningAttestation[];
+}): string {
+  const { contractId, networkPassphrase, inventory, attestations } = input;
+  const { round, records } = inventory;
+  if (round.state !== "Sealed" && round.state !== 1 && round.state !== "1") throw new Error("opening-attestation root requires a sealed round");
+  if (!round.inventory_root || !round.accepted_root) throw new Error("sealed round is missing its inventory roots");
+  const roundId = hex32(round.id, "round id");
+  const policyRoot = hex32(round.policy_root, "policy root");
+  const inventoryRoot = hex32(round.inventory_root, "inventory root");
+  const acceptedRoot = hex32(round.accepted_root, "accepted root");
+  if (computeConfidentialPolicyRoot({ contractId, networkPassphrase, roundId, participants: round.participants }) !== policyRoot) {
+    throw new Error("opening-attestation root has a mismatched policy root");
+  }
+  const recomputedRoots = computeConfidentialInventoryRoots({
+    contractId,
+    networkPassphrase,
+    roundId,
+    policyRoot,
+    expiresLedger: round.expires_ledger,
+    records,
+  });
+  const acceptedRecords = records.filter((record) => recordStateCode(record.state) === 1);
+  if (records.length !== round.declared_count
+    || records.length !== inventory.preview.declared_count
+    || acceptedRecords.length !== round.accepted_count
+    || acceptedRecords.length !== inventory.preview.accepted_count
+    || acceptedRecords.length !== inventory.computed_accepted_count
+    || recomputedRoots.inventoryRoot !== inventoryRoot
+    || recomputedRoots.acceptedRoot !== acceptedRoot
+    || hex32(inventory.preview.inventory_root, "preview inventory root") !== inventoryRoot
+    || hex32(inventory.preview.accepted_root, "preview accepted root") !== acceptedRoot) {
+    throw new Error("opening-attestation root inventory does not match the sealed snapshot");
+  }
+
+  const byId = new Map<string, ConfidentialOpeningAttestation>();
+  for (const attestation of attestations) {
+    const id = hex32(attestation.id, "attested obligation id");
+    if (byId.has(id)) throw new Error("opening-attestation root has duplicate record assertions");
+    byId.set(id, attestation);
+  }
+  if (byId.size !== acceptedRecords.length) throw new Error("opening-attestation root requires exactly one assertion per accepted record");
+
+  const networkId = Buffer.from(hash(Buffer.from(networkPassphrase, "utf8")));
+  const attestationRecords = acceptedRecords.map((record) => {
+    const id = hex32(record.id, "obligation id");
+    const attestation = byId.get(id);
+    if (!attestation) throw new Error("opening-attestation root is missing an accepted record assertion");
+    const commitment = hex32(record.commitment, "obligation commitment");
+    const ciphertextHash = hex32(record.ciphertext_hash, "ciphertext hash");
+    const recordVersion = validVersion(record.version, "record version");
+    if (hex32(attestation.round_id, "attestation round id") !== roundId
+      || hex32(attestation.id, "attested obligation id") !== id
+      || attestation.creditor !== record.creditor
+      || validVersion(attestation.record_version, "attested record version") !== recordVersion
+      || hex32(attestation.commitment, "attested commitment") !== commitment
+      || hex32(attestation.ciphertext_hash, "attested ciphertext hash") !== ciphertextHash) {
+      throw new Error("opening-attestation metadata does not match the accepted sealed record");
+    }
+    const digest = hex32(attestation.digest, "opening-attestation digest");
+    const expectedDigest = Buffer.from(hash(Buffer.concat([
+      Buffer.from("CC-RECIPIENT-OPENING-ATTESTATION-V2", "ascii"),
+      networkId,
+      Buffer.from(addr(contractId).toXDR("raw")),
+      Buffer.from(roundId, "hex"),
+      Buffer.from(id, "hex"),
+      Buffer.from(addr(record.creditor).toXDR("raw")),
+      u32be(recordVersion, "record version"),
+      Buffer.from(commitment, "hex"),
+      Buffer.from(ciphertextHash, "hex"),
+    ]))).toString("hex");
+    if (digest !== expectedDigest) throw new Error("opening-attestation digest does not match the contract encoding");
+    return Buffer.concat([
+      Buffer.from(id, "hex"),
+      u32be(recordVersion, "record version"),
+      Buffer.from(addr(record.creditor).toXDR("raw")),
+      Buffer.from(commitment, "hex"),
+      Buffer.from(ciphertextHash, "hex"),
+      Buffer.from(digest, "hex"),
+    ]);
+  });
+  const rootBytes = Buffer.concat([
+    Buffer.from("CC-OPENING-ATTESTATION-ROOT-V1", "ascii"),
+    networkId,
+    Buffer.from(addr(contractId).toXDR("raw")),
+    Buffer.from(roundId, "hex"),
+    Buffer.from(policyRoot, "hex"),
+    Buffer.from(inventoryRoot, "hex"),
+    Buffer.from(acceptedRoot, "hex"),
+    u32be(round.expires_ledger, "expires ledger"),
+    u32be(round.declared_count, "declared count"),
+    u32be(round.accepted_count, "accepted count"),
+    ...attestationRecords,
+  ]);
+  return Buffer.from(hash(rootBytes)).toString("hex");
+}
+
 /** Recompute the contract's CC-POLICY-ROOT-V1 encoding from the returned participant commitments. */
 export function computeConfidentialPolicyRoot(input: {
   contractId: string;

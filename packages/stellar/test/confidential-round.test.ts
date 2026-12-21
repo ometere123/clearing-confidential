@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { Keypair, scValToNative } from "@stellar/stellar-sdk";
-import { Chain } from "../src/client";
+import { hash, Keypair, scValToNative } from "@stellar/stellar-sdk";
+import { addr, Chain } from "../src/client";
 import {
   CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE,
   CONFIDENTIAL_ROUND_INTERFACE_VERSION,
   ConfidentialRoundClient,
+  computeConfidentialOpeningAttestationRoot,
   computeConfidentialInventoryRoots,
   computeConfidentialPolicyRoot,
 } from "../src/confidential-round";
@@ -48,6 +49,33 @@ function previewFor(round: ReturnType<typeof sealedRound>) {
   return {
     inventory_root: round.inventory_root!, accepted_root: round.accepted_root!,
     declared_count: round.declared_count, accepted_count: round.accepted_count, unresolved_count: 0,
+  };
+}
+
+function openingAttestationFor(round: ReturnType<typeof sealedRound>, record: {
+  id: Uint8Array; creditor: string; commitment: Uint8Array; ciphertext_hash: Uint8Array; version: number;
+}) {
+  const version = Buffer.alloc(4);
+  version.writeUInt32BE(record.version);
+  const digestBytes = hash(Buffer.concat([
+    Buffer.from("CC-RECIPIENT-OPENING-ATTESTATION-V2", "ascii"),
+    Buffer.from(hash(Buffer.from(passphrase, "utf8"))),
+    Buffer.from(addr(contractId).toXDR("raw")),
+    Buffer.from(round.id),
+    Buffer.from(record.id),
+    Buffer.from(addr(record.creditor).toXDR("raw")),
+    version,
+    Buffer.from(record.commitment),
+    Buffer.from(record.ciphertext_hash),
+  ]));
+  return {
+    round_id: round.id,
+    id: record.id,
+    creditor: record.creditor,
+    record_version: record.version,
+    commitment: record.commitment,
+    ciphertext_hash: record.ciphertext_hash,
+    digest: new Uint8Array(digestBytes),
   };
 }
 
@@ -180,6 +208,51 @@ describe("ConfidentialRoundClient v2", () => {
     read.mockResolvedValueOnce(round).mockResolvedValueOnce([record]).mockResolvedValueOnce(previewFor(round));
     await expect(client.sealOpeningAttestations(relayer, roundId, signers.slice(0, 1))).rejects.toThrow(/exactly the listed participant signers/);
     expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("independently recomputes the creditor assertion root and rejects stale or altered records", () => {
+    const debtor = Keypair.random();
+    const creditor = Keypair.random();
+    const record = {
+      id: new Uint8Array(Buffer.from(digest, "hex")),
+      debtor: debtor.publicKey(),
+      creditor: creditor.publicKey(),
+      commitment: new Uint8Array(Buffer.from("ab".repeat(32), "hex")),
+      ciphertext_hash: new Uint8Array(Buffer.from("ef".repeat(32), "hex")),
+      version: 2,
+      state: 1,
+    };
+    const round = sealedRound([record]);
+    const inventory = { round, records: [record], computed_accepted_count: 1, preview: previewFor(round) };
+    const attestation = openingAttestationFor(round, record);
+    const root = computeConfidentialOpeningAttestationRoot({
+      contractId,
+      networkPassphrase: passphrase,
+      inventory,
+      attestations: [attestation],
+    });
+    expect(root).toMatch(/^[0-9a-f]{64}$/);
+    expect(() => computeConfidentialOpeningAttestationRoot({
+      contractId, networkPassphrase: passphrase, inventory, attestations: [],
+    })).toThrow(/exactly one assertion/);
+    expect(() => computeConfidentialOpeningAttestationRoot({
+      contractId,
+      networkPassphrase: passphrase,
+      inventory,
+      attestations: [{ ...attestation, record_version: 1 }],
+    })).toThrow(/metadata does not match/);
+    expect(() => computeConfidentialOpeningAttestationRoot({
+      contractId,
+      networkPassphrase: passphrase,
+      inventory,
+      attestations: [{ ...attestation, digest: new Uint8Array(32).fill(9) }],
+    })).toThrow(/digest does not match/);
+    expect(() => computeConfidentialOpeningAttestationRoot({
+      contractId,
+      networkPassphrase: passphrase,
+      inventory,
+      attestations: [attestation, attestation],
+    })).toThrow(/duplicate record assertions/);
   });
 
   it("fetches every page across the 32-record boundary without skipping entries", async () => {

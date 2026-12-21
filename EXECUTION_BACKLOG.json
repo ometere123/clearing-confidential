@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T14:40:00Z",
+  "updated_at": "2026-12-21T15:07:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -49,7 +49,7 @@
     },
     {
       "id": "OPENING-ATTEST-ROOT",
-      "status": "experimental_local_contract_and_sdk_tests_passed_not_deployed",
+      "status": "testnet_v3_creditor_assertions_and_root_verified_not_opening_proof",
       "depends_on": [
         "GATE-INVENTORY-V2"
       ],
@@ -58,11 +58,15 @@
         "contracts/confidential-round/src/lib.rs",
         "contracts/confidential-round/src/test.rs (6 host tests, including empty accepted set, missing, stale and wrong-authority cases)",
         "packages/stellar/src/confidential-round.ts",
-        "packages/stellar/test/confidential-round.test.ts (13 tests)",
+        "packages/stellar/test/confidential-round.test.ts (14 tests; independent root recomputation rejects stale metadata and altered digest)",
         "docs/spec/12_CONFIDENTIAL_ROUND_INVENTORY.md",
-        "Stellar CLI 30.0.1 WASM build: 28,035 bytes, SHA-256 923744dbe091ce71b68d1552fc49138a5f770eaaf18dc726dc2322db417aefc2"
+        "Stellar CLI 30.0.1 WASM build: 28,035 bytes, SHA-256 923744dbe091ce71b68d1552fc49138a5f770eaaf18dc726dc2322db417aefc2",
+        "deployments/testnet-confidential-round-v3.json: independent v3 contract CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK; source contract commit 053ff52c5e651de2e84ece69f8cdf8af94fce345; upload tx e04074e501836c9358a6f2737c76251f2e63bbfad7443dac3d67f7192d0de9ac; deploy tx 4648d3d7e2628c80c6e7f9207cb7cff10ceb934db22da6b981aa8539320bcba1",
+        "deployments/testnet-confidential-round-v3.json: synthetic round 7acb66c6b9c911d3d8515bbeb56b4dcae7ce92a772bda3efe0c583abb522b2ef; two creditor assertion transactions c8622140f0e34c4c2fc47cf29f551d0426a3b403a479d1d16212ccfcc80e9c51 and db4f2a1c83851b7a4584bf6ca9e17cad9e317cd3c578a28104bb63818507eeb4; root tx 62be9a969bf51436b505c6fca2246961dad565e8dcccba1b1fdf81c0522eb482; 28,839,165 stroops round fees plus 1,430,368,169 upload/deploy fees confirmed by Horizon",
+        "scripts/testnet-confidential-round.mts --v3 --verify-opening-root: read-only public-state fetch recomputed the aggregate root from the live sealed inventory and accepted-record assertions; matched the Testnet root without loading wallet secrets or submitting a transaction",
+        "The V3 harness rejects sealing with missing assertions, a stale accepted-record version and duplicate root in RPC simulation; the sealed root is not proof of opening or canonical output, and no settlement was submitted. The local harness held all synthetic openings and wallet signing material."
       ],
-      "next_action": "Build and deploy a separately identified Testnet contract only after checking independent wallet and fee configuration; add a reproducible Testnet workflow for creditor authorization and aggregate-root readback. This root is a participant assertion, not proof of decryption or commitment opening, and must not enable settlement."
+      "next_action": "Implement a sound bounded relation linking every current accepted record and creditor-signed opening to authenticated policy commitments and exact canonical public transfers. Bind the relation to live inventory and assertion roots, prove exact arithmetic/output correctness, and keep settlement disabled until the relation is independently reviewed and measured on Soroban."
     },
     {
       "id": "CF-CRON-5M",

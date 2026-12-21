@@ -17,11 +17,11 @@
     "visual_regression": "responsive browser run passed across 9 routes and 4 widths; 5 public routes compared to pinned upstream baselines",
     "local_api": "product-specific local Worker, D1, and Durable Object; production API origin is configured to the CCC Worker",
     "independent_api_deployment": "Cloudflare Worker release c33c4c8, separate D1/DO, Cron */5 configured only on CCC API; first scheduled telemetry pending; no settlement contract/token; execution and live demo disabled",
-    "latest_validation": "The remote work commit e92762a is an ancestor of local 909a7ea (24 ahead, zero behind). Local assertion-root source passes 6 Soroban host tests, 13 focused SDK tests, full workspace tests/typechecks, docs and isolation checks. Hosted run 50821460039 on prior source failed only browser setup due runner Microsoft apt source HTTP 403; the workflow has been changed to avoid apt dependencies."
+    "latest_validation": "The pushed work commit 053ff52 is 24 commits ahead of origin/work e92762a, with no remote-only commits. V3 Testnet contract CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK completed a two-record creditor assertion round. A read-only SDK verifier independently recomputed the live aggregate root without wallet secrets or transaction submission. Hosted run 50825588067 passed all eight jobs for parent 053ff52; this local harness/SDK follow-up requires a fresh run after push."
   },
   "confidential_capabilities": {
     "trusted_openings_bridge": "Checks supplied sealed roots/counts/expiry, policy and obligation commitment openings, debtor-authenticated envelope hash/signature, creditor-signed exact-round recipient-key binding/fingerprint, and accepted-record coverage; then calls inherited optimizer and independent verifier. Local canonical statement has public roots/counts/transfers only and remains NOT_PROVEN/NOT_SUBMITTED. Caller sees all openings; no proof of X25519 private-key possession or ciphertext/opening equality, no operator privacy and no settlement.",
-    "inventory_paging_v2": "deployed on Stellar Testnet; five two-record synthetic rounds were enumerated and latest read independently reconstructed sealed policy, inventory and accepted roots; five-round history includes exact Horizon fees; no on-chain clearing proof, transfer or receipt",
+    "inventory_paging_v2": "deployed on Stellar Testnet; five two-record synthetic rounds were enumerated and latest read independently reconstructed sealed policy, inventory and accepted roots; V3 separately records a creditor assertion root for two synthetic accepted records. The V3 root does not prove opening or clearing outputs. Exact fees are recorded; no on-chain clearing proof, transfer or receipt",
     "commitment_and_envelope_primitives": "experimental; local unit tests passed",
     "bilateral_acceptance_and_inventory": "Off-chain Ed25519 signatures and sorted commitment-digest inventories bound to an explicit round and exact participant roster; privacy-core tests pass 17/17. verifySignedAcceptedInventoryAgainstSealedRound recomputes caller-supplied sealed roots and checks exact accepted digest/endpoint coverage. solveAndVerifySignedAcceptedInventory requires that check before inherited canonical optimization and independent certificate verification; canonical tests pass 23/23. Participant signing and verifier exports are available in the SDK; SDK tests/typecheck pass 11/11, including recipient-side ciphertext/commitment opening validation. Snapshot authentication, institutional identity mapping, ciphertext/opening equality, a ZK relation and settlement remain unimplemented. A gated public transfer-statement builder is also SDK-exported but is deliberately NOT_PROVEN/NOT_SUBMITTED and carries no self-authenticating signatures.",
     "reference_optimizer": "inherited bounded optimizer; differential tests passed within recorded scope",
@@ -88,12 +88,12 @@
     "readiness_score": "not assigned"
   },
   "next": [
-    "Push the locally verified fast-forward successor and confirm the new hosted CI run, including browser tests without apt dependencies.",
-    "Deploy a separate Testnet assertion-root contract only after verifying independent wallets, exact WASM hash and transaction fee/resource evidence; do not enable settlement.",
-    "Continue accepted-inventory-to-opening-to-canonical-output proof relation, operator-private computation, and proof-bound atomic settlement only after sound linkage."
+    "Resolve hosted run 50825588067, including browser and localnet jobs; fix any actual failure.",
+    "Commit and push the V3 harness, deployment evidence, acceptance matrix and current handover.",
+    "Implement a sound bounded accepted-inventory/opening/policy-to-canonical-output proof relation tied to current roots and exact public transfers; keep settlement disabled."
   ],
-  "updated_at": "2026-12-21T14:44:00Z",
-  "latest_validation": "Local creditor-authorized opening assertion registry and aggregate root pass 6 Soroban host tests, 13 focused SDK tests, full workspace tests/typechecks, docs check, isolation guard and Stellar CLI 30.0.1 WASM build. The root is a participant assertion, not a decryption proof. No deployment or settlement occurred. Prior hosted run 50821460039 failed only browser setup because Playwright apt dependencies hit HTTP 403; the workflow now downloads Chromium without apt.",
+  "updated_at": "2026-12-21T15:07:00Z",
+  "latest_validation": "V3 contract deployed on Stellar Testnet at CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK. A synthetic two-record round recorded creditor assertions and all-participant root authorization; missing assertion, stale record version and duplicate root were rejected in RPC simulation. Nine round transactions charged 28,839,165 stroops; Horizon-confirmed upload/deploy fees were 1,430,368,169 stroops. A read-only SDK verifier independently recomputed the live root without wallet secrets or transactions. Strict standalone Testnet-harness TypeScript compilation, 116 Soroban SDK tests, full workspace tests/typechecks across 13 projects, docs check and infrastructure isolation passed. Hosted run 50825588067 passed all eight jobs for parent 053ff52; this local follow-up requires a fresh run after push. The root is not proof of opening or canonical output; no settlement occurred.",
   "branch_reconciliation": {
     "base_checkpoint": "e1db2c0e15e3daf7baf4b271e7cc3f8ed5b4187d",
     "remote_work": "e92762a1b4feaa14466ce48d691af9f67300e678",
@@ -102,12 +102,13 @@
     "status": "remote work is an ancestor of the verified local successor; fast-forward push only"
   },
   "confidential_protocol_checkpoint": {
-    "opening_assertion_registry": "local Soroban and SDK source implemented; 6 contract tests, 13 focused SDK tests and 115 Stellar SDK tests pass",
+    "opening_assertion_registry": "deployed experimental V3 on Stellar Testnet; two synthetic creditors asserted exact accepted-record metadata and all participants authorized the root; missing/stale/duplicate-root simulation failures were observed",
     "wasm": {
       "stellar_cli": "30.0.1",
       "bytes": 28035,
       "sha256": "923744dbe091ce71b68d1552fc49138a5f770eaaf18dc726dc2322db417aefc2",
-      "deployed": false
+      "deployed": true,
+      "contract_id": "CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK"
     },
     "privacy_limit": "creditor-authorized assertion does not prove decryption or commitment opening; operator still sees trusted optimizer openings",
     "settlement": "disabled"

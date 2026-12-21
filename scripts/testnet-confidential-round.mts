@@ -20,20 +20,33 @@ import {
   sealAuthenticatedForRecipient,
   sealCommittedObligationForRecipient,
   signObligationAcceptance,
+  signRecipientOpeningAttestation,
   signRecipientKeyBinding,
   verifyBilateralAcceptance,
   verifyObligationCommitment,
   verifyRecipientKeyBinding,
 } from "@clearing-confidential/privacy-core";
 import { Chain, ContractCallError, TESTNET, addr, bytes32, struct, u32, vec } from "../packages/stellar/src/client";
-import { ConfidentialRoundClient } from "../packages/stellar/src/confidential-round";
+import {
+  ConfidentialRoundClient,
+  computeConfidentialOpeningAttestationRoot,
+  type ConfidentialOpeningAttestation,
+  type ConfidentialSealedInventory,
+} from "../packages/stellar/src/confidential-round";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
 const useV2 = process.argv.includes("--v2");
+const useV3 = process.argv.includes("--v3");
+const verifyOpeningRootOnly = process.argv.includes("--verify-opening-root");
+if (useV2 && useV3) fail("Choose exactly one confidential-round contract version.");
+if (verifyOpeningRootOnly && !useV3) fail("Read-only opening-root verification requires --v3.");
+const useConfidential = useV2 || useV3;
 const deploymentManifestPath = path.join(root, useV2
   ? "deployments/testnet-confidential-round-v2.json"
-  : "deployments/testnet-confidential-round.json");
+  : useV3
+    ? "deployments/testnet-confidential-round-v3.json"
+    : "deployments/testnet-confidential-round.json");
 const wasmPath = path.join(root, "contracts/target/wasm32v1-none/release/clearing_confidential_round.wasm");
 
 function fail(message: string): never { throw new Error(message); }
@@ -55,29 +68,32 @@ async function expectContractError(run: () => Promise<unknown>, expectedCode: nu
 function rawSecret(pair: Keypair): string { return Buffer.from(pair.rawSecretKey()).toString("base64url"); }
 function rawPublic(pair: Keypair): string { return Buffer.from(pair.rawPublicKey()).toString("base64url"); }
 
+async function confirmedTransactionFee(txHash: string): Promise<string> {
+  const response = await fetch(`https://horizon-testnet.stellar.org/transactions/${txHash}`, { headers: { accept: "application/json" } });
+  if (!response.ok) fail(`Horizon could not confirm submitted Testnet transaction ${txHash}: HTTP ${response.status}`);
+  const record = await response.json() as { hash?: string; successful?: boolean; fee_charged?: string };
+  if (record.hash !== txHash || record.successful !== true || !record.fee_charged || !/^[0-9]+$/.test(record.fee_charged)) {
+    fail(`Horizon returned incomplete fee evidence for transaction ${txHash}.`);
+  }
+  return record.fee_charged;
+}
+
 async function recordConfirmedTransactionFees(calls: Record<string, unknown>): Promise<string> {
   const targets: Array<{ call: Record<string, unknown>; hash: string; feeField: string }> = [];
+  const feeKeys: Array<[string, string]> = [
+    ["tx_hash", "fee_charged_stroops"],
+    ["register_tx_hash", "register_fee_charged_stroops"],
+    ["accept_tx_hash", "accept_fee_charged_stroops"],
+  ];
   for (const value of Object.values(calls)) {
     if (!value || typeof value !== "object" || Array.isArray(value)) continue;
     const call = value as Record<string, unknown>;
-    for (const [hashField, feeField] of [
-      ["tx_hash", "fee_charged_stroops"],
-      ["register_tx_hash", "register_fee_charged_stroops"],
-      ["accept_tx_hash", "accept_fee_charged_stroops"],
-    ]) {
+    for (const [hashField, feeField] of feeKeys) {
       const txHash = call[hashField];
       if (typeof txHash === "string" && /^[0-9a-f]{64}$/.test(txHash)) targets.push({ call, hash: txHash, feeField });
     }
   }
-  const fees = await Promise.all(targets.map(async ({ hash: txHash }) => {
-    const response = await fetch(`https://horizon-testnet.stellar.org/transactions/${txHash}`, { headers: { accept: "application/json" } });
-    if (!response.ok) fail(`Horizon could not confirm submitted Testnet transaction ${txHash}: HTTP ${response.status}`);
-    const record = await response.json() as { hash?: string; successful?: boolean; fee_charged?: string };
-    if (record.hash !== txHash || record.successful !== true || !record.fee_charged || !/^[0-9]+$/.test(record.fee_charged)) {
-      fail(`Horizon returned incomplete fee evidence for transaction ${txHash}.`);
-    }
-    return record.fee_charged;
-  }));
+  const fees = await Promise.all(targets.map(({ hash: txHash }) => confirmedTransactionFee(txHash)));
   let total = 0n;
   targets.forEach(({ call, feeField }, index) => {
     call[feeField] = fees[index]!;
@@ -159,11 +175,77 @@ async function main() {
   const executionSourceCommit = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   const executionSourceDirty = execFileSync("git", ["-C", root, "status", "--porcelain"], { encoding: "utf8" }).trim() !== "";
   const existing = existsSync(deploymentManifestPath) ? JSON.parse(readFileSync(deploymentManifestPath, "utf8")) : null;
-  if (existing && !reuse) fail(`The experimental round v${useV2 ? 2 : 1} manifest already exists; use --reuse to append a round to that recorded contract.`);
-  if (!existing && reuse) fail(`No independent round v${useV2 ? 2 : 1} contract manifest is available to reuse.`);
+  const interfaceVersion = useV3 ? 3 : useV2 ? 2 : 1;
+  if (existing && !reuse && !verifyOpeningRootOnly) fail(`The experimental round v${interfaceVersion} manifest already exists; use --reuse to append a round to that recorded contract.`);
+  if (!existing && reuse) fail(`No independent round v${interfaceVersion} contract manifest is available to reuse.`);
+  if (verifyOpeningRootOnly && !existing) fail("Read-only opening-root verification requires an existing independent V3 deployment manifest.");
   if (!existsSync(wasmPath)) fail(`Testnet-compatible WASM is missing: ${wasmPath}`);
   const wasm = readFileSync(wasmPath);
   const wasmHash = hash(wasm);
+  if (verifyOpeningRootOnly) {
+    if (existing.product !== "clearing-confidential" || existing.network !== "stellar-testnet"
+      || existing.network_passphrase !== TESTNET.passphrase || Number(existing.contract_interface_version) !== 3
+      || existing.wasm_sha256 !== wasmHash || typeof existing.contract_id !== "string"
+      || typeof existing.relayer_public_key !== "string") {
+      fail("The V3 deployment manifest, local WASM and Stellar Testnet identity do not match.");
+    }
+    installProxyAwareFetch();
+    const chain = new Chain(TESTNET);
+    const netResponse = await fetch(TESTNET.rpcUrl, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getNetwork", params: {} }),
+    });
+    if (!netResponse.ok) fail(`Testnet getNetwork returned HTTP ${netResponse.status}.`);
+    const network = (await netResponse.json() as { result?: { passphrase?: string; protocolVersion?: number } }).result;
+    if (network?.passphrase !== TESTNET.passphrase || Number(network.protocolVersion) < 22) fail("RPC is not Stellar Testnet or lacks required Soroban host support.");
+    const requestedRound = process.argv.find((argument) => argument.startsWith("--round="))?.slice("--round=".length);
+    const latestRound = existing.round_history.at(-1)?.round_id;
+    const roundId = requestedRound ?? latestRound;
+    if (typeof roundId !== "string" || !/^[0-9a-f]{64}$/.test(roundId)) fail("A valid V3 round id is required in the manifest or --round=<64 lowercase hex>.");
+    const client = new ConfidentialRoundClient(chain, existing.contract_id);
+    const inventory = await client.getSealedInventory(existing.relayer_public_key, roundId);
+    const onChainRoot = await client.getOpeningAttestationRoot(existing.relayer_public_key, roundId);
+    const attestations: ConfidentialOpeningAttestation[] = [];
+    for (const record of inventory.records) {
+      if (String(record.state) !== "Accepted" && Number(record.state) !== 1) continue;
+      attestations.push(await client.getOpeningAttestation(
+        existing.relayer_public_key,
+        roundId,
+        Buffer.from(record.id).toString("hex"),
+      ));
+    }
+    const computedRoot = computeConfidentialOpeningAttestationRoot({
+      contractId: existing.contract_id,
+      networkPassphrase: TESTNET.passphrase,
+      inventory,
+      attestations,
+    });
+    if (computedRoot !== Buffer.from(onChainRoot.attestation_root).toString("hex")
+      || Buffer.from(onChainRoot.round_id).toString("hex") !== roundId
+      || Buffer.from(onChainRoot.policy_root).toString("hex") !== Buffer.from(inventory.round.policy_root).toString("hex")
+      || Buffer.from(onChainRoot.inventory_root).toString("hex") !== Buffer.from(inventory.round.inventory_root!).toString("hex")
+      || Buffer.from(onChainRoot.accepted_root).toString("hex") !== Buffer.from(inventory.round.accepted_root!).toString("hex")
+      || Number(onChainRoot.declared_count) !== inventory.round.declared_count
+      || Number(onChainRoot.accepted_count) !== inventory.round.accepted_count) {
+      fail("The independent SDK opening-root verification did not match the live Testnet state.");
+    }
+    process.stdout.write(`${JSON.stringify({
+      contract_id: existing.contract_id,
+      round_id: roundId,
+      declared_count: inventory.round.declared_count,
+      accepted_count: inventory.round.accepted_count,
+      policy_root: Buffer.from(inventory.round.policy_root).toString("hex"),
+      inventory_root: Buffer.from(inventory.round.inventory_root!).toString("hex"),
+      accepted_root: Buffer.from(inventory.round.accepted_root!).toString("hex"),
+      attestation_root: computedRoot,
+      independently_recomputed_from_testnet_state: true,
+      read_only: true,
+      wallet_secrets_loaded: false,
+      proof_of_opening_or_settlement: false,
+    }, null, 2)}\n`);
+    return;
+  }
   const { manifest: wallets, byRole } = loadWallets();
   const deployer = byRole.get("deployer")!;
   const relayer = byRole.get("relayer")!;
@@ -184,7 +266,7 @@ async function main() {
   for (const pair of [deployer, relayer, a, b, c]) await chain.server.getAccount(pair.publicKey());
 
   if (existing && (existing.product !== "clearing-confidential" || existing.network !== "stellar-testnet" || existing.wasm_sha256 !== wasmHash
-      || Number(existing.contract_interface_version ?? 1) !== (useV2 ? 2 : 1))) {
+      || Number(existing.contract_interface_version ?? 1) !== interfaceVersion)) {
     fail("Existing contract manifest does not match this product, network and local round-contract WASM.");
   }
   let contractId: string;
@@ -197,11 +279,16 @@ async function main() {
     const uploaded = await chain.invokeOp(deployer, Operation.uploadContractWasm({ wasm: Buffer.from(wasm) }));
     const deployed = await chain.deploy(deployer, wasmHash, [u32(16)]);
     contractId = deployed.contractId;
+    const uploadFee = await confirmedTransactionFee(uploaded.txHash);
+    const deployFee = await confirmedTransactionFee(deployed.txHash);
     deployment = {
       upload_tx_hash: uploaded.txHash,
       upload_ledger: uploaded.ledger,
+      upload_fee_charged_stroops: uploadFee,
       deploy_tx_hash: deployed.txHash,
       deploy_ledger: deployed.ledger,
+      deploy_fee_charged_stroops: deployFee,
+      confirmed_fee_total_stroops: (BigInt(uploadFee) + BigInt(deployFee)).toString(),
     };
     deployedAt = new Date().toISOString();
     writeFileSync(deploymentManifestPath, `${JSON.stringify({
@@ -210,7 +297,7 @@ async function main() {
       network_passphrase: TESTNET.passphrase,
       status: "deployed-awaiting-round-evidence",
       contract_id: contractId,
-      contract_interface_version: useV2 ? 2 : 1,
+      contract_interface_version: interfaceVersion,
       wasm_sha256: wasmHash,
       wasm_bytes: wasm.length,
       deployer_public_key: deployer.publicKey(),
@@ -249,7 +336,7 @@ async function main() {
   });
   const participants = participantPairs.map(({ pair }, index) => ({
     pair,
-    commitment: useV2 ? policyOpenings[index]!.commitment.digest : syntheticDigest(`POLICY-${index + 1}`),
+    commitment: useConfidential ? policyOpenings[index]!.commitment.digest : syntheticDigest(`POLICY-${index + 1}`),
   }));
   const participantSet = vec(participants.map(({ pair, commitment }) => struct({
     address: addr(pair.publicKey()),
@@ -278,7 +365,11 @@ async function main() {
   const obligationOpenings: Array<{
     commitment: ReturnType<typeof createObligationCommitment>;
     value: ConfidentialObligationValue;
+    ciphertextHash: string;
     ciphertextEnvelope: AuthenticatedRecipientEnvelope;
+    recipientEncryptionPublicKey: string;
+    recipientKeyBinding: ReturnType<typeof signRecipientKeyBinding>;
+    recipientOpeningAttestation: ReturnType<typeof signRecipientOpeningAttestation>;
   }> = [];
   for (const [index, item] of obligations.entries()) {
     const context = `${TESTNET.passphrase}/${contractId}/${roundId}/${roundBindingBase.roundEpoch}`;
@@ -305,7 +396,7 @@ async function main() {
       due_ledger: expiresLedger - 100,
       synthetic: true,
     };
-    const value = useV2 ? confidentialValue : legacyValue;
+    const value = useConfidential ? confidentialValue : legacyValue;
     const recipient = createRecipientKeyPair();
     const debtorRaw = rawPublic(item.debtor);
     const creditorRaw = rawPublic(item.creditor);
@@ -318,24 +409,46 @@ async function main() {
     if (!verifyRecipientKeyBinding({ signedBinding: recipientKeyBinding, encryptionPublicKey: recipient.publicKeyPem, currentLedger: await chain.latestLedger() })) {
       fail(`Creditor recipient-key binding failed for obligation ${index + 1}.`);
     }
-    const sealed = useV2 ? sealCommittedObligationForRecipient({
+    const sealed = useConfidential ? sealCommittedObligationForRecipient({
       value, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: rawSecret(item.debtor),
     }) : null;
     const envelope = sealed?.envelope ?? sealAuthenticatedForRecipient({
       value, recipientPublicKey: recipient.publicKeyPem, context, senderPrivateSeed: rawSecret(item.debtor),
     });
+    const ciphertextHash = hashCanonicalJson(envelope);
     const legacyCommitment = sealed ? null : createObligationCommitment(value, context);
     const opening = sealed ? openCommittedObligationForRecipient({
       envelope, recipientPrivateKey: recipient.privateKeyPem, expectedSenderPublicKey: debtorRaw,
       expectedContext: context, expectedCommitmentDigest: sealed.commitment.digest, expectedCiphertextHash: sealed.ciphertextHash,
     }) : null;
     const commitment = opening?.commitment ?? legacyCommitment!;
-    if (useV2) obligationOpenings.push({ value: confidentialValue, commitment, ciphertextEnvelope: envelope });
+    if (useConfidential) obligationOpenings.push({
+      value: confidentialValue,
+      commitment,
+      ciphertextHash,
+      ciphertextEnvelope: envelope,
+      recipientEncryptionPublicKey: recipient.publicKeyPem,
+      recipientKeyBinding,
+      recipientOpeningAttestation: signRecipientOpeningAttestation({
+        binding: roundBindingBase,
+        participantKey: creditorRaw,
+        encryptionPublicKey: recipient.publicKeyPem,
+        privateSeed: rawSecret(item.creditor),
+        envelope,
+        expectedSenderPublicKey: debtorRaw,
+        obligationId: item.id,
+        inventoryRecordVersion: 2,
+        commitmentDigest: commitment.digest,
+        ciphertextHash,
+        recipientPrivateKey: recipient.privateKeyPem,
+        expectedDebtorAddress: item.debtor.publicKey(),
+        expectedCreditorAddress: item.creditor.publicKey(),
+      }),
+    });
     const openedValue = opening?.value ?? openAuthenticatedForRecipient(envelope, recipient.privateKeyPem, debtorRaw, context);
     if (hashCanonicalJson(openedValue) !== hashCanonicalJson(value) || !verifyObligationCommitment(commitment, openedValue, context)) {
       fail(`Recipient opening or commitment check failed for obligation ${index + 1}.`);
     }
-    const ciphertextHash = hashCanonicalJson(envelope);
     const debtorAcceptance = signObligationAcceptance({
       commitment,
       binding: roundBindingBase,
@@ -431,15 +544,16 @@ async function main() {
 
   const sealed = await chain.invoke(relayer, contractId, "seal_round", [bytes32(roundId), bytes32(inventoryRoot), bytes32(acceptedRoot)], participants.map(({ pair }) => pair));
   calls.seal_round = { tx_hash: sealed.txHash, ledger: sealed.ledger };
-  const confirmedFeeTotal = await recordConfirmedTransactionFees(calls);
   const round = await chain.read<Record<string, unknown>>(relayer.publicKey(), contractId, "get_round", [bytes32(roundId)]);
   if (String(round.state) !== "Sealed" && Number(round.state) !== 1) fail(`Live round did not seal as expected: ${String(round.state)}`);
 
   let inventoryPageEvidence: Record<string, unknown> | null = null;
   let canonicalClearingEvidence: Record<string, unknown> | null = null;
-  if (useV2) {
+  let sealedInventory: ConfidentialSealedInventory | null = null;
+  if (useConfidential) {
     const v2Client = new ConfidentialRoundClient(chain, contractId);
     const complete = await v2Client.getSealedInventory(relayer.publicKey(), roundId);
+    sealedInventory = complete;
     const acceptedFromPages = complete.records.filter((record) => String(record.state) === "Accepted" || Number(record.state) === 1).length;
     if (complete.records.length !== obligations.length || acceptedFromPages !== obligations.length
       || Number(complete.preview.declared_count) !== obligations.length || Number(complete.preview.accepted_count) !== obligations.length) {
@@ -487,9 +601,117 @@ async function main() {
       local_inventory_roots_recomputed: true,
       preview_roots_match_sealed_roots: true,
       accepted_openings_reconstructed_canonical_clearing: true,
-      preview_source: "same v2 inventory contract; local recomputation independently matched sealed roots, then trusted local openings were checked and passed to the inherited optimizer/verifier",
+      preview_source: `same v${interfaceVersion} inventory contract; local recomputation independently matched sealed roots, then trusted local openings were checked and passed to the inherited optimizer/verifier`,
     };
   }
+
+  let openingAttestationEvidence: Record<string, unknown> | null = null;
+  if (useV3) {
+    const v3Client = new ConfidentialRoundClient(chain, contractId);
+    const beforeAttestations = await expectContractError(
+      () => v3Client.sealOpeningAttestations(relayer, roundId, participants.map(({ pair }) => pair)),
+      17,
+      "Opening-attestation root sealed before all creditors attested",
+    );
+    const attestationTransactions: Array<Record<string, unknown>> = [];
+    const attestationReadbacks: ConfidentialOpeningAttestation[] = [];
+    for (const item of obligations) {
+      const submitted = await v3Client.submitCreditorOpeningAttestation(
+        relayer,
+        roundId,
+        item.id,
+        item.creditor,
+      );
+      calls[`opening_attestation_${attestationTransactions.length + 1}`] = {
+        tx_hash: submitted.txHash,
+        ledger: submitted.ledger,
+      };
+      const onChain = await v3Client.getOpeningAttestation(relayer.publicKey(), roundId, item.id);
+      const expected = obligationOpenings.find(({ value }) => value.obligation_id === item.id);
+      if (!expected
+        || Buffer.from(onChain.round_id).toString("hex") !== roundId
+        || Buffer.from(onChain.id).toString("hex") !== item.id
+        || onChain.creditor !== item.creditor.publicKey()
+        || Number(onChain.record_version) !== 2
+        || Buffer.from(onChain.commitment).toString("hex") !== expected.commitment.digest
+        || Buffer.from(onChain.ciphertext_hash).toString("hex") !== expected.ciphertextHash) {
+        fail("The on-chain creditor attestation did not match the accepted record context.");
+      }
+      attestationReadbacks.push(onChain);
+      attestationTransactions.push({
+        obligation_id: item.id,
+        creditor_public_key: item.creditor.publicKey(),
+        accepted_record_version: 2,
+        commitment_sha256: expected.commitment.digest,
+        ciphertext_sha256: expected.ciphertextHash,
+        tx_hash: submitted.txHash,
+        ledger: submitted.ledger,
+        metadata_readback_verified: true,
+      });
+    }
+    const firstOpening = obligationOpenings.find(({ value }) => value.obligation_id === obligations[0]!.id);
+    if (!firstOpening) fail("The first accepted opening is missing from the local confidential witness.");
+    const staleVersionRejected = await expectContractError(() => chain.invoke(
+      relayer,
+      contractId,
+      "attest_accepted_opening",
+      [
+        bytes32(roundId),
+        bytes32(obligations[0]!.id),
+        u32(1),
+        bytes32(firstOpening.commitment.digest),
+        bytes32(firstOpening.ciphertextHash),
+      ],
+      [obligations[0]!.creditor],
+    ), 18, "Stale accepted-record version opening attestation");
+    const rootTx = await v3Client.sealOpeningAttestations(relayer, roundId, participants.map(({ pair }) => pair));
+    calls.seal_opening_attestations = { tx_hash: rootTx.txHash, ledger: rootTx.ledger };
+    const duplicateRootRejected = await expectContractError(
+      () => v3Client.sealOpeningAttestations(relayer, roundId, participants.map(({ pair }) => pair)),
+      19,
+      "Duplicate opening-attestation root",
+    );
+    const attestationRoot = await v3Client.getOpeningAttestationRoot(relayer.publicKey(), roundId);
+    if (Buffer.from(attestationRoot.round_id).toString("hex") !== roundId
+      || Buffer.from(attestationRoot.policy_root).toString("hex") !== Buffer.from(round.policy_root as Uint8Array).toString("hex")
+      || Buffer.from(attestationRoot.inventory_root).toString("hex") !== inventoryRoot
+      || Buffer.from(attestationRoot.accepted_root).toString("hex") !== acceptedRoot
+      || Number(attestationRoot.expires_ledger) !== expiresLedger
+      || Number(attestationRoot.declared_count) !== obligations.length
+      || Number(attestationRoot.accepted_count) !== obligations.length) {
+      fail("The creditor-authorized opening-root readback did not match the sealed round.");
+    }
+    if (!sealedInventory) fail("The sealed inventory snapshot is unavailable for independent root verification.");
+    const recomputedAttestationRoot = computeConfidentialOpeningAttestationRoot({
+      contractId,
+      networkPassphrase: TESTNET.passphrase,
+      inventory: sealedInventory,
+      attestations: attestationReadbacks,
+    });
+    if (recomputedAttestationRoot !== Buffer.from(attestationRoot.attestation_root).toString("hex")) {
+      fail("The independent SDK opening-attestation root computation differs from Testnet readback.");
+    }
+    openingAttestationEvidence = {
+      status: "testnet-creditor-assertions-and-aggregate-root-verified",
+      assertions: attestationTransactions,
+      root_tx_hash: rootTx.txHash,
+      root_ledger: rootTx.ledger,
+      attestation_root: Buffer.from(attestationRoot.attestation_root).toString("hex"),
+      independent_root_recomputed: true,
+      binds_sealed_policy_inventory_and_accepted_roots: true,
+      binds_record_versions_commitments_and_ciphertext_hashes: true,
+      every_accepted_record_attested: attestationTransactions.length === obligations.length,
+      all_participants_authorized_root: true,
+      missing_assertion_rejected_before_submission: beforeAttestations,
+      stale_record_version_rejected_before_submission: staleVersionRejected,
+      duplicate_root_rejected_before_submission: duplicateRootRejected,
+      proves_decryption_or_commitment_opening: false,
+      proof_bound_settlement_enabled: false,
+      settlement_submitted: false,
+    };
+  }
+
+  const confirmedFeeTotal = await recordConfirmedTransactionFees(calls);
 
   const roundEvidence = {
     round_id: roundId,
@@ -502,10 +724,11 @@ async function main() {
     policy_root: Buffer.from(round.policy_root as Uint8Array).toString("hex"),
     declared_count: Number(roots.declared_count),
     accepted_count: Number(roots.accepted_count),
-    evidence_kind: useV2 ? "encrypted-synthetic-obligations-with-ephemeral-openings" : "encrypted-synthetic-obligations",
+    evidence_kind: useConfidential ? "encrypted-synthetic-obligations-with-ephemeral-openings" : "encrypted-synthetic-obligations",
     obligations: obligationEvidence,
     inventory_page_read: inventoryPageEvidence,
     canonical_clearing: canonicalClearingEvidence,
+    opening_attestation: openingAttestationEvidence,
     wrong_root_rejected: true,
     wrong_root_rejection: { stage: "simulation", contract_error: 16, submitted: false },
     transactions: calls,
@@ -519,16 +742,18 @@ async function main() {
     network: "stellar-testnet",
     network_passphrase: TESTNET.passphrase,
     protocol_version_observed: Number(network.protocolVersion),
-    status: useV2 ? "experimental-inventory-with-trusted-canonical-clearing" : "experimental-inventory-only",
+    status: useV3
+      ? "experimental-inventory-with-creditor-assertion-root-and-trusted-canonical-clearing"
+      : useV2 ? "experimental-inventory-with-trusted-canonical-clearing" : "experimental-inventory-only",
     contract_id: contractId,
-    contract_interface_version: useV2 ? 2 : 1,
+    contract_interface_version: interfaceVersion,
     wasm_sha256: wasmHash,
     wasm_bytes: wasm.length,
     deployer_public_key: deployer.publicKey(),
     relayer_public_key: relayer.publicKey(),
     deployment,
     round_history: [...(existing?.round_history ?? []), roundEvidence],
-    source_note: "This deployment history includes synthetic inventory rounds. The latest v2 harness round may reconstruct policy and obligation openings in local process memory and run the inherited Clearing optimizer plus independent verifier. All inputs are synthetic; the harness process sees all openings, which are not persisted. The contract stores only participant addresses, commitments and authenticated-envelope digests. No clearing proof, token transfer or settlement is submitted.",
+    source_note: "This deployment history includes synthetic inventory rounds. The harness may reconstruct policy and obligation openings in local process memory and run the inherited Clearing optimizer plus independent verifier. All inputs are synthetic; the harness process sees all openings, which are not persisted. Version 3 additionally records creditor-authenticated assertions against exact accepted metadata and seals an aggregate root. Those assertions do not prove decryption or commitment opening. No clearing proof, token transfer or settlement is submitted.",
     wallet_manifest_product: wallets.product,
     source_commit: existing?.source_commit ?? execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
     latest_harness_source_commit: executionSourceCommit,
