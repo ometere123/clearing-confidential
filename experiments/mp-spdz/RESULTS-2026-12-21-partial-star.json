@@ -2,12 +2,17 @@
   "schema_version": 1,
   "status": "local_synthetic_experiment_completed",
   "experiment": "bounded 3-party partial-star clearing MPC candidate",
-  "source_commit": "e85c19d78ec5dad1b156f081b3c78954b37e1875",
+  "source_commit": "b91b4f42f8360bd83984923fc2356901b0b8c86c",
   "source_dirty": true,
+  "provenance_note": "The initial repeated valid/invalid Rep3 and MASCOT runs used source hashes later committed verbatim at b91b4f4 from a dirty worktree based on e85c19d. The cap/range probe harness adds fixtures on top of b91b4f4; each benchmark revision is recorded by hash below.",
   "mp_spdz_release": "0.4.4",
   "mp_spdz_release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
   "source_sha256": "b7d4825acc300dfd71baaa9b1bb4233b7c088da6f50eac5fe67d0c74d9798043",
-  "benchmark_sha256": "c96345ad16c06e3b6a6cc7e27a9990bd8ccfa43d7cf839002eb75614c104a830",
+  "benchmark_sha256": "3a77c7762806bce897d73d5eff73a8f737cfaec71738b2edc0a0f427824d49d1",
+  "benchmark_sha256_by_run_group": {
+    "valid_rep3_repetitions_invalid_rep3_and_mascot": "c96345ad16c06e3b6a6cc7e27a9990bd8ccfa43d7cf839002eb75614c104a830",
+    "spend_cap_and_range_boundary_rep3_probes": "3a77c7762806bce897d73d5eff73a8f737cfaec71738b2edc0a0f427824d49d1"
+  },
   "synthetic_valid_fixture": {
     "invoice_amounts": [170, 180],
     "accepted_bits": [1, 1],
@@ -38,6 +43,11 @@
     {"scenario": "mismatched-high-invoice", "protocol_seconds": 0.0557513, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "feasible": false, "outputs_zeroed": true},
     {"scenario": "unaccepted-low-invoice", "protocol_seconds": 0.0522519, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "feasible": false, "outputs_zeroed": true}
   ],
+  "rep3_policy_and_range_single_runs": [
+    {"scenario": "spend-cap-limits", "protocol_seconds": 0.127264, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs": {"feasible": true, "discharge_high": 150, "discharge_low": 0, "weighted": 300, "total": 150, "cash": 150, "net_positions": [150, -150, 0]}},
+    {"scenario": "boundary-min", "protocol_seconds": 0.054285, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs": {"feasible": true, "discharge_high": 100, "discharge_low": 0, "weighted": 200, "total": 100, "cash": 100, "net_positions": [100, -100, 0]}},
+    {"scenario": "boundary-max", "protocol_seconds": 0.0381716, "all_party_sent_mb": 0.828216, "approx_rounds": 91, "outputs": {"feasible": true, "discharge_high": 199, "discharge_low": 0, "weighted": 398, "total": 199, "cash": 199, "net_positions": [199, -199, 0]}}
+  ],
   "mascot_malicious_prime_field_128_single_valid_run": {
     "protocol_seconds": 12.2492,
     "wall_seconds_including_compile_startup": 13.81204881099984,
@@ -65,6 +75,7 @@
     "no signatures, identity authentication, accepted-inventory roots, ciphertext consistency, proof generation, Soroban verification or settlement",
     "per-obligation discharge values and net positions are opened and leak the fixed star allocation",
     "same-host parties do not establish independent administration or operator privacy",
+    "capacity-limited and 100/199 range-boundary cases are single-run probes; they do not establish a broad differential suite",
     "one MASCOT timing sample is descriptive only; neither protocol result is a broad scaling or architecture-selection conclusion"
   ]
 }

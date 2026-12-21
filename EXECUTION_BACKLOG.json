@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T08:02:33Z",
+  "updated_at": "2026-12-21T08:13:34Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -74,7 +74,8 @@
         "MATHEMATICAL_SPECIFICATION.md",
         "packages/clearing-math/test/canonical.test.ts (64 deterministic one-edge cases and 96 generated tiny multi-edge oracle cases)",
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)",
-        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity."
+        "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity.",
+        "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally"
       ],
       "next_action": "Extend differential cases for cumulative budget state transitions, deadline-derived weights over representative workloads, arithmetic bounds and larger networks; develop equivalent proof relations beyond the fixed star topology. Existing generated cases and targeted cycles/ties remain bounded same-repository evidence."
     },
@@ -136,10 +137,10 @@
         "experiments/co-noir-inventory/summarize_run.py and test_summarize_run.py",
         "GitHub Actions run 50699511982 failed only at generated SDK documentation freshness; fixed locally and docs:check passes",
         "GitHub Actions run 50748490730 passed all eight jobs for commit 21f25fc",
-        "The local runner now initializes allow-listed preflight diagnostics and records diagnostics_file_present; bash syntax, strict-summary redaction tests (2) and the preflight integration test (1) pass.",
+        "The local runner now initializes allow-listed preflight diagnostics and records diagnostics_file_present; bash syntax, strict-summary redaction tests (2) and preflight tests (2) pass. Invalid virtual-memory settings are recorded without losing the diagnostics artifact.",
         "experiments/mp-spdz/cc_partial_star.mpc: fixed two-divisible-edge 2:1 star MPC relation, debtor/creditor invoice amount agreement and bilateral acceptance check",
         "experiments/mp-spdz/RESULTS-2026-12-21-partial-star.json: five valid Rep3 runs, invalid mismatched-opening/unaccepted cases, and one equivalent MASCOT run; all synthetic and same-host",
-        "experiments/mp-spdz/test_partial_star.py: three fixture/oracle checks; CI workflow now invokes them, hosted result pending",
+        "experiments/mp-spdz/test_partial_star.py: four fixture/oracle checks including spend-cap and lower/upper boundary cases; CI workflow now invokes them, hosted result pending",
         "GitHub Actions run 50753762740: sanitized artifact reports all three co-noir proof parties exited 134 with memory_allocation under 2 GiB per-process virtual-memory limit; no proof output"
       ],
       "next_action": "Push the bounded 4 GiB per-process co-noir retry and inspect only its sanitized result. Continue general accepted-inventory relation work in parallel; same-host MP-SPDZ does not establish operator privacy or authorize settlement."

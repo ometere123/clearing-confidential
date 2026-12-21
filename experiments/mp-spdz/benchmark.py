@@ -22,6 +22,9 @@ PARTIAL_STAR_FIXTURES = {
     # Each party supplies its own opening and policy. Amounts and policy values
     # are independently input by every relevant participant and compared in MPC.
     "valid": [[170, 180, 199, 0, 199, 0], [170, 1, 199, 0, 199, 0], [180, 1, 199, 0, 199, 0]],
+    "spend-cap-limits": [[180, 180, 199, 0, 150, 0], [180, 1, 199, 0, 199, 0], [180, 1, 199, 0, 199, 0]],
+    "boundary-min": [[100, 100, 100, 0, 199, 0], [100, 1, 199, 0, 199, 0], [100, 1, 199, 0, 199, 0]],
+    "boundary-max": [[199, 199, 199, 0, 199, 0], [199, 1, 199, 0, 199, 0], [199, 1, 199, 0, 199, 0]],
     "mismatched-high-invoice": [[170, 180, 199, 0, 199, 0], [171, 1, 199, 0, 199, 0], [180, 1, 199, 0, 199, 0]],
     "unaccepted-low-invoice": [[170, 180, 199, 0, 199, 0], [170, 1, 199, 0, 199, 0], [180, 0, 199, 0, 199, 0]],
 }

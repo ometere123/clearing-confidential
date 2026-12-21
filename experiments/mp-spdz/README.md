@@ -28,6 +28,12 @@ python3 experiments/mp-spdz/benchmark.py \
 python3 experiments/mp-spdz/benchmark.py \
   --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program partial-star --scenario valid --runs 5
 python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program partial-star --scenario spend-cap-limits --runs 1
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program partial-star --scenario boundary-min --runs 1
+python3 experiments/mp-spdz/benchmark.py \
+  --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program partial-star --scenario boundary-max --runs 1
+python3 experiments/mp-spdz/benchmark.py \
   --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program partial-star --scenario mismatched-high-invoice --runs 1
 python3 experiments/mp-spdz/benchmark.py \
   --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program partial-star --scenario unaccepted-low-invoice --runs 1
@@ -48,7 +54,7 @@ The weighted optimizer experiment used the same fixture as the canonical math di
 
 The `partial-star` candidate in `cc_partial_star.mpc` evaluates the exact same narrow 2:1 partial-discharge rule as the UltraHonk `partial-star-v1` relation. Debtor and creditor independently enter each invoice amount and MPC checks equality; each participant supplies a bounded local policy and both creditors supply acceptance bits. The program opens feasibility, both per-obligation discharge values, objective totals and net positions. For the valid synthetic fixture it returns high/low discharges `170/29`, weighted objective `369`, total/cash `199`, and net positions `[199,-170,-29]`. The mismatched-opening and unaccepted-obligation fixtures both return infeasible and zero outputs. The fixture oracle in the harness is also covered by `test_partial_star.py` and hosted CI.
 
-One controlled local run per invalid Rep3 scenario used 91 approximate rounds and 0.828 MB total party traffic; measured protocol times were 55.8 ms for mismatched openings and 52.3 ms for an unaccepted obligation. Five valid Rep3 runs are recorded separately in `RESULTS-2026-12-21-partial-star.json`. One valid MASCOT run returned the same values in 12.249 s and about 2,923 MB global communication with 1.49 GiB sampled process-group RSS. These timings include the MP-SPDZ protocol's offline/preprocessing and online phases. They are observations of this one fixed circuit and machine, not a general scaling result or security-normalized comparison.
+One controlled local run per invalid Rep3 scenario used 91 approximate rounds and 0.828 MB total party traffic; measured protocol times were 55.8 ms for mismatched openings and 52.3 ms for an unaccepted obligation. Additional Rep3 probes confirmed a 150-unit spend cap (`150/0` discharge) and the lower/upper amount boundaries (`100/0`, `199/0`). The exact valid fixture and the cap-limited fixture were also checked independently against Clearing's inherited optimizer and certificate verifier. Five repeated valid Rep3 runs are recorded separately in `RESULTS-2026-12-21-partial-star.json`. One valid MASCOT run returned the same outputs in 12.249 s and about 2,923 MB global communication with 1.49 GiB sampled process-group RSS. These timings include the MP-SPDZ protocol's offline/preprocessing and online phases. They are observations of this one fixed circuit and machine, not a general scaling result or security-normalized comparison.
 
 Compiler/runtime details, exact values and source/harness hashes are in [`RESULTS-2026-12-20.json`](RESULTS-2026-12-20.json). MP-SPDZ reported protocol time includes preprocessing/offline and online phases. The compiler estimates offline/online communication but the experiment did not separate their timings. Building `mascot-offline.x` was blocked by missing `clang++` and libsodium development headers; the insecure `Fake-Offline` path was deliberately not used. Sampled RSS is read every 50 ms and can miss spikes or double-count shared pages. Wall time includes compilation and startup.
 

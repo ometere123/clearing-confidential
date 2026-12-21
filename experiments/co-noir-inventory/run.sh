@@ -10,7 +10,6 @@ umask 077
 cc_repo="$(git rev-parse --show-toplevel)"
 cc_work="$(realpath "$CC_MPC_WORK")"
 cc_memory_limit_kib="${CC_CO_NOIR_VIRTUAL_MEMORY_KIB:-4194304}"
-[[ "$cc_memory_limit_kib" =~ ^[0-9]+$ ]] && [ "$cc_memory_limit_kib" -ge 2097152 ] && [ "$cc_memory_limit_kib" -le 4194304 ] || { printf 'Per-process virtual memory limit must be between 2 and 4 GiB\n' >&2; exit 1; }
 case "$cc_work/" in "$cc_repo/"*) printf 'Scratch must be outside the repository\n' >&2; exit 1;; esac
 [ "$(stat -c '%a' "$cc_work")" = 700 ] || { printf 'Scratch must be owner-only\n' >&2; exit 1; }
 
@@ -32,6 +31,12 @@ cc_record_unhandled_failure() {
   fi
 }
 trap 'cc_status=$?; if [ "$cc_status" -ne 0 ]; then cc_record_unhandled_failure "$cc_status"; fi' ERR
+
+if ! [[ "$cc_memory_limit_kib" =~ ^[0-9]+$ ]] || [ "$cc_memory_limit_kib" -lt 2097152 ] || [ "$cc_memory_limit_kib" -gt 4194304 ]; then
+  printf 'Per-process virtual memory limit must be between 2 and 4 GiB\n' >&2
+  cc_record_unhandled_failure 1
+  exit 1
+fi
 
 [[ "$CC_SYNTHETIC_INPUT" = "$cc_work/synthetic-input.toml" ]] || { printf 'Synthetic input must be inside disposable scratch\n' >&2; cc_record_unhandled_failure 1; exit 1; }
 for cc_file in "$CC_CO_NOIR_BIN" "$CC_CIRCUIT" "$CC_SYNTHETIC_INPUT"; do

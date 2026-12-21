@@ -176,6 +176,28 @@ describe("canonical Clearing adapter", () => {
     expect(solveAndVerifyCanonicalSnapshot(indivisible).result.discharge[0]?.amount).toBe("0");
   });
 
+  it("matches the partial-star MPC fixture under canonical weighted optimization", () => {
+    const parties = [partyA, partyB, partyC].map((address) => ({
+      address, balance: "199", reserve: "0", max_debit: "199", min_receipt: "0", policy_version: 1,
+    }));
+    const round = makeSnapshot(parties, [
+      { id: "partial-star-high", debtor: partyA, creditor: partyB, amount: "170", version: 1, weight: 2, partial_allowed: true },
+      { id: "partial-star-low", debtor: partyA, creditor: partyC, amount: "180", version: 1, weight: 1, partial_allowed: true },
+    ]);
+    const checked = solveAndVerifyCanonicalSnapshot(round);
+    expect(checked.verification.verified).toBe(true);
+    expect(checked.result.discharge.map((entry: any) => entry.amount)).toEqual(["170", "29"]);
+    expect([checked.result.W, checked.result.D, checked.result.cash_moved]).toEqual(["369", "199", "199"]);
+    expect(checked.result.net_positions.map((entry: any) => entry.net)).toEqual(["199", "-170", "-29"]);
+
+    const cappedParties = parties.map((party, index) => index === 0 ? { ...party, max_debit: "150" } : party);
+    const cappedRound = makeSnapshot(cappedParties, round.edges);
+    const capped = solveAndVerifyCanonicalSnapshot(cappedRound);
+    expect(capped.verification.verified).toBe(true);
+    expect(capped.result.discharge.map((entry: any) => entry.amount)).toEqual(["150", "0"]);
+    expect([capped.result.W, capped.result.D, capped.result.cash_moved]).toEqual(["300", "150", "150"]);
+  });
+
   it("settles a zero-liquidity offsetting cycle without requiring gross funding", () => {
     const parties = [partyA, partyB, partyC].map((address) => ({ address, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 }));
     const edges = [[partyA, partyB], [partyB, partyC], [partyC, partyA]].map(([debtor, creditor], i) => ({

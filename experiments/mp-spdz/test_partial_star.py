@@ -25,6 +25,19 @@ class PartialStarFixtureTest(unittest.TestCase):
                 self.assertEqual(outputs["discharge_low"], 0)
                 self.assertEqual(outputs["net_positions"], [0, 0, 0])
 
+    def test_spend_cap_and_amount_boundaries_match_exact_integer_oracle(self):
+        expected = {
+            "spend-cap-limits": (150, 0, 300, 150),
+            "boundary-min": (100, 0, 200, 100),
+            "boundary-max": (199, 0, 398, 199),
+        }
+        for name, (high, low, weighted, total) in expected.items():
+            with self.subTest(name=name):
+                output = partial_star_oracle(PARTIAL_STAR_FIXTURES[name])
+                self.assertTrue(output["feasible"])
+                self.assertEqual((output["discharge_high"], output["discharge_low"], output["weighted"], output["total"]),
+                                 (high, low, weighted, total))
+
     def test_fixture_shape_and_domain_are_checked(self):
         with self.assertRaises(ValueError):
             partial_star_oracle([[170, 180]])
