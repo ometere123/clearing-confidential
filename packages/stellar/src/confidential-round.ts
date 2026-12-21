@@ -109,6 +109,72 @@ export interface ConfidentialOpeningRootStateBinding {
   transferLow: number;
 }
 
+export interface ConfidentialOpeningRootRpcObservation {
+  endpoint: string;
+  binding: ConfidentialOpeningRootStateBinding;
+}
+
+export interface ConfidentialOpeningRootRpcAgreement {
+  status: "rpc_endpoints_agree_unverified";
+  providerCount: number;
+  endpointHosts: string[];
+  observedLedgerMin: number;
+  observedLedgerMax: number;
+  roundId: string;
+  expiresLedger: number;
+  transferHigh: number;
+  transferLow: number;
+  administrativeIndependenceEstablished: false;
+  ledgerInclusionAuthenticated: false;
+}
+
+/**
+ * Require two or more distinct HTTPS RPC hosts to return a state binding for
+ * the same statement. This detects disagreement and malformed endpoint
+ * configuration; it is not a cryptographic ledger proof and does not prove
+ * that the hosts have independent operators or infrastructure.
+ */
+export function assertConfidentialOpeningRootRpcAgreement(
+  observations: ConfidentialOpeningRootRpcObservation[],
+): ConfidentialOpeningRootRpcAgreement {
+  if (observations.length < 2) throw new Error("opening-root RPC agreement requires at least two providers");
+  const hosts = observations.map(({ endpoint }) => {
+    let url: URL;
+    try { url = new URL(endpoint); } catch { throw new TypeError("opening-root RPC endpoint must be an absolute HTTPS URL"); }
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password || url.search || url.hash) {
+      throw new TypeError("opening-root RPC endpoint must use HTTPS without credentials, query or fragment");
+    }
+    return url.hostname.toLowerCase();
+  });
+  if (new Set(hosts).size !== hosts.length) throw new Error("opening-root RPC agreement requires distinct endpoint hosts");
+  const first = observations[0]!.binding;
+  if (first.status !== "state_bound_proof_unverified") throw new Error("RPC did not produce an explicit unverified state binding");
+  for (const { binding } of observations) {
+    if (binding.status !== "state_bound_proof_unverified"
+      || binding.roundId !== first.roundId
+      || binding.expiresLedger !== first.expiresLedger
+      || binding.transferHigh !== first.transferHigh
+      || binding.transferLow !== first.transferLow
+      || !Number.isSafeInteger(binding.currentLedger) || binding.currentLedger < 1) {
+      throw new Error("opening-root RPC providers disagree on round, expiry or public transfers");
+    }
+  }
+  const ledgers = observations.map(({ binding }) => binding.currentLedger);
+  return {
+    status: "rpc_endpoints_agree_unverified",
+    providerCount: observations.length,
+    endpointHosts: hosts,
+    observedLedgerMin: Math.min(...ledgers),
+    observedLedgerMax: Math.max(...ledgers),
+    roundId: first.roundId,
+    expiresLedger: first.expiresLedger,
+    transferHigh: first.transferHigh,
+    transferLow: first.transferLow,
+    administrativeIndependenceEstablished: false,
+    ledgerInclusionAuthenticated: false,
+  };
+}
+
 function validHex32(value: string, field: string): string {
   if (!/^[0-9a-f]{64}$/.test(value)) throw new TypeError(`${field} must be 32 lowercase hexadecimal bytes`);
   return value;

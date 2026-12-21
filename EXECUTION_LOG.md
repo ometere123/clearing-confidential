@@ -850,3 +850,10 @@
 - Restored the historical opening-root round tag for the indivisible relation. Exact CI count-2/count-3 and count-4 commands pass locally and preserve source SHA `1ee9551888904b61ecff1c78e0184885f9141059d7b40fd2f680498410591218`. The original proof/VK artifacts remain untouched.
 - The pure state-binding helper now requires `round.state` to be Sealed. Caller-supplied Open, Cancelled and Expired states reject even when roots otherwise match. Focused Soroban SDK suite passed 118/118 and package typecheck passed. Settlement remains disabled.
 - Immediate continuation: commit/push the source-template and sealed-state fixes, then inspect hosted CI; continue with authenticated chain-state and participant-origin/ciphertext-opening relation work.
+
+## 2026-12-21 18:23 UTC — Two-provider Testnet state consistency
+
+- Extended the read-only proof-state adapter to query two distinct HTTPS RPC hosts (Stellar Foundation and Ankr) and fail closed if either response does not bind the same roots, round, expiry and public transfers. Endpoint URLs reject HTTP, embedded credentials, query/fragment values and duplicate hostnames. The endpoint set can be overridden with `CC_TESTNET_RPC_URLS`.
+- At ledger 6370742 both endpoint responses matched policy, inventory, accepted and opening roots plus transfer amounts 2 and 1. The evidence explicitly reports `administrativeIndependenceEstablished=false` and `ledgerInclusionAuthenticated=false`; matching endpoints do not provide a cryptographic quorum or ledger proof. No transaction was submitted.
+- Added pure tests for provider agreement, disagreement, one endpoint, duplicate hosts, HTTP and credential-bearing URLs. Soroban SDK suite passed 119/119, package typecheck passed, and the read-only adapter verified the public proof without a witness.
+- Immediate continuation: validate full CI for `9ea9113`, then continue toward authenticated chain state and a relation that proves participant-origin accepted records and ciphertext/opening consistency. Settlement remains disabled.

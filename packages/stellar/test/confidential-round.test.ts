@@ -6,6 +6,7 @@ import {
   CONFIDENTIAL_ROUND_INTERFACE_VERSION,
   ConfidentialRoundClient,
   assertConfidentialOpeningRootStatementMatchesSealedState,
+  assertConfidentialOpeningRootRpcAgreement,
   computeConfidentialOpeningAttestationRoot,
   computeConfidentialInventoryRoots,
   computeConfidentialPolicyRoot,
@@ -84,6 +85,52 @@ function openingAttestationFor(round: ReturnType<typeof sealedRound>, record: {
 }
 
 describe("ConfidentialRoundClient v2", () => {
+  it("reports matching distinct RPC hosts without overstating trust", () => {
+    const binding = {
+      status: "state_bound_proof_unverified" as const,
+      roundId,
+      currentLedger: 400,
+      expiresLedger: 500,
+      transferHigh: 1,
+      transferLow: 3,
+    };
+    expect(assertConfidentialOpeningRootRpcAgreement([
+      { endpoint: "https://soroban-testnet.stellar.org", binding: { ...binding, currentLedger: 400 } },
+      { endpoint: "https://rpc.ankr.com/stellar_testnet_soroban", binding: { ...binding, currentLedger: 402 } },
+    ])).toEqual({
+      status: "rpc_endpoints_agree_unverified",
+      providerCount: 2,
+      endpointHosts: ["soroban-testnet.stellar.org", "rpc.ankr.com"],
+      observedLedgerMin: 400,
+      observedLedgerMax: 402,
+      roundId,
+      expiresLedger: 500,
+      transferHigh: 1,
+      transferLow: 3,
+      administrativeIndependenceEstablished: false,
+      ledgerInclusionAuthenticated: false,
+    });
+    expect(() => assertConfidentialOpeningRootRpcAgreement([
+      { endpoint: "https://soroban-testnet.stellar.org", binding },
+    ])).toThrow(/at least two providers/);
+    expect(() => assertConfidentialOpeningRootRpcAgreement([
+      { endpoint: "https://soroban-testnet.stellar.org", binding },
+      { endpoint: "https://SOROBAN-TESTNET.STELLAR.ORG/rpc", binding },
+    ])).toThrow(/distinct endpoint hosts/);
+    expect(() => assertConfidentialOpeningRootRpcAgreement([
+      { endpoint: "http://localhost:8000/rpc", binding },
+      { endpoint: "https://rpc.ankr.com/stellar_testnet_soroban", binding },
+    ])).toThrow(/must use HTTPS/);
+    expect(() => assertConfidentialOpeningRootRpcAgreement([
+      { endpoint: "https://soroban-testnet.stellar.org", binding },
+      { endpoint: "https://rpc.ankr.com/stellar_testnet_soroban", binding: { ...binding, transferLow: 4 } },
+    ])).toThrow(/disagree/);
+    expect(() => assertConfidentialOpeningRootRpcAgreement([
+      { endpoint: "https://user:pass@soroban-testnet.stellar.org", binding },
+      { endpoint: "https://rpc.ankr.com/stellar_testnet_soroban", binding },
+    ])).toThrow(/credentials/);
+  });
+
   it("opens a round with participant policies in the contract's canonical address order", async () => {
     expect(CONFIDENTIAL_ROUND_INTERFACE_VERSION).toBe(2);
     const relayer = Keypair.random();

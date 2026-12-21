@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkVerifierBackend } from '@aztec/bb.js';
 import { installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
 import { Chain, TESTNET } from '../../../packages/stellar/src/client';
-import { ConfidentialRoundClient, type ConfidentialOpeningRootPublicStatement } from '../../../packages/stellar/src/confidential-round';
+import { assertConfidentialOpeningRootRpcAgreement, ConfidentialRoundClient, type ConfidentialOpeningRootPublicStatement } from '../../../packages/stellar/src/confidential-round';
 import { requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -74,19 +74,29 @@ const manifest = JSON.parse(readFileSync(path.join(root, 'deployments/testnet-co
 if (manifest.product !== 'clearing-confidential' || manifest.network !== 'stellar-testnet'
   || manifest.network_passphrase !== TESTNET.passphrase || manifest.contract_id !== context.contract_id
   || typeof manifest.relayer_public_key !== 'string') throw new Error('Configured V3 inventory manifest failed isolation checks');
-const chain = new Chain(TESTNET);
-const client = new ConfidentialRoundClient(chain, context.contract_id);
-const stateBinding = await client.bindOpeningRootStatementToCurrentState(manifest.relayer_public_key, context.round_id, statement);
-if (stateBinding.status !== 'state_bound_proof_unverified' || stateBinding.roundId !== context.round_id
-  || stateBinding.transferHigh !== statement.transferHigh || stateBinding.transferLow !== statement.transferLow) {
-  throw new Error('Live sealed state did not bind to the verified public proof statement');
+const rpcUrls = (process.env.CC_TESTNET_RPC_URLS
+  ?? 'https://soroban-testnet.stellar.org,https://rpc.ankr.com/stellar_testnet_soroban')
+  .split(',').map((value) => value.trim()).filter(Boolean);
+const observations = await Promise.all(rpcUrls.map(async (endpoint) => {
+  const chain = new Chain({ ...TESTNET, rpcUrl: endpoint });
+  const client = new ConfidentialRoundClient(chain, context.contract_id);
+  return {
+    endpoint,
+    binding: await client.bindOpeningRootStatementToCurrentState(manifest.relayer_public_key, context.round_id, statement),
+  };
+}));
+const rpcAgreement = assertConfidentialOpeningRootRpcAgreement(observations);
+if (rpcAgreement.roundId !== context.round_id
+  || rpcAgreement.transferHigh !== statement.transferHigh || rpcAgreement.transferLow !== statement.transferLow) {
+  throw new Error('Public RPC provider agreement does not bind the proof statement and exact transfer fields');
 }
+const stateBinding = observations[0]!.binding;
 const evidence = {
-  status: 'public-proof-verified-and-live-testnet-state-bound',
+  status: 'public-proof-verified-and-multiple-rpc-responses-agree-unverified',
   network: 'stellar-testnet',
   contract_id: context.contract_id,
   round_id: context.round_id,
-  current_ledger: stateBinding.currentLedger,
+  rpc_agreement: rpcAgreement,
   expires_ledger: stateBinding.expiresLedger,
   proof_sha256: result.proof_sha256,
   proof_verified_without_witness: proofVerified,
@@ -94,9 +104,9 @@ const evidence = {
   sealed_policy_inventory_accepted_and_opening_roots_match: true,
   canonical_output: result.public_output,
   settlement_submitted: false,
-  rpc_state_source: 'Public Stellar Testnet Soroban RPC over TLS; no independent ledger-inclusion proof or RPC quorum check',
+  rpc_state_source: 'Two distinct public HTTPS Stellar Testnet Soroban RPC endpoint hosts returned state bindings matching the same sealed roots and outputs. Provider/operator independence is unverified; no ledger-inclusion proof or cryptographic quorum certificate is available.',
   privacy_scope: 'local trusted prover created a proof from synthetic known inputs; no operator-private computation',
-  limitation: 'the relation binds commitments, ciphertext digests, roots and bounded canonical outputs; it does not prove ciphertext/plaintext equality, creditor signature verification in-circuit, general topology or Soroban verification',
+  limitation: 'agreement between public RPC endpoints is not authenticated chain state; the relation binds commitments, ciphertext digests, roots and bounded canonical outputs but does not prove ciphertext/plaintext equality, creditor signature verification in-circuit, general topology or Soroban verification',
 };
 const evidencePath = path.join(root, `evidence/testnet/confidential-opening-root-testnet-proof-v1-${Date.now()}.json`);
 mkdirSync(path.dirname(evidencePath), { recursive: true, mode: 0o755 });

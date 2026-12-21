@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T18:17:00Z",
+  "updated_at": "2026-12-21T18:23:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -376,9 +376,10 @@
         "packages/sdk/src/index.ts: public SDK export",
         "Focused Stellar suite 118/118 passed; Stellar and SDK typechecks and pnpm docs:check passed locally.",
         "Local proof fixture plus scripts/ultrahonk/inventory-bind-live-testnet.mts: proof independently verified without witness, altered public root rejected, and fresh public RPC response at ledger 6370557 matched sealed policy/inventory/accepted/opening roots and exact transfer fields. RPC source was not independently authenticated; no chain settlement.",
-        "Pure state-binding helper now rejects caller-supplied Open, Cancelled and Expired round snapshots even if their roots match; Soroban suite passes 118/118 including these six enum representations and the Stellar package typecheck passes."
+        "Pure state-binding helper now rejects caller-supplied Open, Cancelled and Expired round snapshots even if their roots match; Soroban suite passes 118/118 including these six enum representations and the Stellar package typecheck passes.",
+        "At Testnet ledger 6370742, the read-only verifier checked the pinned proof and two HTTPS endpoints (`soroban-testnet.stellar.org`, `rpc.ankr.com`) each matched the same policy/inventory/accepted/opening roots and transfer outputs. The pure agreement helper reports administrativeIndependenceEstablished=false and ledgerInclusionAuthenticated=false; no settlement was submitted."
       ],
-      "next_action": "Add independently verifiable ledger inclusion or a quorum-authenticated state source; then bind the proof verifier to that state and reject expired or changed roots at the contract boundary. No settlement authorization."
+      "next_action": "Replace endpoint agreement with authenticated ledger inclusion or another cryptographic chain-state proof and enforce proof/state freshness at the on-chain boundary. Two public responses are a consistency signal only; no settlement authorization."
     }
   ]
 }
