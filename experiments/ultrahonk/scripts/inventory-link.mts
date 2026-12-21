@@ -329,13 +329,33 @@ const testSeed=process.env.CC_INVENTORY_TEST_SEED;
 if(testSeed!==undefined && !/^(0|[1-9][0-9]{0,8})$/.test(testSeed)) throw new Error('Synthetic test seed must be a canonical integer below one billion');
 const varyCycleInputs=process.env.CC_INVENTORY_VARY_CYCLE_INPUTS==='1';
 const varyFourCyclePolicies=process.env.CC_INVENTORY_VARY_FOUR_CYCLE_POLICIES==='1';
+const varyDynamicAmounts=process.env.CC_INVENTORY_VARY_DYNAMIC_AMOUNTS==='1';
 if(varyCycleInputs && (!partialCycleMode || partialCycleFourMode || testSeed===undefined)) throw new Error('Varied cycle inputs require a three-edge cycle relation and deterministic test seed');
-if(varyFourCyclePolicies && (!partialCycleFourMode || testSeed===undefined)) throw new Error('Varied four-cycle policies require the unique four-record relation and deterministic test seed');
+if(varyFourCyclePolicies && (relation !== 'partial-cycle-four-unique-v1' || testSeed===undefined)) throw new Error('Varied four-cycle policies require the unique four-record relation and deterministic test seed');
+if(varyDynamicAmounts && (!dynamicCountMode || testSeed===undefined)) throw new Error('Varied dynamic amounts require the dynamic-count relation and deterministic test seed');
 let testIndex=0;
 const sampleSynthetic=()=>testSeed===undefined?randomInt(100,200):100+sha(`CC synthetic test values v1/${testSeed}/${testIndex++}`).readUInt32BE(0)%100;
 const sampleSmall=(maximum:number)=>testSeed===undefined?randomInt(0,maximum+1):sha(`CC synthetic policy values v2/${testSeed}/${testIndex++}`).readUInt32BE(0)%(maximum+1);
 const variedAmounts=()=>{const low=1+sampleSmall(1);const middle=low+1+sampleSmall(2-low);const high=middle+1+sampleSmall(3-middle);return [high,middle,low];};
-const amounts=dynamicCountMode?[4,3,2,1].map((value,index)=>index<activeRecordCount?value:0):partialCycleFourMode?[4,3,2,1]:partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
+const variedDynamicCycleAmounts=()=>{
+  if (activeRecordCount===2) {
+    const high=2+sampleSmall(2);
+    return [high,1+sampleSmall(high-2),0,0];
+  }
+  if (activeRecordCount===3) {
+    const high=3+sampleSmall(1);
+    const middle=2+sampleSmall(high-3);
+    return [high,middle,1+sampleSmall(middle-2),0];
+  }
+  const first=1+sampleSmall(3);
+  const fourth=fourthFallback();
+  const adjustedFourth=first+fourth>2?fourth:first+1;
+  const secondMax=Math.min(4,first+adjustedFourth-1);
+  const second=2+sampleSmall(secondMax-2);
+  return [first,second,1+sampleSmall(second-2),adjustedFourth];
+};
+const fourthFallback=()=>1+sampleSmall(3);
+const amounts=dynamicCountMode?(varyDynamicAmounts?variedDynamicCycleAmounts():[4,3,2,1].map((value,index)=>index<activeRecordCount?value:0)):partialCycleFourMode?[4,3,2,1]:partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
 const balances=partialCycleMode?(varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[16,15,14]):parties.map(()=>sampleSynthetic());
 const caps=partialCycleMode?(varyCycleInputs || varyFourCyclePolicies?parties.map(()=>10+sampleSmall(9)):[13,12,13]):parties.map(()=>sampleSynthetic());
 const reserves=partialCycleMode?(varyCycleInputs?[0,sampleSmall(9),sampleSmall(9)]:varyFourCyclePolicies?[sampleSmall(Math.min(7,balances[0]-3)),sampleSmall(9),sampleSmall(9)]:[1,1,0]):partialPolicyMode?parties.map((_:string)=>sampleSmall(9)):[0,0,0];
@@ -343,7 +363,7 @@ const minReceipts=partialCycleMode?(varyCycleInputs?[0,sampleSmall(amounts[0]-am
 const privatePolicies=parties.map((_:string,i:number)=>policy(i,String(balances[i]),String(caps[i]),String(reserves[i]),String(minReceipts[i])));
 const privateObligations=amounts.slice(0,activeRecordCount).map((v,i)=>obligation(i,String(v),partialMode));
 const policyCommits=privatePolicies.map((v:unknown,i:number)=>createObligationCommitment(v,policyContext(parties[i])));
-const obligationCommits=obligations.map((v:unknown)=>createObligationCommitment(v,obligationContext));
+const obligationCommits=Array.from({length:recordCount},(_,i:number)=>createObligationCommitment(i<privateObligations.length?privateObligations[i]:obligations[i],obligationContext));
 const participants=parties.map((address:string,i:number)=>({address,version:1,commitment:Buffer.from(policyCommits[i].digest,'hex')}));
 const policyRoot=computeConfidentialPolicyRoot({contractId:contract,networkPassphrase:network,roundId,participants});
 const records=ids.slice(0,activeRecordCount).map((id:string,i:number)=>({id:Buffer.from(id,'hex'), debtor:parties[partialCycleMode?i%3:0],creditor:parties[partialCycleMode?(i+1)%3:i+1],commitment:Buffer.from(obligationCommits[i].digest,'hex'),ciphertext_hash:ciphertexts[i],version:2,state:1}));
@@ -379,7 +399,7 @@ if (checked.verification.status !== 'OPTIMAL') throw new Error('Canonical optimi
 const canonicalDischarge=new Map(checked.result.discharge.map((entry:{id:string;amount:string})=>[entry.id,entry.amount]));
 let cycleDischarge=[0,0,0];
 if (partialCycleMode) {
-  cycleDischarge=Array.from({length:4},(_,i)=>i<activeRecordCount?Number(canonicalDischarge.get(ids[i])):0);
+  cycleDischarge=Array.from({length:partialCycleFourMode?4:3},(_,i)=>i<activeRecordCount?Number(canonicalDischarge.get(ids[i])):0);
   chosen={high:false,low:false,w:Number(checked.result.W),d:Number(checked.result.D),cash:Number(checked.result.cash_moved)};
   const cycleExpected=amounts;
   if (cycleDischarge.some((v:number,i:number)=>v!==cycleExpected[i])) throw new Error('Canonical optimizer disagrees with the fixed cycle witness');
@@ -447,6 +467,13 @@ const wrongSelection=partialCycleMode
   : {...vals,selected_high:!chosen.high,selected_low:!chosen.low,
       transfer_high:!chosen.high?amounts[0]:0,transfer_low:!chosen.low?amounts[1]:0};
 let nonoptimalAccepted=false; try { await noir.execute(wrongSelection); nonoptimalAccepted=true; } catch {} if (nonoptimalAccepted) throw new Error('Wrong selection accepted');
+if (dynamicCountMode) {
+  for (const count of [2,3,4]) {
+    if (count===activeRecordCount) continue;
+    let changedCountAccepted=false; try { await noir.execute({...vals,record_count:count}); changedCountAccepted=true; } catch {}
+    if (changedCountAccepted) throw new Error('Changed accepted inventory count accepted');
+  }
+}
 // Optional same-host MPC research input. Values originate only from this script's
 // synthetic generator; the resulting file and its shares are private scratch.
 const syntheticInputPath=process.env.CC_SYNTHETIC_MPC_INPUT_PATH;
@@ -464,19 +491,19 @@ if (syntheticInputPath) {
   writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
 }
 const cycleScope=dynamicCountMode
-  ? `fixed metadata, exactly three participants and dynamically selected count 2..4 of accepted divisible cycle obligations, active amounts 4/3/2/1, inactive slots zero, balances/caps 10..19, reserve/floors 0..9, weights 2/1/3/2`
+  ? `fixed metadata, exactly three participants and dynamically selected count 2..4 of accepted divisible cycle obligations, active amounts individually bounded 1..4, inactive slots zero, default fixture amounts 4/3/2/1, balances/caps 10..19, reserve/floors 0..9, weights 2/1/3/2`
   : partialCycleFourMode
   ? 'fixed metadata, exactly three participants and four accepted divisible cycle obligations, amounts [4,3,2,1], balances/caps 10..19, reserve/floors 0..9, weights 2/1/3/2'
   : 'fixed metadata, exactly three participants and three accepted divisible cycle obligations, amounts 1..4, balances/caps 10..19, reserve/floors 0..9, weights 2/1/3, net settlement only from participant 0';
 const result:Record<string,unknown>={
-  status:'witness_checks_passed', relation, elapsed_ms:Date.now()-started, source_sha256:sha(source).toString('hex'), synthetic_test_seed:testSeed??null, cycle_inputs_varied:varyCycleInputs, four_cycle_policies_varied:varyFourCyclePolicies,
+  status:'witness_checks_passed', relation, elapsed_ms:Date.now()-started, source_sha256:sha(source).toString('hex'), synthetic_test_seed:testSeed??null, cycle_inputs_varied:varyCycleInputs, four_cycle_policies_varied:varyFourCyclePolicies, dynamic_amounts_varied:varyDynamicAmounts,
   supported:partialCycleMode?cycleScope:partialPolicyMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, reserve and receipt-floor policies 0..9, weights 2/1, star graph':partialMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1, star graph':'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',
-  checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',...(partialPolicyMode || partialCycleMode?['changed reserve or receipt-floor opening']:[]),partialMode?'nonoptimal partial discharge':'wrong selection'],
+  checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',...(partialPolicyMode || partialCycleMode?['changed reserve or receipt-floor opening']:[]),...(dynamicCountMode?['changed accepted inventory count']:[]),partialMode?'nonoptimal partial discharge':'wrong selection'],
   limitations:['synthetic witness seen by local prover','fixed identities, round, asset and ciphertext digests','no authenticated chain-state or participant authorizations','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations',...(partialCycleUniqueMode || partialCycleFourMode?['rejects any tied objective outcome; this fixed relation does not support canonical tie cases']:[])],
   fixture_round_id:roundId,
 };
 if (partialCycleMode) result.public_output={weighted_discharge:checked.result.W,total_discharge:checked.result.D,cash_moved:checked.result.cash_moved,transfers:expectedTransfers};
-if (varyCycleInputs || varyFourCyclePolicies) {
+if (varyCycleInputs || varyFourCyclePolicies || varyDynamicAmounts) {
   // Publish only a digest of this deterministic synthetic scenario plus the
   // already-public settlement projection. Never emit the private openings.
   result.synthetic_opening_sha256=sha(JSON.stringify({amounts,balances,caps,reserves,minReceipts,weights:partialCycleFourMode?[2,1,3,2]:[2,1,3]})).toString('hex');

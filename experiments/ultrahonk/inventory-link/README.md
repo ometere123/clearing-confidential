@@ -110,9 +110,9 @@ CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-four-unique-v1-seed7 pnpm exec 
 
 ## Exact-count bounded cycle relation
 
-`CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1` extends the four-slot circuit to accept an exact accepted-record count of 2, 3, or 4 in one source and verification key. The private count selects the corresponding canonical inventory and accepted-root encodings, including the count in each root header; the selected roots are public proof inputs. Inactive slots are constrained to zero amount and discharge. The witness harness checks each of the three count branches against the inherited optimizer and certificate verifier. A local public-only UltraHonk fixture proves the two-record branch.
+`CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1` extends the four-slot circuit to accept an exact accepted-record count of 2, 3, or 4 in one source and verification key. The private count selects the corresponding canonical inventory and accepted-root encodings, including the count in each root header; the selected roots are public proof inputs. Inactive slots are constrained to zero amount and discharge. The witness harness checks each of the three count branches against the inherited optimizer and certificate verifier. Local public-only UltraHonk fixtures prove count 2 and count 4 with distinct private amount openings under the same source/key.
 
-This is bounded count support, not arbitrary inventory support. Participant addresses, round/context, asset label, IDs, record topology, ciphertext digests, policy record set, active amounts `[4,3,2,1]`, weights, and value ranges remain fixed by the checked-in source. It does not authenticate who registered or accepted an obligation, prove ciphertext/plaintext equality, authenticate current chain state, hide the witness from the prover, or supply a Soroban verifier. It also rejects distinct candidates tied on the full canonical objective tuple. No settlement is enabled.
+This is bounded count support, not arbitrary inventory support. Participant addresses, round/context, asset label, IDs, record topology, ciphertext digests and policy record set remain fixed by the checked-in source. Each active amount is a private opening constrained to `[1,4]`; inactive slots are zero. The default fixture uses `[4,3,2,1]`, while the count-4 seed-7 proof varies the amount openings and produces `(W,D,cash)=(18,10,5)` with public transfers `[3,2]`. It does not authenticate who registered or accepted an obligation, prove ciphertext/plaintext equality, authenticate current chain state, hide the witness from the prover, or supply a Soroban verifier. It also rejects distinct candidates tied on the full canonical objective tuple. No settlement is enabled.
 
 Reproduce the exact-count checks and verify the pinned public fixture with:
 
@@ -120,5 +120,7 @@ Reproduce the exact-count checks and verify the pinned public fixture with:
 for count in 2 3 4; do
   CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1 CC_INVENTORY_DYNAMIC_COUNT="$count" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
 done
+CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1 CC_INVENTORY_DYNAMIC_COUNT=4 CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-dynamic-count-v1-count2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T11:17:15Z",
+  "updated_at": "2026-12-21T11:32:05Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -84,7 +84,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "partial_exact_count_2_to_4_proof_verified_locally_hosted_ci_pending",
+      "status": "partial_exact_count_and_varied_amount_proofs_verified_locally_hosted_fix_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -142,9 +142,12 @@
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-dynamic-count-v1-count2/result.json: 9,920-byte full-ZK proof, 98 public fields, count-2 branch, 62.938 s proving, 15.048 s verification, 15.406 s keygen, 1,247,141,888 B sampled RSS; fresh public-only verification and mutated-input rejection passed",
         "experiments/ultrahonk/scripts/inventory-link.mts: exact-count witness/canonical parity for 2, 3 and 4 records; count-specific inventory and accepted roots are linked to the private count",
         "experiments/ultrahonk/scripts/inventory-verify.mts: dynamic relation/source mapping; fresh public-only proof verification passed locally",
-        "GitHub Actions run 50785548338 completed all eight jobs for pushed source 3f72d147; current exact-count and seed-7 additions are uncommitted and require hosted CI"
+        "GitHub Actions run 50785548338 completed all eight jobs for pushed source 3f72d147; current exact-count and seed-7 additions are uncommitted and require hosted CI",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-dynamic-count-v1-count4-seed7/result.json: second 9,920-byte proof under same source/VK; proof hash 927eb7909300fe02a0a4979dceb1d2dd88bd2afae978c771ca63399308e06cd7; varied amount fingerprint cc7f912768d3ac61754e6313b6d73de78d0cf9745cce314a52efbe9791ffecfa; canonical W=18,D=10,cash=5, transfers [3,2]; fresh public-only verification passed",
+        "experiments/ultrahonk/scripts/inventory-link.mts: active dynamic count amount openings vary within [1,4]; changed record_count rejected; ten prior/current witness scenarios passed locally after fixing seed-aware commitment generation",
+        "GitHub Actions run 50789280680 for 7341c244 failed the TypeScript inventory step at the baseline inventory-root assertion; source diagnosis: the refactor used static obligation placeholders rather than active seed-specific openings; fixed locally and included in next successor run"
       ],
-      "next_action": "Extend beyond count-only support: bind variable participant/record fields and participant-origin authorization, prove ciphertext/opening consistency, authenticate current ledger roots and policies, and test omissions/duplication/staleness for adversarial dynamic inventories. Continue distributed proving; settlement stays disabled until a sound complete relation and measured Soroban verifier exist."
+      "next_action": "Run local diff/docs/isolation and targeted verifier checks on the fix; push the corrected opening-selection and dynamic amount fixture/workflow; resolve hosted CI. Then extend beyond fixed IDs/participants/topology with authenticated participant origins, ciphertext/opening equality and current ledger/root binding. Settlement remains disabled."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
