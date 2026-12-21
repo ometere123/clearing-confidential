@@ -227,12 +227,16 @@ jobs:
           CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-v1 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts
+          for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-policy-v2 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-policy-oracle.mts
           python3 experiments/mp-spdz/test_partial_star.py
+          python3 experiments/co-noir-inventory/test_public_fixture.py
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-state-test.mts
           python3 experiments/co-noir-inventory/test_expected_public.py
           CC_INVENTORY_EXPECTED_PUBLIC_INPUTS=experiments/ultrahonk/inventory-link/fixtures-v1/public-inputs.json pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-star-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-star-policy-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests

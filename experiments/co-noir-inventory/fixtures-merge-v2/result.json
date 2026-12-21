@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "same_host_inventory_proof_verified",
+  "workflow": "collaborative-inventory.yml",
+  "workflow_run_id": 50756578704,
+  "workflow_run_url": "https://github.com/ometere123/clearing-confidential/actions/runs/50756578704",
+  "source_commit": "b91b4f42f8360bd83984923fc2356901b0b8c86c",
+  "merge_inputs": true,
+  "relation": "indivisible-star-v1",
+  "synthetic_seed": 11,
+  "participant_processes": 3,
+  "proof_protocol": "pinned TACEO co-noir v0.7.0, REP3, using the workflow's BN254 CRS and Keccak transcript",
+  "co_noir_source_commit": "f761f0d8bff8b9f66cc4711c802f293de5ed67e7",
+  "co_noir_license": "MIT and Apache-2.0",
+  "per_process_virtual_memory_cap_kib": 4194304,
+  "checks": {
+    "input_partitions_split": true,
+    "party_shares_merged": true,
+    "duplicate_group_merge_rejected": true,
+    "witness_generation_completed": true,
+    "proof_generation_completed": true,
+    "proof_bytes_identical_across_processes": true,
+    "separate_public_verification_passed": true,
+    "changed_public_input_rejected": true,
+    "public_input_matches_expected": true
+  },
+  "public_artifacts": {
+    "proof_bytes": 9536,
+    "proof_sha256": "66067e100adfa91594cb3e18b895a19d621965ae3231e5627b2ac52b6f46e97c",
+    "public_input_bytes": 3136,
+    "public_input_fields_32_bytes_each": 98,
+    "public_input_sha256": "4467af1ee24306d419c1162c8421939b1d3c2f2175bbfd7d99da1dbed267f2af",
+    "expected_public_input_sha256": "4467af1ee24306d419c1162c8421939b1d3c2f2175bbfd7d99da1dbed267f2af",
+    "verification_key_bytes": 1888,
+    "verification_key_sha256": "720b18854e31575307f1fba1bbcc3222f532f9550f9d4f6a9293eb301a5bbe6a",
+    "bn254_g1_crs_sha256": "a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec",
+    "bn254_g2_crs_sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+  },
+  "privacy_and_security_limits": [
+    "All three REP3 processes ran on one GitHub-hosted machine under the same repository owner; this is not independent administration or operator-private computation.",
+    "The synthetic input partitioner read the complete synthetic witness before grouping; public upstream example TLS keys were used.",
+    "The protocol's documented REP3 mode is semi-honest; no malicious participant authentication or participant-held durable shares are demonstrated.",
+    "The circuit is a fixed three-party/two-obligation research relation with fixed context; it is not a dynamic complete-inventory protocol or a general Clearing optimizer proof.",
+    "The circuit's two public transfer values can disclose the synthetic per-obligation discharges in this star topology.",
+    "No participant wallet authorization, Stellar verifier, Testnet settlement, receipt, recovery, or independent node was involved.",
+    "The allowlisted artifact contains no synthetic witness, shares, or private process logs; individual peak memory measurements were not preserved."
+  ]
+}

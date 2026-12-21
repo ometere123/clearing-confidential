@@ -41,4 +41,14 @@ partialKeyFlip[0] = partialKeyFlip[0]! ^ 1;
 assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, partialKeyFlip, partialResult), /pinned inventory research verification key/);
 assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, partialKey, { ...partialResult, relation: 'unexpected' }), /unsupported inventory research relation/);
 assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, partialKey, { ...partialResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
+const policySource = readFileSync(`${dir}/generated-partial-star-policy-v2.nr`);
+const policyKey = readFileSync(`${dir}/fixtures-partial-star-policy-v2/verification-key.bin`);
+const policyResult = JSON.parse(readFileSync(`${dir}/fixtures-partial-star-policy-v2/result.json`, 'utf8'));
+requirePinnedInventoryResearchCircuit(policySource, policyKey, policyResult);
+assert.throws(() => requirePinnedInventoryResearchCircuit(partialSource, policyKey, policyResult), /pinned inventory research circuit/);
+const policyKeyFlip = Buffer.from(policyKey);
+policyKeyFlip[0] = policyKeyFlip[0]! ^ 1;
+assert.throws(() => requirePinnedInventoryResearchCircuit(policySource, policyKeyFlip, policyResult), /pinned inventory research verification key/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(policySource, policyKey, { ...policyResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 console.log('Pinned circuit and verification-key checks passed; forged fixture metadata rejected.');

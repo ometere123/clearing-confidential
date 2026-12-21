@@ -17,7 +17,9 @@ const result=JSON.parse(readFileSync(path.join(dir,'result.json'),'utf8'));
 const sha=(x:Uint8Array)=>createHash('sha256').update(x).digest('hex');
 const relation = result && typeof result === 'object' && 'relation' in result && typeof result.relation === 'string'
   ? result.relation : 'indivisible-star-v1';
-const sourceName = relation === 'partial-star-v1' ? 'generated-partial-star.nr' : 'generated.nr';
+const sourceName = relation === 'partial-star-v1' ? 'generated-partial-star.nr'
+  : relation === 'partial-star-policy-v2' ? 'generated-partial-star-policy-v2.nr'
+    : 'generated.nr';
 requirePinnedInventoryResearchCircuit(readFileSync(path.join(root,'experiments/ultrahonk/inventory-link',sourceName)),verificationKey,result);
 const expectedPath=process.env.CC_INVENTORY_EXPECTED_PUBLIC_INPUTS;
 if(expectedPath) requireExpectedInventoryPublicInputs(publicInputs,JSON.parse(readFileSync(expectedPath,'utf8')));

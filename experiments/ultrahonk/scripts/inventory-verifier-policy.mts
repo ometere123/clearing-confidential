@@ -11,6 +11,10 @@ export const INVENTORY_RESEARCH_PINS = {
     source: '08f54acbc5fc4d65189b3d58b3dc9679fbd8cb7e771c0d86086ec1f95a68616e',
     verificationKey: 'b5f72275762765b72b12248c4fd798c15de214b7ce3ceda22e73bcd47922c4af',
   },
+  'partial-star-policy-v2': {
+    source: '5e4020903785c5420feb87ff129670213ef21bd56c47712944eb960a78c923e9',
+    verificationKey: '6d7196c3c6eace12192c56e77a23ac504c6d293ef09ac93a380a6d55d4cf1e7e',
+  },
 } as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -44,7 +48,7 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
   // Older committed fixtures predate the relation field and are the original
   // indivisible-star circuit. New artifacts must name one of the pinned modes.
   const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
-  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1') {
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2') {
     throw new Error('Fixture names an unsupported inventory research relation');
   }
   const pins = INVENTORY_RESEARCH_PINS[relation];
