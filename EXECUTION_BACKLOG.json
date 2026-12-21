@@ -118,12 +118,15 @@
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-v1/result.json",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-unique-v2.nr",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2/result.json",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-seed7/result.json",
+        "experiments/ultrahonk/scripts/test_cycle_seed_coverage.py (16 distinct deterministic amount/policy openings checked against one source hash and inherited canonical optimizer/certificate verifier)",
         "experiments/ultrahonk/scripts/inventory-verify.mts",
         "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts",
         "RESEARCH_REGISTER.md R37",
         "Local partial-cycle-unique-v2 full-ZK UltraHonk proof; 9,536 B; 98 public inputs; fresh-process public-only verification passed; altered public field rejected; 39.406 s prove / 10.217 s verify / 1,005,428,736 B peak RSS in one run",
         "GitHub Actions run 50773370384 passed all eight jobs for prior checkpoint e81b034; V2 changes have not yet run hosted CI",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-video-2026-12-21/result.json: second locally generated proof and fresh public-only verification; proof hash ebc04d2d\u2026, 34.887 s proving, 8.618 s in-process verification, 913,051,648 B peak RSS",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-unique-v2-seed7/result.json: non-fixture deterministic amount/policy opening; proof hash 17359d29661154346b06fbb97044b881093081bf12f33ec00b952207e0073d92; 36.496 s proving, 9.107 s verification, 933,826,560 B peak RSS; fresh public-only verification passed and altered input rejected",
         "evidence/video/ultrahonk-partial-cycle-unique-v2-2026-12-21-original.webm and -sanitized.mp4: continuous 1920x1080 proof-generation/verification evidence; SRT sidecar and capture manifest included"
       ],
       "next_action": "Generalize accepted inventory and policy openings beyond fixed IDs/addresses/context while preserving canonical integer objectives and explicitly rejecting unsupported cases. Add participant-origin authorization, ciphertext-to-opening equality, current ledger/root binding and dynamic completeness. Continue collaborative proving experiments. Do not enable settlement until a Soroban-compatible proof binds all those states and exact public transfer outputs."

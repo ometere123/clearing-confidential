@@ -72,6 +72,15 @@ The fixed canonical fixture still has discharges `[4,3,2]`, objective `(17,9,2)`
 
 This V2 still has fixed participants, context, record IDs, ciphertext digests and inventory cardinality. It does not prove participant signatures, live chain freshness, equality between ciphertext plaintext and commitment openings, or operator-private/distributed witness handling. The proof is not verified in Soroban and cannot authorize settlement. The local synthetic prover saw all openings and policies. In particular, this bounded relation is evidence for one unique-optimum fixture, not an accepted-inventory proof for dynamic Clearing rounds.
 
+The same checked-in circuit was also evaluated against 16 deterministic synthetic amount/policy openings (seeds 0–15). The witness-check harness matched Clearing's canonical optimizer, independent certificate verifier and net-transfer projection for all 16, while confirming 16 distinct opening fingerprints against the identical circuit source hash. Seed 7 additionally generated a separate 9,536-byte proof; a fresh public-only process verified it and rejected an altered public input. That run took 36.496 s to prove, 9.107 s to verify and sampled 933,826,560 bytes peak RSS. Its synthetic opening fingerprint is `f579e0354ba1889e48895f5b434a1e861930861fe25c7d9ad3824c4305c4bf3d`; the public projection is `(W,D,cash)=(17,9,2)` and transfers `[1,1]`. These checks vary numeric openings and policy values only: IDs, addresses, context, asset, graph shape and cardinality are still fixed. The private opening itself is not written to the repository.
+
+Reproduce the 16 seeded checks and verify the seed-7 public-only proof with:
+
+```sh
+python3 experiments/ultrahonk/scripts/test_cycle_seed_coverage.py
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-unique-v2-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
+
 Reproduce the source-level differential and adversarial witness checks, followed by fresh-process public proof verification, with:
 
 ```sh

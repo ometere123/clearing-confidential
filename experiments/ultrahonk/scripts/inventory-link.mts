@@ -199,14 +199,17 @@ writeFileSync(path.join(project,'src/main.nr'),source,{mode:0o600});
 
 const testSeed=process.env.CC_INVENTORY_TEST_SEED;
 if(testSeed!==undefined && !/^(0|[1-9][0-9]{0,8})$/.test(testSeed)) throw new Error('Synthetic test seed must be a canonical integer below one billion');
+const varyCycleInputs=process.env.CC_INVENTORY_VARY_CYCLE_INPUTS==='1';
+if(varyCycleInputs && (!partialCycleMode || testSeed===undefined)) throw new Error('Varied cycle inputs require a cycle relation and deterministic test seed');
 let testIndex=0;
 const sampleSynthetic=()=>testSeed===undefined?randomInt(100,200):100+sha(`CC synthetic test values v1/${testSeed}/${testIndex++}`).readUInt32BE(0)%100;
 const sampleSmall=(maximum:number)=>testSeed===undefined?randomInt(0,maximum+1):sha(`CC synthetic policy values v2/${testSeed}/${testIndex++}`).readUInt32BE(0)%(maximum+1);
-const amounts=partialCycleMode?[4,3,2]:[sampleSynthetic(),sampleSynthetic()];
-const balances=partialCycleMode?[16,15,14]:parties.map(()=>sampleSynthetic());
-const caps=partialCycleMode?[13,12,13]:parties.map(()=>sampleSynthetic());
-const reserves=partialCycleMode?[1,1,0]:partialPolicyMode?parties.map((_:string)=>sampleSmall(9)):[0,0,0];
-const minReceipts=partialCycleMode?[0,1,0]:partialPolicyMode?[0,sampleSmall(9),sampleSmall(9)]:[0,0,0];
+const variedAmounts=()=>{const low=1+sampleSmall(1);const middle=low+1+sampleSmall(2-low);const high=middle+1+sampleSmall(3-middle);return [high,middle,low];};
+const amounts=partialCycleMode?(varyCycleInputs?variedAmounts():[4,3,2]):[sampleSynthetic(),sampleSynthetic()];
+const balances=partialCycleMode?(varyCycleInputs?parties.map(()=>10+sampleSmall(9)):[16,15,14]):parties.map(()=>sampleSynthetic());
+const caps=partialCycleMode?(varyCycleInputs?parties.map(()=>10+sampleSmall(9)):[13,12,13]):parties.map(()=>sampleSynthetic());
+const reserves=partialCycleMode?(varyCycleInputs?[0,sampleSmall(9),sampleSmall(9)]:[1,1,0]):partialPolicyMode?parties.map((_:string)=>sampleSmall(9)):[0,0,0];
+const minReceipts=partialCycleMode?(varyCycleInputs?[0,sampleSmall(amounts[0]-amounts[1]),sampleSmall(amounts[1]-amounts[2])]:[0,1,0]):partialPolicyMode?[0,sampleSmall(9),sampleSmall(9)]:[0,0,0];
 const privatePolicies=parties.map((_:string,i:number)=>policy(i,String(balances[i]),String(caps[i]),String(reserves[i]),String(minReceipts[i])));
 const privateObligations=amounts.map((v,i)=>obligation(i,String(v),partialMode));
 const policyCommits=privatePolicies.map((v:unknown,i:number)=>createObligationCommitment(v,policyContext(parties[i])));
@@ -248,7 +251,7 @@ let cycleDischarge=[0,0,0];
 if (partialCycleMode) {
   cycleDischarge=ids.map((id:string)=>Number(canonicalDischarge.get(id)));
   chosen={high:false,low:false,w:Number(checked.result.W),d:Number(checked.result.D),cash:Number(checked.result.cash_moved)};
-  const cycleExpected=[4,3,2];
+  const cycleExpected=amounts;
   if (cycleDischarge.some((v:number,i:number)=>v!==cycleExpected[i])) throw new Error('Canonical optimizer disagrees with the fixed cycle witness');
 } else if (canonicalDischarge.get(ids[0]) !== String(dischargeHigh) || canonicalDischarge.get(ids[1]) !== String(dischargeLow)) {
   throw new Error('Canonical optimizer selected different obligations');
@@ -266,8 +269,8 @@ if (!Array.isArray(checked.result.transfers) || checked.result.transfers.length 
     return !actual || actual.from!==expected.from || actual.to!==expected.to || actual.amount!==expected.amount;
   })) throw new Error('Canonical deterministic transfer plan differs from the fixed graph output');
 if (partialCycleMode && JSON.stringify(expectedTransfers) !== JSON.stringify([
-  {from:parties[0],to:parties[1],amount:'1'},
-  {from:parties[0],to:parties[2],amount:'1'},
+  {from:parties[0],to:parties[1],amount:String(amounts[0]-amounts[1])},
+  {from:parties[0],to:parties[2],amount:String(amounts[1]-amounts[2])},
 ])) throw new Error('Cycle fixture must expose only the two canonical net-settlement transfers');
 const cycleTransfer = (to:string) => Number(checked.result.transfers.find((item:{from:string;to:string})=>item.from===parties[0]&&item.to===to)?.amount ?? '0');
 const transferHigh = partialCycleMode ? cycleTransfer(parties[1]) : dischargeHigh;
@@ -330,7 +333,13 @@ if (syntheticInputPath) {
   const toml=Object.entries(vals).map(([name,value])=>`${name} = ${render(value)}`).join('\n')+'\n';
   writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
 }
-const result:Record<string,unknown>={status:'witness_checks_passed',relation,elapsed_ms:Date.now()-started,source_sha256:sha(source).toString('hex'),synthetic_test_seed:testSeed??null,supported:partialCycleMode?'fixed metadata, exactly three participants and three accepted divisible cycle obligations, amounts 1..4, balances/caps 10..19, reserve/floors 0..9, weights 2/1/3, net settlement only from participant 0':partialPolicyMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, reserve and receipt-floor policies 0..9, weights 2/1, star graph':partialMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1, star graph':'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',...(partialPolicyMode || partialCycleMode?['changed reserve or receipt-floor opening']:[]),partialMode?'nonoptimal partial discharge':'wrong selection'],limitations:['synthetic witness seen by local prover','fixed identities, round, asset and ciphertext digests','no authenticated chain-state or participant authorizations','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations',...(partialCycleUniqueMode?['rejects any tied objective outcome; this fixed relation does not support canonical tie cases']:[])],fixture_round_id:roundId};
+const result:Record<string,unknown>={status:'witness_checks_passed',relation,elapsed_ms:Date.now()-started,source_sha256:sha(source).toString('hex'),synthetic_test_seed:testSeed??null,cycle_inputs_varied:varyCycleInputs,supported:partialCycleMode?'fixed metadata, exactly three participants and three accepted divisible cycle obligations, amounts 1..4, balances/caps 10..19, reserve/floors 0..9, weights 2/1/3, net settlement only from participant 0':partialPolicyMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, reserve and receipt-floor policies 0..9, weights 2/1, star graph':partialMode?'fixed metadata, exactly three participants and two accepted divisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1, star graph':'fixed metadata, exactly three participants and two accepted indivisible obligations, amounts/balances/caps 100..199, zero reserves/floors, weights 2/1',checks:['matching roots and optimal outputs','differential canonical optimizer, certificate and deterministic transfer plan','changed policy root','changed inventory root','changed accepted root','omitted accepted record roots','changed ciphertext record roots','changed transfer','changed obligation salt','changed amount, balance or spend cap',...(partialPolicyMode || partialCycleMode?['changed reserve or receipt-floor opening']:[]),partialMode?'nonoptimal partial discharge':'wrong selection'],limitations:['synthetic witness seen by local prover','fixed identities, round, asset and ciphertext digests','no authenticated chain-state or participant authorizations','no proof that ciphertext encrypts the committed opening','no Soroban verifier or settlement','public transfers can reveal individual obligations',...(partialCycleUniqueMode?['rejects any tied objective outcome; this fixed relation does not support canonical tie cases']:[])],fixture_round_id:roundId};
+if (varyCycleInputs) {
+  // Publish only a digest of this deterministic synthetic scenario plus the
+  // already-public settlement projection. Never emit the private openings.
+  result.synthetic_opening_sha256=sha(JSON.stringify({amounts,balances,caps,reserves,minReceipts,weights:[2,1,3]})).toString('hex');
+  result.public_output={weighted_discharge:checked.result.W,total_discharge:checked.result.D,cash_moved:checked.result.cash_moved,transfers:expectedTransfers};
+}
 if (process.argv.includes('--prove')) {
   const fixtureName=process.env.CC_INVENTORY_FIXTURE_NAME ?? (partialCycleUniqueMode?'fixtures-partial-cycle-unique-v2':partialCycleMode?'fixtures-partial-cycle-v1':partialPolicyMode?'fixtures-partial-star-policy-v2':partialMode?'fixtures-partial-star-v1':'fixtures-v1');
   if (!/^fixtures-[a-z0-9-]+$/.test(fixtureName)) throw new Error('Fixture name must start with fixtures- and use lowercase letters, digits and hyphens');
