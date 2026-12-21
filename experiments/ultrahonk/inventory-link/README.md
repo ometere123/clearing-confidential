@@ -242,3 +242,20 @@ Reproduce the three witness/canonical/adversarial checks and verify the public-o
 for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-opening-root-mixed-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
+
+## Mixed opening-root proof bound to a Testnet V3 context
+
+`partial-cycle-opening-root-mixed-testnet-context-v1` is the first proof fixture whose public roots and fixed participant/round/asset context were copied from a declared Clearing Confidential V3 Testnet round. The separate context file contains only public values. The temporary private salt handoff used to construct matching commitment openings lived outside this repository with owner-only permissions and was deleted after proving; no witness or salt was committed.
+
+Fixture `fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c` is a full-ZK UltraHonk proof with 130 public fields. The proof hash is `c3af126e116fec5b38adcc551a4c8311667b1650ede7812f1f17e18b22faef34`, source hash is `a17dfad1f598b344cbd6a9457c2a316fe9768389f01365ed554abadf9b0b5951`, and verification-key hash is `32c998c002e65d9c68f488c4ef7619b350209b296427c1fe5de438da936acc47`. It proves the bounded mixed partial/indivisible three-party cycle relation for the declared round. One local run used 605,193 gates (1,048,576 dyadic), a 10,304-byte proof, 81.058 s proving, 19.423 s verification, and 1,463,887,488 B sampled peak RSS. This is a single-host sample, not a performance bound.
+
+The public-only verifier checks the pinned proof and rejects a changed public root. `inventory-bind-live-testnet.mts` then reads current V3 state through public Stellar Testnet Soroban RPC over TLS, recomputes the sealed roots and compares them with the proof statement. A successful read establishes only that this RPC response matched at that time: the adapter does not provide independent ledger-inclusion evidence or an RPC quorum, and the proof itself does not authenticate chain state. Current round expiry also makes the adapter reject stale state. No proof was submitted to Soroban, and no asset transfer or settlement was attempted.
+
+The circuit still does not verify creditor signatures, prove ciphertext/plaintext equality, or implement operator-private proving. The local prover saw the synthetic financial witness. The public transfers are 2 and 1 stroops and can leak invoice facts. Participant addresses, the round, asset and cycle topology are fixed in this experimental source. This fixture is evidence for a narrow context-bound local proof plus a separate RPC freshness comparison; it is not a complete accepted-inventory-to-canonical-output protocol, a Soroban-verified proof, private settlement, or authorization to transfer assets.
+
+Reproduce proof verification and, while the round remains unexpired and the public RPC is available, read-only state binding with:
+
+```sh
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-bind-live-testnet.mts
+```

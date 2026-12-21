@@ -337,3 +337,32 @@ assert.deepEqual(
   mixedDynamicInputs,
 );
 assert.throws(() => requirePinnedInventoryResearchCircuit(mixedDynamicSource, mixedDynamicKey, { ...mixedDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
+const liveTestnetSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr`);
+const liveTestnetFixture = `${dir}/fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c`;
+const liveTestnetKey = readFileSync(`${liveTestnetFixture}/verification-key.bin`);
+const liveTestnetResult = JSON.parse(readFileSync(`${liveTestnetFixture}/result.json`, 'utf8'));
+const liveTestnetInputs = JSON.parse(readFileSync(`${liveTestnetFixture}/public-inputs.json`, 'utf8')) as string[];
+const liveTestnetContext = JSON.parse(readFileSync(`${liveTestnetFixture}/context.json`, 'utf8'));
+requirePinnedInventoryResearchCircuit(liveTestnetSource, liveTestnetKey, liveTestnetResult);
+assert.equal(liveTestnetResult.relation, 'partial-cycle-opening-root-mixed-testnet-context-v1');
+assert.equal(liveTestnetResult.fixture_round_id, '572011a5158c398196f2177d80b0721620ab342a799738a563b3a51000a6a454');
+assert.equal(liveTestnetResult.proof_sha256, 'c3af126e116fec5b38adcc551a4c8311667b1650ede7812f1f17e18b22faef34');
+assert.equal(liveTestnetResult.verification_key_sha256, '32c998c002e65d9c68f488c4ef7619b350209b296427c1fe5de438da936acc47');
+assert.equal(liveTestnetResult.proof_bytes, 10304);
+assert.deepEqual(liveTestnetResult.circuit_sizes, [605193, 1048576]);
+assert.equal(liveTestnetResult.proof_generation_ms, 81058);
+assert.equal(liveTestnetResult.verification_ms, 19423);
+assert.equal(liveTestnetResult.peak_process_rss_bytes, 1463881728);
+assert.equal(liveTestnetInputs.length, 130);
+assert.deepEqual(liveTestnetInputs.slice(128).map((value) => Number(BigInt(value))), [2, 1]);
+assert.equal(liveTestnetContext.round_id, liveTestnetResult.fixture_round_id);
+assert.equal(liveTestnetContext.format, 'clearing-confidential/inventory-proof-context/1');
+assert.equal(liveTestnetContext.participant_public_keys.length, 3);
+assert.equal(liveTestnetContext.obligation_ids.length, 4);
+assert.equal(liveTestnetContext.ciphertext_hashes.length, 4);
+assert.equal('policy_salts' in liveTestnetContext, false);
+assert.equal('obligation_salts' in liveTestnetContext, false);
+assert.match(liveTestnetSource.toString('utf8'), /record_count: u8, partial_allowed: \[bool; 4\]/);
+assert.match(liveTestnetSource.toString('utf8'), /expected_opening_root: pub \[u8; 32\]/);
+assert.throws(() => requirePinnedInventoryResearchCircuit(liveTestnetSource, liveTestnetKey, { ...liveTestnetResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);

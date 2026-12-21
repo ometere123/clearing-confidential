@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, lstatSync, realpathSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, realpathSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,8 +38,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const walletManifestPath = path.join(root, "deployments/testnet-wallets.json");
 const useV2 = process.argv.includes("--v2");
 const useV3 = process.argv.includes("--v3");
+const proofFixture = process.argv.includes("--proof-fixture");
 const verifyOpeningRootOnly = process.argv.includes("--verify-opening-root");
 if (useV2 && useV3) fail("Choose exactly one confidential-round contract version.");
+if (proofFixture && !useV3) fail("The bounded proof fixture requires --v3.");
+if (proofFixture && verifyOpeningRootOnly) fail("The bounded proof fixture creates a round and cannot be combined with read-only verification.");
 if (verifyOpeningRootOnly && !useV3) fail("Read-only opening-root verification requires --v3.");
 const useConfidential = useV2 || useV3;
 const deploymentManifestPath = path.join(root, useV2
@@ -320,11 +323,19 @@ async function main() {
   };
   const participantPairs = [a, b, c]
     .map((pair) => ({ pair }))
-    .sort((left, right) => left.pair.publicKey().localeCompare(right.pair.publicKey()));
+    .sort((left, right) => Buffer.compare(left.pair.rawPublicKey(), right.pair.rawPublicKey()));
   const policyProfiles = [
-    { balance: "1000000000", reserve: "0", max_debit: "125000000", min_receipt: "0", policy_version: 1 },
-    { balance: "1000000000", reserve: "0", max_debit: "73000000", min_receipt: "52000000", policy_version: 1 },
-    { balance: "1000000000", reserve: "0", max_debit: "0", min_receipt: "73000000", policy_version: 1 },
+    ...(proofFixture
+      ? [
+          { balance: "16", reserve: "1", max_debit: "13", min_receipt: "0", policy_version: 1 },
+          { balance: "15", reserve: "1", max_debit: "12", min_receipt: "1", policy_version: 1 },
+          { balance: "14", reserve: "0", max_debit: "13", min_receipt: "0", policy_version: 1 },
+        ]
+      : [
+          { balance: "1000000000", reserve: "0", max_debit: "125000000", min_receipt: "0", policy_version: 1 },
+          { balance: "1000000000", reserve: "0", max_debit: "73000000", min_receipt: "52000000", policy_version: 1 },
+          { balance: "1000000000", reserve: "0", max_debit: "0", min_receipt: "73000000", policy_version: 1 },
+        ]),
   ];
   const policyOpenings = participantPairs.map(({ pair }, index) => {
     const value: ConfidentialPolicyValue = { address: pair.publicKey(), ...policyProfiles[index]! };
@@ -347,10 +358,17 @@ async function main() {
   const opened = await chain.invoke(relayer, contractId, "open_round", [bytes32(roundId), participantSet, u32(expiresLedger)], participants.map(({ pair }) => pair));
   calls.open_round = { tx_hash: opened.txHash, ledger: opened.ledger };
 
-  const obligations = [
-    { id: syntheticDigest("OBLIGATION-A-B"), debtor: participants[0]!.pair, creditor: participants[1]!.pair, amountStroops: "125000000", priorityWeight: 2, partialAllowed: false },
-    { id: syntheticDigest("OBLIGATION-B-C"), debtor: participants[1]!.pair, creditor: participants[2]!.pair, amountStroops: "73000000", priorityWeight: 1, partialAllowed: true },
-  ];
+  const obligations = proofFixture
+    ? [
+        { id: hash(Buffer.from("CC private synthetic proof edge v1/7/0")), debtor: participants[0]!.pair, creditor: participants[1]!.pair, amountStroops: "4", priorityWeight: 2, partialAllowed: true },
+        { id: hash(Buffer.from("CC private synthetic proof edge v1/7/1")), debtor: participants[1]!.pair, creditor: participants[2]!.pair, amountStroops: "3", priorityWeight: 1, partialAllowed: false },
+        { id: hash(Buffer.from("CC private synthetic proof edge v1/7/2")), debtor: participants[2]!.pair, creditor: participants[0]!.pair, amountStroops: "2", priorityWeight: 3, partialAllowed: true },
+        { id: hash(Buffer.from("CC private synthetic proof edge v1/7/3")), debtor: participants[0]!.pair, creditor: participants[1]!.pair, amountStroops: "1", priorityWeight: 2, partialAllowed: false },
+      ]
+    : [
+        { id: syntheticDigest("OBLIGATION-A-B"), debtor: participants[0]!.pair, creditor: participants[1]!.pair, amountStroops: "125000000", priorityWeight: 2, partialAllowed: false },
+        { id: syntheticDigest("OBLIGATION-B-C"), debtor: participants[1]!.pair, creditor: participants[2]!.pair, amountStroops: "73000000", priorityWeight: 1, partialAllowed: true },
+      ];
   const roundBindingBase = {
     networkPassphrase: TESTNET.passphrase,
     contractId,
@@ -525,11 +543,30 @@ async function main() {
     });
   }
 
+  if (proofFixture) {
+    const witnessDirectory = path.resolve(root, "..", ".cc-proof-work", "testnet-proof-witnesses");
+    mkdirSync(witnessDirectory, { recursive: true, mode: 0o700 });
+    const witnessDirectoryStat = lstatSync(witnessDirectory);
+    const relativeWitnessDirectory = path.relative(root, realpathSync(witnessDirectory));
+    if (!witnessDirectoryStat.isDirectory() || witnessDirectoryStat.isSymbolicLink() || (witnessDirectoryStat.mode & 0o077) !== 0
+      || relativeWitnessDirectory === "" || !relativeWitnessDirectory.startsWith("..")) {
+      fail("Private proof witness handoff must use an owner-only directory outside the repository.");
+    }
+    const witnessPath = path.join(witnessDirectory, `${roundId}.json`);
+    const witnessHandoff = {
+      format: "clearing-confidential/private-proof-salts/1",
+      round_id: roundId,
+      policy_salts: policyOpenings.map(({ commitment }) => commitment.salt),
+      obligation_salts: obligationOpenings.map(({ commitment }) => commitment.salt),
+    };
+    writeFileSync(witnessPath, `${JSON.stringify(witnessHandoff)}\n`, { flag: "wx", mode: 0o600 });
+  }
+
   const roots = await chain.read<Record<string, Uint8Array | number>>(relayer.publicKey(), contractId, "preview_roots", [bytes32(roundId)]);
   const inventoryRoot = Buffer.from(roots.inventory_root as Uint8Array).toString("hex");
   const acceptedRoot = Buffer.from(roots.accepted_root as Uint8Array).toString("hex");
   if (Number(roots.declared_count) !== obligations.length || Number(roots.accepted_count) !== obligations.length || Number(roots.unresolved_count) !== 0) {
-    fail("The live round root preview did not match the two accepted synthetic records.");
+    fail("The live round root preview did not match the declared accepted synthetic record set.");
   }
 
   let invalidRootRejected = false;
@@ -557,7 +594,7 @@ async function main() {
     const acceptedFromPages = complete.records.filter((record) => String(record.state) === "Accepted" || Number(record.state) === 1).length;
     if (complete.records.length !== obligations.length || acceptedFromPages !== obligations.length
       || Number(complete.preview.declared_count) !== obligations.length || Number(complete.preview.accepted_count) !== obligations.length) {
-      fail("The bounded v2 inventory pages did not cover the exact accepted synthetic round.");
+      fail("The bounded V3 inventory pages did not cover the exact accepted synthetic round.");
     }
     const canonical = solveAndVerifyAcceptedInventory({
       binding: { ...policyBinding, ledger: await chain.latestLedger() },
@@ -717,6 +754,20 @@ async function main() {
     round_id: roundId,
     expires_ledger: expiresLedger,
     participant_public_keys: participants.map(({ pair }) => pair.publicKey()),
+    ...(proofFixture ? {
+      proof_relation_context: {
+        format: "clearing-confidential/inventory-proof-context/1",
+        network_passphrase: TESTNET.passphrase,
+        contract_id: contractId,
+        asset_id: "native:XLM:stellar-testnet",
+        round_epoch: "1",
+        round_id: roundId,
+        expires_ledger: expiresLedger,
+        participant_public_keys: participants.map(({ pair }) => pair.publicKey()),
+        obligation_ids: obligations.map((item) => item.id),
+        ciphertext_hashes: obligationEvidence.map((item) => item.ciphertext_sha256),
+      },
+    } : {}),
     inventory_root: inventoryRoot,
     accepted_root: acceptedRoot,
     harness_source_commit: executionSourceCommit,

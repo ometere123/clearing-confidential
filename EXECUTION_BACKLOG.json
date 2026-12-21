@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T17:37:00Z",
+  "updated_at": "2026-12-21T18:07:49Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_divisible_indivisible_and_mixed_dynamic_2_3_4_opening_root_proofs_local_synthetic_mixed_variant_hosted_pending",
+      "status": "bounded_mixed_testnet_context_proof_verified_locally_and_state_bound_via_public_rpc; hosted_ci_pending",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -240,9 +240,11 @@
         "Local follow-up validation: pnpm -r --if-present test passed across 13 configured workspace projects; workspace typecheck and pnpm docs:check passed; local actionlint binary unavailable",
         "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts: the count-2 public statement encodes transfer fields [1,3], which algebraically reconstruct both fixture discharges [4,3]; fixture W/D/cash metadata remains outside proof inputs",
         "MATHEMATICAL_SPECIFICATION.md: dynamic-count relation records exact u8/u32/i16/u16 bounds and proves no wraparound only within its narrow fixed domain",
-        "Hosted workflow run 50850925736 for commit 4dc1f9f6 passed all eight jobs, including UltraHonk, TypeScript, contract/WASM, Rust/Clippy, actionlint, infrastructure guards, localnet and browser/accessibility"
+        "Hosted workflow run 50850925736 for commit 4dc1f9f6 passed all eight jobs, including UltraHonk, TypeScript, contract/WASM, Rust/Clippy, actionlint, infrastructure guards, localnet and browser/accessibility",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr and fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c: public-only proof verifies, altered public root rejected; 10,304 B proof, 130 public fields, source SHA a17dfad1f598b344cbd6a9457c2a316fe9768389f01365ed554abadf9b0b5951, VK SHA 32c998c002e65d9c68f488c4ef7619b350209b296427c1fe5de438da936acc47.",
+        "experiments/ultrahonk/scripts/inventory-bind-live-testnet.mts and evidence/testnet/confidential-opening-root-testnet-proof-v1-*.json: at Testnet ledger 6370557 a public RPC read matched the proof roots to sealed V3 state for round 572011a5158c398196f2177d80b0721620ab342a799738a563b3a51000a6a454; no settlement was submitted. This is not independent ledger authentication or an on-chain proof check."
       ],
-      "next_action": "Make the root statement context-bound to a fresh declared Testnet round and connect it to authenticated chain roots; prove participant-origin acceptance at a defined contract/circuit boundary and exact ciphertext/opening linkage. Then measure a Soroban verifier and only afterwards enable proof-bound settlement. Keep public transfer inference explicit and continue distributed computation/proving independently."
+      "next_action": "Replace trusted-RPC root freshness with an authenticated ledger/state path usable by a verifier; prove exact participant-origin acceptance and ciphertext/opening linkage. Then design and benchmark a verifier that can check this relation against current contract state. Keep settlement disabled until sound proof-to-inventory/output/state binding is enforced on-chain."
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
@@ -361,7 +363,7 @@
     },
     {
       "id": "ZK-STATE-BIND-ADAPTER",
-      "status": "read_only_sdk_state_binding_local_tests_passed",
+      "status": "read_only_sdk_state_binding_tests_and_live_public_rpc_proof_binding_passed",
       "depends_on": [
         "OPENING-ATTEST-ROOT",
         "ZK-OPENING-ROOT-BOUND-RELATION"
@@ -371,9 +373,10 @@
         "packages/stellar/src/confidential-round.ts: ConfidentialRoundClient.bindOpeningRootStatementToCurrentState and assertConfidentialOpeningRootStatementMatchesSealedState",
         "packages/stellar/test/confidential-round.test.ts: full read path, root mismatch, expired round, missing assertions, malformed roots, transfer bounds, and zero-ledger tests",
         "packages/sdk/src/index.ts: public SDK export",
-        "Focused Stellar suite 118/118 passed; Stellar and SDK typechecks and pnpm docs:check passed locally."
+        "Focused Stellar suite 118/118 passed; Stellar and SDK typechecks and pnpm docs:check passed locally.",
+        "Local proof fixture plus scripts/ultrahonk/inventory-bind-live-testnet.mts: proof independently verified without witness, altered public root rejected, and fresh public RPC response at ledger 6370557 matched sealed policy/inventory/accepted/opening roots and exact transfer fields. RPC source was not independently authenticated; no chain settlement."
       ],
-      "next_action": "Authenticate the configured contract/RPC state or verify it against an independent trusted source, connect the pinned proof verifier to decoded public inputs, and establish proof-to-canonical-output binding. Do not enable settlement."
+      "next_action": "Add independently verifiable ledger inclusion or a quorum-authenticated state source; then bind the proof verifier to that state and reject expired or changed roots at the contract boundary. No settlement authorization."
     }
   ]
 }

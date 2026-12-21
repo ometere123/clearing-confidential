@@ -59,6 +59,10 @@ export const INVENTORY_RESEARCH_PINS = {
     source: 'd531d31ce162f86c891b7fa2057245e8a6bf1be9d351f805e68732ec49a14a88',
     verificationKey: 'f1f056763a2e032197cc4e00218b79391b0a77c4706a35fc7c09ce8263a930a0',
   },
+  'partial-cycle-opening-root-mixed-testnet-context-v1': {
+    source: 'a17dfad1f598b344cbd6a9457c2a316fe9768389f01365ed554abadf9b0b5951',
+    verificationKey: '32c998c002e65d9c68f488c4ef7619b350209b296427c1fe5de438da936acc47',
+  },
 } as const;
 
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -95,7 +99,7 @@ export function requirePinnedInventoryResearchCircuit(source: Uint8Array, verifi
   // Older committed fixtures predate the relation field and are the original
   // indivisible-star circuit. New artifacts must name one of the pinned modes.
   const relation = result.relation === undefined ? 'indivisible-star-v1' : result.relation;
-  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1' && relation !== 'partial-cycle-opening-root-count2-v1' && relation !== 'partial-cycle-opening-root-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-indivisible-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-dynamic-count-v1') {
+  if (relation !== 'indivisible-star-v1' && relation !== 'partial-star-v1' && relation !== 'partial-star-policy-v2' && relation !== 'partial-cycle-v1' && relation !== 'partial-cycle-unique-v2' && relation !== 'partial-cycle-four-unique-v1' && relation !== 'partial-cycle-dynamic-count-v1' && relation !== 'partial-cycle-private-ids-v1' && relation !== 'partial-cycle-private-records-v1' && relation !== 'partial-cycle-opening-root-v1' && relation !== 'partial-cycle-opening-root-count2-v1' && relation !== 'partial-cycle-opening-root-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-indivisible-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-dynamic-count-v1' && relation !== 'partial-cycle-opening-root-mixed-testnet-context-v1') {
     throw new Error('Fixture names an unsupported inventory research relation');
   }
   const pins = INVENTORY_RESEARCH_PINS[relation];

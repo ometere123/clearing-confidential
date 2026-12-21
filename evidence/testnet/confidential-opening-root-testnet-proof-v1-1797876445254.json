@@ -1,0 +1,33 @@
+{
+  "status": "public-proof-verified-and-live-testnet-state-bound",
+  "network": "stellar-testnet",
+  "contract_id": "CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK",
+  "round_id": "572011a5158c398196f2177d80b0721620ab342a799738a563b3a51000a6a454",
+  "current_ledger": 6370557,
+  "expires_ledger": 6371437,
+  "proof_sha256": "c3af126e116fec5b38adcc551a4c8311667b1650ede7812f1f17e18b22faef34",
+  "proof_verified_without_witness": true,
+  "altered_public_root_rejected": true,
+  "sealed_policy_inventory_accepted_and_opening_roots_match": true,
+  "canonical_output": {
+    "weighted_discharge": "19",
+    "total_discharge": "10",
+    "cash_moved": "3",
+    "transfers": [
+      {
+        "from": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "to": "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+        "amount": "2"
+      },
+      {
+        "from": "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+        "to": "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL",
+        "amount": "1"
+      }
+    ]
+  },
+  "settlement_submitted": false,
+  "rpc_state_source": "Public Stellar Testnet Soroban RPC over TLS; no independent ledger-inclusion proof or RPC quorum check",
+  "privacy_scope": "local trusted prover created a proof from synthetic known inputs; no operator-private computation",
+  "limitation": "the relation binds commitments, ciphertext digests, roots and bounded canonical outputs; it does not prove ciphertext/plaintext equality, creditor signature verification in-circuit, general topology or Soroban verification"
+}
