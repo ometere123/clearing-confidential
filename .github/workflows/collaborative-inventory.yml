@@ -27,7 +27,9 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - name: Check sanitized diagnostic output allow-list
-        run: python3 experiments/co-noir-inventory/test_summarize_run.py
+        run: |
+          python3 experiments/co-noir-inventory/test_summarize_run.py
+          python3 experiments/co-noir-inventory/test_run_preflight.py
       - name: Build pinned current co-noir
         env:
           CC_CO_NOIR_UPSTREAM: ${{ runner.temp }}/co-snarks

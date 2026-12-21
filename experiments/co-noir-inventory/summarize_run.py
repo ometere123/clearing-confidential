@@ -6,9 +6,9 @@ import os
 from pathlib import Path
 import sys
 
-PHASES = {'split', 'merge', 'witness', 'prove'}
+PHASES = {'preflight', 'split', 'merge', 'witness', 'prove'}
 CATEGORIES = {'memory_allocation', 'unsupported_operation', 'input_parsing', 'unclassified'}
-PARTIES = {'all', 'public-and-amounts', 'policies', 'openings-and-selection'}
+PARTIES = {'all', 'runner', 'public-and-amounts', 'policies', 'openings-and-selection'}
 OUTCOMES = {'success', 'failure', 'cancelled', 'skipped'}
 
 
@@ -32,6 +32,7 @@ def summarize(output_dir: Path, outcome: str, merge_inputs: bool) -> dict:
         'schema_version': 1,
         'experiment_step_outcome': outcome if outcome in OUTCOMES else 'unknown',
         'merge_inputs': merge_inputs,
+        'diagnostics_file_present': diagnostics.is_file() and not diagnostics.is_symlink(),
         'failure_categories': failures,
         'private_process_logs_included': False,
         'input_or_share_data_included': False,

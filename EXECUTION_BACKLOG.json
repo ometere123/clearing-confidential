@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T07:33:06Z",
+  "updated_at": "2026-12-21T07:43:18Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -135,9 +135,9 @@
         "experiments/co-noir-inventory/summarize_run.py and test_summarize_run.py",
         "GitHub Actions run 50699511982 failed only at generated SDK documentation freshness; fixed locally and docs:check passes",
         "GitHub Actions run 50748490730 passed all eight jobs for commit 21f25fc",
-        "GitHub Actions run 50750197837 failed during shared witness/proof generation for merge_inputs=true; GitHub lists a 284-byte sanitized artifact, but archive download was denied and its contents could not be inspected; raw logs are unavailable"
+        "The local runner now initializes allow-listed preflight diagnostics and records diagnostics_file_present; bash syntax, strict-summary redaction tests (2) and the preflight integration test (1) pass."
       ],
-      "next_action": "Keep the failure cause open. Reproduce the pinned co-noir witness/proof phase locally from synthetic grouped inputs and capture only allow-listed phase/exit categories; retry hosted only after the local failure mode is understood. Do not claim independent administration or operator privacy."
+      "next_action": "Push the diagnostics-instrumented runner and retry the hosted merge_inputs=true flow. Inspect only the safe summary; resolve the newly reported phase/exit category while keeping input/share logs private. Do not claim independent administration or operator privacy."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
