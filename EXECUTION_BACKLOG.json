@@ -105,7 +105,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "bounded_mixed_testnet_context_proof_verified_locally_and_state_bound_via_public_rpc; run_50866308557_ts_source_failure_fixed_locally; rerun_pending",
+      "status": "local_full_zk_fixed_accepted_subset_fixture_verified; dynamic_subset_and_authenticated_acceptance_open",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -119,6 +119,9 @@
         "experiments/ultrahonk/inventory-link/fixtures-v1/result.json",
         "experiments/ultrahonk/scripts/inventory-link.mts",
         "experiments/ultrahonk/scripts/inventory-verifier-policy.mts",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-accepted-subset-v1.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-accepted-subset-v1/result.json",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts",
         "experiments/ultrahonk/inventory-link/fixtures-video-v2/result.json",
         "evidence/video/inventory-link-local-proof-v2-recording.json",
         "experiments/ultrahonk/scripts/inventory-state.mts",
@@ -292,7 +295,7 @@
         "Hosted co-noir run 50803820698 built current co-noir and generated the synthetic witness, but all three same-host REP3 proof processes hit the configured 1,800 s phase timeout (peak RSS 2,011,904/1,520,232/1,469,804 KiB); no proof artifact or verification result",
         "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence"
       ],
-      "next_action": "Continue accepted-inventory-to-canonical-output proof work while extending MPC beyond the fixed cycle. Bind authenticated roots and exact outputs, preserve participant-origin input integrity, and implement collusion, abort, proof composition and recovery tests. Seek independent administrative domains if available; same-host runs do not establish operator privacy."
+      "next_action": "Generalize the fixed four-record accepted/rejected circuit to witness-selected record states while preserving the exact contract root encoding; add mutation cases for every status transition and prove a representative dynamic pattern. Then bind participant-origin acceptance and ciphertext/opening equality. Preserve the local prover and synthetic-context caveats; no Soroban verifier or settlement is enabled. Continue MPC/ZK composition and collusion, abort and recovery experiments independently."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

@@ -1,0 +1,118 @@
+{
+  "status": "local_zk_proof_verified",
+  "relation": "partial-cycle-opening-root-accepted-subset-v1",
+  "elapsed_ms": 3632,
+  "source_sha256": "b708818893d1921564cbbad6960784624438d6577c1fa9866128a957b537a77a",
+  "synthetic_test_seed": null,
+  "cycle_inputs_varied": false,
+  "four_cycle_policies_varied": false,
+  "dynamic_amounts_varied": false,
+  "dynamic_ids_varied": false,
+  "dynamic_ciphertexts_varied": false,
+  "supported": "fixed synthetic metadata, exactly three participants and four declared cycle records with the first two accepted and the final two rejected; only the accepted path obligations are opened and optimized, rejected commitment digests stay opaque, amounts are 1..4 for accepted records, balances/caps 10..19, reserves/floors 0..9, weights 2/1",
+  "checks": [
+    "matching roots and optimal outputs",
+    "differential canonical optimizer, certificate and deterministic transfer plan",
+    "changed policy root",
+    "changed inventory root",
+    "changed accepted root",
+    "omitted accepted record roots",
+    "changed ciphertext record roots",
+    "changed transfer",
+    "changed obligation salt",
+    "changed amount, balance or spend cap",
+    "changed reserve or receipt-floor opening",
+    "changed ciphertext digest with stale roots rejected",
+    "changed ciphertext digest with rebound roots accepted",
+    "opening-attestation root reconstructed from accepted records",
+    "changed opening-attestation root rejected",
+    "changed attestation digest with stale root rejected",
+    "changed obligation ID with stale attestation root rejected",
+    "nonoptimal partial discharge",
+    "full four-record inventory root includes accepted and rejected records",
+    "accepted root and opening root include only the two accepted records",
+    "changed opaque rejected-record commitment with stale inventory root rejected"
+  ],
+  "limitations": [
+    "synthetic witness seen by local prover",
+    "fixed participant identities, round, asset and cycle topology",
+    "ciphertext digests are private witness inputs but payload/plaintext consistency is not proven",
+    "synthetic roots are not authenticated Testnet state; no live contract freshness proof",
+    "the circuit reconstructs the opening-attestation digest/root but does not prove creditor signatures; the deployed contract is the authorization trust boundary",
+    "no proof that ciphertext encrypts the committed opening",
+    "no Soroban verifier or settlement",
+    "public transfers can reveal individual obligations",
+    "rejects any tied objective outcome; this fixed relation does not support canonical tie cases",
+    "fixed four-record status pattern: records 0 and 1 accepted, records 2 and 3 rejected; rejected commitments remain opaque but the pattern is not dynamically selectable"
+  ],
+  "fixture_round_id": "82fbb22e5f580bcf97f75b4435e4636fd8b4e1d3b2eb44a2024aa1b4c19430c5",
+  "opening_attestation_root": "c6ac18709238723e985301b0fc9df656e69dcbe549fc9ab91ea411fcea991104",
+  "public_output": {
+    "weighted_discharge": "11",
+    "total_discharge": "7",
+    "cash_moved": "4",
+    "transfers": [
+      {
+        "from": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+        "to": "GA7EQYS2OQ5UJ6JP7ZX3UR2LKYU3RAUKSY7HXMEB3WGWCICL3VTNHBRV",
+        "amount": "1"
+      },
+      {
+        "from": "GACWDZBNUS2CTS6AKT4USCZEVRL5BYEUOQWOOVD3YF3FGEER7T7CEVDT",
+        "to": "GDRHHCQSW6NEKARYATZMGNOHXHVLNGKKFBRU3ONQDM2Q5Z6IGBO6RXLC",
+        "amount": "3"
+      }
+    ]
+  },
+  "synthetic_ciphertext_seed": null,
+  "synthetic_ciphertext_fingerprint": "a50d3f1039dd5fcf721312336183e40464ee8b2710d9519a927d56a22c05ec67",
+  "proof_bytes": 9536,
+  "public_inputs": 130,
+  "verification_key_bytes": 1888,
+  "proof_sha256": "f89d6fd9eb9a045efbc198098c82de0ab9c3f79b94f3437190446e82399e3ec9",
+  "verification_key_sha256": "1d9686f2c6ffc4b605f34b6c2f06879e022c4847268ce7e68c6fc37b2186034d",
+  "circuit_sizes": [
+    243388,
+    262144
+  ],
+  "verification_key_ms": 9159,
+  "proof_generation_ms": 32893,
+  "verification_ms": 7733,
+  "peak_process_rss_bytes": 1154428928,
+  "altered_public_input_rejected": true,
+  "proof_system": "UltraHonk EVM transcript, ZK enabled, single-threaded WASM",
+  "runs": 1,
+  "source_commit": "168feab8ada5154dc917b670f4f7a7cfd2142f77",
+  "source_dirty": true,
+  "script_sha256": "d52df260ad61f304a813ec66f599e5af4ab0c174ba02f77f57f83142e7e9ab28",
+  "node_version": "v24.22.3",
+  "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+  "bb_js_version": "5.3.0",
+  "platform": "linux 6.18.64 x64",
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus": 5,
+  "total_memory_bytes": 18882637824,
+  "crs_files": [
+    {
+      "name": "bn254_g1_compressed.dat",
+      "sha256": "f767d001dd244d42bb3863f0edc7644356ba33c662fe4fe6fb98793f8b918bd4"
+    },
+    {
+      "name": "bn254_g2.dat",
+      "sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+    },
+    {
+      "name": "grumpkin_g1_v2.flat.dat",
+      "sha256": "64236c9455e75aeea77a94587ea607eed2e978d2609a421d66bf10bb9698b8fd"
+    }
+  ],
+  "declared_count": 4,
+  "accepted_count": 2,
+  "rejected_count": 2,
+  "rejected_commitments_opened": false,
+  "metadata_scope_correction": {
+    "circuit_and_proof_bytes_unchanged": true,
+    "reason": "The initial generated result text mislabeled the fixed accepted-subset case as four accepted records. The relation source, public inputs, proof, verification key and hashes are unchanged; metadata was corrected after the updated generator independently passed its witness and adversarial checks.",
+    "generator_sha256_when_metadata_corrected": "cd0da05e162fa795c86bcb926f08ac156dea0964c07cab15b49e61c7ccb4c61a"
+  }
+}

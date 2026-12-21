@@ -338,6 +338,42 @@ assert.deepEqual(
 );
 assert.throws(() => requirePinnedInventoryResearchCircuit(mixedDynamicSource, mixedDynamicKey, { ...mixedDynamicResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 
+const acceptedSubsetSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-accepted-subset-v1.nr`);
+const acceptedSubsetFixture = `${dir}/fixtures-partial-cycle-opening-root-accepted-subset-v1`;
+const acceptedSubsetKey = readFileSync(`${acceptedSubsetFixture}/verification-key.bin`);
+const acceptedSubsetResult = JSON.parse(readFileSync(`${acceptedSubsetFixture}/result.json`, 'utf8'));
+const acceptedSubsetInputs = JSON.parse(readFileSync(`${acceptedSubsetFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(acceptedSubsetSource, acceptedSubsetKey, acceptedSubsetResult);
+assert.equal(acceptedSubsetResult.relation, 'partial-cycle-opening-root-accepted-subset-v1');
+assert.deepEqual([acceptedSubsetResult.declared_count, acceptedSubsetResult.accepted_count, acceptedSubsetResult.rejected_count], [4, 2, 2]);
+assert.equal(acceptedSubsetResult.rejected_commitments_opened, false);
+assert.equal(acceptedSubsetResult.public_inputs, 130);
+assert.equal(acceptedSubsetResult.proof_bytes, 9536);
+assert.equal(acceptedSubsetResult.proof_sha256, 'f89d6fd9eb9a045efbc198098c82de0ab9c3f79b94f3437190446e82399e3ec9');
+assert.equal(acceptedSubsetResult.verification_key_sha256, '1d9686f2c6ffc4b605f34b6c2f06879e022c4847268ce7e68c6fc37b2186034d');
+assert.deepEqual(acceptedSubsetResult.circuit_sizes, [243388, 262144]);
+assert.deepEqual(
+  [acceptedSubsetResult.public_output.weighted_discharge, acceptedSubsetResult.public_output.total_discharge, acceptedSubsetResult.public_output.cash_moved],
+  ['11', '7', '4'],
+);
+assert.match(acceptedSubsetSource.toString('utf8'), /opaque_commitments: \[\[u8; 32\]; 2\]/);
+assert.match(acceptedSubsetSource.toString('utf8'), /let obligation_2_hash: \[u8; 32\] = opaque_commitments\[0\]/);
+assert.match(acceptedSubsetSource.toString('utf8'), /let obligation_3_hash: \[u8; 32\] = opaque_commitments\[1\]/);
+assert.equal(acceptedSubsetInputs.length, 130);
+assert.deepEqual(acceptedSubsetInputs.slice(128).map((value) => Number(BigInt(value))), [1, 3]);
+assert.deepEqual(
+  encodeInventoryResearchPublicStatement({
+    policyRoot: bytesToHex(acceptedSubsetInputs.slice(0, 32)),
+    inventoryRoot: bytesToHex(acceptedSubsetInputs.slice(32, 64)),
+    acceptedRoot: bytesToHex(acceptedSubsetInputs.slice(64, 96)),
+    openingAttestationRoot: bytesToHex(acceptedSubsetInputs.slice(96, 128)),
+    transferHigh: Number(BigInt(acceptedSubsetInputs[128]!)),
+    transferLow: Number(BigInt(acceptedSubsetInputs[129]!)),
+  }),
+  acceptedSubsetInputs,
+);
+assert.throws(() => requirePinnedInventoryResearchCircuit(acceptedSubsetSource, acceptedSubsetKey, { ...acceptedSubsetResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
 const liveTestnetSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr`);
 const liveTestnetFixture = `${dir}/fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c`;
 const liveTestnetKey = readFileSync(`${liveTestnetFixture}/verification-key.bin`);

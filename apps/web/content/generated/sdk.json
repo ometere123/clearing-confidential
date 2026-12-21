@@ -2410,6 +2410,12 @@
           "signature": "(a: string): ScVal"
         },
         {
+          "name": "assertConfidentialOpeningRootRpcAgreement",
+          "kind": "function",
+          "doc": "Require two or more distinct HTTPS RPC hosts to return a state binding for\nthe same statement. This detects disagreement and malformed endpoint\nconfiguration; it is not a cryptographic ledger proof and does not prove\nthat the hosts have independent operators or infrastructure.",
+          "signature": "(observations: ConfidentialOpeningRootRpcObservation[]): ConfidentialOpeningRootRpcAgreement"
+        },
+        {
           "name": "assertConfidentialOpeningRootStatementMatchesSealedState",
           "kind": "function",
           "doc": "Bind a verifier-decoded public statement to a freshly fetched V3 snapshot.\nThis checks state/root freshness only; callers must separately verify the\nproof and authenticate the source of the contract snapshot.",
@@ -3161,6 +3167,100 @@
             {
               "name": "transferLow",
               "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningRootRpcAgreement",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "status",
+              "type": "\"rpc_endpoints_agree_unverified\"",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "providerCount",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "endpointHosts",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "observedLedgerMin",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "observedLedgerMax",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expiresLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "administrativeIndependenceEstablished",
+              "type": "false",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "ledgerInclusionAuthenticated",
+              "type": "false",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialOpeningRootRpcObservation",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "endpoint",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "binding",
+              "type": "ConfidentialOpeningRootStateBinding",
               "optional": false,
               "doc": ""
             }

@@ -242,6 +242,7 @@ jobs:
           for count in 2 3; do CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
           CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT=4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-opening-root-mixed-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+          CC_INVENTORY_RELATION=partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           python3 experiments/ultrahonk/scripts/test_cycle_seed_coverage.py
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-policy-oracle.mts
           python3 experiments/mp-spdz/test_partial_star.py
@@ -268,6 +269,7 @@ jobs:
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-unique-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck

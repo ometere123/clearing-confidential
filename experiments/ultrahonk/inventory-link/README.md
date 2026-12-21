@@ -228,6 +228,21 @@ CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC
 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
 ```
 
+## Fixed accepted-subset opening-root relation V1
+
+`partial-cycle-opening-root-accepted-subset-v1` is the first full-ZK opening-root fixture whose declared inventory contains both accepted and rejected records. The four-record inventory root includes all four records. Its accepted root and opening-attestation root include only records 0 and 1, whose openings are authenticated inside the circuit; record commitments 2 and 3 are opaque private inputs. The circuit matches the inherited optimizer and independent certificate verifier for the accepted two-edge path, proves the unique optimum over the bounded four-edge discharge domain, and binds the 130 public inputs (policy, inventory, accepted and opening roots, plus two transfers). It rejects stale roots, altered accepted openings, changed opaque rejected commitments, omitted records, and nonoptimal output.
+
+The full-ZK UltraHonk proof is 9,536 bytes; the verification key is 1,888 bytes; public-only verification in a fresh process passed and rejected a mutated public input. The fixture records one proof-generation run of 32.893 s, verification of 7.733 s, key derivation of 9.159 s, 243,388 gates (262,144 dyadic) and sampled peak RSS of 1,154,428,928 B. Proof hash `f89d6fd9eb9a045efbc198098c82de0ab9c3f79b94f3437190446e82399e3ec9`; source SHA-256 `b708818893d1921564cbbad6960784624438d6577c1fa9866128a957b537a77a`; VK SHA-256 `1d9686f2c6ffc4b605f34b6c2f06879e022c4847268ce7e68c6fc37b2186034d`. These are single-host synthetic measurements, not Soroban costs.
+
+This is not a dynamic accepted-subset relation: the circuit fixes records 0 and 1 as accepted and records 2 and 3 as rejected. The local prover sees the accepted openings and policies. The circuit does not verify creditor signatures, prove ciphertext/plaintext consistency, authenticate live chain state, or provide operator-private proving. The public transfer amounts are `[1,3]` on a fixed path and reveal the underlying two accepted discharges in this fixture. No Soroban verifier, participant settlement authorization or asset settlement is enabled.
+
+Reproduce the witness and adversarial checks, then verify the public fixture without a witness:
+
+```sh
+CC_INVENTORY_RELATION=partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
+CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
+```
+
 ## Dynamic-count mixed partial/indivisible opening-root relation V1
 
 `partial-cycle-opening-root-mixed-dynamic-count-v1` adds one private Boolean `partial_allowed` for each accepted record. To preserve the existing canonical JSON commitment format, the circuit computes both fixed commitment preimages (one with `partial_allowed:false`, one with `true`) and selects the matching digest using the private bit. That selected digest feeds the exact accepted inventory and opening-attestation roots. Each candidate discharge must be zero or the full amount for records whose committed flag is false; partial values remain available only when the flag is true. The circuit checks all 625 discharge vectors for each accepted count 2, 3 or 4 and compares the canonical weighted discharge, total discharge and cash objectives.
