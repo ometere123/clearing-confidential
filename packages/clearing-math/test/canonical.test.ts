@@ -17,6 +17,7 @@ import { solveClearingRound, type ResearchRound } from "../src/index.mjs";
 const snapshot = JSON.parse(readFileSync(new URL("../../../examples/flagship-snapshot.json", import.meta.url), "utf8"));
 const weightedCounterexample = JSON.parse(readFileSync(new URL("../../../examples/canonical-weighted-counterexample.json", import.meta.url), "utf8"));
 const weightedCounterexampleResult = JSON.parse(readFileSync(new URL("../../../examples/canonical-weighted-counterexample-result.json", import.meta.url), "utf8"));
+const boundedCycleMpc = JSON.parse(readFileSync(new URL("../../../experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json", import.meta.url), "utf8"));
 const [partyA, partyB, partyC] = snapshot.parties.map((p: { address: string }) => p.address);
 
 function makeSnapshot(parties: any[], edges: any[]) {
@@ -196,6 +197,25 @@ describe("canonical Clearing adapter", () => {
     expect(capped.verification.verified).toBe(true);
     expect(capped.result.discharge.map((entry: any) => entry.amount)).toEqual(["150", "0"]);
     expect([capped.result.W, capped.result.D, capped.result.cash_moved]).toEqual(["300", "150", "150"]);
+  });
+
+  it("matches the bounded-cycle MPC fixture against the inherited optimizer and verifier", () => {
+    const parties = [
+      { address: partyA, balance: "6", reserve: "1", max_debit: "3", min_receipt: "0", policy_version: 1 },
+      { address: partyB, balance: "5", reserve: "1", max_debit: "2", min_receipt: "1", policy_version: 1 },
+      { address: partyC, balance: "4", reserve: "0", max_debit: "3", min_receipt: "0", policy_version: 1 },
+    ];
+    const edges = [
+      { id: "1".padStart(64, "0"), debtor: partyA, creditor: partyB, amount: "4", version: 1, weight: 2, partial_allowed: true },
+      { id: "2".padStart(64, "0"), debtor: partyB, creditor: partyC, amount: "3", version: 1, weight: 1, partial_allowed: true },
+      { id: "3".padStart(64, "0"), debtor: partyC, creditor: partyA, amount: "2", version: 1, weight: 3, partial_allowed: true },
+    ];
+    const checked = solveAndVerifyCanonicalSnapshot(makeSnapshot(parties, edges));
+    const expected = boundedCycleMpc.synthetic_scenarios.valid[0].bounded_cycle_outputs;
+    expect(checked.verification.verified).toBe(true);
+    expect(checked.result.discharge.map((item: any) => item.amount)).toEqual(["4", "3", "2"]);
+    expect([checked.result.W, checked.result.D, checked.result.cash_moved]).toEqual(["17", "9", "2"]);
+    expect(checked.result.net_positions.map((item: any) => item.net)).toEqual(expected.owner_scoped_net_positions.map(String));
   });
 
   it("settles a zero-liquidity offsetting cycle without requiring gross funding", () => {

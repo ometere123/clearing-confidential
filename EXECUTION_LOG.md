@@ -19,6 +19,12 @@
 - No video was recorded in this continuation. No Testnet, Cloudflare or Vercel state was changed.
 - Next executable item remains the accepted-inventory-to-canonical-output proof relation. General dynamic completeness, ciphertext/opening equality, authenticated participant/chain state, operator-private proving and settlement are not established; no settlement is enabled.
 
+## 2026-12-21 09:45 UTC continuation — MPC/canonical differential fixture
+
+- Added a direct canonical compatibility test for the bounded MP-SPDZ three-edge cycle. The same three obligations and participant policies are passed to Clearing's inherited optimizer, then its independent certificate verifier is checked. It returns discharges `4/3/2`, `W=17`, `D=9`, cash `2`, and net positions `[2,-1,-1]`, matching the experiment's owner-scoped outputs.
+- Focused canonical Vitest suite now passes 18/18. This is one supported fixed cycle fixture and does not establish general MPC/canonical parity or an inventory proof.
+- Next work remains the proof relation: extend accepted-inventory completeness and exact canonical public output binding beyond the fixed star, without enabling settlement until ciphertext/opening and authorized current-state bindings are proven.
+
 ## 2026-12-19 — initialization and research pass
 
 - Read the full attached `Clearing_Confidential_PRD.pdf` (12 pages). Text extraction retained in `docs/source/Clearing_Confidential_PRD.txt`.

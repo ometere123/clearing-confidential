@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T09:41:00Z",
+  "updated_at": "2026-12-21T09:45:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -76,7 +76,8 @@
         "MATHEMATICAL_SPECIFICATION.md (differential scope and limits)",
         "The fixed partial-star proof relation was differentially checked on deterministic seeds 0\u201315, but this is not general parity.",
         "packages/clearing-math/test/canonical.test.ts: exact MP-SPDZ valid and cap-limited partial-star fixtures independently match inherited optimizer and certificate verifier (discharges 170/29 and 150/0; W=369/300; D/cash=199/150); 8 Node and 16 Vitest cases pass locally",
-        "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)"
+        "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)",
+        "packages/clearing-math/test/canonical.test.ts: bounded three-edge cycle MPC fixture matches inherited optimizer and independent certificate verifier (discharges 4/3/2; W=17, D=9, cash=2; owner net positions [2,-1,-1]); canonical suite 18/18 passed locally"
       ],
       "next_action": "Extend representative and adversarial parity with offsetting cycles, objective ties, deadline-derived weights, checked arithmetic bounds and supported stateful budgets. The 100-participant test is off-chain optimizer/verifier evidence only; general accepted-inventory proof linkage and independently reproduced proof/settlement benchmarks remain."
     },
