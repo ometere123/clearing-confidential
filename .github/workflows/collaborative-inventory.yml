@@ -26,6 +26,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: wasm32-unknown-unknown
+      - name: Check sanitized diagnostic output allow-list
+        run: python3 experiments/co-noir-inventory/test_summarize_run.py
       - name: Build pinned current co-noir
         env:
           CC_CO_NOIR_UPSTREAM: ${{ runner.temp }}/co-snarks
@@ -54,6 +56,7 @@ jobs:
           node experiments/ultrahonk/scripts/export-inventory-circuit.mjs
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
       - name: Attempt shared witness and zero-knowledge proof
+        id: collaborative_proof
         env:
           CC_CO_NOIR_UPSTREAM: ${{ runner.temp }}/co-snarks
           CC_CO_NOIR_BIN: ${{ runner.temp }}/co-snarks/target/release/co-noir
@@ -62,11 +65,21 @@ jobs:
           CC_MPC_WORK: ${{ runner.temp }}/cc-mpc
           CC_CO_NOIR_MERGE_INPUTS: ${{ inputs.merge_inputs && '1' || '0' }}
         run: bash experiments/co-noir-inventory/run.sh
+      - name: Write sanitized result summary
+        if: always()
+        env:
+          CC_EXPERIMENT_OUTCOME: ${{ steps.collaborative_proof.outcome }}
+          CC_MERGE_INPUTS: ${{ inputs.merge_inputs }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 experiments/co-noir-inventory/summarize_run.py \
+            "$RUNNER_TEMP/cc-mpc/public" "$CC_EXPERIMENT_OUTCOME" "$CC_MERGE_INPUTS"
       - name: Save only public proof artifacts
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: synthetic-inventory-public-diagnostics-and-proof
           path: ${{ runner.temp }}/cc-mpc/public/
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1

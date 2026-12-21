@@ -22,6 +22,7 @@
   "proofs_identical_across_parties": true,
   "copied_public_fixture_reverified": true,
   "changed_valid_format_public_input_rejected": true,
+  "tampered_proof_rejected": true,
   "public_fixture_verifier": "co-noir v0.7.0; extensionless scratch copies; --has-zk; matching public G2 CRS",
   "valid_proof_verified": true,
   "altered_public_input_rejected": true,
