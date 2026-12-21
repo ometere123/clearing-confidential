@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T16:21:00Z",
+  "updated_at": "2026-12-21T16:25:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -340,19 +340,19 @@
     },
     {
       "id": "ZK-STATE-BIND-ADAPTER",
-      "status": "local_tests_passed",
+      "status": "read_only_sdk_state_binding_local_tests_passed",
       "depends_on": [
         "OPENING-ATTEST-ROOT",
         "ZK-OPENING-ROOT-BOUND-RELATION"
       ],
       "acceptance": "Independently reconstruct V3 sealed inventory roots and the complete opening-attestation root; compare those exact roots against the decoded public proof statement and contract root metadata; reject stale/expired or malformed context and noncanonical public transfer fields; label proof status explicitly as unverified.",
       "evidence": [
-        "packages/stellar/src/confidential-round.ts: assertConfidentialOpeningRootStatementMatchesSealedState",
-        "packages/stellar/test/confidential-round.test.ts: root mismatch, expired round, missing assertions, malformed roots, transfer bounds, and state metadata tests",
+        "packages/stellar/src/confidential-round.ts: ConfidentialRoundClient.bindOpeningRootStatementToCurrentState and assertConfidentialOpeningRootStatementMatchesSealedState",
+        "packages/stellar/test/confidential-round.test.ts: full read path, root mismatch, expired round, missing assertions, malformed roots, transfer bounds, and zero-ledger tests",
         "packages/sdk/src/index.ts: public SDK export",
-        "Focused Stellar suite 117/117 passed; Stellar and SDK typechecks passed locally."
+        "Focused Stellar suite 118/118 passed; Stellar and SDK typechecks and pnpm docs:check passed locally."
       ],
-      "next_action": "Add an authenticated fresh-state orchestration path and bind an independently verified proof to the live round roots/context. Do not enable settlement until the proof relation proves inventory completeness and exact canonical outputs, and the Soroban verifier is measured."
+      "next_action": "Authenticate the configured contract/RPC state or verify it against an independent trusted source, connect the pinned proof verifier to decoded public inputs, and establish proof-to-canonical-output binding. Do not enable settlement."
     }
   ]
 }

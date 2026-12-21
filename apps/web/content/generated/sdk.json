@@ -1086,6 +1086,11 @@
               "doc": ""
             },
             {
+              "name": "bindOpeningRootStatementToCurrentState",
+              "signature": "(source: string, roundId: string, statement: ConfidentialOpeningRootPublicStatement): Promise<ConfidentialOpeningRootStateBinding>",
+              "doc": "Fetch sealed V3 state and bind a decoded proof statement to its roots.\nThe result is still explicitly unverified: this does not verify the proof,\nauthenticate the RPC provider, or authorize settlement."
+            },
+            {
               "name": "cancelRound",
               "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
               "doc": ""
@@ -3411,6 +3416,11 @@
               "name": "getOpeningAttestationRoot",
               "signature": "(source: string, roundId: string): Promise<ConfidentialOpeningAttestationRoot>",
               "doc": ""
+            },
+            {
+              "name": "bindOpeningRootStatementToCurrentState",
+              "signature": "(source: string, roundId: string, statement: ConfidentialOpeningRootPublicStatement): Promise<ConfidentialOpeningRootStateBinding>",
+              "doc": "Fetch sealed V3 state and bind a decoded proof statement to its roots.\nThe result is still explicitly unverified: this does not verify the proof,\nauthenticate the RPC provider, or authorize settlement."
             },
             {
               "name": "cancelRound",

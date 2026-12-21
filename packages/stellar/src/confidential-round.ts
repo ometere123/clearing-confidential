@@ -572,6 +572,42 @@ export class ConfidentialRoundClient {
     return this.chain.read<ConfidentialOpeningAttestationRoot>(source, this.contractId, "get_opening_attestation_root", [bytes32(roundId)]);
   }
 
+  /**
+   * Fetch sealed V3 state and bind a decoded proof statement to its roots.
+   * The result is still explicitly unverified: this does not verify the proof,
+   * authenticate the RPC provider, or authorize settlement.
+   */
+  async bindOpeningRootStatementToCurrentState(
+    source: string,
+    roundId: string,
+    statement: ConfidentialOpeningRootPublicStatement,
+  ): Promise<ConfidentialOpeningRootStateBinding> {
+    validHex32(roundId, "roundId");
+    const inventory = await this.getSealedInventory(source, roundId);
+    if (hex32(inventory.round.id, "returned round id") !== roundId) {
+      throw new Error("RPC returned a different confidential round");
+    }
+    const [onChainRoot, attestations] = await Promise.all([
+      this.getOpeningAttestationRoot(source, roundId),
+      Promise.all(inventory.records
+        .filter((record) => recordStateCode(record.state) === 1)
+        .map((record) => this.getOpeningAttestation(
+          source,
+          roundId,
+          hex32(record.id, "accepted obligation id"),
+        ))),
+    ]);
+    return assertConfidentialOpeningRootStatementMatchesSealedState({
+      contractId: this.contractId,
+      networkPassphrase: this.chain.cfg.passphrase,
+      currentLedger: await this.chain.latestLedger(),
+      inventory,
+      attestations,
+      onChainRoot,
+      statement,
+    });
+  }
+
   async cancelRound(relayer: Keypair, roundId: string, participantSigners: Keypair[]) {
     validHex32(roundId, "roundId");
     const liveRound = await this.getRound<{ participants: Array<{ address: string }> }>(relayer.publicKey(), roundId);

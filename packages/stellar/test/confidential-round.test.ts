@@ -23,10 +23,13 @@ function sortedByRawAddress(pairs: Keypair[]) {
 function harness(participants: Keypair[] = []) {
   const invoke = vi.fn(async () => ({ txHash: "0".repeat(64), ledger: 123 }));
   const read = vi.fn(async (..._args: unknown[]): Promise<any> => ({ participants: sortedByRawAddress(participants).map((pair) => ({ address: pair.publicKey() })) }));
+  const latestLedger = vi.fn(async () => 123);
+  const chain = { invoke, read, latestLedger, cfg: { passphrase } } as unknown as Chain;
   return {
-    client: new ConfidentialRoundClient({ invoke, read, cfg: { passphrase } } as unknown as Chain, contractId),
+    client: new ConfidentialRoundClient(chain, contractId),
     invoke,
     read,
+    latestLedger,
   };
 }
 
@@ -321,6 +324,51 @@ describe("ConfidentialRoundClient v2", () => {
     expect(() => assertConfidentialOpeningRootStatementMatchesSealedState({
       contractId, networkPassphrase: passphrase, currentLedger: 0, inventory, attestations, onChainRoot, statement,
     })).toThrow(/current ledger must be a positive u32/);
+  });
+
+  it("fetches the complete V3 sealed state before returning an unverified binding", async () => {
+    const a = Keypair.random();
+    const b = Keypair.random();
+    const c = Keypair.random();
+    const records = [
+      { id: new Uint8Array(Buffer.from("41".repeat(32), "hex")), debtor: a.publicKey(), creditor: b.publicKey(), commitment: new Uint8Array(Buffer.from("51".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("61".repeat(32), "hex")), version: 2, state: 1 },
+      { id: new Uint8Array(Buffer.from("42".repeat(32), "hex")), debtor: b.publicKey(), creditor: c.publicKey(), commitment: new Uint8Array(Buffer.from("52".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("62".repeat(32), "hex")), version: 2, state: 1 },
+    ];
+    const round = sealedRound(records);
+    const inventory = { round, records, computed_accepted_count: 2, preview: previewFor(round) };
+    const attestations = records.map((record) => openingAttestationFor(round, record));
+    const openingRoot = computeConfidentialOpeningAttestationRoot({ contractId, networkPassphrase: passphrase, inventory, attestations });
+    const onChainRoot = {
+      round_id: round.id,
+      policy_root: round.policy_root,
+      inventory_root: round.inventory_root!,
+      accepted_root: round.accepted_root!,
+      attestation_root: new Uint8Array(Buffer.from(openingRoot, "hex")),
+      expires_ledger: round.expires_ledger,
+      declared_count: round.declared_count,
+      accepted_count: round.accepted_count,
+    };
+    const { client, read, latestLedger } = harness();
+    read.mockResolvedValueOnce(round)
+      .mockResolvedValueOnce(records)
+      .mockResolvedValueOnce(inventory.preview)
+      .mockResolvedValueOnce(onChainRoot)
+      .mockResolvedValueOnce(attestations[0])
+      .mockResolvedValueOnce(attestations[1]);
+    const result = await client.bindOpeningRootStatementToCurrentState(Keypair.random().publicKey(), roundId, {
+      policyRoot: Buffer.from(round.policy_root).toString("hex"),
+      inventoryRoot: Buffer.from(round.inventory_root!).toString("hex"),
+      acceptedRoot: Buffer.from(round.accepted_root!).toString("hex"),
+      openingAttestationRoot: openingRoot,
+      transferHigh: 1,
+      transferLow: 3,
+    });
+    expect(result.status).toBe("state_bound_proof_unverified");
+    expect(latestLedger).toHaveBeenCalledOnce();
+    expect(read.mock.calls.map((call) => call[2])).toEqual([
+      "get_round", "get_inventory_page", "preview_roots", "get_opening_attestation_root",
+      "get_opening_attestation", "get_opening_attestation",
+    ]);
   });
 
   it("fetches every page across the 32-record boundary without skipping entries", async () => {
