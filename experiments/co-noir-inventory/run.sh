@@ -44,7 +44,17 @@ for cc_id in 0 1 2; do
 done
 cd "$cc_work"
 python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input
-"$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1
+cc_diagnose() {
+  if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "$1"; then printf 'Diagnostic category: memory allocation\n' >&2
+  elif grep -qiE 'unsupported|not implemented' "$1"; then printf 'Diagnostic category: unsupported operation\n' >&2
+  elif grep -qiE 'parse error|deserializ|invalid input format' "$1"; then printf 'Diagnostic category: input parsing\n' >&2
+  else printf 'Diagnostic category: unclassified; private process log discarded\n' >&2; fi
+}
+if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1; then
+  printf 'Synthetic input splitting failed\n' >&2
+  cc_diagnose output/split.log
+  exit 1
+fi
 cc_basename="$(basename "$CC_SYNTHETIC_INPUT")"
 cc_phase() {
   local cc_name="$1" cc_id cc_pid cc_failed=0 cc_status
@@ -63,10 +73,7 @@ cc_phase() {
     cc_status=0; wait "$cc_pid" || cc_status=$?
     if [ "$cc_status" -ne 0 ]; then
       printf '%s process %s exited %s\n' "$cc_name" "$cc_id" "$cc_status" >&2
-      if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "output/$cc_name-$cc_id.log"; then printf 'Diagnostic category: memory allocation\n' >&2
-      elif grep -qiE 'unsupported|not implemented' "output/$cc_name-$cc_id.log"; then printf 'Diagnostic category: unsupported operation\n' >&2
-      elif grep -qiE 'parse error|deserializ|invalid input format' "output/$cc_name-$cc_id.log"; then printf 'Diagnostic category: input parsing\n' >&2
-      else printf 'Diagnostic category: unclassified; private process log discarded\n' >&2; fi
+      cc_diagnose "output/$cc_name-$cc_id.log"
       cc_failed=1
     fi
   done
