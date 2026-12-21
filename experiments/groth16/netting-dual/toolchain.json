@@ -220,6 +220,17 @@
       "dual_potential_bits": 14,
       "reduced_cost_comparison_bits": 14,
       "derived_dual_potential_upper_bound": 9516
+    },
+    "four-cycle-bounded-potential-v2": {
+      "extends": "four-cycle-narrow-dual-v1",
+      "source": "four-cycle-bounded-potential.circom",
+      "source_sha256": "84f8563395327c6295c45a89963267ef7cb4bf40ba5602b74d99581425eae24d",
+      "r1cs_sha256": "384282f58c08fc99c0b7389613e41f59e47eca3756b8704adc00e8a847a0f9c1",
+      "constraints": 4235,
+      "wires": 4046,
+      "fixture_directory": "fixtures-four-cycle-bounded-potential-v2",
+      "result_schema": "cc-groth16-four-cycle-bounded-potential-v2",
+      "proof_relation": "Same fixed four-obligation divisible cycle as the narrow V1 profile, with each normalized dual potential explicitly constrained to 0..9,516. This is an arithmetic-bound candidate, not a general network proof."
     }
   },
   "note": "Source and R1CS hashes are deterministic pins. The temporary local powers-of-tau and Groth16 keys use randomized contributions; proof and verification-key hashes are expected to differ across runs. No setup is security-qualified. The four-cycle-wide-v1 profile is retained as a reproducible baseline; four-cycle-narrow-dual-v1 uses a derived 14-bit normalized potential bound."

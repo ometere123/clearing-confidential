@@ -235,6 +235,10 @@ jobs:
         env:
           CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four
         run: npm --prefix experiments/groth16 run netting-dual:prove-four
+      - name: Recompile and prove the explicit dual-bound candidate
+        env:
+          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four-bounded
+        run: npm --prefix experiments/groth16 run netting-dual:prove-four-bounded
       - name: Verify generated three-obligation clearing proof in Soroban host model
         env:
           VERIFIER_RESOURCE_BENCH: netting-dual
@@ -247,12 +251,19 @@ jobs:
           VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four/verification-key.json
           VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
         run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
+      - name: Verify explicit dual-bound proof in Soroban host model
+        env:
+          VERIFIER_RESOURCE_BENCH: netting-dual
+          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded/verification-key.json
+          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded
+        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
       - uses: actions/upload-artifact@v4
         with:
           name: groth16-netting-dual-public-evidence
           path: |
             experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three
             experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
+            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded
           if-no-files-found: error
 
   ts:
@@ -289,6 +300,8 @@ jobs:
           CC_TEST_TMP: ${{ runner.temp }}
         run: |
           npm ci --prefix experiments/ultrahonk --ignore-scripts
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-source-repro-test.mts
+          pnpm exec tsx experiments/ultrahonk/scripts/regenerate-inventory-sources.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
           CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-v1 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done

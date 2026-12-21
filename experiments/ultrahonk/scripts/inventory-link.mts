@@ -565,11 +565,22 @@ const source = openingRootDynamicSubsetCanonicalTieMode
   : openingRootDynamicSubsetPackedMode ? packInventoryRootFields(sourceBase) : sourceBase;
 mkdirSync(dir,{recursive:true});
 const sourcePath=path.join(dir,openingRootDynamicSubsetCanonicalTieMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1.nr':openingRootDynamicSubsetPackedMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr':openingRootTestnetContextMode?'generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr':openingRootMixedDynamicCountMode?'generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr':openingRootDynamicSubsetMode?'generated-partial-cycle-opening-root-dynamic-subset-v1.nr':openingRootAcceptedSubsetMode?'generated-partial-cycle-opening-root-accepted-subset-v1.nr':openingRootIndivisibleDynamicCountMode?'generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr':openingRootDynamicCountMode?'generated-partial-cycle-opening-root-dynamic-count-v1.nr':openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
-if (process.argv.includes('--write-source')) writeFileSync(sourcePath,source);
-else if (readFileSync(sourcePath,'utf8') !== source) throw new Error('Generated circuit source is stale; regenerate and review');
+const normalizeSource = (text:string) => text.replace(/\r\n?/g,'\n');
+const canonicalSource = normalizeSource(source);
+if (process.argv.includes('--write-source')) writeFileSync(sourcePath,canonicalSource);
+else {
+  const trackedSource = normalizeSource(readFileSync(sourcePath,'utf8'));
+  if (trackedSource !== canonicalSource) {
+    throw new Error(`Generated circuit source mismatch for ${relation} (${path.relative(root,sourcePath)}): committed_sha256=${sha(trackedSource).toString('hex')} generated_sha256=${sha(canonicalSource).toString('hex')}. If the relation change is intentional, rerun this exact command with --write-source and review the generated-source diff.`);
+  }
+}
+if (process.argv.includes('--check-source-only')) {
+  console.log(JSON.stringify({status:'generated_source_matches',relation,source_sha256:sha(canonicalSource).toString('hex'),source_file:path.relative(root,sourcePath)}));
+  process.exit(0);
+}
 mkdirSync(path.join(project,'src'),{recursive:true,mode:0o700});
 writeFileSync(path.join(project,'Nargo.toml'),`[package]\nname = "${openingRootDynamicSubsetCanonicalTieMode?'cc_inventory_partial_cycle_opening_root_dynamic_subset_rootpack_tie_v1':openingRootTestnetContextMode?'cc_inventory_partial_cycle_opening_root_mixed_testnet_context_v1':openingRootMixedDynamicCountMode?'cc_inventory_partial_cycle_opening_root_mixed_dynamic_count_v1':openingRootDynamicSubsetMode?'cc_inventory_partial_cycle_opening_root_dynamic_subset_v1':openingRootAcceptedSubsetMode?'cc_inventory_partial_cycle_opening_root_accepted_subset_v1':openingRootIndivisibleDynamicCountMode?'cc_inventory_partial_cycle_opening_root_indivisible_dynamic_count_v1':openingRootDynamicCountMode?'cc_inventory_partial_cycle_opening_root_dynamic_count_v1':openingRootCount2Mode?'cc_inventory_partial_cycle_opening_root_count2_v1':openingRootMode?'cc_inventory_partial_cycle_opening_root_v1':dynamicCiphertextMode?'cc_inventory_partial_cycle_private_records_v1':dynamicIdsMode?'cc_inventory_partial_cycle_private_ids_v1':dynamicCountMode?'cc_inventory_partial_cycle_dynamic_count_v1':partialCycleFourMode?'cc_inventory_partial_cycle_four_unique_v1':partialCycleUniqueMode?'cc_inventory_partial_cycle_unique_v2':partialCycleMode?'cc_inventory_partial_cycle_v1':partialPolicyMode?'cc_inventory_partial_star_policy_v2':partialMode?'cc_inventory_partial_star':'cc_inventory_link'}"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n`);
-writeFileSync(path.join(project,'src/main.nr'),source,{mode:0o600});
+writeFileSync(path.join(project,'src/main.nr'),canonicalSource,{mode:0o600});
 
 const testSeed=process.env.CC_INVENTORY_TEST_SEED;
 if(testSeed!==undefined && !/^(0|[1-9][0-9]{0,8})$/.test(testSeed)) throw new Error('Synthetic test seed must be a canonical integer below one billion');

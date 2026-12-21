@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T22:42:42Z",
+  "updated_at": "2026-12-21T22:56:25Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -125,6 +125,21 @@
         "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs now reject non-BigInt primal and dual fields without throwing; final local run passed both malformed type cases, 65 feasible / 17 infeasible seeded cases, two valid tied discharge vectors, and exact 10^15-unit arithmetic"
       ],
       "next_action": "Add differential cases for deadline-derived weights, cumulative budget boundaries, reserves/receipt floors and ties against canonical Clearing; isolate supported proof subset and derive any circuit bounds from its exact residual graph. Keep indivisible/discrete and global tie branches excluded until parity is established."
+    },
+    {
+      "id": "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
+      "status": "eight_witness_variants_passed_locally; hosted_successor_pending",
+      "depends_on": [],
+      "acceptance": "Generated Noir source matches the checked-in circuit independent of witness-only seeds, dynamic counts, accepted masks, record-ID seeds and ciphertext seeds. Line-ending differences do not create false drift. Genuine drift fails closed with committed/generated hashes and relation context, without printing circuit bytes.",
+      "evidence": [
+        "experiments/ultrahonk/scripts/inventory-link.mts: canonical LF source comparison, source-only mode and safe hash-based drift diagnostics",
+        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: eight source-generation variants across dynamic-count, opening-root-count, accepted-mask, record-ID and ciphertext settings",
+        "experiments/ultrahonk/scripts/regenerate-inventory-sources.mts: local check confirmed all 18 synthetic source families match; `--write` provides a reviewed refresh path after generator changes",
+        "experiments/ultrahonk/inventory-link/README.md: source reproducibility procedure and limitation scope",
+        ".github/workflows/ci.yml: generated-source invariance gate before proof-relation validation",
+        "Local result: source_reproducibility_passed for eight variants; matching source SHA-256 values e59f93bf…, d009fc5e…, f03a07a7…, and 480dce13…"
+      ],
+      "next_action": "Resolve hosted CI for the new source reproducibility gate. Add a variant whenever a generated circuit source family or witness-only input class is added; do not auto-accept changed circuit hashes."
     },
     {
       "id": "ZK-ACCEPTED-SET",
@@ -301,7 +316,7 @@
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
-      "status": "fixed_three_and_four_edge_bn254_groth16_proofs_verified_on_native_soroban_and_testnet; exact_rootpacked_relation_open; updated_successor_ci_pending",
+      "status": "fixed_three_and_four_edge_bn254_groth16_proofs_verified_on_native_soroban_and_testnet; explicit_dual_bound_v2_local_host_verified; exact_rootpacked_relation_open; successor_ci_pending",
       "depends_on": [
         "ZK-ACCEPTED-SET"
       ],
@@ -320,7 +335,9 @@
         ".github/workflows/ci.yml groth16-netting-dual job: fresh pinned R1CS/proof generation, adversarial witness checks, and matching Soroban host verification; pending successor hosted CI",
         "experiments/groth16/netting-dual/fixtures-four-cycle-narrow-dual-v1/wasm-build.json: optimized six-public-input verifier WASM 14,270 bytes, SHA-256 f79d7e65c7c0ab14c6da541de92042074e37d2ae9a3b8707685361cf32d107ae",
         "deployments/testnet-groth16-netting-dual-four-narrow-v1.json: valid proof accepted at 29,388,413 declared instructions / 11,547 stroops; changed statement and valid point failed at 29,389,994 / 11,544 each",
-        "experiments/groth16/netting-dual/fixtures-four-cycle-v1/wasm-build.json and fixtures-four-cycle-narrow-dual-v1/wasm-build.json: both four-edge six-input profiles built to 14,270-byte WASM; wide baseline was not deployed, optimized profile was separately deployed/tested"
+        "experiments/groth16/netting-dual/fixtures-four-cycle-v1/wasm-build.json and fixtures-four-cycle-narrow-dual-v1/wasm-build.json: both four-edge six-input profiles built to 14,270-byte WASM; wide baseline was not deployed, optimized profile was separately deployed/tested",
+        "experiments/groth16/netting-dual/fixtures-four-cycle-bounded-potential-v2/experiment-results.json: explicit `0..9516` potential bound; boundary witness accepted and 9517 rejected; source 84f8563395327c6295c45a89963267ef7cb4bf40ba5602b74d99581425eae24d, R1CS 384282f58c08fc99c0b7389613e41f59e47eca3756b8704adc00e8a847a0f9c1; 4,235 constraints / 4,046 wires; single-run setup/proof 88.830 s / 711 ms",
+        "Native Soroban host tests against the regenerated bounded-potential V2 proof passed 11/11; three samples each used 27,674,520 CPU-cost / 287,827 memory-cost units. No Testnet deployment; same six-input arity as earlier fixed profiles."
       ],
       "next_action": "Build a pinned Groth16/Soroban verifier for the exact bounded root-packed clearing relation or document a measured incompatibility; record host and Testnet resource costs against the 10-field statement. Do not infer compatibility from this six-field fixed-cycle result or enable settlement from it."
     },

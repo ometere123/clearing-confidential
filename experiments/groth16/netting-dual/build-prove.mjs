@@ -15,8 +15,14 @@ const circom = path.join(toolRoot, "node_modules/.bin/circom2");
 const snarkjs = path.join(toolRoot, "node_modules/.bin/snarkjs");
 const toolchain = JSON.parse(readFileSync(path.join(moduleDir, "toolchain.json"), "utf8"));
 const profileName = process.argv[2] ?? process.env.CC_NETTING_DUAL_PROFILE ?? "three-cycle-v1";
-const profile = toolchain.profiles[profileName];
-if (!profile) throw new Error(`Unsupported netting-dual profile: ${profileName}`);
+const selectedProfile = toolchain.profiles[profileName];
+if (!selectedProfile) throw new Error(`Unsupported netting-dual profile: ${profileName}`);
+const profile = selectedProfile.extends
+  ? { ...toolchain.profiles[selectedProfile.extends], ...selectedProfile }
+  : selectedProfile;
+if (selectedProfile.extends && !toolchain.profiles[selectedProfile.extends]) {
+  throw new Error(`Unknown parent profile ${selectedProfile.extends} for ${profileName}`);
+}
 const circuitPath = path.join(moduleDir, profile.source);
 const expectedSourceSha256 = profile.source_sha256;
 const expectedR1csSha256 = profile.r1cs_sha256;
@@ -161,6 +167,25 @@ try {
   const outOfRangePotentialPath = path.join(tempDir, "out-of-range-potential.json");
   writeFileSync(outOfRangePotentialPath, JSON.stringify(outOfRangePotential), { mode: 0o600 });
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangePotentialPath, path.join(tempDir, "out-of-range-potential.wtns")]);
+  let derivedPotentialBoundaryAccepted = null;
+  let derivedPotentialBoundaryPlusOneRejected = null;
+  if (Number.isSafeInteger(profile.derived_dual_potential_upper_bound)) {
+    const derivedPotentialBound = BigInt(profile.derived_dual_potential_upper_bound);
+    const originalPotentialMax = input.potential.reduce((max, value) => BigInt(value) > max ? BigInt(value) : max, 0n);
+    const boundaryShift = derivedPotentialBound - originalPotentialMax;
+    const atDerivedBound = { ...input, potential: input.potential.map((value) => (BigInt(value) + boundaryShift).toString()) };
+    const atDerivedBoundPath = path.join(tempDir, "derived-potential-boundary.json");
+    const atDerivedBoundWtnsPath = path.join(tempDir, "derived-potential-boundary.wtns");
+    writeFileSync(atDerivedBoundPath, JSON.stringify(atDerivedBound), { mode: 0o600 });
+    must(snarkjs, ["wtns", "calculate", witnessWasm, atDerivedBoundPath, atDerivedBoundWtnsPath]);
+    must(snarkjs, ["wtns", "check", r1cs, atDerivedBoundWtnsPath]);
+    derivedPotentialBoundaryAccepted = true;
+    const aboveDerivedBound = { ...atDerivedBound, potential: atDerivedBound.potential.map((value) => (BigInt(value) + 1n).toString()) };
+    const aboveDerivedBoundPath = path.join(tempDir, "above-derived-potential-bound.json");
+    writeFileSync(aboveDerivedBoundPath, JSON.stringify(aboveDerivedBound), { mode: 0o600 });
+    expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, aboveDerivedBoundPath, path.join(tempDir, "above-derived-potential-bound.wtns")]);
+    derivedPotentialBoundaryPlusOneRejected = true;
+  }
   const outOfRangeAmount = { ...input, amount: [...input.amount] };
   outOfRangeAmount.amount[0] = "5";
   outOfRangeAmount.inventory_commitment = poseidonDecimal(poseidon, [
@@ -229,6 +254,8 @@ try {
       altered_public_output_rejected: true,
       invalid_primal_output_witness_rejected: true,
       invalid_dual_potential_witness_rejected: true,
+      derived_potential_boundary_accepted: derivedPotentialBoundaryAccepted,
+      derived_potential_boundary_plus_one_rejected: derivedPotentialBoundaryPlusOneRejected,
       amount_above_supported_range_rejected: true,
       policy_balance_above_supported_range_rejected: true,
       dual_potential_above_supported_range_rejected: true,
