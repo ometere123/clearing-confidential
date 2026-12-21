@@ -16,6 +16,7 @@ for cc_file in "$CC_CO_NOIR_BIN" "$CC_CIRCUIT" "$CC_SYNTHETIC_INPUT"; do
   [[ "$cc_file" = /* ]] && [ -f "$cc_file" ] || { printf 'Required absolute input is missing\n' >&2; exit 1; }
 done
 [ "$(stat -c '%a' "$CC_SYNTHETIC_INPUT")" = 600 ] || { printf 'Synthetic input must be owner-only\n' >&2; exit 1; }
+[ ! -L "$CC_SYNTHETIC_INPUT" ] || { printf 'Synthetic input must not be a symlink\n' >&2; exit 1; }
 test "$(git -C "$CC_CO_NOIR_UPSTREAM" rev-parse HEAD)" = f761f0d8bff8b9f66cc4711c802f293de5ed67e7
 test "$(realpath "$CC_CO_NOIR_BIN")" = "$(realpath "$CC_CO_NOIR_UPSTREAM/target/release/co-noir")"
 cc_g1="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir-common/src/crs/bn254_g1.dat"
@@ -23,7 +24,10 @@ cc_g2="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir-common/src/crs/bn254_g2.dat"
 cc_data="$CC_CO_NOIR_UPSTREAM/co-noir/co-noir/examples/data"
 [ "$(sha256sum "$cc_g1" | cut -d' ' -f1)" = a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec ]
 [ "$(sha256sum "$cc_g2" | cut -d' ' -f1)" = 01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f ]
-mkdir -p "$cc_work/configs" "$cc_work/output" "$cc_work/public"
+for cc_dir in configs output public; do
+  [ ! -e "$cc_work/$cc_dir" ] || { printf 'Refusing to overwrite existing experiment output\n' >&2; exit 1; }
+done
+mkdir "$cc_work/configs" "$cc_work/output" "$cc_work/public"
 # Delete only disposable synthetic plaintext, shares and logs from this run.
 trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/output/*.shared "$cc_work"/output/*.log' EXIT
 for cc_id in 0 1 2; do
@@ -32,6 +36,7 @@ for cc_id in 0 1 2; do
   for cc_peer in 0 1 2; do printf '\n[[network.parties]]\nid = %s\ndns_name = "127.0.0.1:%s"\ncert_path = "%s/cert%s.der"\n' "$cc_peer" "$((21210+cc_peer))" "$cc_data" "$cc_peer" >> "$cc_config"; done
 done
 cd "$cc_work"
+python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input
 "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "$CC_SYNTHETIC_INPUT" --protocol REP3 --out-dir output > output/split.log 2>&1
 cc_basename="$(basename "$CC_SYNTHETIC_INPUT")"
 cc_phase() {
@@ -50,14 +55,15 @@ cc_phase() {
     cc_status=0; wait "$cc_pid" || cc_status=$?
     if [ "$cc_status" -ne 0 ]; then printf '%s process exited %s\n' "$cc_name" "$cc_status" >&2; cc_failed=1; fi
   done
-  [ "$cc_failed" -eq 0 ] || return 1
   printf '%s phase elapsed-seconds and max-RSS-KiB by process:\n' "$cc_name"
-  for cc_id in 0 1 2; do cat "output/time-$cc_name-$cc_id"; done
+  for cc_id in 0 1 2; do if [ -f "output/time-$cc_name-$cc_id" ]; then cat "output/time-$cc_name-$cc_id"; fi; done
+  [ "$cc_failed" -eq 0 ] || return 1
 }
 cc_phase witness
 "$CC_CO_NOIR_BIN" create-vk --circuit "$CC_CIRCUIT" --crs "$cc_g1" --hasher keccak --vk public/verification-key
 cc_phase prove
 cmp -s output/proof.0 output/proof.1 && cmp -s output/proof.0 output/proof.2
+cmp -s public/public-input public/expected-public-input || { printf 'Proof public fields do not match the synthetic inventory statement\n' >&2; exit 1; }
 cp output/proof.0 public/proof
 "$CC_CO_NOIR_BIN" verify --proof public/proof --public-input public/public-input --vk public/verification-key --hasher keccak --crs "$cc_g2"
 python3 - <<'PY'

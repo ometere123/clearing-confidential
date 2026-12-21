@@ -220,12 +220,14 @@ jobs:
         env:
           CC_INVENTORY_WORK_DIR: ${{ runner.temp }}/cc-inventory-proof
           CC_ULTRAHONK_CRS_DIR: ${{ runner.temp }}/cc-inventory-proof/crs
+          CC_TEST_TMP: ${{ runner.temp }}
         run: |
           npm ci --prefix experiments/ultrahonk --ignore-scripts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
           CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-state-test.mts
+          python3 experiments/co-noir-inventory/test_expected_public.py
           CC_INVENTORY_EXPECTED_PUBLIC_INPUTS=experiments/ultrahonk/inventory-link/fixtures-v1/public-inputs.json pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck
         run: pnpm -r --if-present typecheck
