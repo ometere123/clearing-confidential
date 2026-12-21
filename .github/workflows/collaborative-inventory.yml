@@ -7,6 +7,14 @@ on:
         type: boolean
         required: true
         default: false
+      relation:
+        description: Fixed synthetic research relation to prove
+        type: choice
+        options:
+          - indivisible-star-v1
+          - partial-star-policy-v2
+        required: true
+        default: indivisible-star-v1
 permissions:
   contents: read
 jobs:
@@ -30,6 +38,7 @@ jobs:
         run: |
           python3 experiments/co-noir-inventory/test_summarize_run.py
           python3 experiments/co-noir-inventory/test_run_preflight.py
+          python3 experiments/co-noir-inventory/test_partition_synthetic.py
       - name: Build pinned current co-noir
         env:
           CC_CO_NOIR_UPSTREAM: ${{ runner.temp }}/co-snarks
@@ -49,6 +58,7 @@ jobs:
           CC_INVENTORY_WORK_DIR: ${{ runner.temp }}/cc-inventory-work
           CC_SYNTHETIC_MPC_INPUT_PATH: ${{ runner.temp }}/cc-mpc/synthetic-input.toml
           CC_INVENTORY_TEST_SEED: '11'
+          CC_INVENTORY_RELATION: ${{ inputs.relation }}
         run: |
           umask 077
           mkdir -m 700 "$RUNNER_TEMP/cc-mpc"
@@ -66,12 +76,14 @@ jobs:
           CC_SYNTHETIC_INPUT: ${{ runner.temp }}/cc-mpc/synthetic-input.toml
           CC_MPC_WORK: ${{ runner.temp }}/cc-mpc
           CC_CO_NOIR_MERGE_INPUTS: ${{ inputs.merge_inputs && '1' || '0' }}
+          CC_INVENTORY_RELATION: ${{ inputs.relation }}
         run: bash experiments/co-noir-inventory/run.sh
       - name: Write sanitized result summary
         if: always()
         env:
           CC_EXPERIMENT_OUTCOME: ${{ steps.collaborative_proof.outcome }}
           CC_MERGE_INPUTS: ${{ inputs.merge_inputs }}
+          CC_INVENTORY_RELATION: ${{ inputs.relation }}
         run: |
           set -euo pipefail
           umask 077

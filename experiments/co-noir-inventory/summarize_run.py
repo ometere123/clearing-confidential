@@ -10,9 +10,10 @@ PHASES = {'preflight', 'split', 'merge', 'witness', 'prove'}
 CATEGORIES = {'memory_allocation', 'unsupported_operation', 'input_parsing', 'unclassified'}
 PARTIES = {'all', 'runner', 'public-and-amounts', 'policies', 'openings-and-selection'}
 OUTCOMES = {'success', 'failure', 'cancelled', 'skipped'}
+RELATIONS = {'indivisible-star-v1', 'partial-star-policy-v2'}
 
 
-def summarize(output_dir: Path, outcome: str, merge_inputs: bool) -> dict:
+def summarize(output_dir: Path, outcome: str, merge_inputs: bool, relation: str = 'indivisible-star-v1') -> dict:
     output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     diagnostics = output_dir / 'diagnostics.tsv'
     failures = []
@@ -30,6 +31,7 @@ def summarize(output_dir: Path, outcome: str, merge_inputs: bool) -> dict:
                 failures.append({'phase': phase, 'party': party, 'exit_code': int(status), 'category': category})
     return {
         'schema_version': 1,
+        'relation': relation if relation in RELATIONS else 'unknown',
         'experiment_step_outcome': outcome if outcome in OUTCOMES else 'unknown',
         'merge_inputs': merge_inputs,
         'diagnostics_file_present': diagnostics.is_file() and not diagnostics.is_symlink(),
@@ -44,7 +46,7 @@ def main() -> None:
         raise SystemExit('Usage: summarize_run.py OUTPUT_DIR OUTCOME MERGE_INPUTS')
     os.umask(0o077)
     root = Path(sys.argv[1]).resolve()
-    result = summarize(root, sys.argv[2], sys.argv[3] == 'true')
+    result = summarize(root, sys.argv[2], sys.argv[3] == 'true', os.environ.get('CC_INVENTORY_RELATION', 'indivisible-star-v1'))
     target = root / 'sanitized-run.json'
     fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, 'w', encoding='utf-8') as stream:

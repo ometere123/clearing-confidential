@@ -10,6 +10,8 @@ umask 077
 cc_repo="$(git rev-parse --show-toplevel)"
 cc_work="$(realpath "$CC_MPC_WORK")"
 cc_memory_limit_kib="${CC_CO_NOIR_VIRTUAL_MEMORY_KIB:-4194304}"
+cc_relation="${CC_INVENTORY_RELATION:-indivisible-star-v1}"
+case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
 case "$cc_work/" in "$cc_repo/"*) printf 'Scratch must be outside the repository\n' >&2; exit 1;; esac
 [ "$(stat -c '%a' "$cc_work")" = 700 ] || { printf 'Scratch must be owner-only\n' >&2; exit 1; }
 
@@ -81,7 +83,7 @@ cc_merge="${CC_CO_NOIR_MERGE_INPUTS:-0}"
 if [ "$cc_merge" = 1 ]; then
   cc_current_phase=merge
   cc_current_party=runner
-  python3 "$cc_repo/experiments/co-noir-inventory/partition_synthetic.py" "$CC_SYNTHETIC_INPUT" inputs
+  python3 "$cc_repo/experiments/co-noir-inventory/partition_synthetic.py" "$CC_SYNTHETIC_INPUT" inputs "$cc_relation"
   for cc_group in public-and-amounts policies openings-and-selection; do
     if ! "$CC_CO_NOIR_BIN" split-input --circuit "$CC_CIRCUIT" --input "inputs/$cc_group.toml" --protocol REP3 --out-dir output > "output/split-$cc_group.log" 2>&1; then
       printf 'Synthetic input group splitting failed\n' >&2; cc_record_failure split "$cc_group" 1 "output/split-$cc_group.log"; exit 1

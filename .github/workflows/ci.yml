@@ -231,6 +231,9 @@ jobs:
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-policy-oracle.mts
           python3 experiments/mp-spdz/test_partial_star.py
           python3 experiments/co-noir-inventory/test_public_fixture.py
+          python3 experiments/co-noir-inventory/test_partition_synthetic.py
+          python3 experiments/co-noir-inventory/test_summarize_run.py
+          python3 experiments/co-noir-inventory/test_run_preflight.py
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-state-test.mts
           python3 experiments/co-noir-inventory/test_expected_public.py

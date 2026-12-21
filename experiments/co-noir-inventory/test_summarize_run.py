@@ -24,6 +24,7 @@ class SanitizedRunSummaryTest(unittest.TestCase):
             )
             result = summarize(root, 'failure', True)
             self.assertEqual(result['experiment_step_outcome'], 'failure')
+            self.assertEqual(result['relation'], 'indivisible-star-v1')
             self.assertTrue(result['merge_inputs'])
             self.assertTrue(result['diagnostics_file_present'])
             self.assertEqual(result['failure_categories'], [
@@ -43,9 +44,16 @@ class SanitizedRunSummaryTest(unittest.TestCase):
             self.assertFalse(result['diagnostics_file_present'])
             self.assertFalse(result['merge_inputs'])
             self.assertEqual(set(result), {
-                'schema_version', 'experiment_step_outcome', 'merge_inputs', 'diagnostics_file_present',
+                'schema_version', 'relation', 'experiment_step_outcome', 'merge_inputs', 'diagnostics_file_present',
                 'failure_categories', 'private_process_logs_included', 'input_or_share_data_included',
             })
+
+    def test_only_known_research_relation_names_are_retained(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            result = summarize(Path(temporary), 'success', True, 'partial-star-policy-v2')
+            self.assertEqual(result['relation'], 'partial-star-policy-v2')
+            unsafe = summarize(Path(temporary) / 'other', 'success', True, 'private-witness-name')
+            self.assertEqual(unsafe['relation'], 'unknown')
 
 
 if __name__ == '__main__':
