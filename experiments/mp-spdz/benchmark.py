@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reproduce the small MP-SPDZ feasibility benchmark from an external install."""
 import argparse
+from itertools import product
 import json
 import os
 import re
@@ -49,6 +50,45 @@ BOUNDED_CYCLE_FIXTURES = {
     # A declared inventory can be fully rejected; the exact result is empty.
     "accepted-subset-empty": [[4, 2, 0, 0, 6, 1, 3, 0], [3, 4, 0, 0, 5, 1, 2, 0], [2, 3, 0, 0, 4, 0, 3, 0]],
 }
+FOUR_RECORD_CYCLE_FIXTURES = {
+    # Each party enters every endpoint-owned record opening/acceptance bit,
+    # followed by that party's [balance, reserve, spend-cap, receipt-floor].
+    "all-accepted": [
+        [4, 1, 2, 1, 1, 1, 16, 1, 13, 0],
+        [4, 1, 3, 1, 1, 1, 15, 1, 12, 1],
+        [3, 1, 2, 1, 14, 0, 13, 0],
+    ],
+    "parallel-tie": [
+        [1, 1, 1, 0, 1, 1, 10, 0, 1, 0],
+        [1, 1, 1, 0, 1, 1, 10, 0, 10, 0],
+        [1, 0, 1, 0, 10, 0, 10, 0],
+    ],
+    "mismatched-opening": [
+        [1, 1, 1, 0, 1, 1, 10, 0, 1, 0],
+        [2, 1, 1, 0, 1, 1, 10, 0, 10, 0],
+        [1, 0, 1, 0, 10, 0, 10, 0],
+    ],
+    "inconsistent-acceptance": [
+        [1, 1, 1, 0, 1, 1, 10, 0, 1, 0],
+        [1, 0, 1, 0, 1, 1, 10, 0, 10, 0],
+        [1, 0, 1, 0, 10, 0, 10, 0],
+    ],
+    "infeasible-floors": [
+        [4, 1, 2, 1, 1, 1, 16, 1, 13, 4],
+        [4, 1, 3, 1, 1, 1, 15, 1, 12, 4],
+        [3, 1, 2, 1, 14, 0, 13, 4],
+    ],
+    "invalid-range": [
+        [5, 1, 2, 1, 1, 1, 16, 1, 13, 0],
+        [5, 1, 3, 1, 1, 1, 15, 1, 12, 1],
+        [3, 1, 2, 1, 14, 0, 13, 0],
+    ],
+    "accepted-empty": [
+        [4, 0, 2, 0, 1, 0, 16, 1, 13, 0],
+        [4, 0, 3, 0, 1, 0, 15, 1, 12, 0],
+        [3, 0, 2, 0, 14, 0, 13, 0],
+    ],
+}
 
 
 def write_inputs(root: Path, scenario: str, program: str) -> None:
@@ -60,6 +100,8 @@ def write_inputs(root: Path, scenario: str, program: str) -> None:
         values = PARTIAL_STAR_FIXTURES[scenario]
     elif program == "bounded-cycle":
         values = BOUNDED_CYCLE_FIXTURES[scenario]
+    elif program == "four-record-cycle":
+        values = FOUR_RECORD_CYCLE_FIXTURES[scenario]
     else:
         values = FIXTURES[scenario]
     for party, pair in enumerate(values):
@@ -165,6 +207,56 @@ def parse_bounded_cycle_outputs(output: str, expected: dict) -> dict:
     return result
 
 
+def four_record_cycle_oracle(values: list[list[int]]) -> dict:
+    """Enumerate all bounded discharge vectors for four directed records."""
+    if len(values) != 3 or [len(party) for party in values] != [10, 10, 8]:
+        raise ValueError("four-record fixture must contain 10/10/8 endpoint and policy inputs")
+    p0, p1, p2 = values
+    edges = [
+        (p0[0], p1[0], p0[1], p1[1], 0, 1, 2),
+        (p1[2], p2[0], p1[3], p2[1], 1, 2, 1),
+        (p2[2], p0[2], p2[3], p0[3], 2, 0, 3),
+        (p0[4], p1[4], p0[5], p1[5], 0, 1, 2),
+    ]
+    policies = [p0[6:10], p1[6:10], p2[4:8]]
+    domain_ok = all(1 <= amount <= 4 for edge in edges for amount in edge[:2])
+    domain_ok = domain_ok and all(accept in (0, 1) for edge in edges for accept in edge[2:4])
+    domain_ok = domain_ok and all(
+        0 <= balance <= 20 and 0 <= reserve <= balance and 0 <= cap <= 20 and 0 <= floor <= 4
+        for balance, reserve, cap, floor in policies
+    )
+    openings_match = all(debtor_amount == creditor_amount for debtor_amount, creditor_amount, *_ in edges)
+    acceptance_match = all(debtor_accept == creditor_accept for _, _, debtor_accept, creditor_accept, *_ in edges)
+    best = None
+    if domain_ok and openings_match and acceptance_match:
+        for discharge in product(range(5), repeat=4):
+            if any(discharge[i] > edges[i][0] * edges[i][2] for i in range(4)):
+                continue
+            net = [discharge[0] + discharge[3] - discharge[2],
+                   discharge[1] - discharge[0] - discharge[3], discharge[2] - discharge[1]]
+            feasible = all(
+                net[i] <= policies[i][2]
+                and policies[i][0] - net[i] >= policies[i][1]
+                and (policies[i][3] == 0 or net[i] <= -policies[i][3])
+                for i in range(3)
+            )
+            if not feasible:
+                continue
+            weighted = sum(discharge[i] * edges[i][6] for i in range(4))
+            total = sum(discharge)
+            cash = sum(max(position, 0) for position in net)
+            candidate = (weighted, total, -cash)
+            if best is None or candidate > best[0]:
+                best = candidate, net, weighted, total, cash
+    return {
+        "feasible": best is not None,
+        "weighted": best[2] if best else 0,
+        "total": best[3] if best else 0,
+        "cash": best[4] if best else 0,
+        "net_positions": best[1] if best else [0, 0, 0],
+    }
+
+
 def sample_group_rss(pgid: int, page_size: int) -> tuple[int, int]:
     total = largest = 0
     for entry in Path("/proc").iterdir():
@@ -190,6 +282,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         "weighted-optimizer": "cc_weighted_optimizer",
         "partial-star": "cc_partial_star",
         "bounded-cycle": "cc_bounded_cycle",
+        "four-record-cycle": "cc_four_record_cycle",
         "constraint": "cc_constraint",
     }[program]
     if protocol == "rep3":
@@ -197,6 +290,8 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
     else:
         command = ["Scripts/compile-run.py", "-F", "128", "-E", "mascot", program_name, "--", "-N", "3", "-e"]
     if program == "bounded-cycle":
+        command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
+    if program == "four-record-cycle":
         command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
     started = time.perf_counter()
     process = subprocess.Popen(command, cwd=root, env=env, stdout=subprocess.PIPE,
@@ -210,7 +305,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         max_single = max(max_single, single_rss)
         time.sleep(0.05)
     output, _ = process.communicate()
-    if program == "bounded-cycle":
+    if program in ("bounded-cycle", "four-record-cycle"):
         # MP-SPDZ stores output per party when -OF . is enabled. The harness
         # reads those separate files only to check the owner-routing fixture;
         # a single-admin runner can still inspect every party's output.
@@ -267,6 +362,13 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         except RuntimeError:
             print(output, file=sys.stderr)
             raise
+    if program == "four-record-cycle":
+        expected = four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES[scenario])
+        try:
+            result["four_record_cycle_outputs"] = parse_bounded_cycle_outputs(output, expected)
+        except RuntimeError:
+            print(output, file=sys.stderr)
+            raise
     return result
 
 
@@ -274,7 +376,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mp-spdz", required=True, type=Path, help="path to MP-SPDZ v0.4.4 distribution")
     parser.add_argument("--protocol", choices=("rep3", "mascot"), default="rep3")
-    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle"), default="constraint")
+    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle", "four-record-cycle"), default="constraint")
     parser.add_argument("--scenario", default="valid")
     parser.add_argument("--runs", type=int, default=5)
     args = parser.parse_args()
@@ -283,6 +385,7 @@ def main() -> None:
         "weighted-optimizer": WEIGHTED_FIXTURES,
         "partial-star": PARTIAL_STAR_FIXTURES,
         "bounded-cycle": BOUNDED_CYCLE_FIXTURES,
+        "four-record-cycle": FOUR_RECORD_CYCLE_FIXTURES,
     }[args.program]
     if args.scenario not in valid_scenarios:
         parser.error(f"scenario must be one of {', '.join(valid_scenarios)} for {args.program}")
@@ -292,6 +395,7 @@ def main() -> None:
         "weighted-optimizer": "cc_weighted_optimizer.mpc",
         "partial-star": "cc_partial_star.mpc",
         "bounded-cycle": "cc_bounded_cycle.mpc",
+        "four-record-cycle": "cc_four_record_cycle.mpc",
     }[args.program]
     source = Path(__file__).with_name(source_name)
     target = root / "Programs" / "Source" / source.name

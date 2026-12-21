@@ -239,6 +239,8 @@ jobs:
       - name: Cloudflare Worker Testnet deploy dry-run (no remote writes)
         run: pnpm --filter @clearing-confidential/api run deploy:dry-run
       - run: cargo build --release -p clearing-optimizer
+      - name: Check bounded min-cost primal/dual clearing certificates against exhaustive oracle
+        run: node experiments/flow-dual/test-netting-certificate.mjs
       - name: Check bounded inventory relations and public proof fixtures
         env:
           CC_INVENTORY_WORK_DIR: ${{ runner.temp }}/cc-inventory-proof

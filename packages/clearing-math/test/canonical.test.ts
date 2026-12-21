@@ -5,6 +5,7 @@ import { createObligationCommitment, createParticipantSigningKeyPair, createReci
 import { deadlineWeight, referenceDay } from "@clearing-confidential/schema";
 import { computeConfidentialInventoryRoots, computeConfidentialPolicyRoot } from "@clearing-confidential/soroban";
 import { solveAndVerifyCanonicalSnapshot } from "../src/canonical";
+import { solveWithCertificate as solveFlowDualCertificate, verifyCertificate as verifyFlowDualCertificate } from "../../../experiments/flow-dual/netting-certificate.mjs";
 import {
   buildCanonicalClearingStatement,
   buildCanonicalStatementFromSignedAcceptedInventory,
@@ -117,6 +118,37 @@ describe("canonical Clearing adapter", () => {
     expect(() => solveAndVerifyCanonicalSnapshot({ ...snapshot, objective_version: -1 })).toThrow();
   });
 
+  it("matches canonical Clearing on a divisible offsetting cycle with a compact primal/dual witness", () => {
+    const parties = [partyA, partyB, partyC].map((address) => ({
+      address, balance: "8", reserve: "2", max_debit: "2", min_receipt: "0", policy_version: 1,
+    }));
+    const edges = [[partyA, partyB, 4], [partyB, partyC, 2], [partyC, partyA, 3]].map(([debtor, creditor, weight], index) => ({
+      id: String(index + 1).padStart(64, "0"), debtor, creditor, amount: "2", version: 1, weight, partial_allowed: true,
+    }));
+    const round = makeSnapshot(parties, edges);
+    const canonical = solveAndVerifyCanonicalSnapshot(round);
+    const indexOf = new Map(parties.map((party, index) => [party.address, index]));
+    const problem = {
+      participants: parties.length,
+      obligations: edges.map((edge) => ({
+        from: indexOf.get(edge.debtor)!, to: indexOf.get(edge.creditor)!,
+        capacity: BigInt(edge.amount), weight: BigInt(edge.weight),
+      })),
+      policies: parties.map((party) => ({
+        balance: BigInt(party.balance), reserve: BigInt(party.reserve),
+        spendCap: BigInt(party.max_debit), minReceipt: BigInt(party.min_receipt),
+      })),
+      periodBudget: null,
+    };
+    const dual = solveFlowDualCertificate(problem);
+    expect(canonical.verification.verified).toBe(true);
+    expect(dual.feasible).toBe(true);
+    if (!dual.feasible) throw new Error("restricted flow certificate fixture unexpectedly infeasible");
+    expect(verifyFlowDualCertificate(problem, dual.certificate).ok).toBe(true);
+    expect([dual.objective.weightedDischarge, dual.objective.totalDischarge, dual.objective.cashMovement])
+      .toEqual([BigInt(canonical.result.W), BigInt(canonical.result.D), BigInt(canonical.result.cash_moved)]);
+  });
+
   it("keeps legacy lexicographic priority separate from canonical weighted discharge", () => {
     const canonical = solveAndVerifyCanonicalSnapshot(weightedCounterexample);
     const legacy = solveClearingRound(makeLegacyRound(weightedCounterexample));
@@ -220,6 +252,25 @@ describe("canonical Clearing adapter", () => {
     expect(checked.result.discharge.map((item: any) => item.amount)).toEqual(["4", "3", "2"]);
     expect([checked.result.W, checked.result.D, checked.result.cash_moved]).toEqual(["17", "9", "2"]);
     expect(checked.result.net_positions.map((item: any) => item.net)).toEqual(expected.owner_scoped_net_positions.map(String));
+  });
+
+  it("matches the four-record MPC candidate against the inherited weighted optimizer", () => {
+    const parties = [
+      { address: partyA, balance: "16", reserve: "1", max_debit: "13", min_receipt: "0", policy_version: 1 },
+      { address: partyB, balance: "15", reserve: "1", max_debit: "12", min_receipt: "1", policy_version: 1 },
+      { address: partyC, balance: "14", reserve: "0", max_debit: "13", min_receipt: "0", policy_version: 1 },
+    ];
+    const edges = [
+      { id: "1".padStart(64, "0"), debtor: partyA, creditor: partyB, amount: "4", version: 1, weight: 2, partial_allowed: true },
+      { id: "2".padStart(64, "0"), debtor: partyB, creditor: partyC, amount: "3", version: 1, weight: 1, partial_allowed: true },
+      { id: "3".padStart(64, "0"), debtor: partyC, creditor: partyA, amount: "2", version: 1, weight: 3, partial_allowed: true },
+      { id: "4".padStart(64, "0"), debtor: partyA, creditor: partyB, amount: "1", version: 1, weight: 2, partial_allowed: true },
+    ];
+    const checked = solveAndVerifyCanonicalSnapshot(makeSnapshot(parties, edges));
+    expect(checked.verification.verified).toBe(true);
+    expect(checked.result.discharge.map((entry: any) => entry.amount)).toEqual(["4", "3", "2", "1"]);
+    expect([checked.result.W, checked.result.D, checked.result.cash_moved]).toEqual(["19", "10", "3"]);
+    expect(checked.result.net_positions.map((entry: any) => entry.net)).toEqual(["3", "-2", "-1"]);
   });
 
   it("differentially verifies MPC results for rejected-edge subsets against canonical Clearing", () => {

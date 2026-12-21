@@ -1,0 +1,208 @@
+{
+  "schema_version": "cc-mp-spdz-four-record-cycle-results-v1",
+  "status": "local_functional_mpc_measurement; same_host_single_admin; no_zk_proof_or_settlement",
+  "source_commit": "a807181e5e2133952a4bf6691d0bce79c1318ef5",
+  "source_dirty": true,
+  "program": "cc_four_record_cycle.mpc",
+  "program_sha256": "36ac2d5c8df76199096ea66dace55809d5c3ebc0c599973a9359a65fa7b27e5e",
+  "harness": "benchmark.py",
+  "harness_sha256": "3a24fbaaf61c764afe1ca49bed2a45c556fbc38c25a0430a92f36bd950e4cf77",
+  "test_sha256": "5d49b72fc4bd870205de9b03794e2a8deb0450c48db564cbf5b1ed18810433bf",
+  "toolchain": {
+    "name": "MP-SPDZ",
+    "version": "0.4.4",
+    "release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
+    "protocol": "Rep3 malicious security, 64-bit ring",
+    "command": "python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-cycle --scenario <scenario> --runs 1"
+  },
+  "network": "three parties; four directed partial obligations: 0->1, 1->2, 2->0, 0->1",
+  "objective": "maximize weighted discharge, then total discharge, then minimize cash; weights [2,1,3,2]",
+  "bounded_domain": "record amounts 1..4; participant balances/caps 0..20; reserve 0..balance; net receipt floors 0..4; 625 exhaustive discharge candidates",
+  "output_disclosure": "each simulated party receives only a feasibility bit and its net position through owner-scoped reveal; benchmark harness/operator reads all three logs to check parity",
+  "environment": {
+    "os": "Linux 6.18.64 x86_64",
+    "python": "3.12.14",
+    "cpu": "AMD EPYC 9V74",
+    "visible_logical_cpus": 5,
+    "host_memory_bytes": 18882637824,
+    "administrative_domains": 1
+  },
+  "runs": {
+    "all-accepted": {
+      "oracle_objective": {
+        "weighted_discharge": "19",
+        "total_discharge": "10",
+        "cash_movement": "3"
+      },
+      "observed_owner_outputs": {
+        "feasible": true,
+        "owner_scoped_net_positions": [
+          3,
+          -2,
+          -1
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 7.39912,
+      "wall_seconds_including_compile_startup": 20.229969796986552,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.57,
+      "max_sampled_single_process_rss_mb": 264.92,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    },
+    "parallel-tie": {
+      "oracle_objective": {
+        "weighted_discharge": "2",
+        "total_discharge": "1",
+        "cash_movement": "1"
+      },
+      "observed_owner_outputs": {
+        "feasible": true,
+        "owner_scoped_net_positions": [
+          1,
+          -1,
+          0
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 7.30441,
+      "wall_seconds_including_compile_startup": 19.79362894699443,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.5,
+      "max_sampled_single_process_rss_mb": 264.93,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    },
+    "mismatched-opening": {
+      "oracle_objective": {
+        "weighted_discharge": "0",
+        "total_discharge": "0",
+        "cash_movement": "0"
+      },
+      "observed_owner_outputs": {
+        "feasible": false,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 8.30221,
+      "wall_seconds_including_compile_startup": 20.742925630009267,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.52,
+      "max_sampled_single_process_rss_mb": 264.93,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    },
+    "inconsistent-acceptance": {
+      "oracle_objective": {
+        "weighted_discharge": "0",
+        "total_discharge": "0",
+        "cash_movement": "0"
+      },
+      "observed_owner_outputs": {
+        "feasible": false,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 7.27166,
+      "wall_seconds_including_compile_startup": 18.8236793790129,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.62,
+      "max_sampled_single_process_rss_mb": 269.93,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    },
+    "infeasible-floors": {
+      "oracle_objective": {
+        "weighted_discharge": "0",
+        "total_discharge": "0",
+        "cash_movement": "0"
+      },
+      "observed_owner_outputs": {
+        "feasible": false,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 8.48593,
+      "wall_seconds_including_compile_startup": 20.81046343399794,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.54,
+      "max_sampled_single_process_rss_mb": 274.93,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    },
+    "invalid-range": {
+      "oracle_objective": {
+        "weighted_discharge": "0",
+        "total_discharge": "0",
+        "cash_movement": "0"
+      },
+      "observed_owner_outputs": {
+        "feasible": false,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 7.11346,
+      "wall_seconds_including_compile_startup": 19.016085116978502,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.44,
+      "max_sampled_single_process_rss_mb": 274.92,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    },
+    "accepted-empty": {
+      "oracle_objective": {
+        "weighted_discharge": "0",
+        "total_discharge": "0",
+        "cash_movement": "0"
+      },
+      "observed_owner_outputs": {
+        "feasible": true,
+        "owner_scoped_net_positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "matched_oracle": true,
+      "mp_spdz_seconds_including_offline_and_online": 8.48186,
+      "wall_seconds_including_compile_startup": 18.74522520499886,
+      "all_party_sent_mb": 469.13,
+      "party0_sent_mb": 156.377,
+      "party0_rounds_approx": 14263,
+      "max_sampled_process_group_rss_mb": 563.54,
+      "max_sampled_single_process_rss_mb": 264.93,
+      "compiler_summary": "Expected communication is 86.4045 MB online and 377.35 MB offline."
+    }
+  },
+  "limitations": [
+    "All three MPC parties are local processes controlled by one administrator; this is not operator-private infrastructure evidence.",
+    "Inputs have no participant signatures, authenticated inventory commitments, ciphertext/opening consistency or live chain-state binding.",
+    "The program computes a bounded exhaustive optimum but does not emit a standalone optimality certificate or a zero-knowledge proof.",
+    "No participant wallet authorization, Soroban verification, settlement, receipt or recovery was executed.",
+    "One run per fixture is a lab sample, not a latency distribution; measured traffic includes protocol preprocessing and localhost communication.",
+    "The fixed graph and tiny numeric domain do not establish institutional workload scalability."
+  ]
+}

@@ -5,7 +5,13 @@ import json
 from pathlib import Path
 import unittest
 
-from benchmark import BOUNDED_CYCLE_FIXTURES, bounded_cycle_oracle, parse_bounded_cycle_outputs
+from benchmark import (
+    BOUNDED_CYCLE_FIXTURES,
+    FOUR_RECORD_CYCLE_FIXTURES,
+    bounded_cycle_oracle,
+    four_record_cycle_oracle,
+    parse_bounded_cycle_outputs,
+)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -61,11 +67,53 @@ class BoundedCycleTest(unittest.TestCase):
 
     def test_recorded_source_hashes_match_current_experiment(self):
         metadata = json.loads((ROOT / "RESULTS-2026-12-21-bounded-cycle.json").read_text(encoding="utf-8"))
+        source = ROOT / "cc_bounded_cycle.mpc"
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), metadata["current_source_sha256"])
+
+    def test_four_record_inventory_oracle_covers_tie_and_adversarial_endpoints(self):
+        self.assertEqual(
+            four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES["parallel-tie"]),
+            {"feasible": True, "weighted": 2, "total": 1, "cash": 1, "net_positions": [1, -1, 0]},
+        )
+        all_accepted = four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES["all-accepted"])
+        self.assertTrue(all_accepted["feasible"])
+        self.assertEqual(all_accepted["net_positions"], [3, -2, -1])
+        self.assertEqual((all_accepted["weighted"], all_accepted["total"], all_accepted["cash"]), (19, 10, 3))
+        self.assertEqual(
+            four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES["accepted-empty"]),
+            {"feasible": True, "weighted": 0, "total": 0, "cash": 0, "net_positions": [0, 0, 0]},
+        )
+        for name in ("mismatched-opening", "inconsistent-acceptance", "infeasible-floors", "invalid-range"):
+            with self.subTest(name=name):
+                result = four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES[name])
+                self.assertFalse(result["feasible"])
+                self.assertEqual(result["net_positions"], [0, 0, 0])
+
+    def test_four_record_fixture_owner_input_layouts_are_well_formed(self):
+        for name, values in FOUR_RECORD_CYCLE_FIXTURES.items():
+            with self.subTest(name=name):
+                self.assertEqual([len(party) for party in values], [10, 10, 8])
+                four_record_cycle_oracle(values)
+
+    def test_four_record_result_pins_current_source_and_all_oracle_outputs(self):
+        metadata = json.loads((ROOT / "RESULTS-2026-12-21-four-record-cycle.json").read_text(encoding="utf-8"))
         for field, path in (
-            ("current_source_sha256", ROOT / "cc_bounded_cycle.mpc"),
-            ("current_benchmark_sha256", ROOT / "benchmark.py"),
+            ("program_sha256", ROOT / "cc_four_record_cycle.mpc"),
+            ("harness_sha256", ROOT / "benchmark.py"),
+            ("test_sha256", ROOT / "test_bounded_cycle.py"),
         ):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), metadata[field], field)
+        self.assertEqual(set(metadata["runs"]), set(FOUR_RECORD_CYCLE_FIXTURES))
+        for name, evidence in metadata["runs"].items():
+            with self.subTest(name=name):
+                oracle = four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES[name])
+                self.assertTrue(evidence["matched_oracle"])
+                self.assertEqual(evidence["observed_owner_outputs"]["owner_scoped_net_positions"], oracle["net_positions"])
+                self.assertEqual(evidence["oracle_objective"], {
+                    "weighted_discharge": str(oracle["weighted"]),
+                    "total_discharge": str(oracle["total"]),
+                    "cash_movement": str(oracle["cash"]),
+                })
 
 
 if __name__ == "__main__":

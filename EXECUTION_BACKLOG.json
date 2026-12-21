@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-21T21:15:00Z",
+  "updated_at": "2026-12-21T21:42:00Z",
   "branch": "work",
   "baseline_commit": "d3e4f942161709c51d9a197eef4a7f4ea105cce9",
   "items": [
@@ -100,9 +100,27 @@
         "packages/clearing-math/test/canonical.test.ts: deterministic 3/6/12/25/50/100 participant networks, two all-partial edges per participant, inherited optimizer + independent certificate verification and input-order invariance; local targeted test passed (170 ms test body)",
         "packages/clearing-math/test/canonical.test.ts: bounded three-edge cycle MPC fixture matches inherited optimizer and independent certificate verifier (discharges 4/3/2; W=17, D=9, cash=2; owner net positions [2,-1,-1]); canonical suite 18/18 passed locally",
         "packages/clearing-math/test/canonical.test.ts: a four-record parallel-obligation objective tie reproduces the inherited optimizer output and remains invariant under reversed participant/edge input order; canonical suite 23/23 passed locally",
+        "packages/clearing-math/test/canonical.test.ts: all-accepted four-record MPC candidate matches the inherited optimizer and certificate verifier (discharges [4,3,2,1], W=19,D=10,cash=3, nets [3,-2,-1]); canonical suite 24/24 passed",
+        "packages/clearing-math/test/canonical.test.ts: restricted min-cost flow primal/dual witness agrees with canonical Clearing on a divisible three-party offsetting cycle; canonical suite 25/25 passed locally",
         "The root-packed bounded tie experiment matches this fixture's observed greatest-ID-first discharge selection, but does not specify general tie semantics."
       ],
       "next_action": "Continue differential cases across graph shapes, policy ties and record-ID permutations. Treat greatest-ID-first as an observed fixture behavior only until the inherited optimizer's global tie semantics are specified; expand proof support only where equivalence is checked."
+    },
+    {
+      "id": "OPTIMALITY-DUAL-FLOW-RESEARCH",
+      "status": "restricted_divisible_min_cost_circulation_primal_dual_prototype_passes_local_seeded_oracle_and_one_canonical_case; not_a_canonical_general_certificate",
+      "depends_on": [
+        "MATH-DIFFERENTIAL-PARITY"
+      ],
+      "acceptance": "For an explicitly supported divisible-obligation network-flow subset, exact primal flow and dual potentials establish feasibility and optimality with arithmetic bounds; differential results agree with both exhaustive search and canonical Clearing for fixtures where equivalence is established. Unsupported discrete and policy cases are rejected or clearly excluded.",
+      "evidence": [
+        "experiments/flow-dual/netting-certificate.mjs: BigInt objective scalarization, lower/upper capacity constraints, conservation and nonnegative reduced costs on all residual arcs",
+        "experiments/flow-dual/test-netting-certificate.mjs and results-certificate.json: deterministic seed 0x5c1ea2, 65 feasible and 17 infeasible generated/fixed cases agree with direct exhaustive search; one malformed primal and one malformed dual certificate are rejected; maximum small candidate space 216 and flow-plus-potential vector length 21",
+        "experiments/flow-dual/results-certificate.json: three host samples on 3/6/12/25/50/100 participant topologies; 100 participants/200 obligations use 501 flow-plus-potential entries and 44.377 ms median host solve-plus-verify (44.924 ms max), not proof or chain latency",
+        "packages/clearing-math/test/canonical.test.ts: one divisible 3-party offsetting cycle matches inherited optimizer weighted/total/cash outputs and independently verifies the host-side primal/dual witness; full canonical suite 25/25 passed locally",
+        "experiments/flow-dual/README.md and BENCHMARKS.md describe the current scope and explicit exclusions"
+      ],
+      "next_action": "Add arithmetic-bound mutation cases and compare more supported unique-optimum instances to Clearing's canonical solver; establish exactly which canonical constraints map to this circulation before exploring a circuit encoding. Do not treat this restricted host prototype as general Clearing optimality proof evidence."
     },
     {
       "id": "ZK-ACCEPTED-SET",
@@ -312,7 +330,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "same_host_fixed_star_and_cycle_experiments; co_noir_exact_relation_proof_timed_out",
+      "status": "same_host_fixed_star_and_three_and_four_record_cycle_experiments; seven_four_record_scenarios_match_exact_oracle; independent_admin_domains_unavailable",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -350,12 +368,14 @@
         "GitHub Actions run 50764763142 passed all eight CI jobs for commit 7f8f34007f61815045c019585e4cbedfb84ea8f6",
         "experiments/mp-spdz/cc_bounded_cycle.mpc and experiments/mp-spdz/RESULTS-2026-12-21-bounded-cycle.json: three valid Rep3 runs on a fixed three-party directed cycle matched an independent exact oracle; mismatched opening, unaccepted edge, impossible receipt floors and out-of-range amount rejected",
         "experiments/mp-spdz/test_bounded_cycle.py: exact outputs, adversarial fixture behavior and source/harness hash checks",
+        "experiments/mp-spdz/cc_four_record_cycle.mpc and RESULTS-2026-12-21-four-record-cycle.json: 625-candidate four-record Rep3 search; seven all-accepted/tie/empty/malformed/infeasible scenarios match an independent exact oracle. Owner-scoped outputs only; protocol samples 7.113–8.486 s, 469.13 MB global traffic, 14,263 approximate rounds and 563.44–563.62 MB sampled process-group RSS.",
+        "packages/clearing-math/test/canonical.test.ts: all-accepted four-record case independently matches Clearing's inherited optimizer and certificate verifier (discharges [4,3,2,1], W=19,D=10,cash=3, net [3,-2,-1]). Local MP-SPDZ and canonical tests pass; same-host only.",
         "Bounded-cycle owner-scoped output rerun: valid runs 1.804\u20132.257 s; invalid cases 1.842\u20133.243 s; 91.5104 MB aggregate traffic; ~2,903 rounds; 186.45\u2013186.74 MB sampled process-group RSS. Each party receives its own feasibility bit and net only; the one-admin harness reads all party logs. This is not operator privacy, independent administration or general scaling.",
         "GitHub Actions run 50806384536 for accepted-subset changes was automatically cancelled when successor commit bb40684 was pushed; latest hosted CI run 50807388793 includes those changes and is pending",
         "Hosted co-noir run 50803820698 built current co-noir and generated the synthetic witness, but all three same-host REP3 proof processes hit the configured 1,800 s phase timeout (peak RSS 2,011,904/1,520,232/1,469,804 KiB); no proof artifact or verification result",
         "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence"
       ],
-      "next_action": "Generalize the fixed four-record accepted/rejected circuit to witness-selected record states while preserving the exact contract root encoding; add mutation cases for every status transition and prove a representative dynamic pattern. Then bind participant-origin acceptance and ciphertext/opening equality. Preserve the local prover and synthetic-context caveats; no Soroban verifier or settlement is enabled. Continue MPC/ZK composition and collusion, abort and recovery experiments independently."
+      "next_action": "Add authenticated participant-origin inventory and commitment inputs to the four-record private computation, then measure broader graph sizes, per-owner disclosures, interruption/dropout and inconsistent-share rejection. Keep same-host results separate from future independently administered deployment evidence; do not claim operator privacy or settlement."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
@@ -445,5 +465,5 @@
       "next_action": "Replace endpoint agreement with authenticated ledger inclusion or another cryptographic chain-state proof and enforce proof/state freshness at the on-chain boundary. Two public responses are a consistency signal only; no settlement authorization."
     }
   ],
-  "next_action": "Run full workspace tests and typechecks plus fresh public-only tie-proof verification; commit/push the corrected relation, archived predecessor, pins, varied-ID CI coverage, generated SDK index and canonical regression; resolve successor hosted CI. Then measure a matching clearing-specific Groth16/Soroban verifier while continuing participant-origin acceptance, ciphertext/opening consistency, authenticated state binding, distributed computation and operator-private proving. Keep settlement disabled until sound on-chain linkage is established."
+  "next_action": "Run final local checks for the four-record MPC and restricted primal/dual additions, commit/push both with evidence, and resolve their hosted CI. Then build a matching pinned Groth16/Soroban relation for the 10-field root-packed clearing statement or record a measured incompatibility. Continue authenticated participant-origin input, ciphertext/opening consistency, current-state binding and distributed proof composition. Keep settlement disabled until sound on-chain inventory/output linkage is established."
 }

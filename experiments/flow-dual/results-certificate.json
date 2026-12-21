@@ -1,0 +1,108 @@
+{
+  "schema_version": "cc-flow-dual-netting-v1",
+  "status": "research_subproblem_only; integer_primal_dual_certificate_checked; not_canonical_or_zk",
+  "seed": "0x5c1ea2",
+  "fixed_fixtures": 2,
+  "random_samples": 80,
+  "feasible_cases_checked": 65,
+  "infeasible_cases_checked": 17,
+  "malformed_primal_certificates_rejected": 1,
+  "malformed_dual_certificates_rejected": 1,
+  "maximum_enumerated_direct_candidates": 216,
+  "maximum_small_oracle_certificate_flow_plus_potential_entries": 21,
+  "host_benchmarks": [
+    {
+      "participants": 3,
+      "obligations": 6,
+      "repeats": 3,
+      "solver_and_certificate_verifier_ms": [
+        0.216,
+        0.138,
+        0.048
+      ],
+      "median_ms": 0.138,
+      "p95_ms": 0.216,
+      "flow_plus_potential_entries": 16
+    },
+    {
+      "participants": 6,
+      "obligations": 12,
+      "repeats": 3,
+      "solver_and_certificate_verifier_ms": [
+        0.115,
+        0.304,
+        0.199
+      ],
+      "median_ms": 0.199,
+      "p95_ms": 0.304,
+      "flow_plus_potential_entries": 31
+    },
+    {
+      "participants": 12,
+      "obligations": 24,
+      "repeats": 3,
+      "solver_and_certificate_verifier_ms": [
+        0.44,
+        0.51,
+        0.374
+      ],
+      "median_ms": 0.44,
+      "p95_ms": 0.51,
+      "flow_plus_potential_entries": 61
+    },
+    {
+      "participants": 25,
+      "obligations": 50,
+      "repeats": 3,
+      "solver_and_certificate_verifier_ms": [
+        3.407,
+        3.509,
+        1.16
+      ],
+      "median_ms": 3.407,
+      "p95_ms": 3.509,
+      "flow_plus_potential_entries": 126
+    },
+    {
+      "participants": 50,
+      "obligations": 100,
+      "repeats": 3,
+      "solver_and_certificate_verifier_ms": [
+        8.705,
+        7.176,
+        7.172
+      ],
+      "median_ms": 7.176,
+      "p95_ms": 8.705,
+      "flow_plus_potential_entries": 251
+    },
+    {
+      "participants": 100,
+      "obligations": 200,
+      "repeats": 3,
+      "solver_and_certificate_verifier_ms": [
+        44.377,
+        44.924,
+        40.907
+      ],
+      "median_ms": 44.377,
+      "p95_ms": 44.924,
+      "flow_plus_potential_entries": 501
+    }
+  ],
+  "benchmark_environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "visible_logical_cpus": 5,
+    "host_memory_bytes": 18882637824
+  },
+  "source_sha256": "cbc101bcc55b1e3b0c6e19a69588e6cde65d6ce910cb87f41fbceefeca001b62",
+  "limitations": [
+    "Restricted to integer divisible obligation arcs, participant debit caps/reserves, minimum receipt floors, and an optional aggregate cash budget.",
+    "Does not model indivisible obligations, deadline-derived weights, all production tie behavior, or every canonical Clearing policy/state field.",
+    "The certificate is a host-side exact arithmetic witness; no ZK circuit, MPC protocol, Soroban verification, authenticated inventory, or settlement is included.",
+    "Finite randomized differential samples are not a general proof that this model is equivalent to the canonical optimizer."
+  ]
+}

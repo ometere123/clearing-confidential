@@ -1,0 +1,100 @@
+"""Bounded 4-record, 3-participant clearing search for MPC measurement.
+
+Edges are 0: 0->1, 1: 1->2, 2: 2->0, and 3: 0->1. Each endpoint
+independently enters each amount and acceptance bit. The program exhaustively
+checks all 5^4 discharge vectors under the canonical weighted/total/cash
+objective and releases only feasibility plus each participant's net position.
+The processes in this experiment are same-host and same-admin.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln_to
+
+EDGES = [(0, 1), (1, 2), (2, 0), (0, 1)]
+WEIGHTS = [2, 1, 3, 2]
+
+outgoing_amount = []
+incoming_amount = []
+outgoing_accepted = []
+incoming_accepted = []
+for debtor, creditor in EDGES:
+    outgoing_amount.append(sint.get_input_from(debtor))
+    incoming_amount.append(sint.get_input_from(creditor))
+    outgoing_accepted.append(sint.get_input_from(debtor))
+    incoming_accepted.append(sint.get_input_from(creditor))
+
+balance = [sint.get_input_from(party) for party in range(3)]
+reserve = [sint.get_input_from(party) for party in range(3)]
+spend_cap = [sint.get_input_from(party) for party in range(3)]
+receipt_floor = [sint.get_input_from(party) for party in range(3)]
+
+domain_ok = sint(1)
+for edge in range(4):
+    domain_ok = domain_ok * (outgoing_amount[edge] >= 1) * (outgoing_amount[edge] <= 4)
+    domain_ok = domain_ok * (incoming_amount[edge] >= 1) * (incoming_amount[edge] <= 4)
+    domain_ok = domain_ok * ((outgoing_accepted[edge] == 0) + (outgoing_accepted[edge] == 1))
+    domain_ok = domain_ok * ((incoming_accepted[edge] == 0) + (incoming_accepted[edge] == 1))
+for party in range(3):
+    domain_ok = domain_ok * (balance[party] >= 0) * (balance[party] <= 20)
+    domain_ok = domain_ok * (reserve[party] >= 0) * (reserve[party] <= balance[party])
+    domain_ok = domain_ok * (spend_cap[party] >= 0) * (spend_cap[party] <= 20)
+    domain_ok = domain_ok * (receipt_floor[party] >= 0) * (receipt_floor[party] <= 4)
+
+openings_match = sint(1)
+acceptance_consistent = sint(1)
+for edge in range(4):
+    openings_match = openings_match * (outgoing_amount[edge] == incoming_amount[edge])
+    acceptance_consistent = acceptance_consistent * (outgoing_accepted[edge] == incoming_accepted[edge])
+
+best_found = sint(0)
+best_weighted = sint(0)
+best_total = sint(0)
+best_cash = sint(0)
+best_net = [sint(0) for _ in range(3)]
+
+# Bounded exact enumeration: amount and policy values are intentionally tiny.
+for d0 in range(5):
+    for d1 in range(5):
+        for d2 in range(5):
+            for d3 in range(5):
+                discharge = [sint(d0), sint(d1), sint(d2), sint(d3)]
+                net = [
+                    discharge[0] + discharge[3] - discharge[2],
+                    discharge[1] - discharge[0] - discharge[3],
+                    discharge[2] - discharge[1],
+                ]
+                feasible = domain_ok * openings_match * acceptance_consistent
+                for edge in range(4):
+                    feasible = feasible * (discharge[edge] <= outgoing_amount[edge] * outgoing_accepted[edge])
+                for party in range(3):
+                    floor_ok = (receipt_floor[party] == 0) + (
+                        (receipt_floor[party] != 0) * (net[party] <= -receipt_floor[party])
+                    )
+                    feasible = feasible * (net[party] <= spend_cap[party])
+                    feasible = feasible * (balance[party] - net[party] >= reserve[party])
+                    feasible = feasible * floor_ok
+
+                weighted = WEIGHTS[0] * discharge[0] + WEIGHTS[1] * discharge[1]
+                weighted = weighted + WEIGHTS[2] * discharge[2] + WEIGHTS[3] * discharge[3]
+                total = discharge[0] + discharge[1] + discharge[2] + discharge[3]
+                cash = sint(0)
+                for party in range(3):
+                    cash = cash + (net[party] > 0).if_else(net[party], sint(0))
+                better = weighted > best_weighted
+                better = better + (weighted == best_weighted) * (total > best_total)
+                better = better + (weighted == best_weighted) * (total == best_total) * (cash < best_cash)
+                replace = feasible * ((1 - best_found) + best_found * better)
+                best_found = replace.if_else(sint(1), best_found)
+                best_weighted = replace.if_else(sint(weighted), best_weighted)
+                best_total = replace.if_else(sint(total), best_total)
+                best_cash = replace.if_else(cash, best_cash)
+                for party in range(3):
+                    best_net[party] = replace.if_else(net[party], best_net[party])
+
+for party in range(3):
+    print_ln_to(
+        party,
+        "participant=%s clearing_feasible=%s net=%s",
+        party,
+        best_found.reveal_to(party),
+        best_net[party].reveal_to(party),
+    )
