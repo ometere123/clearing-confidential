@@ -87,7 +87,13 @@ fn main() {
             public_input_count, 1,
             "the packed resource benchmark must use the one-input synthetic key"
         ),
-        Ok(_) => panic!("VERIFIER_RESOURCE_BENCH only accepts explicit values 130 or packed-130"),
+        Ok("netting-dual") => assert_eq!(
+            public_input_count, 6,
+            "the bounded netting-dual experiment must use the six-input experimental key"
+        ),
+        Ok(_) => panic!(
+            "VERIFIER_RESOURCE_BENCH only accepts explicit values 130, packed-130 or netting-dual"
+        ),
         Err(_) => assert!(
             matches!(public_input_count, 2 | 5),
             "deployable experimental statements currently have two or five public inputs"

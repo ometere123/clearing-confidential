@@ -1,0 +1,131 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "contractId": "CDO34PFBXCG3XEOMRQQDVBSC5B5FJ54DOFSDLF5KH7LQ7H4P6H5KNA2Y",
+  "wasmUploadTransactionHash": "166b9bdac4a740cd78c8ea65498c7147516f1798967375b662ce27c645cebe94",
+  "deploymentTransactionHash": "332ad66f89eb326c4b7977f37bbdf9a2c7c38014a93d54341ee2911d81ba22c4",
+  "deploymentSalt": "9845f26f841b656ef868dc4c3391016965b82dbd9761db38c15b16786a06dae3",
+  "wasmSha256": "407059c65103936c8a6bb8a5f9b72f14eadad5d0ed571add5f1be76a0402215a",
+  "wasmBytes": 14270,
+  "verificationKeyPublicInputs": 6,
+  "verificationKeySha256": "b87d178a9828d0aceb9790132d54d8840c49f7b537f3b4ceb7c3b1d47dca2bac",
+  "proofFixtureDirectory": "experiments/groth16/netting-dual/fixtures-three-cycle-v1",
+  "source": "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Stateless Groth16 proof verification for experiments/groth16/netting-dual/fixtures-three-cycle-v1 only; no obligation registration, authorization, settlement, or production trusted setup.",
+  "deployedAt": "2026-12-21T21:59:03.356Z",
+  "validVerification": {
+    "transactionHash": "dbbc2b99be0b1db34fdb202efc29b143fb437bc3331db869d8d7b6d88eb5609b",
+    "ledger": 6373340,
+    "returnedTrue": true,
+    "proofBytes": 256,
+    "publicInputBytes": 192,
+    "simulationMs": 251,
+    "endToEndMs": 7757,
+    "resourceBudget": {
+      "instructions": 29388413,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredTransactionFeeStroops": "16354",
+    "chargedFees": {
+      "declared": {
+        "max": "16354",
+        "resource": "16254",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11547",
+        "inclusion": "100",
+        "resource": {
+          "total": "11447",
+          "nonRefundable": "11427",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidVerification": {
+    "transactionHash": "6937ce2392f67255458cb4662c312eedb91d03d2d60224d923dcfef754d4cc92",
+    "ledger": 6373342,
+    "status": "FAILED",
+    "statement": "same proof with the last public statement field decremented",
+    "endToEndMs": 5667,
+    "proofBytes": 256,
+    "publicInputBytes": 192,
+    "resourceBudget": {
+      "instructions": 29389994,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16359",
+    "chargedFees": {
+      "declared": {
+        "max": "16359",
+        "resource": "16259",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11544",
+        "inclusion": "100",
+        "resource": {
+          "total": "11444",
+          "nonRefundable": "11444",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "invalidProofVerification": {
+    "transactionHash": "dcc1d2267d6e438400f154f7651d20e2a9586ca8215bcc90185c615c887997b9",
+    "ledger": 6373362,
+    "status": "FAILED",
+    "statement": "proof point C replaced by a different valid G1 point",
+    "endToEndMs": 8198,
+    "proofBytes": 256,
+    "publicInputBytes": 192,
+    "resourceBudget": {
+      "instructions": 29389994,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16359",
+    "chargedFees": {
+      "declared": {
+        "max": "16359",
+        "resource": "16259",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "11544",
+        "inclusion": "100",
+        "resource": {
+          "total": "11444",
+          "nonRefundable": "11444",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4815"
+    }
+  },
+  "sourceCommit": "694c7d56e13d423e7be50b048ce0979728fdef70",
+  "sourceWorkingTreeDirtyAtBuild": true,
+  "circuitSourceSha256": "e4f1074d9dbda41f16c2d663cfa7817241ff5ed3d9d897232b020a2984a2f5aa",
+  "r1csSha256": "6d8226378b02f3497c740a3479bfc55d27754ff02c97108ade51d3903ada0adb",
+  "proofSha256": "f4c93401f5becd2925e9dfc125e25cd0bcf59394e6e0a60260774b263ecb9b53",
+  "publicInputsSha256": "da62903307ba795d57621b8fcdfc6d8b3f9cf0e2af7e8dda746e6e97c98b2e62",
+  "setupTrust": "Disposable powers-of-tau power 12 with one local contributor; experimental, not security-qualified",
+  "onChainStateWrites": 0
+}

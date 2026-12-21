@@ -107,6 +107,44 @@ fn weighted_subset_proof_host_cost_experiment() {
 }
 
 #[test]
+fn bounded_netting_dual_proof_host_cost_experiment() {
+    // The three-cycle optimality candidate has six public inputs; the generic
+    // verifier is configured from its fixture key for this experiment only.
+    if super::VK_IC.len() != 7 {
+        return;
+    }
+    let mut cpu_samples = std::vec::Vec::new();
+    let mut memory_samples = std::vec::Vec::new();
+    for _ in 0..3 {
+        let env = Env::default();
+        let proof = load_proof(&env);
+        let inputs = public_inputs(&env);
+        let cpu_before = env.cost_estimate().budget().cpu_instruction_cost();
+        let memory_before = env.cost_estimate().budget().memory_bytes_cost();
+        assert_eq!(
+            Groth16Verifier::verify(env.clone(), proof, inputs),
+            Ok(true)
+        );
+        cpu_samples.push(env.cost_estimate().budget().cpu_instruction_cost() - cpu_before);
+        memory_samples.push(env.cost_estimate().budget().memory_bytes_cost() - memory_before);
+    }
+    std::println!("TEST-ONLY Groth16/BN254 bounded netting-dual Soroban host-model samples: CPU {cpu_samples:?}; memory {memory_samples:?}");
+}
+
+#[test]
+fn bounded_netting_dual_proof_fits_default_host_budget() {
+    if super::VK_IC.len() != 7 {
+        return;
+    }
+    let env = Env::default();
+    env.cost_estimate().budget().reset_default();
+    assert_eq!(
+        Groth16Verifier::verify(env.clone(), load_proof(&env), public_inputs(&env)),
+        Ok(true)
+    );
+}
+
+#[test]
 fn public_130_input_host_cost_experiment() {
     if !matches!(super::VK_IC.len(), 2 | 131) {
         return;

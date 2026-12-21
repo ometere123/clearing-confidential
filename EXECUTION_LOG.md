@@ -969,3 +969,29 @@
 - Full workspace `pnpm test` and `pnpm typecheck` pass after adding a declaration for the research module. The initial typecheck caught that missing declaration; adding `netting-certificate.d.mts` resolved it. The full docs check and independent infrastructure check pass.
 - Scope remains limited: indivisible obligations, global deterministic tie behavior and full policy parity are excluded. No circuit, MPC composition, authenticated inventory, Soroban verification, settlement or operator privacy is established. The separate 10-field UltraHonk relation still lacks a matching clearing-specific Groth16/Soroban verifier measurement.
 - Next: update final result metadata and backlog, run all local checks, commit/push the unpushed MPC plus flow-certificate work and resolve its hosted CI. Continue with a matching root-packed clearing-specific Soroban verifier and authenticated inventory-to-output relation; settlement remains disabled.
+
+
+## 2026-12-21 22:05 UTC — bounded netting-dual proof reaches Testnet
+
+- Reconciled `work` at `694c7d5`; hosted CI `50906924689` passed all eight jobs.
+- Added `experiments/groth16/netting-dual/three-cycle.circom`, a constrained three-party/three-obligation cycle with private amount/policy commitments, conservation, objective scalarization and a primal/dual residual optimality witness. The source and generated R1CS hashes matched the pins in a fresh generation; mutated output and potential witnesses failed. This proves only the restricted objective triple, not a deterministic obligation-vector tie-break or accepted-inventory completeness.
+- The matching BN254 verifier passed three Soroban host samples and the default host budget. A separate 14,270-byte verifier WASM was deployed on Testnet; the valid proof passed and altered output / altered valid-curve proof-point calls failed. Resource, fee, contract and transaction details are in the deployment manifest.
+- Found that relative fixture destinations were resolved against the caller's working directory, generated-result metadata mixed compact and file VK hashes, and `snarkjs` worker threads left a successful run alive. Fixed those issues, added exact source/R1CS hash pins, and added a hosted regeneration plus Soroban host-verification CI job.
+- No screenshot or video from the unrelated user attachment was used. No video was captured for this CLI-only milestone; existing video evidence is preserved.
+- Next: complete local CI-equivalent checks, commit/push this state, and resolve the successor hosted run. Then prioritize proof linkage to accepted-root completeness and exact canonical public outputs. Do not enable settlement from the fixed-cycle verifier.
+
+
+## 2026-12-21 22:12 UTC — generated proof runner now exits cleanly
+
+- Reproduced into a new fixture directory with the final runner. It exited with status 0 after output flush and cleanup; no `build-prove.mjs` or netting setup process remains.
+- The generated source/R1CS/public-input hashes again matched `e4f1074d…`, `6d822637…` and `da629033…`. Proof/VK changed under fresh setup randomness as expected. The result now distinguishes compact-canonical JSON VK hash from the exact on-disk file hash.
+- Fresh regenerated proof passed 11/11 BN254 Soroban verifier host tests. Three verification samples were identical (27,674,520 CPU-cost units and 287,827 memory-cost units); the default host budget passed.
+- `--check-fixture` reported six public fields, a 256-byte proof and a 192-byte public-input vector. The generated fixture contains only public proof/key/input artifacts; the private witness and disposable setup material were removed.
+- Immediate next action: finish workspace tests, docs and workflow checks; commit and push. Hosted CI must validate the new Groth16 regeneration job before its status changes. Then implement and measure the next accepted-inventory-to-output linkage step.
+
+
+## 2026-12-21 22:14 UTC — local protocol-proof checks complete
+
+- The full workspace test suite and typechecks passed; docs generation/check, infrastructure-isolation guard, Node syntax checks, Rust formatting and whitespace checks passed.
+- `stellar contract build` on CLI 30.0.1 built the fresh six-input verifier to 14,270 bytes. Its exact local WASM and randomized VK hashes are recorded in the public fixture metadata; it was not deployed. The earlier independently deployed verifier remains pinned by its own manifest/hash.
+- The next milestone is hosted validation of the pinned regeneration job, followed by a proof relation that binds the entire authenticated accepted set and exact canonical public settlement plan. Asset settlement remains disabled.

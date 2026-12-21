@@ -1,0 +1,17 @@
+{
+  "schema_version": "cc-groth16-netting-dual-testnet-compatible-wasm-build-v1",
+  "status": "local build only; not deployed; matching randomized local VK/proof; no settlement methods",
+  "network": "stellar-testnet-compatible-wasm-target; build only",
+  "source_commit": "694c7d56e13d423e7be50b048ce0979728fdef70",
+  "source_worktree_dirty": true,
+  "toolchain": {
+    "stellar_cli": "30.0.1",
+    "soroban_sdk": "30.1.0",
+    "target": "wasm32v1-none"
+  },
+  "verification_key_file_sha256": "9650247516a1a26bdec48c5d337ad0c55584c8aadf174f0de21e4deeca164d35",
+  "wasm_bytes": 14270,
+  "wasm_sha256": "3c3abf7e27ce71c10ffe3f76874d4041a7b114a6e5f969173014e57a13eab562",
+  "deployed": false,
+  "note": "Fresh single-contributor setup generated a distinct VK; this WASM is not the Testnet deployment recorded in deployments/testnet-groth16-netting-dual-v1.json."
+}

@@ -83,3 +83,8 @@ Status meanings: **Done** means evidence exists and the stated requirement's sco
 ## Release evidence deliberately absent
 
 No internally generated status substitutes for external cryptographic/security audit, qualified legal review, consented customer discovery, independent clean-room reproduction, production ceremony review, or owner approval to contact prospects, publish, or apply for funding. No item above claims production readiness.
+
+
+## 2026-12-21 bounded proof update
+
+Requirements 4, 5, 7, 9, 10 and 13 remain **Partial**. A fixed three-party BN254 Groth16 primal/dual objective proof now verifies through the deployed stateless Soroban Testnet verifier; the valid proof succeeds, and a changed output or proof point fails. It has exact source/R1CS pins and reproduced public inputs. The circuit has no participant identifiers or authenticated inventory-root linkage, is not the root-packed 10-field relation, and uses a single-contributor setup. Its prover sees the full witness. No asset state, atomic settlement, receipt, operator privacy, accepted-set completeness, or independent audit is established. See the detailed measurements and transaction evidence in `BENCHMARKS.md` and `deployments/testnet-groth16-netting-dual-v1.json`.

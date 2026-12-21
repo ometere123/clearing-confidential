@@ -214,6 +214,35 @@ jobs:
       - name: Generate and verify five full-ZK bounded clearing proofs
         run: npm --prefix experiments/ultrahonk run benchmark
 
+  groth16-netting-dual:
+    # Recompiles the pinned fixed-topology circuit from source, proves the
+    # clearing-shaped primal/dual statement, and verifies it in Soroban's host
+    # model. It is an experimental relation, not a complete protocol gate.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: experiments/groth16/package-lock.json }
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Install pinned Circom and Groth16 experiment dependencies
+        run: npm ci --prefix experiments/groth16 --ignore-scripts
+      - name: Recompile the R1CS, prove, and check adversarial witnesses
+        env:
+          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}
+        run: npm --prefix experiments/groth16 run netting-dual:prove
+      - name: Verify generated clearing proof in Soroban host model
+        env:
+          VERIFIER_RESOURCE_BENCH: netting-dual
+          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}/verification-key.json
+          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}
+        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: groth16-netting-dual-public-evidence
+          path: experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}
+          if-no-files-found: error
+
   ts:
     runs-on: ubuntu-24.04
     steps:

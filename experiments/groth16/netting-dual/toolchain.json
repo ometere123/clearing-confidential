@@ -1,0 +1,18 @@
+{
+  "schema_version": "cc-groth16-netting-dual-toolchain-v1",
+  "npm_packages": {
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5",
+    "circomlibjs": "0.1.7",
+    "snarkjs": "0.8.1"
+  },
+  "compiler": "Circom 2.2.3",
+  "curve": "BN254 / bn128",
+  "source_sha256": "e4f1074d9dbda41f16c2d663cfa7817241ff5ed3d9d897232b020a2984a2f5aa",
+  "r1cs_sha256": "6d8226378b02f3497c740a3479bfc55d27754ff02c97108ade51d3903ada0adb",
+  "constraints": 3947,
+  "wires": 3785,
+  "public_inputs": 6,
+  "private_inputs": 30,
+  "note": "The source and R1CS digests are reproducibility pins. The local one-contributor Groth16 key and proofs are randomized experimental artifacts, not security-qualified setup material."
+}
