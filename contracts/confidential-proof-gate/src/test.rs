@@ -424,13 +424,13 @@ fn bounded_output_gate_reads_complete_sealed_inventory_from_real_contract() {
         (participants[2].clone(), participants[0].clone()),
         (participants[0].clone(), participants[1].clone()),
     ];
-    for index in 0..4 {
+    for (index, (debtor, creditor)) in parties.iter().enumerate() {
         let record_id = h(&env, (140 + index) as u8);
         inventory.mock_all_auths().register_obligation(
             &inventory_id,
             &record_id,
-            &parties[index].0,
-            &parties[index].1,
+            debtor,
+            creditor,
             &field(&env, (10 + index) as u8),
             &h(&env, (20 + index) as u8),
         );

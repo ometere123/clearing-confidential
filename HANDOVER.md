@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Latest pushed checkpoint is `6e6eb312b2cac5fea98be5974fb95c58be7107ad` on the independent `work` branch, with Vercel Git deployment disabled by remote ancestor `86e74021042da14db72f3f7b92c6bf5e5305be45`. Local commits `d91fe9c` and `1f42098` are not pushed. GitHub Actions run `51001229673` for `6e6eb31` completed with failure because Rust stopped at import-order formatting. Guards, actionlint, UltraHonk, Testnet-compatible contract WASM, Groth16 generation/state-gate test, TypeScript and localnet integration passed; browser was skipped because Rust failed. The local formatting and Clippy corrections pass targeted checks. Push both local commits together and validate the exact tree in successor CI without re-enabling Vercel deployments.
+Latest pushed checkpoint is `5b054022b0d7e4d16dfc779f5b2cf2c5e9162385` on independent `work`, with Vercel Git deployment disabled by ancestor `86e74021042da14db72f3f7b92c6bf5e5305be45`. Run `51001229673` completed with only the Rust import-order formatting failure; other non-browser jobs passed, and browser was skipped. Run `51004848010` is active for `5b05402`. A test-only lint correction found afterward changes one indexed loop in the proof-gate fixture; local format, proof-gate Clippy `-D warnings`, and 12/12 proof-gate tests pass. Commit and batch this correction after run 144, then validate in successor CI without re-enabling Vercel deployments.
 
 ## Current technical state
 
