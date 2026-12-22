@@ -34,8 +34,10 @@ fn load_inputs(env: &Env) -> Vec<BytesN<32>> {
     let raw = std::fs::read(fixture_file("public-inputs.bin")).expect("read bounded public inputs");
     assert_eq!(raw.len(), 18 * 32);
     let mut inputs = Vec::new(env);
-    for chunk in raw.chunks_exact(32) {
-        inputs.push_back(BytesN::from_array(env, chunk.try_into().unwrap()));
+    let (chunks, remainder) = raw.as_chunks::<32>();
+    assert!(remainder.is_empty());
+    for chunk in chunks {
+        inputs.push_back(BytesN::from_array(env, chunk));
     }
     inputs
 }
@@ -83,9 +85,9 @@ fn bounded_context_proof_passes_the_real_verifier_through_the_state_gate() {
     let inventory_round_id = repeated(&env, 0xcd);
     let public_inputs = load_inputs(&env);
     let mut policies = Vec::new(&env);
-    for index in 0..3 {
+    for (index, address) in participants.iter().enumerate() {
         policies.push_back(ParticipantPolicy {
-            address: participants[index].clone(),
+            address: address.clone(),
             version: (index + 1) as u32,
             commitment: public_inputs.get(9 + index as u32).unwrap(),
         });
@@ -99,13 +101,13 @@ fn bounded_context_proof_passes_the_real_verifier_through_the_state_gate() {
         (participants[2].clone(), participants[0].clone()),
         (participants[0].clone(), participants[1].clone()),
     ];
-    for index in 0..4 {
+    for (index, (debtor, creditor)) in parties.iter().enumerate() {
         let id = small_scalar(&env, (index + 1) as u8);
         inventory_client.mock_all_auths().register_obligation(
             &inventory_round_id,
             &id,
-            &parties[index].0,
-            &parties[index].1,
+            debtor,
+            creditor,
             &public_inputs.get(5 + index as u32).unwrap(),
             &repeated(&env, (40 + index) as u8),
         );

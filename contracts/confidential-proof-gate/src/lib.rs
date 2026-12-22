@@ -280,27 +280,35 @@ fn derive_bounded_output_domain_tag(
     round_id: &BytesN<32>,
     snapshot: &InventoryRoundSnapshot,
 ) -> Result<BytesN<32>, Error> {
+    let gate_contract = env.current_contract_address();
+    let network_id = env.ledger().network_id();
     derive_bounded_output_domain_tag_for_gate(
         env,
-        &env.current_contract_address(),
-        &env.ledger().network_id(),
-        verifier,
-        inventory_contract,
-        inventory_round_id,
-        round_id,
-        snapshot,
+        BoundedDomainBinding {
+            gate_contract: &gate_contract,
+            network_id: &network_id,
+            verifier,
+            inventory_contract,
+            inventory_round_id,
+            round_id,
+            snapshot,
+        },
     )
+}
+
+struct BoundedDomainBinding<'a> {
+    gate_contract: &'a Address,
+    network_id: &'a BytesN<32>,
+    verifier: &'a Address,
+    inventory_contract: &'a Address,
+    inventory_round_id: &'a BytesN<32>,
+    round_id: &'a BytesN<32>,
+    snapshot: &'a InventoryRoundSnapshot,
 }
 
 fn derive_bounded_output_domain_tag_for_gate(
     env: &Env,
-    gate_contract: &Address,
-    network_id: &BytesN<32>,
-    verifier: &Address,
-    inventory_contract: &Address,
-    inventory_round_id: &BytesN<32>,
-    round_id: &BytesN<32>,
-    snapshot: &InventoryRoundSnapshot,
+    binding: BoundedDomainBinding<'_>,
 ) -> Result<BytesN<32>, Error> {
     // The domain is available before the amount/policy commitments are made:
     // it intentionally excludes inventory and policy roots, avoiding a
@@ -308,15 +316,15 @@ fn derive_bounded_output_domain_tag_for_gate(
     // against live inventory state and all individually committed records.
     let mut context = Bytes::new(env);
     context.extend_from_array(b"CC-BOUNDED-OUTPUT-CONTEXT-V1");
-    context.extend_from_array(&network_id.to_array());
-    context.append(&gate_contract.clone().to_xdr(env));
-    context.append(&verifier.clone().to_xdr(env));
-    context.append(&inventory_contract.clone().to_xdr(env));
-    context.extend_from_array(&inventory_round_id.to_array());
-    context.extend_from_array(&round_id.to_array());
-    put_u32(&mut context, snapshot.expires_ledger);
-    put_u32(&mut context, snapshot.participants.len());
-    for participant in snapshot.participants.iter() {
+    context.extend_from_array(&binding.network_id.to_array());
+    context.append(&binding.gate_contract.clone().to_xdr(env));
+    context.append(&binding.verifier.clone().to_xdr(env));
+    context.append(&binding.inventory_contract.clone().to_xdr(env));
+    context.extend_from_array(&binding.inventory_round_id.to_array());
+    context.extend_from_array(&binding.round_id.to_array());
+    put_u32(&mut context, binding.snapshot.expires_ledger);
+    put_u32(&mut context, binding.snapshot.participants.len());
+    for participant in binding.snapshot.participants.iter() {
         context.append(&participant.address.to_xdr(env));
         put_u32(&mut context, participant.version);
     }
@@ -493,41 +501,49 @@ fn load_bounded_inventory_page(
     }
 }
 
+struct BoundedInventoryBinding<'a> {
+    inventory_contract: &'a Address,
+    inventory_round_id: &'a BytesN<32>,
+    expected_inventory_root: &'a BytesN<32>,
+    expected_accepted_root: &'a BytesN<32>,
+    expected_policy_root: &'a BytesN<32>,
+    expected_expires_ledger: u32,
+    expected_participants: &'a Vec<Address>,
+}
+
 fn validate_bounded_inventory(
     env: &Env,
-    inventory_contract: &Address,
-    inventory_round_id: &BytesN<32>,
-    expected_inventory_root: &BytesN<32>,
-    expected_accepted_root: &BytesN<32>,
-    expected_policy_root: &BytesN<32>,
-    expected_expires_ledger: u32,
-    expected_participants: &Vec<Address>,
+    binding: BoundedInventoryBinding<'_>,
 ) -> Result<(InventoryRoundSnapshot, Vec<InventoryObligation>), Error> {
-    let snapshot = load_inventory(env, inventory_contract, inventory_round_id)?;
-    if snapshot.id != *inventory_round_id
+    let snapshot = load_inventory(env, binding.inventory_contract, binding.inventory_round_id)?;
+    if snapshot.id != *binding.inventory_round_id
         || snapshot.state != InventoryRoundState::Sealed
-        || snapshot.inventory_root.as_ref() != Some(expected_inventory_root)
-        || snapshot.accepted_root.as_ref() != Some(expected_accepted_root)
-        || snapshot.policy_root != *expected_policy_root
+        || snapshot.inventory_root.as_ref() != Some(binding.expected_inventory_root)
+        || snapshot.accepted_root.as_ref() != Some(binding.expected_accepted_root)
+        || snapshot.policy_root != *binding.expected_policy_root
         || snapshot.declared_count != 4
         || snapshot.accepted_count != 4
-        || snapshot.expires_ledger != expected_expires_ledger
-        || participants_from_snapshot(env, &snapshot)? != expected_participants.clone()
+        || snapshot.expires_ledger != binding.expected_expires_ledger
+        || participants_from_snapshot(env, &snapshot)? != binding.expected_participants.clone()
         || snapshot.participants.len() != 3
     {
         return Err(Error::UnsupportedBoundedInventory);
     }
-    let records = load_bounded_inventory_page(env, inventory_contract, inventory_round_id)?;
+    let records =
+        load_bounded_inventory_page(env, binding.inventory_contract, binding.inventory_round_id)?;
     if records.len() != 4 {
         return Err(Error::UnsupportedBoundedInventory);
     }
-    let p0 = expected_participants
+    let p0 = binding
+        .expected_participants
         .get(0)
         .ok_or(Error::BadInventoryState)?;
-    let p1 = expected_participants
+    let p1 = binding
+        .expected_participants
         .get(1)
         .ok_or(Error::BadInventoryState)?;
-    let p2 = expected_participants
+    let p2 = binding
+        .expected_participants
         .get(2)
         .ok_or(Error::BadInventoryState)?;
     let expected_parties = [
@@ -786,13 +802,15 @@ impl ConfidentialProofGate {
             .ok_or(Error::BadState)?;
         let (checked_snapshot, _) = validate_bounded_inventory(
             &env,
-            &inventory_contract,
-            &inventory_round_id,
-            &inventory_root,
-            &accepted_root,
-            &snapshot.policy_root,
-            snapshot.expires_ledger,
-            &participants,
+            BoundedInventoryBinding {
+                inventory_contract: &inventory_contract,
+                inventory_round_id: &inventory_round_id,
+                expected_inventory_root: &inventory_root,
+                expected_accepted_root: &accepted_root,
+                expected_policy_root: &snapshot.policy_root,
+                expected_expires_ledger: snapshot.expires_ledger,
+                expected_participants: &participants,
+            },
         )?;
         let domain_tag = derive_bounded_output_domain_tag(
             &env,
@@ -852,13 +870,15 @@ impl ConfidentialProofGate {
         }
         let (snapshot, records) = validate_bounded_inventory(
             &env,
-            &round.inventory_contract,
-            &round.inventory_round_id,
-            &round.inventory_root,
-            &round.accepted_root,
-            &round.policy_root,
-            round.expires_ledger,
-            &round.participants,
+            BoundedInventoryBinding {
+                inventory_contract: &round.inventory_contract,
+                inventory_round_id: &round.inventory_round_id,
+                expected_inventory_root: &round.inventory_root,
+                expected_accepted_root: &round.accepted_root,
+                expected_policy_root: &round.policy_root,
+                expected_expires_ledger: round.expires_ledger,
+                expected_participants: &round.participants,
+            },
         )?;
         let verifier: Address = env
             .storage()

@@ -172,15 +172,19 @@ fn bounded_output_context_and_record_id_match_the_typescript_codec_vector() {
         accepted_count: 0,
     };
     let network = h(&env, 0);
+    let inventory_round_id = h(&env, 0xcd);
+    let gate_round_id = h(&env, 0xab);
     let tag = derive_bounded_output_domain_tag_for_gate(
         &env,
-        &gate,
-        &network,
-        &verifier,
-        &inventory,
-        &h(&env, 0xcd),
-        &h(&env, 0xab),
-        &snapshot,
+        BoundedDomainBinding {
+            gate_contract: &gate,
+            network_id: &network,
+            verifier: &verifier,
+            inventory_contract: &inventory,
+            inventory_round_id: &inventory_round_id,
+            round_id: &gate_round_id,
+            snapshot: &snapshot,
+        },
     )
     .unwrap();
     assert_eq!(

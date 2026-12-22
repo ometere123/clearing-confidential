@@ -1316,3 +1316,9 @@
 - Hosted run `51001229673` started for `6e6eb312b2cac5fea98be5974fb95c58be7107ad`. The first failure is `cargo fmt --manifest-path contracts/Cargo.toml --all -- --check`: rustfmt wants the two newly added contract imports in lexical order. Root-workspace formatting did not include the separate contracts workspace.
 - Applied the exact formatting locally. Contracts-workspace `cargo fmt --check` and the 18-input real-round proof-gate integration still pass, with the same 33,316,597 CPU / 753,247 memory observation. No logic change was made.
 - The TypeScript, Testnet-compatible WASM and Groth16 jobs were still running when recorded; no final hosted conclusion is drawn. Hold the formatting-only push until run `51001229673` finishes to avoid overlapping full proof jobs, then push and verify the correction.
+
+## 2026-12-22 07:45 UTC — Clippy cleanup for bounded verifier path
+
+- Proactively ran Clippy on the new verifier integration before pushing its formatting correction. Grouped bounded domain and inventory validation parameters into explicit binding structs, and changed fixture decoding/record loops to array/iterator forms accepted by Clippy. Updated the shared-vector unit test for the binding struct. These are code-structure changes; domain preimage bytes and protocol behavior are unchanged.
+- Local contracts-workspace formatting, proof-gate tests (12/12), bounded actual-round proof/verifier integration (1/1), and verifier-package Clippy with `-D warnings` pass. The CI run `51001229673` tests commit `6e6eb31`, not these follow-up changes.
+- Run `51001229673` has passed `actionlint`, guards, UltraHonk, contract WASM, and Groth16 jobs; TypeScript is still active and the Rust job stopped at the earlier import-order check. The latest local tree includes Clippy cleanup plus integration-readiness/handover updates. Batch it with the rustfmt fix after run completion; its successor hosted run is needed for exact-tree validation.

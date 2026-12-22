@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Latest pushed checkpoint is `1d5fb47851d333c9174d92644d72022e2310a992` on the independent `work` branch. Run `50917267279` completed all nine jobs successfully on its earlier source. Run `50922713326` is still in progress at the latest check; its Groth16 job failed before the profile guard was added, while its UltraHonk and generated-source jobs passed. The local pending fix scopes the 9,516 boundary test to V2 only. A complete successor run remains necessary.
+Latest pushed checkpoint is `6e6eb312b2cac5fea98be5974fb95c58be7107ad` on the independent `work` branch, with Vercel Git deployment disabled by remote ancestor `86e74021042da14db72f3f7b92c6bf5e5305be45`. Local commit `d91fe9c` contains the contracts-workspace rustfmt correction and is not pushed. The working tree also contains Clippy-driven binding-struct and test-loop cleanup, plus integration-readiness/handover updates. GitHub Actions run `51001229673` for `6e6eb31` remains active: Rust stopped at the initial import-order check; `ultrahonk`, `contract`, `guards`, `actionlint`, and Groth16 generation/state-gate test passed; TypeScript is still active. Finish run `51001229673`, batch and push the verified local follow-ups, then validate successor CI without re-enabling Vercel deployments.
 
 ## Current technical state
 
@@ -11,6 +11,7 @@ Latest pushed checkpoint is `1d5fb47851d333c9174d92644d72022e2310a992` on the in
 - The optimized four-edge proof is 256 bytes with six public inputs and matches one inherited Clearing fixture objective `(W=19,D=10,cash=3)`. It passed 11/11 local Soroban host tests and Testnet. Testnet contract `CA66PNSY6COI26UQNM4644EBAITV2JBZLTJWFGQSJATFZXOISDZH5ITV` accepted a valid proof and rejected changed statement and proof-point transactions. Verification cost is 27.674M host CPU / 287,827 memory units and 29.388M declared Testnet instructions for the valid call. It is stateless and no assets moved.
 - The new `four-cycle-bounded-potential-v2` adds an explicit `potential <= 9516` check: exact-bound witness accepted, 9517 witness rejected. It has 4,235 constraints / 4,046 wires versus 4,159 / 3,978 for V1, and the same six-input host verification cost; no Testnet deployment or cost benefit is claimed. This profile is a comparison, not selected architecture.
 - The proof does not authenticate current accepted inventory, IDs, participant policies/signatures, ciphertext/opening equality, ledger freshness or settlement approvals. The local prover sees the entire witness; `(W,D,cash)` is public and may leak. The Groth16 setup is single-contributor and experimental. Do not treat this as operator-private clearing or architecture selection.
+- New bounded candidate `four-cycle-inventory-output-v1` has 8,288 constraints and 18 public inputs. Its fixed-context proof passed the actual BN254 verifier through the stateful gate after the actual `confidential-round` contract created, accepted and sealed four synthetic records. The test rejects altered public output and malformed proof without advancing state, accepts the valid proof, then rejects replay. One local gate verification observation is 33,316,597 CPU instructions / 753,247 memory-cost units. Test authorization is mocked; context uses zero test network ID; setup is single-contributor. No Testnet deployment, operator privacy, ciphertext/opening relation or asset transfer is established.
 - The exact flow certificate test still checks 65 feasible and 17 infeasible tiny generated/fixed cases against direct exhaustive enumeration, and one divisible cycle against inherited Clearing. It now includes a two-vector equal-objective tie and exact `BigInt` arithmetic at `10^15` units. The tied result shows that primal/dual optimality alone does not establish the canonical record-level tie break. The 100-participant/200-edge host samples show substantial short-run variance; no throughput claim is made.
 - The MP-SPDZ four-record, 625-candidate Rep3 experiment remains a same-host laboratory protocol. Seven scenarios match its exact Python oracle; it is not independently administered MPC and does not establish operator privacy.
 - The previous dynamic accepted-inventory UltraHonk relations and all other research remain preserved. Their local prover visibility, fixed topology/policy bounds, public transfer inference, no matching Soroban verifier/state linkage, and lack of settlement remain outstanding.
@@ -30,12 +31,12 @@ The current uncommitted Groth16 fix restricts the exact 9,516/9,517 boundary mut
 
 ## Next executable work
 
-1. Complete local docs/type/format and source-family validation; add the explicit dual-bound proof to hosted artifact/host verification, commit/push, and resolve every successor CI job.
-2. Implement a bounded exact relation that links the complete accepted inventory and authenticated policy roots to the canonical public outputs. Compare it with the 10-field root-packed UltraHonk statement; do not treat the fixed-cycle commitments as accepted-root linkage.
-3. Add participant-origin acceptance, ciphertext/opening consistency and authenticated current-state/freshness binding. Preserve the canonical optimizer's weighted/total/cash ordering and make unsupported ties explicit.
-4. Continue collaborative MPC/ZK proving experiments with authenticated distributed inputs, inconsistent-share and dropout cases. Same-host processes remain same-admin research.
-5. Only after proof-to-inventory/output/authorization/freshness linkage, implement proof-bound atomic Testnet settlement, receipts, recovery and participant workflows. Do not enable settlement before those gates.
-6. Keep recording exact Testnet, benchmark and CI artifacts; no video was captured for the latest CLI-only milestone, and existing footage remains preserved.
+1. Let run `51001229673` finish; classify any non-format failure before push. The local format fix is committed as `d91fe9c` and its actual-round proof/gate test remains 1/1 locally.
+2. Push `d91fe9c` and run one successor hosted CI. Do not re-enable Vercel automatic Git deployments; do not start additional full hosted experiments until the successor result is known.
+3. Extend the proof relation from the fixed four-record instance to complete versioned accepted inventory and policy binding, ciphertext/opening consistency and the canonical Clearing semantics (weighted discharge, total discharge, cash minimization, exact ties). Keep unsupported domains fail-closed.
+4. Continue authenticated distributed input/proof composition. Same-host MP-SPDZ/REP3 remains one-admin research; no operator-private guarantee is established.
+5. Only after security-qualified proof-to-inventory/output/authorization/freshness and setup requirements are satisfied, implement proof-bound atomic Testnet settlement, receipts, recovery and inherited product workflows. Do not enable asset transfer from the current candidate.
+6. Preserve exact CI, proof, Testnet, benchmark and video evidence. No new video was captured for this local CLI/host milestone; earlier footage remains preserved.
 
 ## Reproduction commands
 
