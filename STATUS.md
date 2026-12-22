@@ -2,13 +2,15 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Current continuation checkpoint — 2026-12-22 05:03 UTC
+## Current continuation checkpoint — 2026-12-22 06:05 UTC
 
-Latest pushed `work` is `2b3017b`, including the accepted-mask changes from `58ae45a` and the provisional bounded integration track in `ARCHITECTURE_SELECTION_GATE.md`. CI `50973768642` passed all nine jobs on `5180a9d`, including browser and localnet. CI `50976663552` was cancelled by same-ref workflow concurrency when a later push updated `EXECUTION_BACKLOG.json`; it is not counted as validation. Replacement CI `50977309181` is queued on `2b3017b`. The matched co-noir tie run `50975047500` is still proving.
+The local worktree is based on pushed commit `5541f9d4ea296009fb1e1d3dd7dbed60c78287d5`. Hosted CI `50981413177` completed all nine jobs successfully for that predecessor; it does not include this working tree's root V2 changes. The present changes are locally validated and awaiting commit/push plus a successor hosted run.
 
-The prior hosted CI measured specific Groth16/BN254 Soroban host-model candidate calls at 27.674M CPU-cost / 287,827 memory-cost units for six public fields and 28.703M / 298,565 for nine public fields. Both passed after resetting to the default model budget. These are stateless candidates, not the 10-field complete-inventory proof, a Testnet cost measurement, or a composed settlement transaction.
+The independent round contract and SDK now implement a bounded-four fixed-slot V2 accepted/opening root. The matching full-ZK UltraHonk relation generated proofs for masks 9 and 7. Separate witness-free processes regenerated the source and VK, verified both proofs and rejected each of the eight public statement mutations. Exact 213-byte/379-byte preimage shape assertions cover a four-byte encoding error found by the first failed attempt. One mask-9 sample measured 290,837 gates, 524,288 dyadic size, 9,920 proof bytes, 39.461 s proving and 950,923,264 B sampled RSS. The four-record Soroban root-sealing host model used 991,569 CPU / 275,862 memory-cost units; that excludes proof verification and full transaction costs.
 
-No settlement was enabled. The complete inventory/output relation is still not enforced by a full-ZK Soroban verifier, and neither operator-private computation nor a proof-bound atomic settlement exists. Continue from the replacement mask-matrix CI and matched tie run, then work on full-ZK state binding and participant-owned input distribution.
+Workspace typecheck, focused SDK tests (21/21), full confidential-round contract tests (9/9), root transform test and docs checks pass. No V2 contract was deployed. The UltraHonk proof is not verified by Soroban or bound to authenticated current ledger state; the local prover saw the full synthetic witness. Operator-private computation, ciphertext/plaintext proof, proof-bound participant authorization, atomic settlement and receipts remain incomplete. Settlement stays disabled.
+
+Immediate next step: push these changes and resolve clean hosted CI. Then evaluate a full-ZK Soroban verification path for this exact relation against Groth16 candidates, followed by live inventory binding and participant approvals. The default local environment lacks `actionlint`; hosted CI includes the actionlint job.
 
 ## Previous checkpoint — 2026-12-22 04:50 UTC
 

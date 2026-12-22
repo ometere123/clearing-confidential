@@ -19,11 +19,16 @@ import { Noir } from '@noir-lang/noir_js';
 import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 import { CRS_PROXY_RESPONSE_LIMIT_BYTES, installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
 import { transformInventoryBoundOutputSource } from './inventory-output-only-transform.mts';
+import { transformInventoryBoundOutputV2Source } from './inventory-root-v2-transform.mts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const sourceRelative = 'experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr';
-const fixtureName = process.env.CC_INVENTORY_BOUND_OUTPUT_FIXTURE ?? 'fixtures-inventory-bound-output-v2-seed11-mask9';
-const fixtureMatch = /^fixtures-inventory-bound-output-v2-seed([0-9]+)-mask([1-9]|1[0-5])$/.exec(fixtureName);
+const rootV2 = process.argv.includes('--root-v2');
+const fixtureName = process.env.CC_INVENTORY_BOUND_OUTPUT_FIXTURE
+  ?? (rootV2 ? 'fixtures-inventory-bound-root-v2-seed11-mask9' : 'fixtures-inventory-bound-output-v2-seed11-mask9');
+const fixtureMatch = rootV2
+  ? /^fixtures-inventory-bound-root-v2-seed([0-9]+)-mask([1-9]|1[0-5])$/.exec(fixtureName)
+  : /^fixtures-inventory-bound-output-v2-seed([0-9]+)-mask([1-9]|1[0-5])$/.exec(fixtureName);
 if (!fixtureMatch) throw new Error('Invalid bound-output fixture name');
 const testSeed = Number(fixtureMatch[1]);
 const acceptedMask = Number(fixtureMatch[2]);
@@ -48,11 +53,12 @@ const sourceCheck = JSON.parse(execFileSync('pnpm', ['exec', 'tsx', 'experiments
 assert.equal(sourceCheck.status, 'generated_source_matches');
 assert.equal(path.basename(sourceCheck.source_file), path.basename(sourceRelative));
 const baseSource = readFileSync(path.resolve(root, sourceCheck.source_file), 'utf8');
-const source = transformInventoryBoundOutputSource(baseSource);
+const source = rootV2 ? transformInventoryBoundOutputV2Source(baseSource) : transformInventoryBoundOutputSource(baseSource);
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 const sourceHash = hash(Buffer.from(source));
 
 const privateInputPath = path.join(workRoot, `inventory-bound-output-${process.pid}-${randomUUID()}.private.json`);
+const privateV2RootPath = path.join(workRoot, 'inventory-bound-output-root-v2-' + process.pid + '-' + randomUUID() + '.private.json');
 let api: Barretenberg | undefined;
 let project = '';
 try {
@@ -109,8 +115,9 @@ try {
       witness_loaded: false, changed_inventory_accepted_opening_roots_rejected: true, changed_transfer_outputs_rejected: true,
       soroban_verification: false, authenticated_ledger_state: false, settlement_submitted: false }));
   } else {
-    const exportEnv = { ...sourceCheckEnv, CC_INVENTORY_EXPORT_PRIVATE_INPUT_FILE: privateInputPath };
-    execFileSync('pnpm', ['exec', 'tsx', 'experiments/ultrahonk/scripts/inventory-link.mts'], {
+    const exportEnv = { ...sourceCheckEnv, CC_INVENTORY_EXPORT_PRIVATE_INPUT_FILE: privateInputPath,
+      ...(rootV2 ? { CC_INVENTORY_EXPORT_PRIVATE_V2_ROOT_FILE: privateV2RootPath } : {}) };
+    execFileSync('pnpm', ['exec', 'tsx', 'experiments/ultrahonk/scripts/inventory-link.mts', '--export-witness-only'], {
     cwd: root, env: exportEnv, stdio: 'ignore',
     });
   const stats = await import('node:fs/promises').then((fs) => fs.stat(privateInputPath));
@@ -118,6 +125,17 @@ try {
   values = JSON.parse(readFileSync(privateInputPath, 'utf8')) as Record<string, unknown>;
   delete values.expected_policy_root_hi;
   delete values.expected_policy_root_lo;
+  if (rootV2) {
+    const rootStats = await import('node:fs/promises').then((fs) => fs.stat(privateV2RootPath));
+    if ((rootStats.mode & 0o777) !== 0o600) throw new Error('Synthetic V2 root export is not owner-only');
+    const rootsV2 = JSON.parse(readFileSync(privateV2RootPath, 'utf8')) as { acceptedRoot: string; attestationRoot: string };
+    const packed = (hex: string) => {
+      if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error('Malformed bounded V2 root export');
+      return ['0x' + hex.slice(0, 32).padStart(64, '0'), '0x' + hex.slice(32).padStart(64, '0')];
+    };
+    [values.expected_accepted_root_hi, values.expected_accepted_root_lo] = packed(rootsV2.acceptedRoot);
+    [values.expected_opening_root_hi, values.expected_opening_root_lo] = packed(rootsV2.attestationRoot);
+  }
   const privateNoir = new Noir(program);
   const { witness } = await privateNoir.execute(values as Parameters<typeof privateNoir.execute>[0]);
   const publicNames = ['expected_inventory_root_hi', 'expected_inventory_root_lo', 'expected_accepted_root_hi', 'expected_accepted_root_lo',
@@ -149,9 +167,11 @@ try {
   const rootHex = (name: string) => publicInputs.slice(publicNames.indexOf(`${name}_hi`), publicNames.indexOf(`${name}_hi`) + 2)
     .map((value) => BigInt(value).toString(16).padStart(32, '0')).join('');
   const result = {
-    schema_version: 'cc-inventory-accepted-opening-output-ultrahonk-v2',
+    schema_version: rootV2 ? 'cc-inventory-accepted-opening-output-ultrahonk-root-v2' : 'cc-inventory-accepted-opening-output-ultrahonk-v2',
     status: 'synthetic_bounded_relation_proven_and_mutation_checked',
-    relation: 'fixed three-participant four-record cycle; complete inventory, accepted-set and opening-attestation roots are proof-bound to two public transfer outputs',
+    relation: rootV2
+      ? 'fixed three-participant four-record cycle; complete V1 inventory root plus V2 derived accepted-set and fixed-four-slot opening roots are bound to public transfers'
+      : 'fixed three-participant four-record cycle; complete inventory, accepted-set and opening-attestation roots are proof-bound to two public transfer outputs',
     fixture_inputs: { test_seed: testSeed, accepted_mask: acceptedMask, participant_count: 3, declared_record_count: 4 },
     public_statement: { inventory_root: rootHex('expected_inventory_root'), accepted_root: rootHex('expected_accepted_root'),
       opening_attestation_root: rootHex('expected_opening_root'), transfer_high: Number(values.transfer_high), transfer_low: Number(values.transfer_low) },
@@ -166,6 +186,7 @@ try {
     verification_key_ms: verificationKeyMs,
     proof_generation_ms: proofGenerationMs,
     peak_process_rss_bytes: process.resourceUsage().maxRSS * 1024,
+    runs: 1,
     every_public_field_mutation_rejected: true,
     private_witness_written_to_fixture: false,
     privacy_and_chain_limits: [
@@ -178,7 +199,9 @@ try {
       'no asset settlement or receipt was submitted',
     ],
     architecture_status: 'bounded experimental candidate; final architecture gate remains open',
-    toolchain: { node: process.version, noir: program.noir_version, platform: `${os.platform()} ${os.release()} ${os.arch()}` },
+    toolchain: { node: process.version, noir: program.noir_version, bb_js: '5.3.0', srs_profile: 'bb-srs-1048576-v1',
+      platform: `${os.platform()} ${os.release()} ${os.arch()}`, cpu_model: os.cpus()[0]?.model,
+      logical_cpus: os.cpus().length, total_memory_bytes: os.totalmem() },
   };
   writeFileSync(path.join(fixtureDir, 'result.json'), `${JSON.stringify(result, null, 2)}\n`);
     console.log(JSON.stringify({ status: result.status, fixture: fixtureName, proof_sha256: result.proof_sha256,
@@ -187,5 +210,6 @@ try {
 } finally {
   await api?.destroy();
   rmSync(privateInputPath, { force: true });
+  rmSync(privateV2RootPath, { force: true });
   if (project !== '') rmSync(project, { recursive: true, force: true });
 }

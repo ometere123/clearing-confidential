@@ -9,6 +9,7 @@ import {
   assertConfidentialInventoryOutputStatementMatchesSealedState,
   assertConfidentialOpeningRootStatementMatchesSealedState,
   assertConfidentialOpeningRootRpcAgreement,
+  computeConfidentialBoundedOpeningRootsV2,
   computeConfidentialOpeningAttestationRoot,
   computeConfidentialInventoryRoots,
   computeConfidentialPolicyRoot,
@@ -313,6 +314,57 @@ describe("ConfidentialRoundClient v2", () => {
       inventory,
       attestations: [attestation, attestation],
     })).toThrow(/duplicate record assertions/);
+  });
+
+  it("computes the fixed-slot bounded V2 roots with contract-matching order and padding", () => {
+    const a = Keypair.random();
+    const b = Keypair.random();
+    const c = Keypair.random();
+    const records = [
+      { id: new Uint8Array(Buffer.from("51".repeat(32), "hex")), debtor: a.publicKey(), creditor: b.publicKey(), commitment: new Uint8Array(Buffer.from("61".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("71".repeat(32), "hex")), version: 2, state: 1 },
+      { id: new Uint8Array(Buffer.from("52".repeat(32), "hex")), debtor: b.publicKey(), creditor: c.publicKey(), commitment: new Uint8Array(Buffer.from("62".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("72".repeat(32), "hex")), version: 2, state: 2 },
+      { id: new Uint8Array(Buffer.from("53".repeat(32), "hex")), debtor: c.publicKey(), creditor: a.publicKey(), commitment: new Uint8Array(Buffer.from("63".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("73".repeat(32), "hex")), version: 2, state: 1 },
+    ];
+    const round = sealedRound(records);
+    const inventory = { round, records, computed_accepted_count: 2, preview: previewFor(round) };
+    const attestations = [openingAttestationFor(round, records[0]!), openingAttestationFor(round, records[2]!)];
+    const roots = computeConfidentialBoundedOpeningRootsV2({
+      contractId, networkPassphrase: passphrase, inventory, attestations,
+    });
+    const u32 = (value: number) => {
+      const out = Buffer.alloc(4);
+      out.writeUInt32BE(value);
+      return out;
+    };
+    const networkId = Buffer.from(hash(Buffer.from(passphrase, "utf8")));
+    const contractXdr = Buffer.from(addr(contractId).toXDR("raw"));
+    const inventoryRoot = Buffer.from(round.inventory_root!);
+    const policyRoot = Buffer.from(round.policy_root);
+    const expectedAccepted = Buffer.from(hash(Buffer.concat([
+      Buffer.from("CC-ROUND-ACCEPTED-SET-V2-BOUNDED4", "ascii"),
+      networkId, contractXdr, Buffer.from(roundId, "hex"), policyRoot, inventoryRoot,
+      u32(round.expires_ledger), u32(3), u32(2),
+    ]))).toString("hex");
+    const expectedOpening = Buffer.from(hash(Buffer.concat([
+      Buffer.from("CC-OPENING-ATTESTATION-ROOT-V2-BOUNDED4", "ascii"),
+      networkId, contractXdr, Buffer.from(roundId, "hex"), policyRoot, inventoryRoot,
+      Buffer.from(expectedAccepted, "hex"), u32(round.expires_ledger), u32(3), u32(2),
+      Buffer.from(attestations[0]!.digest), Buffer.alloc(32), Buffer.from(attestations[1]!.digest), Buffer.alloc(32),
+    ]))).toString("hex");
+    expect(roots).toEqual({
+      encodingVersion: 2, maxRecords: 4,
+      acceptedRoot: expectedAccepted,
+      attestationRoot: expectedOpening,
+    });
+    expect(() => computeConfidentialBoundedOpeningRootsV2({
+      contractId, networkPassphrase: passphrase,
+      inventory: {
+        ...inventory,
+        records: [...records, { ...records[0]!, id: new Uint8Array(Buffer.from("54".repeat(32), "hex")) },
+          { ...records[0]!, id: new Uint8Array(Buffer.from("55".repeat(32), "hex")) }],
+      },
+      attestations,
+    })).toThrow(/at most four records/);
   });
 
   it("binds public proof roots to the exact fresh sealed state and labels the proof unverified", () => {

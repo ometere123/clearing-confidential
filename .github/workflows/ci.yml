@@ -369,6 +369,8 @@ jobs:
           pnpm testnet:opening-root:inventory-output-only:verify
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-output-binding-transform-test.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-bound-output.mts --verify
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-root-v2-transform-test.mts
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-bound-output.mts --root-v2 --verify
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1-all-accepted pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts

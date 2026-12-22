@@ -252,6 +252,160 @@ fn empty_accepted_set_has_a_context_bound_attestation_root() {
 }
 
 #[test]
+fn bounded_v2_opening_root_uses_fixed_slots_and_seals_exact_inventory() {
+    let ctx = context();
+    open(&ctx);
+    let debtor = ctx.parties[0].clone();
+    let accepted_id = h(&ctx.env, 61);
+    let rejected_id = h(&ctx.env, 62);
+    ctx.client.mock_all_auths().register_obligation(
+        &ctx.id,
+        &accepted_id,
+        &debtor,
+        &ctx.parties[1],
+        &h(&ctx.env, 71),
+        &h(&ctx.env, 81),
+    );
+    ctx.client.mock_all_auths().register_obligation(
+        &ctx.id,
+        &rejected_id,
+        &debtor,
+        &ctx.parties[2],
+        &h(&ctx.env, 72),
+        &h(&ctx.env, 82),
+    );
+    ctx.client
+        .mock_all_auths()
+        .accept_obligation(&ctx.id, &accepted_id, &1);
+    ctx.client
+        .mock_all_auths()
+        .reject_obligation(&ctx.id, &rejected_id, &1);
+    let preview = ctx.client.preview_roots(&ctx.id);
+    ctx.client.mock_all_auths().seal_round(
+        &ctx.id,
+        &preview.inventory_root,
+        &preview.accepted_root,
+    );
+    let accepted_digest = ctx.client.mock_all_auths().attest_accepted_opening(
+        &ctx.id,
+        &accepted_id,
+        &2,
+        &h(&ctx.env, 71),
+        &h(&ctx.env, 81),
+    );
+
+    let root = ctx
+        .client
+        .mock_all_auths()
+        .seal_opening_v2_bounded4(&ctx.id, &preview.inventory_root);
+    assert_eq!(root.encoding_version, 2);
+    assert_eq!(root.max_records, 4);
+    assert_eq!(root.declared_count, 2);
+    assert_eq!(root.accepted_count, 1);
+    assert_ne!(root.accepted_root, preview.accepted_root);
+    assert_ne!(root.attestation_root, h(&ctx.env, 0));
+    assert_eq!(
+        ctx.client.get_opening_root_v2_bounded4(&ctx.id),
+        Some(root.clone())
+    );
+    assert!(root.attestation_root != accepted_digest);
+    assert_eq!(
+        ctx.client
+            .try_seal_opening_v2_bounded4(&ctx.id, &preview.inventory_root)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningRootAlreadySealed
+    );
+}
+
+#[test]
+fn bounded_v2_opening_root_rejects_more_than_four_records() {
+    let ctx = context();
+    open(&ctx);
+    for index in 0..5u8 {
+        let id = h(&ctx.env, 90 + index);
+        ctx.client.mock_all_auths().register_obligation(
+            &ctx.id,
+            &id,
+            &ctx.parties[0],
+            &ctx.parties[1],
+            &h(&ctx.env, 100 + index),
+            &h(&ctx.env, 110 + index),
+        );
+        ctx.client
+            .mock_all_auths()
+            .accept_obligation(&ctx.id, &id, &1);
+    }
+    let preview = ctx.client.preview_roots(&ctx.id);
+    ctx.client.mock_all_auths().seal_round(
+        &ctx.id,
+        &preview.inventory_root,
+        &preview.accepted_root,
+    );
+    assert_eq!(
+        ctx.client
+            .try_seal_opening_v2_bounded4(&ctx.id, &preview.inventory_root)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::ProofBoundedLimit
+    );
+}
+
+#[test]
+fn bounded_v2_opening_root_four_record_host_cost() {
+    let ctx = context();
+    open(&ctx);
+    for index in 0..4u8 {
+        let id = h(&ctx.env, 130 + index);
+        let debtor = ctx.parties[index as usize % ctx.parties.len()].clone();
+        let creditor = ctx.parties[(index as usize + 1) % ctx.parties.len()].clone();
+        ctx.client.mock_all_auths().register_obligation(
+            &ctx.id,
+            &id,
+            &debtor,
+            &creditor,
+            &h(&ctx.env, 140 + index),
+            &h(&ctx.env, 150 + index),
+        );
+        ctx.client
+            .mock_all_auths()
+            .accept_obligation(&ctx.id, &id, &1);
+    }
+    let preview = ctx.client.preview_roots(&ctx.id);
+    ctx.client.mock_all_auths().seal_round(
+        &ctx.id,
+        &preview.inventory_root,
+        &preview.accepted_root,
+    );
+    for index in 0..4u8 {
+        ctx.client.mock_all_auths().attest_accepted_opening(
+            &ctx.id,
+            &h(&ctx.env, 130 + index),
+            &2,
+            &h(&ctx.env, 140 + index),
+            &h(&ctx.env, 150 + index),
+        );
+    }
+    let cpu_before = ctx.env.cost_estimate().budget().cpu_instruction_cost();
+    let memory_before = ctx.env.cost_estimate().budget().memory_bytes_cost();
+    let root = ctx
+        .client
+        .mock_all_auths()
+        .seal_opening_v2_bounded4(&ctx.id, &preview.inventory_root);
+    let cpu = ctx.env.cost_estimate().budget().cpu_instruction_cost() - cpu_before;
+    let memory = ctx.env.cost_estimate().budget().memory_bytes_cost() - memory_before;
+    assert_eq!(root.declared_count, 4);
+    assert_eq!(root.accepted_count, 4);
+    std::println!(
+        "Bounded V2 four-record opening-root Soroban host-model cost: {cpu} CPU instructions, {memory} memory bytes"
+    );
+}
+
+#[test]
 fn unresolved_stale_duplicate_and_tampered_inventory_are_rejected() {
     let ctx = context();
     open(&ctx);

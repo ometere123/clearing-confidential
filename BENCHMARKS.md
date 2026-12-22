@@ -454,3 +454,22 @@ The V2 run's circuit is 452 gates smaller (0.047%), with a 10-field-to-8-field s
 This establishes only a synthetic bounded proof relation. It does not authenticate live ledger state, prove creditor signatures or ciphertext/plaintext consistency, provide an UltraHonk Soroban verifier, or establish operator privacy. The single local prover held the complete witness. Fixed topology and public transfers permit inference. No settlement was submitted.
 
 The matched collaborative tie run [`50975047500`](https://github.com/ometere123/clearing-confidential/actions/runs/50975047500) completed without a proof: three same-host prover processes exited (two tagged `mpc_tls_authentication` and one `unclassified` by the then-pinned coarse classifier). Its private logs were discarded and the cause remains unknown. Together with the dual run, this supplies no comparative collaborative-proof efficiency result. Separately, the integrated same-host MP-SPDZ optimizer-plus-dual-check sample had lower median time, traffic and round count than the prior exhaustive implementation, but that comparison also changed objective scalarization and did not include public proof generation; it is not a claim of operator-private or end-to-end efficiency.
+
+## Bounded V2 root codec — local proof comparison
+
+The matching fixed-four-slot Noir relation has now been proved locally for accepted masks 9 and 7. It keeps the complete V1 inventory root, derives one V2 accepted root from that inventory and the counts, hashes four ordered opening-attestation slots, and binds the two transfer outputs. This replaces the 16 accepted-subset and 16 subset-specific opening-root hashes in the earlier circuit. Contract/SDK root encoding and circuit preimage lengths are now checked together: 213 bytes for the accepted root and 379 bytes for the opening root.
+
+| Metric | V1-root eight-field candidate, mask 9 | V2 fixed-slot candidate, mask 9 | Change |
+|---|---:|---:|---:|
+| Public fields | 8 | 8 | — |
+| Circuit gates / dyadic size | 956,482 / 1,048,576 | 290,837 / 524,288 | -69.6% gates; half-size dyadic target |
+| Proof bytes | 10,304 | 9,920 | -3.7% |
+| VK derivation | 30.648 s | 10.143 s | -66.9% |
+| Proof generation | 106.720 s | 39.461 s | -63.0% |
+| Sampled peak process RSS | 1,921,437,696 B | 950,923,264 B | -50.5% |
+
+Both are one-run observations from the same local environment, pinned Noir 1.0.0 / bb.js 5.3.0 and the 1,048,576-point SRS profile. They are not repeated paired benchmarks. A second V2 proof with accepted mask 7 also generated successfully with the same source/VK family; a separate witness-free process regenerated the matching key, verified it and rejected all eight public-field mutations. The mask-9 proof passed the same fresh-process checks. The recorded mask-9 source/VK/proof SHA-256 values are `ff39d6ff13d8785dee0dcee4aea8403a12cfc73c07fb0026662ef9a42d6fd61a`, `9d325e9bba8de3f42b2ff93ac81c85a76b60d83b7d548e7b7bdbf781a69291f6`, and `3eeefaa36a8fde8e0e508f9a0d2268ff50b0e8ba0c26742313e797506d8ac76c`.
+
+The first V2 proving attempt failed at the accepted-root assertion. Comparison of the Noir and contract preimages found four trailing zero bytes after the two count fields in the transformed Noir inputs. Removing those bytes aligned the source with the SDK and Soroban encodings; exact preimage-length assertions prevent regression. This is an experimental synthetic relation only. V2 roots have not been deployed; the proof is not verified by Soroban or bound to authenticated current ledger state. One local prover held the full witness; ciphertext/opening consistency and independent operator privacy are not proved. Transfers and fixed topology remain public/inferable. No settlement or receipt was submitted.
+
+The Soroban host-model round-contract test for four registered/accepted records and four creditor opening assertions measured 991,569 CPU instructions and 275,862 memory-cost units for `seal_opening_v2_bounded4`. This measures root recomputation and storage in the Rust host model only; it does not include full-ZK proof verification, a transaction's complete authorization path, Testnet resource fees or settlement.

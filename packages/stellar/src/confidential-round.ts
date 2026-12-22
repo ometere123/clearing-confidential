@@ -9,7 +9,7 @@ import {
 } from "./client";
 
 export const CONFIDENTIAL_ROUND_INTERFACE_VERSION = 2 as const;
-export const CONFIDENTIAL_OPENING_ATTESTATION_INTERFACE_VERSION = 1 as const;
+export const CONFIDENTIAL_OPENING_ATTESTATION_INTERFACE_VERSION = 2 as const;
 export const CONFIDENTIAL_ROUND_MAX_PARTICIPANTS = 64;
 export const CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE = 32;
 export const CONFIDENTIAL_ROUND_MAX_OBLIGATIONS = 512;
@@ -81,6 +81,19 @@ export interface ConfidentialOpeningAttestation {
 }
 
 export interface ConfidentialOpeningAttestationRoot {
+  round_id: Uint8Array;
+  policy_root: Uint8Array;
+  inventory_root: Uint8Array;
+  accepted_root: Uint8Array;
+  attestation_root: Uint8Array;
+  expires_ledger: number;
+  declared_count: number;
+  accepted_count: number;
+}
+
+export interface ConfidentialBoundedOpeningAttestationRootV2 {
+  encoding_version: 2;
+  max_records: 4;
   round_id: Uint8Array;
   policy_root: Uint8Array;
   inventory_root: Uint8Array;
@@ -433,6 +446,71 @@ export function computeConfidentialOpeningAttestationRoot(input: {
 }
 
 /**
+ * Experimental bounded V2 root codec for at most four declared records.
+ * Inventory V1 already commits every ordered record and its state. The V2
+ * accepted root therefore commits the inventory root and accepted count,
+ * while the attestation root hashes exactly four digest slots (zero padded).
+ * This removes the 2^n accepted-subset hash fan-out used by the first circuit.
+ */
+export function computeConfidentialBoundedOpeningRootsV2(input: {
+  contractId: string;
+  networkPassphrase: string;
+  inventory: ConfidentialSealedInventory;
+  attestations: ConfidentialOpeningAttestation[];
+}): {
+  encodingVersion: 2;
+  maxRecords: 4;
+  acceptedRoot: string;
+  attestationRoot: string;
+} {
+  const { contractId, networkPassphrase, inventory, attestations } = input;
+  const { round, records } = inventory;
+  if (records.length > 4) throw new RangeError("bounded opening root V2 accepts at most four records");
+  // Reuse the V1 checker to validate the complete sealed inventory, exact
+  // accepted-record assertion set, and each creditor digest before encoding.
+  computeConfidentialOpeningAttestationRoot(input);
+  const roundId = hex32(round.id, "round id");
+  const policyRoot = hex32(round.policy_root, "policy root");
+  const inventoryRoot = hex32(round.inventory_root!, "inventory root");
+  const acceptedCount = records.filter((record) => recordStateCode(record.state) === 1).length;
+  const networkId = Buffer.from(hash(Buffer.from(networkPassphrase, "utf8")));
+  const contractXdr = Buffer.from(addr(contractId).toXDR("raw"));
+  const acceptedRoot = Buffer.from(hash(Buffer.concat([
+    Buffer.from("CC-ROUND-ACCEPTED-SET-V2-BOUNDED4", "ascii"),
+    networkId,
+    contractXdr,
+    Buffer.from(roundId, "hex"),
+    Buffer.from(policyRoot, "hex"),
+    Buffer.from(inventoryRoot, "hex"),
+    u32be(round.expires_ledger, "expires ledger"),
+    u32be(records.length, "declared count"),
+    u32be(acceptedCount, "accepted count"),
+  ]))).toString("hex");
+  const byId = new Map(attestations.map((attestation) => [hex32(attestation.id, "attested obligation id"), attestation]));
+  const slots = records.map((record) => {
+    if (recordStateCode(record.state) !== 1) return Buffer.alloc(32);
+    const attestation = byId.get(hex32(record.id, "obligation id"));
+    if (!attestation) throw new Error("bounded opening root V2 is missing an accepted assertion");
+    return Buffer.from(hex32(attestation.digest, "opening-attestation digest"), "hex");
+  });
+  while (slots.length < 4) slots.push(Buffer.alloc(32));
+  const attestationRoot = Buffer.from(hash(Buffer.concat([
+    Buffer.from("CC-OPENING-ATTESTATION-ROOT-V2-BOUNDED4", "ascii"),
+    networkId,
+    contractXdr,
+    Buffer.from(roundId, "hex"),
+    Buffer.from(policyRoot, "hex"),
+    Buffer.from(inventoryRoot, "hex"),
+    Buffer.from(acceptedRoot, "hex"),
+    u32be(round.expires_ledger, "expires ledger"),
+    u32be(records.length, "declared count"),
+    u32be(acceptedCount, "accepted count"),
+    ...slots,
+  ]))).toString("hex");
+  return { encodingVersion: 2, maxRecords: 4, acceptedRoot, attestationRoot };
+}
+
+/**
  * Bind a verifier-decoded public statement to a freshly fetched V3 snapshot.
  * This checks state/root freshness only; callers must separately verify the
  * proof and authenticate the source of the contract snapshot.
@@ -726,6 +804,24 @@ export class ConfidentialRoundClient {
     ], participantSigners);
   }
 
+  /** Seal the versioned fixed-four-slot proof-circuit root candidate. */
+  async sealOpeningAttestationsV2Bounded4(relayer: Keypair, roundId: string, participantSigners: Keypair[]) {
+    validHex32(roundId, "roundId");
+    const sealed = await this.getSealedInventory(relayer.publicKey(), roundId);
+    if (sealed.records.length > 4) throw new RangeError("V2 bounded opening root supports at most four records");
+    const expected = sealed.round.participants.map(({ address }) => address).sort(compareAccountAddresses);
+    const supplied = participantSigners.map((pair) => pair.publicKey()).sort(compareAccountAddresses);
+    if (expected.length < 2 || expected.length > CONFIDENTIAL_ROUND_MAX_PARTICIPANTS
+      || supplied.length !== expected.length || supplied.some((address, index) => address !== expected[index])) {
+      throw new Error("sealOpeningAttestationsV2Bounded4 requires exactly the listed participant signers");
+    }
+    if (!sealed.round.inventory_root) throw new Error("sealed inventory root is unavailable");
+    return this.chain.invoke(relayer, this.contractId, "seal_opening_v2_bounded4", [
+      bytes32(roundId),
+      bytes32(hex32(sealed.round.inventory_root, "inventory root")),
+    ], participantSigners);
+  }
+
   async getOpeningAttestation(source: string, roundId: string, obligationId: string) {
     validHex32(roundId, "roundId");
     validHex32(obligationId, "obligationId");
@@ -737,6 +833,16 @@ export class ConfidentialRoundClient {
   async getOpeningAttestationRoot(source: string, roundId: string) {
     validHex32(roundId, "roundId");
     return this.chain.read<ConfidentialOpeningAttestationRoot>(source, this.contractId, "get_opening_attestation_root", [bytes32(roundId)]);
+  }
+
+  async getOpeningAttestationRootV2Bounded4(source: string, roundId: string) {
+    validHex32(roundId, "roundId");
+    return this.chain.read<ConfidentialBoundedOpeningAttestationRootV2>(
+      source,
+      this.contractId,
+      "get_opening_root_v2_bounded4",
+      [bytes32(roundId)],
+    );
   }
 
   /**

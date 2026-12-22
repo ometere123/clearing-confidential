@@ -13,7 +13,7 @@ import { compile_program, createFileManager } from '@noir-lang/noir_wasm';
 import { Barretenberg, BackendType, UltraHonkBackend } from '@aztec/bb.js';
 import { hashCanonicalJson, createObligationCommitment } from '@clearing-confidential/privacy-core';
 import { obligationCommitmentPreimage } from '@clearing-confidential/privacy-core/commitment-format';
-import { computeConfidentialInventoryRoots, computeConfidentialOpeningAttestationRoot, computeConfidentialPolicyRoot } from '../../../packages/stellar/src/confidential-round';
+import { computeConfidentialBoundedOpeningRootsV2, computeConfidentialInventoryRoots, computeConfidentialOpeningAttestationRoot, computeConfidentialPolicyRoot } from '../../../packages/stellar/src/confidential-round';
 import { solveAndVerifyCanonicalSnapshot } from '../../../packages/clearing-math/src/canonical';
 import { expectedInputsFromInventoryResearchSnapshot } from './inventory-state.mts';
 import { encodeInventoryResearchPublicStatement, encodePackedInventoryResearchPublicStatement, requireExpectedInventoryPublicInputs } from './inventory-verifier-policy.mts';
@@ -67,6 +67,7 @@ if (liveContext && (liveContext.format !== 'clearing-confidential/inventory-proo
 }
 const privateWitnessPath = process.env.CC_INVENTORY_PRIVATE_WITNESS_FILE;
 const sourceOnlyCheck = process.argv.includes('--check-source-only');
+const exportWitnessOnly = process.argv.includes('--export-witness-only');
 if (openingRootTestnetContextMode && !sourceOnlyCheck && privateWitnessPath === undefined) throw new Error('The Testnet-context proving relation requires CC_INVENTORY_PRIVATE_WITNESS_FILE');
 if (!openingRootTestnetContextMode && privateWitnessPath !== undefined) throw new Error('Only the Testnet-context relation accepts CC_INVENTORY_PRIVATE_WITNESS_FILE');
 if (privateWitnessPath) {
@@ -753,6 +754,22 @@ const computeOpeningRoot=(inventoryRecords:typeof records,inventoryRoots:typeof 
 const openingAttestationDigests=openingRootMode?computeOpeningDigests(records):[];
 const openingAttestationWitnesses=openingRootMode?(openingRootDynamicSubsetMode?records.map((record,index)=>record.state===1?openingAttestationDigests[acceptedRecordIndexes.indexOf(index)]!:Buffer.alloc(32)):[...openingAttestationDigests,...Array.from({length:4-openingAttestationDigests.length},()=>Buffer.alloc(32))]):[];
 const openingAttestationRoot=openingRootMode?computeOpeningRoot(records,roots,openingAttestationDigests):undefined;
+const computeBoundedOpeningRootsV2=(inventoryRecords:typeof records,inventoryRoots:typeof roots,digests:Buffer[])=>{
+  const acceptedRecords=inventoryRecords.filter(record=>record.state===1);
+  const attestations=acceptedRecords.map((record,index)=>({
+    round_id:Buffer.from(roundId,'hex'),id:record.id,creditor:record.creditor,record_version:record.version,
+    commitment:record.commitment,ciphertext_hash:record.ciphertext_hash,digest:digests[index]!,
+  }));
+  const inventory={
+    round:{id:Buffer.from(roundId,'hex'),state:'Sealed',participants,policy_root:Buffer.from(policyRoot,'hex'),expires_ledger:expiresLedger,
+      inventory_root:Buffer.from(inventoryRoots.inventoryRoot,'hex'),accepted_root:Buffer.from(inventoryRoots.acceptedRoot,'hex'),declared_count:inventoryRecords.length,accepted_count:acceptedRecords.length},
+    records:inventoryRecords,computed_accepted_count:acceptedRecords.length,
+    preview:{inventory_root:Buffer.from(inventoryRoots.inventoryRoot,'hex'),accepted_root:Buffer.from(inventoryRoots.acceptedRoot,'hex'),declared_count:inventoryRecords.length,accepted_count:acceptedRecords.length,unresolved_count:0},
+  } as Parameters<typeof computeConfidentialOpeningAttestationRoot>[0]['inventory'];
+  return computeConfidentialBoundedOpeningRootsV2({contractId:contract,networkPassphrase:network,inventory,attestations});
+};
+const boundedOpeningRootsV2=openingRootDynamicSubsetMode
+  ? computeBoundedOpeningRootsV2(records,roots,openingAttestationDigests) : undefined;
 let chosen={high:false,low:false,w:-1,d:-1,cash:0};
 let dischargeHigh=0, dischargeLow=0;
 if (partialCycleMode) {
@@ -906,6 +923,25 @@ if (privateInputExportPath !== undefined) {
     throw new Error('Private proof input export must be a new absolute file outside the repository');
   }
   writeFileSync(destination, `${JSON.stringify(vals)}\n`, { flag: 'wx', mode: 0o600 });
+}
+const privateV2RootExportPath=process.env.CC_INVENTORY_EXPORT_PRIVATE_V2_ROOT_FILE;
+if(privateV2RootExportPath!==undefined) {
+  if(!boundedOpeningRootsV2) throw new Error('V2 root export requires the bounded dynamic-subset opening relation');
+  const destination=path.resolve(privateV2RootExportPath);
+  const parent=realpathSync(path.dirname(destination));
+  const relativeParent=path.relative(root,parent);
+  if(!path.isAbsolute(privateV2RootExportPath)||relativeParent===''||(!relativeParent.startsWith('..')&&!path.isAbsolute(relativeParent))||existsSync(destination)) {
+    throw new Error('Bounded V2 root export must be a new absolute file outside the repository');
+  }
+  writeFileSync(destination, `${JSON.stringify(boundedOpeningRootsV2)}\n`, { flag:'wx', mode:0o600 });
+}
+if (exportWitnessOnly) {
+  if (privateInputExportPath === undefined || privateV2RootExportPath === undefined || !boundedOpeningRootsV2) {
+    throw new Error('--export-witness-only requires private witness and bounded V2 root export paths');
+  }
+  process.stdout.write(JSON.stringify({ status: 'private_bounded_v2_witness_exported', witness_written_outside_repository: true,
+    private_values_logged: false, proof_generated: false }) + '\n');
+  process.exit(0);
 }
 // This snapshot is synthetic and assembled by the local prover, not authenticated chain state.
 const expectedPublicInputs = partialCycleMode

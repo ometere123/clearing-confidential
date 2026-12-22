@@ -98,3 +98,21 @@ Latest verification update (2026-12-22 02:58 UTC): hosted run `50955924902` fail
 Root-packed dual public circuit export was compiled locally with the pinned source/hash and Noir 1.0.0; machine-readable hashes are in `experiments/co-noir-inventory/results/rootpack-dual-public-circuit-export-v1.json`. The circuit export does not contain a witness/proof and does not establish collaborative proving. Current next step remains a manual co-noir run after the verified branch push.
 
 The disposable-workspace regression was reproduced successfully locally for both proof paths: the Testnet-context proof verified with altered-root rejection, and the output-only proof verified with changed-root/changed-transfer rejection. Both scripts created unique temporary package dirs, derived the matching VKs, used no witness and removed scratch afterward. Neither path is a Soroban verifier or settlement.
+
+## Continuation — 2026-12-22 06:05 UTC
+
+Resume from pushed `5541f9d4ea296009fb1e1d3dd7dbed60c78287d5` plus current local changes. Predecessor CI `50981413177` is green across all nine jobs, but does not cover the current root V2 work.
+
+Current verified work:
+
+- Added independent contract/SDK fixed-four V2 root codec and `seal_opening_v2_bounded4` / `get_opening_root_v2_bounded4`. Four-record host-model root sealing measured 991,569 CPU instructions and 275,862 memory-cost units; this excludes proof verification and transaction costs.
+- Added the matching bounded full-ZK UltraHonk relation. Proofs for accepted masks 9 and 7 share source hash `ff39d6ff13d8785dee0dcee4aea8403a12cfc73c07fb0026662ef9a42d6fd61a` and VK hash `9d325e9bba8de3f42b2ff93ac81c85a76b60d83b7d548e7b7bdbf781a69291f6`. Both pass separate source/VK regeneration and public-only verification with all eight public-field mutations rejected. The mask-9 measurement is 290,837 gates / 524,288 dyadic size, 9,920 proof bytes, 39.461 s proving and 950,923,264 B sampled RSS (one run; not a stable benchmark).
+- The first root V2 attempt failed because Noir preimages retained four extra zero bytes after two u32 counts. Fixed the accepted/opening preimage sizes to 213/379 bytes and added a source regression test. Added a witness-only export path that exits before invoking the earlier full prover/fixture writer, removing a reproducibility failure caused by fixture collision.
+- Local typecheck, SDK suite 21/21, contract suite 9/9, source transform regression, docs check and `git diff --check` pass. GitHub `actionlint` is not installed locally; the successor CI job will validate workflow syntax.
+
+Next executable steps:
+
+1. Review the final diff and commit/push to `origin work`; preserve both public-only proof fixtures and all source provenance.
+2. Resolve successor hosted CI `ts`, `contract`, `browser`, `localnet`, `ultrahonk`, Rust/Groth16 and actionlint jobs.
+3. Compare a full-ZK Soroban verifier feasibility path against Groth16/BN254 and BLS12-381 candidates for the exact V2-root-bound statement. Do not equate root-sealing host cost with proof verification cost.
+4. Continue authenticated accepted-inventory-to-canonical-output binding, collaborative operator-private proving, live V2 deployment and participant authorization. Do not submit settlement; V2 is not deployed or Soroban-verified and there is no authenticated current-state proof binding.
