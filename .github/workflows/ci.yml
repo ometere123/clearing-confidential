@@ -367,6 +367,8 @@ jobs:
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-ce1cf53bf603 pnpm exec tsx experiments/ultrahonk/scripts/verify-testnet-opening-root-proof.mts --offline
           pnpm testnet:opening-root:inventory-output-only:verify
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-output-binding-transform-test.mts
+          pnpm exec tsx experiments/ultrahonk/scripts/inventory-bound-output.mts --verify
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1-all-accepted pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts

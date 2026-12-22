@@ -1,0 +1,65 @@
+{
+  "schema_version": "cc-inventory-accepted-opening-output-ultrahonk-v2",
+  "status": "synthetic_bounded_relation_proven_and_mutation_checked",
+  "relation": "fixed three-participant four-record cycle; complete inventory, accepted-set and opening-attestation roots are proof-bound to two public transfer outputs",
+  "fixture_inputs": {
+    "test_seed": 11,
+    "accepted_mask": 9,
+    "participant_count": 3,
+    "declared_record_count": 4
+  },
+  "public_statement": {
+    "inventory_root": "677c9176360c1d18b34f3a18a3b751b8e52ad5c0f3486badcf4a7cd8ec315e0c",
+    "accepted_root": "3e2a54cf383baae31d177de07c30a7568a9d7f941e246ae02f2e3d45331e5199",
+    "opening_attestation_root": "3c3de7b962877b875c6059f43718978d1818bcefae7eb7537a859891cac3f354",
+    "transfer_high": 1,
+    "transfer_low": 0
+  },
+  "public_input_order": [
+    "expected_inventory_root_hi",
+    "expected_inventory_root_lo",
+    "expected_accepted_root_hi",
+    "expected_accepted_root_lo",
+    "expected_opening_root_hi",
+    "expected_opening_root_lo",
+    "transfer_high",
+    "transfer_low"
+  ],
+  "public_inputs": 8,
+  "proof_bytes": 10304,
+  "proof_sha256": "619bc7c9f7995cb9aba98c8e4551d0df7d089fd07862ee6c00422ce2f383b676",
+  "verification_key_sha256": "40e51f181e607ce4d806bfe6f1e218456387535c9c81742a3d7f52338c41ab95",
+  "source_sha256": "eb77d2b9523c50385cf6f331f0914dd1e2ea40d03743eae3c05bbb3f2db9c8b8",
+  "base_source_sha256": "bdbdf3cb6b36c5f08ff44700155457b19492b116049ee3cba2bb8a7e38727835",
+  "circuit_sizes": [
+    956482,
+    1048576
+  ],
+  "verification_key_ms": 30648,
+  "proof_generation_ms": 106720,
+  "peak_process_rss_bytes": 1921437696,
+  "every_public_field_mutation_rejected": true,
+  "private_witness_written_to_fixture": false,
+  "fresh_process_verification": {
+    "status": "passed",
+    "matching_verification_key_derived_from_regenerated_source": true,
+    "witness_loaded": false,
+    "valid_proof_accepted": true,
+    "each_of_eight_public_fields_mutated_and_rejected": true
+  },
+  "privacy_and_chain_limits": [
+    "synthetic fixed-topology witness was held by one local prover; no operator-privacy claim",
+    "proof binds exact roots and outputs but does not authenticate the current ledger state",
+    "creditor attestations must be independently authenticated by the on-chain round contract before the bound opening root is accepted",
+    "ciphertext-to-plaintext consistency is not proved by this relation",
+    "public transfers and fixed topology can reveal per-obligation information by inference",
+    "UltraHonk full-ZK proof is not verified by Soroban in this experiment",
+    "no asset settlement or receipt was submitted"
+  ],
+  "architecture_status": "bounded experimental candidate; final architecture gate remains open",
+  "toolchain": {
+    "node": "v24.22.3",
+    "noir": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+    "platform": "linux 6.18.64 x64"
+  }
+}

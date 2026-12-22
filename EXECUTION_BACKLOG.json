@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T05:03:00Z",
+  "updated_at": "2026-12-22T05:25:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -128,7 +128,7 @@
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr and fixture: bounded primal/residual-dual objective proof with four roots, ten public fields, 956,934 gates and 10,304-byte proof; masks 3/9/10/15 checks pass; public-only verification passes and changed input rejects",
         "One-run same-machine comparison with the root-packed tie relation: 15,057 fewer gates and about 17.9% lower sampled RSS, but about 7.6% slower proving and 21.3% slower verification; one run each, no stable claim"
       ],
-      "next_action": "Compare repeated samples, then test whether circuit root hashing can be replaced by a verified contract-compatible commitment/encoding without weakening accepted-inventory binding. Separately compose a participant-input MPC run with a proof candidate; no local prover or single operator may receive the complete witness for an operator-private claim."
+      "next_action": "The four-record dual candidate is 452 gates smaller than the matched tie circuit in one UltraHonk sample, but was 7.6% slower proving and 21.3% slower verifying; the collaborative same-host dual and tie runs both failed before proof emission. Preserve the residual-dual certificate for further testing, but do not claim collaborative efficiency. Obtain repeated successful paired proof runs and expand the dual relation beyond this fixed graph."
     },
     {
       "id": "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
@@ -454,7 +454,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "bounded_secret_shared_optimizer_and_dual_certificate_integrated_same_host_rep3_local_passed; hosted_successor_pending; independent_admin_domains_and_public_proof_composition_open",
+      "status": "bounded_same_host_rep3_optimizer_and_dual_certificate_passed; collaborative_rootpacked_dual_and_tie_proofs_failed_without_proof; independent_admin_domains_open",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -648,7 +648,7 @@
     },
     {
       "id": "ZK-INVENTORY-OUTPUT-ONLY-CANDIDATE",
-      "status": "bounded_proof_and_offline_verifier_hosted_CI_passed_ef0fa3f; mock_state_adapter_local_passed; no_soroban_or_settlement",
+      "status": "v1_inventory_only_candidate_local_and_hosted_verified; v2_inventory_accepted_opening_roots_and_outputs_bound_fullzk_locally; no_soroban_or_settlement",
       "depends_on": [
         "MATH-STATEMENT-V2",
         "OPTIMALITY-DUAL-FLOW-RESEARCH"
@@ -666,11 +666,11 @@
         "packages/stellar/test/confidential-round.test.ts: 2 additional tests cover matching state, altered root, stale/cancelled round, invalid transfer amount, complete-record reconstruction and returned unverified status. Targeted Soroban SDK suite passed 121 tests and package typecheck.",
         "GitHub Actions run 50951717333 passed the clean-run output-only proof fixture verification for ef0fa3f; the SDK state adapter was added afterward and has local-only validation."
       ],
-      "next_action": "Run the state adapter against a fresh active Testnet round when available, then implement an on-chain relation/verification path that binds accepted-set completeness and outputs. The mocked SDK adapter is not proof verification, authenticated ledger inclusion, or settlement authorization."
+      "next_action": "A separate V2 bounded synthetic proof now binds complete inventory, accepted-set and opening-attestation roots plus both transfer outputs; fresh-process public-only verification and all eight public-field mutations pass locally. Keep the older four-field output-only proof as a reduced benchmark only. Next validate V2 in hosted CI, then implement a matching Soroban-compatible verifier and bind its statement to authenticated live round state; settlement stays disabled."
     },
     {
       "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
-      "status": "ci_50973768642_success; ci_50976663552_cancelled_by_newer_same_ref_push; ci_50977309181_queued_for_latest_commit; dual_collaborative_50970726941_failed; matched_tie_50975047500_in_progress",
+      "status": "ci_50973768642_success; replacement_ci_50977309181_success; dual_collaborative_50970726941_failed_no_proof; matched_tie_50975047500_failed_no_proof; cause_unknown",
       "depends_on": [
         "DUAL-ROOTPACK-ULTRAHONK-V1",
         "MPC-REP3-COLLABORATIVE-PROOF"
@@ -714,8 +714,26 @@
         "Expanded accepted-mask and diagnostic changes were committed as 58ae45a and pushed. Hosted CI 50976663552 is running on that commit, including eight supported dual-relation masks and explicit fail-closed tests for empty/out-of-output-topology masks. The matched co-noir tie run 50975047500 remains active on 5180a9d.",
         "CI 50976663552 was cancelled by GitHub same-ref concurrency after the subsequent push updated EXECUTION_BACKLOG.json. It is not counted as validation. Replacement run 50977309181 is queued on latest commit 2b3017b, which contains the already-pushed 58ae45a code/mask changes and documentation updates."
       ],
-      "next_action": "Resolve replacement CI 50977309181. Inspect matched tie run 50975047500, including sanitized output and telemetry. Continue full-ZK Soroban verifier and live accepted-inventory/output binding; keep settlement disabled."
+      "next_action": "Both matched same-host dual and tie collaborative proof jobs generated the circuit/VK and completed shared witness generation but emitted no proof. The older coarse classifier tagged two failures as mpc_tls_authentication and one as unclassified; raw logs were discarded and exact cause is unknown. Resolve the distributed runtime/transport issue with sanitized phase diagnostics, then rerun paired candidates before making an efficiency claim. Keep full-ZK Soroban verification and live state binding as separate blockers."
+    },
+    {
+      "id": "ZK-INVENTORY-OUTPUT-BOUND-V2",
+      "status": "synthetic_bounded_fullzk_proof_and_fresh_public_only_mutation_verification_passed_locally; hosted_ci_pending; no_live_state_or_soroban_verification",
+      "depends_on": [
+        "MATH-STATEMENT-V2",
+        "OPENING-ATTEST-ROOT"
+      ],
+      "acceptance": "For the explicitly bounded three-participant/four-record cycle, one full-ZK statement binds the complete inventory, accepted-set and opening-attestation roots to both canonical transfer outputs. A regenerated source and matching verifier accept the proof without witness access; mutations to every public root/output field fail. Private obligations and policy openings are absent from the public statement. This is an experimental statement only and does not authorize settlement.",
+      "evidence": [
+        "experiments/ultrahonk/scripts/inventory-output-only-transform.mts",
+        "experiments/ultrahonk/scripts/inventory-output-binding-transform-test.mts",
+        "experiments/ultrahonk/scripts/inventory-bound-output.mts",
+        "experiments/ultrahonk/inventory-link/fixtures-inventory-bound-output-v2-seed11-mask9/result.json",
+        "experiments/ultrahonk/inventory-link/fixtures-inventory-bound-output-v2-seed11-mask9/proof.bin",
+        "BENCHMARKS.md"
+      ],
+      "next_action": "Resolve the new hosted CI run. Then implement or port a licensed full-ZK verifier to Soroban for this exact statement and test its resource budget against the same proof; bind roots to authenticated current contract state and participant approvals. Do not enable token transfers until the on-chain verifier accepts the same proof and all freshness/authorization checks succeed."
     }
   ],
-  "next_action": "Resolve replacement CI 50977309181 and inspect matched tie run 50975047500. Continue an architecture-independent accepted-inventory/output relation and full-ZK Soroban verifier path while investigating co-noir transport failures through sanitized diagnostics. Do not enable settlement."
+  "next_action": "Hosted CI 50977309181 passed all nine jobs for 2b3017b. Complete the fresh-process verification run for the new eight-field root-bound output proof, wire its transform and public-only verifier into CI, then commit and push. Next critical work: a matching Soroban-compatible full-ZK verifier bound to live inventory/opening state, followed by participant-authorized settlement; no settlement is enabled."
 }
