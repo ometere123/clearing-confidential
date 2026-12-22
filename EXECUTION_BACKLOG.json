@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T04:30:00Z",
+  "updated_at": "2026-12-22T04:37:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -390,6 +390,21 @@
       "next_action": "After hosted V2 CI passes, build/deploy a matching isolated stateless Testnet verifier only for the V2 synthetic fixture and verify valid/altered statement/invalid proof calls. Then measure the first exact accepted-root-linked relation before considering any stateful settlement adapter."
     },
     {
+      "id": "SOROBAN-FULL-ZK-ULTRAHONK",
+      "status": "published_soroban_ultrahonk_verifier_is_non_zk_and_incompatible_with_private_witnesses; full_zk_verifier_unresolved",
+      "depends_on": [
+        "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
+        "ZK-ACCEPTED-SET"
+      ],
+      "acceptance": "A verifier built for the same full-ZK proof flavor and pinned toolchain verifies valid clearing proofs in Soroban, rejects malformed/altered proofs and statements, and fits measured resource limits with headroom. Any independent port must have source provenance, licensing, differential vectors, adversarial tests and an audit path. Non-ZK proof formats do not satisfy this item.",
+      "evidence": [
+        "RESEARCH_REGISTER.md R53: published ultrahonk_soroban_verifier 0.1.1 supports non-ZK UltraKeccakFlavor and explicitly provides no witness hiding; UltraZKFlavor is not implemented",
+        "CRYPTOGRAPHIC_ARCHITECTURE.md: tested full-ZK EVM-target proof remains incompatible with the reviewed non-ZK Soroban verifier",
+        "ARCHITECTURE_SELECTION_GATE.md: non-ZK UltraKeccak excluded from the confidentiality path"
+      ],
+      "next_action": "Continue searching for a maintained licensed Soroban verifier for a full-ZK flavor or build a provenance-tracked experimental port from a supported upstream verifier; first validate proof-format compatibility against a known full-ZK vector, then measure the same bounded clearing proof in host and Testnet. Keep Groth16 candidates active and do not downgrade to non-ZK."
+    },
+    {
       "id": "GROTH16-NETTING-DUAL-EXPERIMENT",
       "status": "fixed_four_edge_candidates_testnet_verified_historical; v2_net_floor_host_verified; accepted_inventory_and_operator_privacy_open",
       "depends_on": [
@@ -655,7 +670,7 @@
     },
     {
       "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
-      "status": "dual_retry_50970726941_in_progress; matched_tie_pending; fresh_cache_proof_and_verification_passed; proxy_download_fix_local; hosted_ci_50970688858_in_progress",
+      "status": "hosted_ci_50970688858_success; dual_retry_50970726941_in_progress; matched_tie_pending; fresh_cache_verification_passed_local_and_committed",
       "depends_on": [
         "DUAL-ROOTPACK-ULTRAHONK-V1",
         "MPC-REP3-COLLABORATIVE-PROOF"
@@ -687,10 +702,11 @@
         "GitHub Actions dual retry 50970726941 is running with seed 11, accepted mask 9, merge_inputs=true and the updated finer failure classifier plus loopback communication telemetry. It is on pushed bc5b960; result not yet available.",
         "Fresh-cache proof verifiers initially failed because Node fetch bypassed HTTPS_PROXY (ECONNREFUSED), then because the CLI proxy helper capped stdout at 16 MiB while Barretenberg requested a 32 MiB ranged CRS file (ENOBUFS). `installProxyAwareFetch` now keeps the 16 MiB default and accepts explicit bounds; CRS scripts opt into 64 MiB. `packages/cli/test/proxy-fetch.test.ts` exercises a full 32 MiB response.",
         "With the proxy-aware 64 MiB option, `inventory-verify.mts` succeeded from a new empty cache, downloaded the pinned CRS via proxy, verified the proof without witness, and rejected a changed public field. `verify-inventory-output-only-proof.mts` succeeded from another empty cache, regenerated source/VK, and rejected changed inventory root and transfer fields. Neither run performed Soroban verification or settlement.",
-        "Final post-fix full workspace typecheck and CLI suite passed. `pnpm --filter @clearing-confidential/cli test` passed 4 tests including the 32 MiB proxy test. An initial disk-full retry was resolved by removing only six disposable fresh CRS caches under /tmp, freeing 365 MiB; repository fixtures and research were preserved."
+        "Final post-fix full workspace typecheck and CLI suite passed. `pnpm --filter @clearing-confidential/cli test` passed 4 tests including the 32 MiB proxy test. An initial disk-full retry was resolved by removing only six disposable fresh CRS caches under /tmp, freeing 365 MiB; repository fixtures and research were preserved.",
+        "Hosted CI run 50970688858 completed successfully across all nine jobs on bc5b960, including contract/WASM, Guards, UltraHonk, actionlint, Rust/Clippy, Groth16 host verification, TypeScript/browser signer checks, docs and localnet. It predates commit 60edad7 and the R53 verifier research update."
       ],
-      "next_action": "Resolve currently active CI run 50970688858 for bc5b960 and dual run 50970726941; do not cancel them with a new push. When the dual run completes, inspect its sanitized categories, timing, RSS and communication deltas. Then run the matched tie relation with the same settings and compare results. Finish docs validation, commit/push the local proxy fetch fix and obtain its hosted CI. Continue accepted-inventory/output proof relation and Soroban compatibility work in parallel; keep settlement gated."
+      "next_action": "Inspect dual run 50970726941 when it completes, including sanitized failure category, timing, RSS and communication telemetry. Then run the matched tie relation with the same settings and compare results. Push commits 60edad7 and the verifier compatibility finding without cancelling the manual co-noir run; obtain hosted CI for the proxy fix. Continue accepted-inventory/output proof relation and full-ZK Soroban compatibility work; keep settlement gated."
     }
   ],
-  "next_action": "Resolve CI run 50970688858 and collaborative dual retry 50970726941. Then run matched co-noir tie with the current safe classifier/telemetry, compare only if both emit proofs or useful diagnostics, and commit/push the fresh-cache proxy fix. Continue mathematical inventory/output binding and Soroban verification feasibility, preserving the requirement for operator privacy and sound settlement authorization."
+  "next_action": "Record the successful CI 50970688858, inspect active collaborative dual run 50970726941, and then run the matched tie relation with the same safe classifier/telemetry. Push the fresh-cache proxy fix and verified verifier compatibility research after recording the current CI; continue mathematical inventory/output binding and a full-ZK-compatible Soroban verifier path while preserving operator-privacy and sound settlement gates."
 }
