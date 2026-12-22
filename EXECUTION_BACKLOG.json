@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T00:25:00Z",
+  "updated_at": "2026-12-22T00:53:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -126,11 +126,11 @@
         "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs now reject non-BigInt primal and dual fields without throwing; final local run passed both malformed type cases, 65 feasible / 17 infeasible seeded cases, two valid tied discharge vectors, and exact 10^15-unit arithmetic",
         "experiments/mp-spdz/RESULTS-2026-12-22-dual-certificate.json: V2 bounded base-5 scalarization encodes descending record-ID discharge after weighted/total/cash objectives; canonical higher-ID parallel tie accepted and lower-ID equal-objective alternative rejected; five valid Rep3 runs 79.895–115.409 ms (median 101.431 ms), 4.05823 MB global communication, ~158 rounds. Same-host supplied-certificate check only, no distributed optimizer or public proof."
       ],
-      "next_action": "Add differential cases for deadline-derived weights, cumulative budget boundaries, reserves/receipt floors and ties against canonical Clearing; isolate supported proof subset and derive any circuit bounds from its exact residual graph. Keep indivisible/discrete and global tie branches excluded until parity is established."
+      "next_action": "Use the bounded V2 certificate as a candidate relation in an end-to-end collaborative prover experiment: secret-share participant-owned openings, compute or jointly derive a primal/dual candidate, and compare certificate generation plus verification against exhaustive optimization on identical fixtures. Existing same-host check validates supplied witnesses only; arbitrary IDs and canonical ties remain unsupported."
     },
     {
       "id": "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
-      "status": "historical_full_run_50929260359_pending_ts; local_v2_nested_profile_regeneration_and_semantic_regression_passed; hosted_v2_successor_required",
+      "status": "local_reproducibility_regressions_and_hosted_v2_successor_all_pass",
       "depends_on": [],
       "acceptance": "Generated Noir source matches the checked-in circuit independent of witness-only seeds, dynamic counts, accepted masks, record-ID seeds and ciphertext seeds. Line-ending differences do not create false drift. Genuine drift fails closed with committed/generated hashes and relation context, without printing circuit bytes.",
       "evidence": [
@@ -144,13 +144,14 @@
         "Local `regenerate-inventory-sources.mts` matched all 18 synthetic generated source families. CI run 50921055499 completed its UltraHonk job successfully, but the separate Groth16 job failed in an over-broad potential-boundary test; its full run was cancelled/superseded before the matrix completed.",
         "The boundary mutation now runs only when `enforce_derived_dual_potential_bound=true`, which is set only on `four-cycle-bounded-potential-v2`. Local fresh V1 proof generation and local V2 boundary/plus-one proof generation both pass; a hosted full successor remains required.",
         "experiments/groth16/netting-dual/build-prove.mjs: recursive profile inheritance fixes nested V2 setup parameter resolution; local V2 proof generation succeeded after the prior “Power must be between 1 and 28” failure.",
-        "experiments/groth16/netting-dual/net-receipt-floor-audit.mjs: freshly recompiles V1 and V2, checks source/R1CS shape pins, reproduces V1 gross-credit offset acceptance, confirms V2 rejection and confirms valid positive floor acceptance."
+        "experiments/groth16/netting-dual/net-receipt-floor-audit.mjs: freshly recompiles V1 and V2, checks source/R1CS shape pins, reproduces V1 gross-credit offset acceptance, confirms V2 rejection and confirms valid positive floor acceptance.",
+        "Hosted CI run 50934804272 passed all nine jobs, including nested V2 profile resolution, fresh proof generation, the cross-version net-receipt semantic audit, Soroban host verification and the existing source-reproducibility checks."
       ],
-      "next_action": "Resolve the TypeScript job in hosted run 50929260359, then run a complete successor for the current V2 source: cross-version V1/V2 semantics audit, fresh V2 proof generation, Soroban host verification, and the remaining CI matrix. The profile resolver now recursively inherits powers_of_tau and detects cycles; proof/VK bytes remain randomized, while source/R1CS and public statement are pinned."
+      "next_action": "Keep the generated-source invariance suite as a regression gate. Continue to add the accepted-inventory relation only through deterministic generated source/R1CS pins, and add mutation coverage for every new witness-dependent byte encoding."
     },
     {
       "id": "NET-RECEIPT-FLOOR-SEMANTICS",
-      "status": "local_cross_version_regression_and_soroban_host_passed; hosted_v2_ci_pending",
+      "status": "local_hosted_ci_and_testnet_verified; fixed_synthetic_relation_only",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY"
       ],
@@ -161,9 +162,11 @@
         "experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-net-floor-v2/experiment-results.json",
         "contracts/groth16-verifier/src/test.rs",
         "BENCHMARKS.md",
-        "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally."
+        "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally.",
+        "deployments/testnet-groth16-netting-dual-four-net-outputs-net-floor-v2.json: independent Testnet upload/deploy confirmed by Horizon; matching valid proof accepted at ledger 6375231; modified output and changed proof failed at ledgers 6375233 and 6375235; no state or asset settlement exists.",
+        "Hosted CI run 50934804272 passed all nine jobs, including the pinned V1/V2 cross-version witness audit and fresh V2 proof verification in Soroban host tests."
       ],
-      "next_action": "Resolve hosted CI for the cross-version semantic audit and fresh V2 proof; only then deploy and verify the matching stateless V2 proof verifier on Stellar Testnet. Continue exact live accepted-inventory linkage and canonical output proof work in parallel. This milestone alone does not authorize settlement."
+      "next_action": "Build a versioned proof relation over the exact CC-ROUND-INVENTORY-V1 record encoding, accepted openings, participant policy context and canonical output. The V2 stateless verifier cannot authorize settlement."
     },
     {
       "id": "ZK-ACCEPTED-SET",
@@ -343,7 +346,7 @@
         "V1 positive-floor counterexample reproduced and fixed in V2 by disallowing simultaneous debit/credit; this does not establish authenticated accepted-inventory linkage or general canonical parity.",
         "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally."
       ],
-      "next_action": "Use the correction as a bounded integration step only. Build a relation from the exact live accepted-record encoding and participant-authenticated openings/policies to the canonical output, including completeness, ID tie behavior, state freshness and output authorization. Differential-check the supported domain against the inherited optimizer/certificate verifier; keep settlement disabled until that binding is established."
+      "next_action": "Implement a versioned bounded accepted-record relation using the exact CC-ROUND-INVENTORY-V1 encodings, all accepted records, exact policy context and canonical net outputs; include source-generation pins and mutations for omitted, duplicated, stale and changed-output records. Keep the current V2 stateless verifier out of settlement."
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
@@ -472,7 +475,7 @@
         "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence",
         "experiments/mp-spdz/cc_four_record_dual_certificate.mpc and RESULTS-2026-12-22-dual-certificate.json: exact bounded scalarization checks weighted discharge, total discharge, cash movement and fixture descending-ID tie; canonical tie accepted, lower-ID alternative rejected; valid median 101.431 ms/p95 115.409 ms across 5 runs; invalid primal/dual/floor/opening/tie and positive-floor cases covered. This validates a supplied certificate on same-host Rep3, not private optimum generation, public ZK or independent administration."
       ],
-      "next_action": "Replace fixture edge-position ranks with authenticated record-ID ordering bound to the accepted inventory root, and collaboratively generate/secret-share the primal and dual witnesses. Test interrupted computation and inconsistent shares while retaining the same-host limitation; do not claim operator privacy or settlement."
+      "next_action": "Implement a same-host functional composition that derives and secret-shares bounded primal/dual witnesses from participant-owned inputs, then proves the supplied certificate and compares it to the exact oracle. Record that all processes have one administrator; prepare independent-node deployment instructions without claiming operator privacy."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
@@ -560,7 +563,22 @@
         "At Testnet ledger 6370742, the read-only verifier checked the pinned proof and two HTTPS endpoints (`soroban-testnet.stellar.org`, `rpc.ankr.com`) each matched the same policy/inventory/accepted/opening roots and transfer outputs. The pure agreement helper reports administrativeIndependenceEstablished=false and ledgerInclusionAuthenticated=false; no settlement was submitted."
       ],
       "next_action": "Replace endpoint agreement with authenticated ledger inclusion or another cryptographic chain-state proof and enforce proof/state freshness at the on-chain boundary. Two public responses are a consistency signal only; no settlement authorization."
+    },
+    {
+      "id": "TESTNET-NET-RECEIPT-V2",
+      "status": "testnet_valid_and_invalid_calls_horizon_confirmed; stateless_experimental_only",
+      "depends_on": [
+        "NET-RECEIPT-FLOOR-SEMANTICS"
+      ],
+      "acceptance": "Matching V2 source/R1CS/VK verifier is separately deployed to Stellar Testnet; valid proof succeeds, altered public output and altered proof fail, with ledger/fee/resource evidence and independent infrastructure provenance.",
+      "evidence": [
+        "deployments/testnet-groth16-netting-dual-four-net-outputs-net-floor-v2.json",
+        "DEPLOYMENT_MANIFEST.md",
+        "EVIDENCE_INDEX.md",
+        "Hosted GitHub Actions run 50934804272 passed all nine jobs for source checkpoint 71fbef11dcf87e019a39d08fa93ccd921340cac5; it validated V2 source/R1CS pins, proof generation, adversarial witnesses and matching Soroban host verification."
+      ],
+      "next_action": "Do not connect this stateless verifier to asset movement. Continue proof-to-inventory and canonical-output linkage; only enable a settlement adapter after a complete authenticated proof relation exists."
     }
   ],
-  "next_action": "Commit and push the validated V2 net-receipt correction and tie-aware bounded dual-certificate update. Resolve the full hosted CI successor, including V2 recompile/proof/Soroban host verification and the MPC/canonical test changes. If CI passes, deploy and verify the matching isolated V2 stateless Testnet verifier; continue sound accepted-inventory-to-output linkage and collaborative witness generation. Settlement remains disabled."
+  "next_action": "Push the verified V2 Testnet manifest, evidence and local CI additions. Resolve the successor CI run that includes the dual-certificate oracle test. Then implement exact accepted-inventory-to-canonical-output linkage and collaboratively derive a primal/dual witness; keep settlement disabled until proof soundness and state binding are established."
 }

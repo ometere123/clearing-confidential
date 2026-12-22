@@ -1076,6 +1076,14 @@
 - Manifest source baseline is cb1f42b; it marks the worktree dirty because the recording driver and evidence were not yet part of the recorded source commit. Scope remains a synthetic fixed graph and local host model, with no live root binding, Testnet verifier call, operator-private computation or settlement.
 - Next: resolve hosted run 50934804272 for commit 71fbef1; if green, deploy the matching isolated stateless V2 Testnet verifier. Push the separately committed dual-certificate CI test and recording evidence after updating the backlog with hosted results.
 
+## 2026-12-22 — deployed the corrected V2 net-receipt verifier
+
+- After reproducing the V1 gross-credit/net-payer regression and confirming V2 rejects it locally, deployed the matching 9-public-input stateless verifier to a new independent Stellar Testnet contract. The historical V1 deployment was left unchanged.
+- Horizon confirmed the upload, deployment, valid proof acceptance, altered-output rejection and altered-proof rejection. The valid call used 30,536,607 instructions and charged 12,152 stroops. Exact transaction hashes, ledgers, fees and WASM/key hashes are in `deployments/testnet-groth16-netting-dual-four-net-outputs-net-floor-v2.json`.
+- The fixed four-edge circuit still uses synthetic Poseidon commitments and lacks accepted-record inventory linkage, canonical tie handling, operator-private computation and settlement. The contract has no asset-transfer method; settlement remains disabled.
+- Hosted run `50934804272` is validating checkpoint `71fbef1`. Groth16, UltraHonk, contract, Rust, TypeScript, actionlint and infrastructure guards passed on the last poll; localnet and browser were still running. The subsequent local commits add a dual-certificate oracle test to CI and recording evidence. A full successor is still required after pushing them.
+- Next: establish an exact proof relation over the deployed contract record encoding and bind accepted openings, participant policies and canonical public outputs. Continue distributed witness generation in parallel; do not let this stateless verifier authorize settlement.
+
 
 ## 2026-12-21 23:37 UTC — Public participant net-output Groth16 candidate
 

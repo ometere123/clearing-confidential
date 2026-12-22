@@ -1,0 +1,127 @@
+{
+  "product": "clearing-confidential",
+  "network": "stellar-testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersionObserved": 30,
+  "deployedFromCommit": "02fa881c605e17d586a0847b9254f663caf45f00",
+  "settlementEnabled": false,
+  "contractId": "CB7M5MN372FVMP57ZUZTGNFPJCA5I4PBQVVDLIA7RB5LOZX42AIN263N",
+  "wasmUploadTransactionHash": "89f3f173d0142381476df77b863ede049742b3f565768dd0df8b9bedf58bb203",
+  "wasmUploadFeeStroops": "120247952",
+  "deploymentTransactionHash": "d6e1a5a9fd9a01680ee611c83acac9c097d3413cbc2dec7f2026066cc27d456c",
+  "deploymentFeeStroops": "99181",
+  "deploymentSalt": "5e3b31493775b4e06c04a9427225eb5420bebd1e166b1bd25d6ca7f7063e7cf9",
+  "wasmSha256": "e70049b8ddb7791646c0dedc8dd8d8d5b7e1626d72971e7150506254fd72b8b6",
+  "wasmBytes": 26020,
+  "verificationKeyPublicInputs": 9,
+  "verificationKeySha256": "12b57b7109f1b3322d21e19191f3b34aebdd61174083028df34187c44f3816d7",
+  "proofFixtureDirectory": "experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-net-floor-v2",
+  "source": "contracts/groth16-verifier (Soroban SDK 30.1.0, Rust 1.100.1, Stellar CLI 30.0.1)",
+  "purpose": "Stateless Groth16 proof verification for experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-net-floor-v2 only; no obligation registration, authorization, settlement, or production trusted setup.",
+  "deployedAt": "2026-12-22T00:36:44.068Z",
+  "validVerification": {
+    "transactionHash": "5b88fa904749b5ed467894b9bcfc90207bdcb3ea41ac5d0b5ed7e4aff95c2d92",
+    "ledger": 6375231,
+    "returnedTrue": true,
+    "proofBytes": 256,
+    "publicInputBytes": 288,
+    "simulationMs": 241,
+    "endToEndMs": 3201,
+    "resourceBudget": {
+      "instructions": 30536607,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredTransactionFeeStroops": "16959",
+    "chargedFees": {
+      "declared": {
+        "max": "16959",
+        "resource": "16859",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12152",
+        "inclusion": "100",
+        "resource": {
+          "total": "12052",
+          "nonRefundable": "12032",
+          "refundable": "20",
+          "rent": "0"
+        }
+      },
+      "refunded": "4807"
+    }
+  },
+  "invalidVerification": {
+    "transactionHash": "d3378f860c5eb49a31ba6e50c56a2c8a56fecabea55f6e4e96f933d0d0cba08d",
+    "ledger": 6375233,
+    "status": "FAILED",
+    "statement": "same proof with the last public statement field decremented",
+    "endToEndMs": 8128,
+    "proofBytes": 256,
+    "publicInputBytes": 288,
+    "resourceBudget": {
+      "instructions": 30538188,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16966",
+    "chargedFees": {
+      "declared": {
+        "max": "16966",
+        "resource": "16866",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12150",
+        "inclusion": "100",
+        "resource": {
+          "total": "12050",
+          "nonRefundable": "12050",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4816"
+    }
+  },
+  "invalidProofVerification": {
+    "transactionHash": "f500774b08a59ef302d36c62a8bae8d5d337a0b75a6b8469aacf5539e6666b28",
+    "ledger": 6375235,
+    "status": "FAILED",
+    "statement": "proof point C replaced by a different valid G1 point",
+    "endToEndMs": 5736,
+    "proofBytes": 256,
+    "publicInputBytes": 288,
+    "resourceBudget": {
+      "instructions": 30538188,
+      "diskReadBytes": 0,
+      "writeBytes": 0,
+      "readOnlyFootprintEntries": 2,
+      "readWriteFootprintEntries": 0
+    },
+    "declaredFeeStroops": "16966",
+    "chargedFees": {
+      "declared": {
+        "max": "16966",
+        "resource": "16866",
+        "inclusion": "100"
+      },
+      "charged": {
+        "total": "12150",
+        "inclusion": "100",
+        "resource": {
+          "total": "12050",
+          "nonRefundable": "12050",
+          "refundable": "0",
+          "rent": "0"
+        }
+      },
+      "refunded": "4816"
+    }
+  }
+}
