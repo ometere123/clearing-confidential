@@ -954,6 +954,96 @@ fn bounded_output_gate_rejects_changed_live_inventory_and_invalid_proofs() {
 }
 
 #[test]
+fn real_inventory_gate_rejects_registration_order_that_differs_from_canonical_id_order() {
+    let env = Env::default();
+    env.ledger().with_mut(|ledger| {
+        ledger.sequence_number = 100;
+        ledger.min_persistent_entry_ttl = 100;
+        ledger.max_entry_ttl = 6_000_000;
+    });
+    let mut participants = [
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+    ];
+    participants.sort();
+    let inventory_address = env.register(ConfidentialRound, (4u32,));
+    let inventory =
+        clearing_confidential_round::ConfidentialRoundClient::new(&env, &inventory_address);
+    let inventory_id = h(&env, 201);
+    let gate_id = h(&env, 202);
+    let mut policies = SVec::new(&env);
+    for (index, address) in participants.iter().enumerate() {
+        policies.push_back(ParticipantPolicy {
+            address: address.clone(),
+            version: 1,
+            commitment: field(&env, (1 + index) as u8),
+        });
+    }
+    inventory
+        .mock_all_auths()
+        .open_round(&inventory_id, &policies, &500);
+
+    let parties = [
+        (participants[0].clone(), participants[1].clone()),
+        (participants[1].clone(), participants[2].clone()),
+        (participants[2].clone(), participants[0].clone()),
+        (participants[0].clone(), participants[1].clone()),
+    ];
+    // Route slots match the bounded circuit, but the first record ID sorts
+    // after the following IDs. The sealed real inventory must fail closed.
+    for (index, ((debtor, creditor), record_id)) in parties
+        .iter()
+        .zip([143u8, 141, 142, 140].iter())
+        .enumerate()
+    {
+        let id = h(&env, *record_id);
+        inventory.mock_all_auths().register_obligation(
+            &inventory_id,
+            &id,
+            debtor,
+            creditor,
+            &field(&env, (10 + index) as u8),
+            &h(&env, (20 + index) as u8),
+        );
+        inventory
+            .mock_all_auths()
+            .accept_obligation(&inventory_id, &id, &1);
+    }
+    let roots = inventory.preview_roots(&inventory_id);
+    inventory.mock_all_auths().seal_round(
+        &inventory_id,
+        &roots.inventory_root,
+        &roots.accepted_root,
+    );
+    for record in inventory.get_inventory_page(&inventory_id, &0, &4).iter() {
+        inventory.mock_all_auths().attest_accepted_opening(
+            &inventory_id,
+            &record.id,
+            &record.version,
+            &record.commitment,
+            &record.ciphertext_hash,
+        );
+    }
+    inventory
+        .mock_all_auths()
+        .seal_opening_v2_bounded4(&inventory_id, &roots.inventory_root);
+
+    let verifier = env.register(MockBoundedVerifier, ());
+    let gate_address = env.register(ConfidentialProofGate, (verifier, inventory_address));
+    let gate = ConfidentialProofGateClient::new(&env, &gate_address);
+    assert_eq!(
+        gate.mock_all_auths()
+            .try_open_bounded_output_round(&gate_id, &inventory_id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BoundedRecordMismatch
+    );
+}
+
+#[test]
 fn bounded_output_gate_requires_and_rechecks_complete_creditor_attestations() {
     let ctx = bounded_context();
     ctx.inventory_client
@@ -994,6 +1084,34 @@ fn bounded_output_gate_requires_and_rechecks_complete_creditor_attestations() {
     assert_eq!(
         ctx.client.get_bounded_output_round(&ctx.id).state,
         BoundedOutputState::Open
+    );
+}
+
+#[test]
+fn bounded_output_gate_rejects_noncanonical_record_id_order() {
+    let ctx = bounded_context();
+    let mut records = SVec::new(&ctx.env);
+    for index in 0..4 {
+        let mut record = ctx.records[index].clone();
+        if index == 0 {
+            // Keep the fixed debtor/creditor topology but make the page order
+            // differ from Clearing's bytewise ID order.
+            record.id = h(&ctx.env, 99);
+        }
+        records.push_back(record);
+    }
+    ctx.inventory_client
+        .set_records(&ctx.inventory_round_id, &records);
+
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_open_bounded_output_round(&ctx.id, &ctx.inventory_round_id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::BoundedRecordMismatch
     );
 }
 

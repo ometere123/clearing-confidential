@@ -616,6 +616,16 @@ fn validate_bounded_inventory(
         let record = records.get(index).ok_or(Error::BadInventoryState)?;
         let (debtor, creditor) = &expected_parties[index as usize];
         if record.state != InventoryObligationState::Accepted
+            // Clearing's canonical edge order is the bytewise obligation-ID
+            // order. This fixed-slot circuit assigns topology by slot, so do
+            // not accept a registration-order permutation that could make a
+            // proof's edge index mean something different from the optimizer.
+            || (index > 0
+                && records
+                    .get(index - 1)
+                    .ok_or(Error::BadInventoryState)?
+                    .id
+                    >= record.id)
             || record.debtor != debtor.clone()
             || record.creditor != creditor.clone()
             || !less_than_bn254_modulus(&record.commitment.to_array())

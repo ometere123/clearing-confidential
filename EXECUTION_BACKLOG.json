@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T08:34:00Z",
+  "updated_at": "2026-12-22T08:51:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -776,7 +776,24 @@
         "packages/stellar typecheck passed; focused SDK suite 21/21, workspace typecheck and transform regression pass locally; full contract suite passes 9/9"
       ],
       "next_action": "Resolve hosted CI for both V2-root fixtures. Then evaluate exact full-ZK Soroban verification cost and compare against Groth16 candidates; the current V2 roots are not deployed and the candidate cannot authorize settlement."
+    },
+    {
+      "id": "CANONICAL-ID-SLOT-GUARD",
+      "status": "implemented_local_tests_passed; hosted_ci_pending",
+      "depends_on": [
+        "GATE-INVENTORY-V2"
+      ],
+      "acceptance": "For the fixed four-slot proof path, the live inventory page is rejected unless IDs are strictly ascending by 32-byte byte order and each slot has the route expected by the fixed circuit. This makes the circuit slot order compatible with the inherited optimizer edge-ID order; it does not establish a general tie-break or authorize settlement.",
+      "evidence": [
+        "contracts/confidential-proof-gate/src/lib.rs: validate_bounded_inventory now checks strict bytewise ID order before proof verification",
+        "contracts/groth16-verifier/tests/bounded_gate_integration.rs: reused context-bound 18-input Groth16 proof passed the actual verifier through the actual local inventory and gate contracts after the ordering guard; 33,461,742 CPU / 801,364 memory-cost units",
+        "contracts/confidential-proof-gate/src/test.rs: mock inventory mutation test and real ConfidentialRound test both reject noncanonical ID ordering",
+        "Local contracts workspace format check, proof-gate tests 15/15, and proof-gate Clippy with -D warnings passed",
+        "contracts/groth16-verifier/tests/bounded_gate_integration.rs: reused context-bound 18-input Groth16 proof passed the actual verifier through the actual local inventory and gate contracts after the ordering guard; 33,461,742 CPU / 801,364 memory-cost units",
+        "Run 51011140346 localnet failure was confined to stale SDK generated JSON. After building the inherited contract WASM with STELLAR_CLI_VERSION=30.0.1, pnpm docs:gen regenerated SDK exports from source and pnpm docs:check passed locally."
+      ],
+      "next_action": "The real-inventory order test passes locally. Commit it together with the source-generated SDK JSON correction, then verify through one hosted successor CI run. Next address proof-level canonical tie handling and ciphertext/opening consistency; keep settlement disabled."
     }
   ],
-  "next_action": "Push one batched checkpoint containing the proof-gate test lint fix, complete creditor-assertion-root binding, and its SDK response checks, then resolve its single hosted CI run. Continue with authenticated participant-origin inputs and operator-private computation; keep settlement disabled until complete canonical proof-to-inventory and authorization bindings are sound."
+  "next_action": "Finish browser job in hosted run 51011140346. The localnet job failed on a stale generated SDK JSON file; the source-based generator has now regenerated it locally and docs:check passes. Batch this exact generated file with the unsorted real-inventory rejection test, then push once and resolve the successor CI run."
 }

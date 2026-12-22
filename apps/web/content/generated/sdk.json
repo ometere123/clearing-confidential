@@ -2239,7 +2239,7 @@
         {
           "name": "transferPlan",
           "kind": "function",
-          "doc": "\u00a79 two-pointer matching. `net` is in canonical party order.",
+          "doc": "§9 two-pointer matching. `net` is in canonical party order.",
           "signature": "(addrs: string[], net: bigint[]): Transfer[]"
         },
         {
@@ -2257,7 +2257,7 @@
         {
           "name": "urgencyMultiplier",
           "kind": "function",
-          "doc": "Multiplier by how close `due` (unix seconds; 0 = none) is to `now`: overdue \u00d74, \u22647 days \u00d73, \u226430 days \u00d72, else \u00d71.",
+          "doc": "Multiplier by how close `due` (unix seconds; 0 = none) is to `now`: overdue ×4, ≤7 days ×3, ≤30 days ×2, else ×1.",
           "signature": "(due: number | bigint, now: number): number"
         },
         {
@@ -2345,7 +2345,7 @@
         {
           "name": "compile",
           "kind": "function",
-          "doc": "\u00a75. `take[j]` is the choice for the j-th indivisible edge in edge-id order.",
+          "doc": "§5. `take[j]` is the choice for the j-th indivisible edge in edge-id order.",
           "signature": "(p: ParsedSnapshot, take: number[]): Compiled"
         },
         {
@@ -2357,7 +2357,7 @@
         {
           "name": "intervalEmpty",
           "kind": "function",
-          "doc": "True iff party i's feasible net-position interval [L_i, U_i] is empty in the branch (\u00a75).",
+          "doc": "True iff party i's feasible net-position interval [L_i, U_i] is empty in the branch (§5).",
           "signature": "(p: ParsedSnapshot, take: number[], i: number): boolean"
         },
         {
@@ -2611,6 +2611,12 @@
           "signature": "(v: boolean): ScValBool"
         },
         {
+          "name": "BOUNDED_OUTPUT_GATE_INTERFACE_VERSION",
+          "kind": "const",
+          "doc": "Local experimental V2 gate response includes the sealed creditor-assertion roots.",
+          "signature": ""
+        },
+        {
           "name": "BOUNDED_OUTPUT_NET_OFFSET",
           "kind": "const",
           "doc": "",
@@ -2620,12 +2626,6 @@
           "name": "BOUNDED_OUTPUT_PUBLIC_INPUTS",
           "kind": "const",
           "doc": "Fixed four-record BN254 experimental relation. This SDK surface preserves\nthe exact field ordering expected by the provisional Soroban gate. It is not\na production-ready clearing protocol or a settlement client.",
-          "signature": ""
-        },
-        {
-          "name": "BOUNDED_OUTPUT_GATE_INTERFACE_VERSION",
-          "kind": "const",
-          "doc": "Local experimental V2 gate response includes the sealed creditor-assertion roots.",
           "signature": ""
         },
         {
@@ -4316,7 +4316,7 @@
         {
           "name": "MAX_AUTH_HORIZON_LEDGERS",
           "kind": "const",
-          "doc": "Upper bound on how far in the future a signature may stay valid (\u2248 one day of 5-second ledgers).",
+          "doc": "Upper bound on how far in the future a signature may stay valid (≈ one day of 5-second ledgers).",
           "signature": ""
         },
         {
