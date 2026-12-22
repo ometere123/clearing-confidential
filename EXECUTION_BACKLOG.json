@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T03:18:00Z",
+  "updated_at": "2026-12-22T03:29:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -672,6 +672,7 @@
         "Actual seeded `inventory-link.mts` synthetic input generation, ten-field encoder and three-group partition/recombine preflight passed locally; temporary synthetic scratch was deleted.",
         "experiments/co-noir-inventory/results/rootpack-dual-public-circuit-export-v1.json: reproducible pinned Noir export, 505225-byte circuit JSON and hashes; no local witness/proof generated.",
         "GitHub Actions run 50959679590: pinned co-noir and dual circuit generation passed; hosted shared-witness/proof step is still in progress.",
+        "Pushed successor 12e285714b75da13cffcfb2124850110aeb969e8. Follow-up CI run 50963414751 is in progress; matched co-noir tie baseline run 50963440580 is queued with merge_inputs=true and the same seed/mask.",
         "Hosted CI run 50959672422 passed actionlint, guards, UltraHonk, Groth16, TypeScript, Rust, contract and browser jobs; only the localnet generated-SDK-doc check failed. Regenerated apps/web/content/generated/sdk.json locally to include the two existing state-binding exports; follow-up hosted CI remains pending.",
         "Matched tie baseline: same ten public fields and seeded inventory/policies, exhaustive 625-discharge comparison instead of the private residual potential; actual seeded relation generation, 320-byte encoding and exact three-group recombination passed locally. The 24 harness tests, source compile, node syntax, bash syntax and git diff checks pass.",
         "experiments/co-noir-inventory/results/rootpack-tie-public-circuit-export-v1.json: pinned local source/circuit/bytecode hashes; no witness or collaborative proof generated.",
@@ -681,5 +682,5 @@
       "next_action": "Resolve hosted run 50959679590 and preserve its public artifacts or sanitized timeout result. After it completes, push the tested matched-tie harness, dispatch the tie baseline with identical seed/mask and compare wall time, RSS, communication and proof outcomes; retain same-host/one-admin/semi-honest caveats. In parallel, continue the authenticated accepted-inventory to canonical-output proof relation; settlement remains disabled until live state, outputs and authorization are soundly bound."
     }
   ],
-  "next_action": "Commit/push the generated SDK docs fix together with the matched tie harness and public timing artifact. Resolve hosted CI run 50959672422's sole stale-generated-doc failure and keep tracking dual co-noir run 50959679590. Then dispatch the tie relation with the identical seed/mask and compare collaborative time, RSS, proof outcome and public verification. Continue the Soroban-compatible accepted-inventory-to-canonical-output relation; keep settlement disabled until proof, live state, outputs, participant authorization and replay protection are soundly bound."
+  "next_action": "Resolve follow-up CI run 50963414751 and keep tracking dual co-noir run 50959679590 plus matched tie run 50963440580. Compare same-host collaborative witness/proof time, RSS, proof outcome and public verification, preserving raw/private material only in disposable scratch. Continue the Soroban-compatible accepted-inventory-to-canonical-output relation; keep settlement disabled until proof, live state, outputs, participant authorization and replay protection are soundly bound."
 }
