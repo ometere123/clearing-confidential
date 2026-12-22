@@ -891,6 +891,18 @@ if (openingRootDynamicSubsetPackedMode) {
   vals={...rest,...rootInputFields('expected_policy_root',policyRoot),...rootInputFields('expected_inventory_root',roots.inventoryRoot),
     ...rootInputFields('expected_accepted_root',roots.acceptedRoot),...rootInputFields('expected_opening_root',openingAttestationRoot!)};
 }
+const privateInputExportPath = process.env.CC_INVENTORY_EXPORT_PRIVATE_INPUT_FILE;
+if (privateInputExportPath !== undefined) {
+  const destination = path.resolve(privateInputExportPath);
+  const parent = realpathSync(path.dirname(destination));
+  const relativeParent = path.relative(root, parent);
+  if (!path.isAbsolute(privateInputExportPath) || relativeParent === ''
+    || (!relativeParent.startsWith('..') && !path.isAbsolute(relativeParent))
+    || existsSync(destination)) {
+    throw new Error('Private proof input export must be a new absolute file outside the repository');
+  }
+  writeFileSync(destination, `${JSON.stringify(vals)}\n`, { flag: 'wx', mode: 0o600 });
+}
 // This snapshot is synthetic and assembled by the local prover, not authenticated chain state.
 const expectedPublicInputs = partialCycleMode
   ? openingRootDynamicSubsetPackedMode
@@ -906,10 +918,7 @@ const started=Date.now();
 const {program} = await compile_program(createFileManager(project),project,()=>{});
 const noir = new Noir(program);
 const { witness } = await noir.execute(vals);
-if (openingRootTestnetContextMode) {
-  result.public_output={transfers:expectedTransfers};
-  result.public_disclosure={proof_public_inputs:130,private_omitted:['weighted discharge','total discharge','cash moved','per-obligation amount and discharge','residual liabilities','participant policy openings']};
-} else if (openingRootDynamicSubsetDualMode) {
+if (openingRootDynamicSubsetDualMode) {
   if(acceptedMask===9) {
     const invalidPotential=[0,0,0,0];
     let invalidDualAccepted=false;
@@ -1129,7 +1138,10 @@ if (openingRootDynamicSubsetDualMode) result.optimality_certificate={
   validated_accepted_masks:[3,9,10,15],
 };
 if (openingRootSubsetMode) Object.assign(result,{declared_count:records.length,accepted_count:records.filter(record=>record.state===1).length,rejected_count:records.filter(record=>record.state===2).length,rejected_commitments_opened:false});
-if (openingRootDynamicSubsetDualMode) {
+if (openingRootTestnetContextMode) {
+  result.public_output={transfers:expectedTransfers};
+  result.public_disclosure={proof_public_inputs:130,private_omitted:['weighted discharge','total discharge','cash moved','per-obligation amount and discharge','residual liabilities','participant policy openings']};
+} else if (openingRootDynamicSubsetDualMode) {
   // The proof statement carries only roots and public transfer amounts. Do not
   // serialize witness-derived objective totals in the public fixture metadata.
   result.public_output={transfers:expectedTransfers};

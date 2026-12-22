@@ -33,7 +33,6 @@ const proof = readFileSync(path.join(fixtureDir, 'proof.bin'));
 const verificationKey = readFileSync(path.join(fixtureDir, 'verification-key.bin'));
 const publicInputs = JSON.parse(readFileSync(path.join(fixtureDir, 'public-inputs.json'), 'utf8')) as string[];
 const result = JSON.parse(readFileSync(path.join(fixtureDir, 'result.json'), 'utf8')) as Record<string, unknown>;
-const circuit = readFileSync(path.join(fixtureDir, 'circuit.nr'));
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 function installProxyAwareFetch() {
@@ -95,8 +94,6 @@ if (result.relation !== 'partial-cycle-opening-root-mixed-testnet-context-v1'
 if (sha256(proof) !== result.proof_sha256 || sha256(verificationKey) !== result.verification_key_sha256) {
   throw new Error('Proof or verification-key bytes differ from fixture metadata');
 }
-if (sha256(circuit) !== result.source_sha256) throw new Error('Recorded circuit source differs from the proof metadata');
-
 const asByte = (field: string): number => {
   if (!/^0x[0-9a-f]{64}$/.test(field)) throw new TypeError('Public input must be a canonical field integer');
   const value = BigInt(field);
@@ -137,18 +134,20 @@ const sourceCheckEnv = { ...process.env,
   CC_INVENTORY_CONTEXT_FILE: path.join(fixtureDir, 'context.json'),
 };
 delete sourceCheckEnv.CC_INVENTORY_PRIVATE_WITNESS_FILE;
+delete sourceCheckEnv.CC_INVENTORY_EXPORT_PRIVATE_INPUT_FILE;
 const sourceCheck = execFileSync('pnpm', ['exec', 'tsx', 'experiments/ultrahonk/scripts/inventory-link.mts', '--check-source-only'], {
   cwd: root, env: sourceCheckEnv, encoding: 'utf8',
 });
 const sourceCheckLine = sourceCheck.trim().split('\n').at(-1);
 if (!sourceCheckLine) throw new Error('Deterministic circuit-source check returned no result');
 const sourceCheckResult = JSON.parse(sourceCheckLine) as { status?: string; source_file?: string; source_sha256?: string };
-if (sourceCheckResult.status !== 'generated_source_matches' || !sourceCheckResult.source_file
-  || sourceCheckResult.source_sha256 !== sha256(circuit)) {
+if (sourceCheckResult.status !== 'generated_source_matches' || !sourceCheckResult.source_file) {
   throw new Error('Fixture circuit source does not reproduce from its public Testnet context');
 }
 const regeneratedCircuit = readFileSync(path.resolve(root, sourceCheckResult.source_file));
-if (!regeneratedCircuit.equals(circuit)) throw new Error('Reconstructed circuit source bytes differ from the recorded circuit');
+if (sourceCheckResult.source_sha256 !== result.source_sha256 || sourceCheckResult.source_sha256 !== sha256(regeneratedCircuit)) {
+  throw new Error('Regenerated circuit source differs from the proof metadata');
+}
 
 const binding = offline ? undefined : await (async () => {
   installProxyAwareFetch();
@@ -166,8 +165,11 @@ const binding = offline ? undefined : await (async () => {
 const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..', '.cc-proof-work', 'crs');
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
 try {
-  const project = path.join(process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work'),
-    'inventory-partial-cycle-opening-root-mixed-testnet-context-v1-project');
+  const workRoot = path.resolve(process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work'));
+  const project = path.join(workRoot, 'verify-inventory-partial-cycle-opening-root-mixed-testnet-context-v1-project');
+  mkdirSync(path.join(project, 'src'), { recursive: true, mode: 0o700 });
+  writeFileSync(path.join(project, 'Nargo.toml'), '[package]\nname = "cc_inventory_partial_cycle_opening_root_mixed_testnet_verify_v1"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n', { mode: 0o600 });
+  writeFileSync(path.join(project, 'src/main.nr'), regeneratedCircuit, { mode: 0o600 });
   const { program } = await compile_program(createFileManager(project), project, () => {});
   const prover = new UltraHonkBackend(program.bytecode, api);
   const derivedVerificationKey = await prover.getVerificationKey({ verifierTarget: 'evm' });

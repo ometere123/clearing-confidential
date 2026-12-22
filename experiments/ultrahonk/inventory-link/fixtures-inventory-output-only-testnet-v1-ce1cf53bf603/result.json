@@ -1,0 +1,51 @@
+{
+  "schema_version": "cc-inventory-output-only-ultrahonk-v1",
+  "status": "experimental_bounded_relation_verified_locally",
+  "relation": "fixed-three-participant-four-record-cycle; accepted openings and policy constraints are proven against the exact inventory root; residual-dual certificate proves the supported scalarized objective",
+  "public_statement": {
+    "inventory_root": "2b7bb137ffe9724298bd1521ee8ad4876d5eb077717ba4713b3e97065c059cb1",
+    "transfer_high": 2,
+    "transfer_low": 1
+  },
+  "public_inputs": 4,
+  "proof_bytes": 9920,
+  "proof_sha256": "162437ab663a51ecd70a3148301ef8901fd283f82ec782d613a1926f75e33ec9",
+  "verification_key_sha256": "5713fa7ffcd5070d5f6ad3abeaa3042d2d02f9fda44fca896694a2949dbcb47f",
+  "source_sha256": "14efc2e4b2bc4aa95504dac158a86e5d4b2447b3da9c6fcf512f40957a7fd9ad",
+  "base_source_sha256": "62ed3bfd25846401b149d4b0c4296c04547b96301930166d51c2e8d5e0ba4562",
+  "circuit_sizes": [
+    478180,
+    524288
+  ],
+  "verification_key_ms": 15247,
+  "proof_generation_ms": 55124,
+  "peak_process_rss_bytes": 1413468160,
+  "changed_inventory_root_rejected": true,
+  "public_disclosure": [
+    "exact inventory root",
+    "two participant-0-to-participant-1/2 transfer amounts"
+  ],
+  "omitted_from_public_statement": [
+    "policy root (contained in inventory-root preimage)",
+    "accepted root (accepted state is included in inventory-root preimage)",
+    "opening-attestation root (must be enforced from current contract state)",
+    "per-obligation values and discharges",
+    "participant policy openings",
+    "objective aggregates",
+    "residual liabilities"
+  ],
+  "privacy_and_chain_limits": [
+    "single local prover receives the complete witness",
+    "no encrypted-payload/opening consistency proof",
+    "creditor attestations are enforced by the inventory contract, not the ZK circuit",
+    "current ledger state is not authenticated by this proof",
+    "UltraHonk EVM verifier is not a Soroban verifier",
+    "public settlement transfers remain visible",
+    "no settlement submitted"
+  ],
+  "toolchain": {
+    "node": "v24.22.3",
+    "noir": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+    "platform": "linux 6.18.64 x64"
+  }
+}

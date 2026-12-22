@@ -1,0 +1,26 @@
+{
+  "format": "clearing-confidential/inventory-proof-context/1",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract_id": "CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK",
+  "asset_id": "native:XLM:stellar-testnet",
+  "round_epoch": "1",
+  "round_id": "ce1cf53bf6034bfd22e3d8be211a1eb3e04b135d0fb0d8c91244d2e31831e530",
+  "expires_ledger": 6376817,
+  "participant_public_keys": [
+    "GB6H46X4LXZBRJ2I7XOC76F5KN5PJVLJ6X7PI4ECKNPSQ33XLKSEBL26",
+    "GCGNX7SW5UKK3A3UNWKFIJZ7BWGDOPE34DKJ224XFNIVR6N4YXBX6F4A",
+    "GDVVWLIFHRJK5DQD3DW46PKTCR5VDA4I2J7CUXGNC6P66VABYRCMVHZL"
+  ],
+  "obligation_ids": [
+    "599f7cd390b2fd26cce12e9ee2169c50f0309bd9c2556ce8eed22d86ab6c838f",
+    "d8bc3499797290fabe4bcc721a5990310f4c2b720af75177278f7087d3ee604c",
+    "65cc9fcf89a5e4b8d3e69842e9d674f3d55dcb68c0a075a009da768add6ea2b8",
+    "6e065472917350b6b40f8268b88e77acde47f92f5c1a54e81eeabf80c2527fd0"
+  ],
+  "ciphertext_hashes": [
+    "5c3fa6fe8afd95ffab485e433909f455f7db5cbb4cafc1fc51480a2a8e5bc98e",
+    "a621e65e0debed1bc0cbb4ff379a071d895d7faaa5869bd5891b0f88eacdc317",
+    "86ae62539fc1f382884c0d8a9e634811ff455e1e6a35217127fe86327b3e0a2d",
+    "85ea49622e28fa8a80216e858848c84fa209893741331403a86c071ac9f9de42"
+  ]
+}

@@ -362,3 +362,18 @@ The mixed partial/indivisible four-record relation was instantiated for CCC V3 r
 | Fresh Testnet state read | ledger 6,375,948; round expires at 6,376,817 | One public RPC response matched all four roots and two transfer fields |
 
 Fresh-context verification re-derived the circuit from its public context, re-derived the matching verification key, verified the public proof without a witness, rejected a changed root, and bound the statement to currently sealed Testnet state through the read-only SDK adapter. The RPC response is not authenticated ledger inclusion; no Soroban UltraHonk verifier or settlement ran. The prover saw all synthetic openings. The public statement exposes roots and transfers `[2,1]`; the exact fixed topology permits inference. This does not establish operator privacy or institutional-scale capacity. Evidence is in [`fixture`](experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-ce1cf53bf603/) and [`read-only verification`](evidence/testnet/confidential-opening-root-context-proof-ce1cf53bf603.json).
+
+## Bounded output-only statement candidate
+
+The same three-participant/four-record Testnet-context witness was re-proved with a transformed relation whose public statement is the 32-byte inventory root (two `u128` limbs) and two public transfers. The relation retains the bounded accepted-opening, policy, and residual-dual checks. It omits duplicate policy and accepted roots because those are in the inventory-root preimage; it also omits the opening-attestation root, which must be checked against current contract state by a future verifier/settlement adapter. This reduction is not a complete proof-to-live-state binding.
+
+| Metric | Four-root context relation | Output-only candidate | Difference |
+|---|---:|---:|---:|
+| Public fields | 130 | 4 | -126 |
+| Circuit gates | 605,193 | 478,180 | -21.0% |
+| Proof bytes | 10,304 | 9,920 | -3.7% |
+| Key derivation | 19.340 s | 15.247 s | -21.2% |
+| Proving | 72.001 s | 55.124 s | -23.4% |
+| Sampled peak RSS | 1,602,871,296 B | 1,413,466,240 B | -11.8% |
+
+These are single-run, same-host, same-toolchain observations, not stable performance claims. The output-only candidate's source/VK/proof hashes are `14efc2e4b2bc4aa95504dac158a86e5d4b2447b3da9c6fcf512f40957a7fd9ad`, `5713fa7ffcd5070d5f6ad3abeaa3042d2d02f9fda44fca896694a2949dbcb47f`, and `162437ab663a51ecd70a3148301ef8901fd283f82ec782d613a1926f75e33ec9`; the committed fixture records the full run configuration and limitations. Its UltraHonk EVM-target proof has been verified locally without a witness and changed inventory root and transfer outputs are negative verification cases. This is not Soroban verification, current authenticated ledger state, operator-private computation, hidden settlement, atomic settlement, or a receipt. Public transfers remain visible and may disclose invoice information. No settlement was submitted.
