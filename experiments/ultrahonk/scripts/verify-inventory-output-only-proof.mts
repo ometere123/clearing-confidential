@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkBackend, UltraHonkVerifierBackend } from '@aztec/bb.js';
@@ -47,10 +47,11 @@ assert.equal(regenerated.source_sha256, result.base_source_sha256);
 const derivedSource = Buffer.from(transformInventoryOutputOnlySource(readFileSync(path.resolve(root, regenerated.source_file), 'utf8')));
 assert.deepEqual(derivedSource, source, 'fixture must reproduce from the pinned base relation and public context');
 
-const project = path.join(workRoot, 'verify-inventory-output-only-project');
+mkdirSync(workRoot, { recursive: true, mode: 0o700 });
+const project = mkdtempSync(path.join(workRoot, 'verify-inventory-output-only-'));
 mkdirSync(path.join(project, 'src'), { recursive: true, mode: 0o700 });
-writeFileSync(path.join(project, 'Nargo.toml'), '[package]\nname = "cc_inventory_output_only_verify_v1"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n', { mode: 0o600 });
-writeFileSync(path.join(project, 'src/main.nr'), source, { mode: 0o600 });
+writeFileSync(path.join(project, 'Nargo.toml'), '[package]\nname = "cc_inventory_output_only_verify_v1"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n', { flag: 'wx', mode: 0o600 });
+writeFileSync(path.join(project, 'src/main.nr'), source, { flag: 'wx', mode: 0o600 });
 const { program } = await compile_program(createFileManager(project), project, () => {});
 const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot, 'crs');
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
@@ -93,4 +94,5 @@ try {
   console.log(JSON.stringify(evidence));
 } finally {
   await api.destroy();
+  rmSync(project, { recursive: true, force: true });
 }

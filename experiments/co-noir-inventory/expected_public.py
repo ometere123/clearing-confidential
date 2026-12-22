@@ -6,17 +6,26 @@ import re
 import sys
 import tomllib
 
-if len(sys.argv) != 3:
-    raise SystemExit('Expected synthetic input path and new public-output path')
+if len(sys.argv) not in (3, 4):
+    raise SystemExit('Expected synthetic input path, new public-output path, and optional research relation')
+relation = sys.argv[3] if len(sys.argv) == 4 else 'legacy-root-bytes'
 with Path(sys.argv[1]).open('rb') as source:
     values = tomllib.load(source)
 
 fields = []
-for name in ('expected_policy_root', 'expected_inventory_root', 'expected_accepted_root'):
-    root = values.get(name)
-    if not isinstance(root, list) or len(root) != 32:
-        raise SystemExit('Malformed public root')
-    fields.extend((value, 255) for value in root)
+if relation == 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1':
+    for name in ('expected_policy_root', 'expected_inventory_root', 'expected_accepted_root', 'expected_opening_root'):
+        for limb in ('hi', 'lo'):
+            value = values.get(f'{name}_{limb}')
+            if not isinstance(value, str) or re.fullmatch(r'0x[0-9a-f]{64}', value) is None or int(value, 16) >= 2**128:
+                raise SystemExit('Malformed or over-width packed public root limb')
+            fields.append((str(int(value, 16)), 2**128 - 1))
+else:
+    for name in ('expected_policy_root', 'expected_inventory_root', 'expected_accepted_root'):
+        root = values.get(name)
+        if not isinstance(root, list) or len(root) != 32:
+            raise SystemExit('Malformed public root')
+        fields.extend((value, 255) for value in root)
 fields.extend((values.get(name), 65535) for name in ('transfer_high', 'transfer_low'))
 encoded = bytearray()
 for value, maximum in fields:

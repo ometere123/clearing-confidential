@@ -1,0 +1,23 @@
+{
+  "schema_version": "clearing-confidential-public-circuit-export/1",
+  "status": "public_circuit_compiled_locally",
+  "relation": "partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1",
+  "source_commit_at_export": "22f4fe184e476aa24bafecfb57942ed1247c3cb7",
+  "source_path": "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr",
+  "source_sha256": "bdbdf3cb6b36c5f08ff44700155457b19492b116049ee3cba2bb8a7e38727835",
+  "exporter_path": "experiments/ultrahonk/scripts/export-inventory-circuit.mjs",
+  "exporter_sha256": "221bf86a28558e068bf44a398d38adeea5a0e61c6dd6fd4c433ee20ab1fdc818",
+  "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+  "circuit_json_bytes": 505225,
+  "circuit_json_sha256": "68771d27b9131fc0ccf07d4ba462456569b80b1c846c978652a30f912654eb60",
+  "bytecode_sha256": "ea559987d73728568bc53dd1e2d45fa3bb3a2160068cef134bcae5332247a562",
+  "scope": {
+    "public_fixed_circuit_only": true,
+    "private_inputs_loaded": false,
+    "witness_generated": false,
+    "proof_generated": false,
+    "proof_verified": false,
+    "soroban_verifier": false,
+    "settlement": false
+  }
+}

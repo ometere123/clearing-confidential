@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkBackend, UltraHonkVerifierBackend } from '@aztec/bb.js';
@@ -164,12 +164,15 @@ const binding = offline ? undefined : await (async () => {
 
 const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..', '.cc-proof-work', 'crs');
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
+let verifyProject: string | undefined;
 try {
   const workRoot = path.resolve(process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work'));
-  const project = path.join(workRoot, 'verify-inventory-partial-cycle-opening-root-mixed-testnet-context-v1-project');
+  mkdirSync(workRoot, { recursive: true, mode: 0o700 });
+  const project = mkdtempSync(path.join(workRoot, 'verify-inventory-opening-root-'));
+  verifyProject = project;
   mkdirSync(path.join(project, 'src'), { recursive: true, mode: 0o700 });
-  writeFileSync(path.join(project, 'Nargo.toml'), '[package]\nname = "cc_inventory_partial_cycle_opening_root_mixed_testnet_verify_v1"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n', { mode: 0o600 });
-  writeFileSync(path.join(project, 'src/main.nr'), regeneratedCircuit, { mode: 0o600 });
+  writeFileSync(path.join(project, 'Nargo.toml'), '[package]\nname = "cc_inventory_partial_cycle_opening_root_mixed_testnet_verify_v1"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n', { flag: 'wx', mode: 0o600 });
+  writeFileSync(path.join(project, 'src/main.nr'), regeneratedCircuit, { flag: 'wx', mode: 0o600 });
   const { program } = await compile_program(createFileManager(project), project, () => {});
   const prover = new UltraHonkBackend(program.bytecode, api);
   const derivedVerificationKey = await prover.getVerificationKey({ verifierTarget: 'evm' });
@@ -221,5 +224,6 @@ try {
     console.log(JSON.stringify({ ...evidence, evidence_path: path.relative(root, evidencePath) }));
   }
 } finally {
+  if (verifyProject) rmSync(verifyProject, { recursive: true, force: true });
   await api.destroy();
 }

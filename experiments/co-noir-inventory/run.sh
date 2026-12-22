@@ -12,7 +12,7 @@ cc_work="$(realpath "$CC_MPC_WORK")"
 cc_memory_limit_kib="${CC_CO_NOIR_VIRTUAL_MEMORY_KIB:-4194304}"
 cc_phase_timeout_seconds="${CC_CO_NOIR_PHASE_TIMEOUT_SECONDS:-900}"
 cc_relation="${CC_INVENTORY_RELATION:-indivisible-star-v1}"
-case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2|partial-cycle-private-records-v1) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
+case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2|partial-cycle-private-records-v1|partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
 case "$cc_work/" in "$cc_repo/"*) printf 'Scratch must be outside the repository\n' >&2; exit 1;; esac
 [ "$(stat -c '%a' "$cc_work")" = 700 ] || { printf 'Scratch must be owner-only\n' >&2; exit 1; }
 
@@ -71,7 +71,7 @@ trap 'rm -f -- "$CC_SYNTHETIC_INPUT" "$cc_work"/inputs/*.toml "$cc_work"/output/
 python3 "$cc_repo/experiments/co-noir-inventory/make_configs.py" "$cc_data" "$cc_work/configs"
 cd "$cc_work"
 cc_current_phase=preflight
-python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input
+python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input "$cc_relation"
 cc_diagnose() {
   if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "$1"; then printf 'memory_allocation'
   elif grep -qiE 'unsupported|not implemented' "$1"; then printf 'unsupported_operation'

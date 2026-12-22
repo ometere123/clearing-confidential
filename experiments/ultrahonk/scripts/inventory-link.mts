@@ -1099,6 +1099,7 @@ if (syntheticInputPath) {
     if (Array.isArray(value)) return `[${value.map(render).join(', ')}]`;
     if (typeof value === 'boolean') return String(value);
     if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return `"${value}"`;
+    if (typeof value === 'string' && /^0x[0-9a-f]{64}$/.test(value)) return JSON.stringify(value);
     throw new TypeError('Unsupported synthetic MPC input field');
   };
   const toml=Object.entries(vals).map(([name,value])=>`${name} = ${render(value)}`).join('\n')+'\n';

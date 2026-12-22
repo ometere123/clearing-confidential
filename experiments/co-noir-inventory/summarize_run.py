@@ -12,7 +12,8 @@ CATEGORIES = {'memory_allocation', 'unsupported_operation', 'mpc_transport', 'pr
               'input_parsing', 'phase_timeout', 'unclassified'}
 PARTIES = {'all', 'runner', 'public-and-amounts', 'policies', 'openings-and-selection'}
 OUTCOMES = {'success', 'failure', 'cancelled', 'skipped'}
-RELATIONS = {'indivisible-star-v1', 'partial-star-policy-v2', 'partial-cycle-private-records-v1'}
+RELATIONS = {'indivisible-star-v1', 'partial-star-policy-v2', 'partial-cycle-private-records-v1',
+             'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'}
 
 
 def summarize(output_dir: Path, outcome: str, merge_inputs: bool, relation: str = 'indivisible-star-v1') -> dict:

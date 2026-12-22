@@ -45,6 +45,24 @@ def fixed_private_cycle():
     }
 
 
+def fixed_rootpacked_dual_cycle():
+    values = {f'expected_{name}_root_{limb}': f'0x{(index + 1):064x}'
+              for index, (name, limb) in enumerate((name, limb) for name in ('policy', 'inventory', 'accepted', 'opening') for limb in ('hi', 'lo'))}
+    values.update({
+        'transfer_high': '2', 'transfer_low': '1', 'record_count': '4',
+        'accepted': [True, False, False, True],
+        'record_ids': [[str(i)] * 32 for i in range(4)],
+        'ciphertext_hashes': [[str(i + 4)] * 32 for i in range(4)],
+        'opening_attestation_digests': [[str(i + 8)] * 32 for i in range(4)],
+        'opaque_commitments': [[str(i + 12)] * 32 for i in range(4)],
+        'amount': ['1', '0', '0', '1'], 'balance': ['10', '10', '10'],
+        'spend_cap': ['1', '10', '10'], 'reserve': ['0', '0', '0'],
+        'min_receipt': ['0', '0', '0'], 'salts': [[str(i + 16)] * 32 for i in range(7)],
+        'discharge': ['1', '0', '0', '1'], 'potential': ['0', '0', '0', '0'],
+    })
+    return values
+
+
 def write_toml(path: Path, values: dict) -> None:
     path.write_text(''.join(f'{key} = {json.dumps(value)}\n' for key, value in values.items()), encoding='utf-8')
     path.chmod(0o600)
@@ -146,6 +164,39 @@ class SyntheticPartitionTest(unittest.TestCase):
             write_toml(source, values)
             result = subprocess.run(['python3', str(PARTITIONER), str(source), str(output),
                                      'partial-cycle-private-records-v1'],
+                                    cwd=ROOT, check=False, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(list(output.iterdir()), [])
+
+    def test_rootpacked_dual_splits_public_statement_policies_and_private_witness(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, output = root / 'input.toml', root / 'groups'
+            output.mkdir()
+            values = fixed_rootpacked_dual_cycle()
+            write_toml(source, values)
+            result = subprocess.run(['python3', str(PARTITIONER), str(source), str(output),
+                                     'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'],
+                                    cwd=ROOT, check=False, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            groups = {path.stem: tomllib.loads(path.read_text(encoding='utf-8')) for path in output.glob('*.toml')}
+            self.assertEqual(set(groups['public-and-amounts']), {f'expected_{name}_root_{limb}' for name in ('policy', 'inventory', 'accepted', 'opening') for limb in ('hi', 'lo')} | {'transfer_high', 'transfer_low'})
+            self.assertEqual(set(groups['policies']), {'balance', 'spend_cap', 'reserve', 'min_receipt'})
+            self.assertEqual(set(groups['openings-and-selection']), {'record_count', 'accepted', 'record_ids', 'ciphertext_hashes',
+                                                                      'opening_attestation_digests', 'opaque_commitments', 'amount',
+                                                                      'salts', 'discharge', 'potential'})
+            self.assertEqual({key for group in groups.values() for key in group}, set(values))
+
+    def test_rootpacked_dual_rejects_overwide_root_limb_before_writing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, output = root / 'input.toml', root / 'groups'
+            output.mkdir()
+            values = fixed_rootpacked_dual_cycle()
+            values['expected_policy_root_hi'] = '0x' + 'f' * 64
+            write_toml(source, values)
+            result = subprocess.run(['python3', str(PARTITIONER), str(source), str(output),
+                                     'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'],
                                     cwd=ROOT, check=False, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(list(output.iterdir()), [])

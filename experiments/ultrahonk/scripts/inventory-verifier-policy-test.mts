@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { encodeInventoryResearchPublicStatement, encodePackedInventoryResearchPublicStatement, requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
+import { decodeConfidentialRootPackedDualPublicInputs } from '../../../packages/stellar/src/confidential-round.ts';
 
 const dir = fileURLToPath(new URL('../inventory-link/', import.meta.url));
 const source = readFileSync(`${dir}/generated.nr`);
@@ -41,6 +42,7 @@ const packedStatement = {
 };
 const packedInputs = encodePackedInventoryResearchPublicStatement(packedStatement);
 assert.equal(packedInputs.length, 10);
+assert.deepEqual(decodeConfidentialRootPackedDualPublicInputs(packedInputs), packedStatement);
 assert.deepEqual(packedInputs.slice(0, 2), [
   '0x0000000000000000000000000000000000112233445566778899aabbccddeeff',
   '0x00000000000000000000000000000000ffeeddccbbaa99887766554433221100',

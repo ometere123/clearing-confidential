@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T02:31:13Z",
+  "updated_at": "2026-12-22T03:02:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -562,7 +562,7 @@
     },
     {
       "id": "ZK-STATE-BIND-ADAPTER",
-      "status": "rootpacked_public_statement_decoder_and_read_only_state_binding_local_passed; no_proof_verification_or_settlement",
+      "status": "rootpacked_public_statement_decoder_locally_validated; current_hosted_run_failed_api_typecheck_fixed_locally; no_proof_verification_or_settlement",
       "depends_on": [
         "OPENING-ATTEST-ROOT",
         "ZK-OPENING-ROOT-BOUND-RELATION"
@@ -578,9 +578,10 @@
         "At Testnet ledger 6370742, the read-only verifier checked the pinned proof and two HTTPS endpoints (`soroban-testnet.stellar.org`, `rpc.ankr.com`) each matched the same policy/inventory/accepted/opening roots and transfer outputs. The pure agreement helper reports administrativeIndependenceEstablished=false and ledgerInclusionAuthenticated=false; no settlement was submitted.",
         "evidence/testnet/confidential-opening-root-context-proof-ce1cf53bf603.json: at ledger 6375948, a fresh public RPC response matched the proof roots and transfer fields; source/VK were regenerated from public context and the local proof verified without witness. RPC inclusion is unauthenticated and settlement was not submitted.",
         "packages/stellar/src/confidential-round.ts: decodeConfidentialRootPackedDualPublicInputs strictly decodes 4 roots as 8 zero-extended u128 limbs and 2 u16 transfers; bindRootPackedDualStatementToCurrentState forwards to full sealed inventory/opening-root binding.",
-        "packages/stellar/test/confidential-round.test.ts: 122/122 focused tests pass locally, including malformed arity/hex/limbs, output range and complete mocked state path. This decoder revision remains outside hosted CI."
+        "packages/stellar/test/confidential-round.test.ts: 122/122 focused tests pass locally, including malformed arity/hex/limbs, output range and complete mocked state path. This decoder revision remains outside hosted CI.",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts: production SDK decoder equals the experimental circuit encoder for the same 10-field statement; local test passed, hosted run pending."
       ],
-      "next_action": "Use the decoder with a fresh active Testnet opening-root proof fixture when one exists; then implement the full verifier/state-binding path in Soroban. Do not enable settlement: the root-packed UltraHonk proof remains EVM-target, the RPC snapshot is unauthenticated, and asset/network/contract/output authorization is not enforced on chain."
+      "next_action": "Push the explicit Cloudflare-compatible byte callback types after full local validation, then resolve successor hosted CI. Keep the decoder only as a typed state-binding adapter: it does not verify UltraHonk, authenticate RPC state, bind asset/network/contract on chain or authorize settlement."
     },
     {
       "id": "TESTNET-NET-RECEIPT-V2",
@@ -651,7 +652,28 @@
         "GitHub Actions run 50951717333 passed the clean-run output-only proof fixture verification for ef0fa3f; the SDK state adapter was added afterward and has local-only validation."
       ],
       "next_action": "Run the state adapter against a fresh active Testnet round when available, then implement an on-chain relation/verification path that binds accepted-set completeness and outputs. The mocked SDK adapter is not proof verification, authenticated ledger inclusion, or settlement authorization."
+    },
+    {
+      "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
+      "status": "actual_synthetic_relation_pipeline_preflight_passed; no_distributed_proof",
+      "depends_on": [
+        "DUAL-ROOTPACK-ULTRAHONK-V1",
+        "MPC-REP3-COLLABORATIVE-PROOF"
+      ],
+      "acceptance": "Generate and publicly verify a same-host REP3 proof for the pinned root-packed four-record dual-certificate clearing relation, reproduce the exact ten-field public statement, reject a changed public field, and report time/RSS/communication while explicitly preserving the one-admin semi-honest trust limitation.",
+      "evidence": [
+        "experiments/ultrahonk/scripts/export-inventory-circuit.mjs: pinned relation source hash and public-only export",
+        "experiments/co-noir-inventory/expected_public.py: exact ten-field encoder",
+        "experiments/co-noir-inventory/partition_synthetic.py: strict three-group schema/range validation",
+        "experiments/co-noir-inventory/run.sh: bounded witness/proof/altered-public-input procedure",
+        "experiments/co-noir-inventory/test_expected_public.py: 5 passing tests",
+        "experiments/co-noir-inventory/test_partition_synthetic.py: 8 passing tests",
+        "experiments/co-noir-inventory/test_summarize_run.py: 3 passing tests",
+        "Actual seeded `inventory-link.mts` synthetic input generation, ten-field encoder and three-group partition/recombine preflight passed locally; temporary synthetic scratch was deleted.",
+        "experiments/co-noir-inventory/results/rootpack-dual-public-circuit-export-v1.json: reproducible pinned Noir export, 505225-byte circuit JSON, public circuit and bytecode hashes; no witness/proof generated."
+      ],
+      "next_action": "Run the public-repository workflow_dispatch with `merge_inputs=true` and this relation. Measure whether the 956,934-gate witness/proof fits 4 GiB per process and 1,800 seconds per phase, then preserve only sanitized telemetry/public proof artifacts. Treat any run as same-host, one-admin and semi-honest."
     }
   ],
-  "next_action": "Run hosted CI for the root-packed statement bridge and resolve failures. In parallel, implement an authenticated accepted-inventory-to-canonical-output relation that can be verified within Soroban budgets; extend participant-origin shared-input/proof composition and keep settlement disabled until all inventory, freshness, output and authorization checks are enforced on chain."
+  "next_action": "Local full workspace typecheck and tests, docs:check, actionlint 1.7.7, 13-variant/two-context source reproducibility and 23 co-noir harness tests pass. The seeded root-packed relation generator now feeds an exact 320-byte public statement and all generated fields partition/recombine correctly. Commit and push this verified successor, resolve hosted CI, then run the root-packed dual-certificate co-noir workflow and continue a Soroban-compatible accepted-inventory-to-canonical-output relation; settlement remains disabled pending sound proof/state/output/authorization/replay binding."
 }

@@ -126,14 +126,14 @@ export function decodeConfidentialRootPackedDualPublicInputs(
   const root = (index: number, name: string) => {
     const high = fields[index]!;
     const low = fields[index + 1]!;
-    if (high.subarray(0, 16).some((byte) => byte !== 0) || low.subarray(0, 16).some((byte) => byte !== 0)) {
+    if (high.subarray(0, 16).some((byte: number) => byte !== 0) || low.subarray(0, 16).some((byte: number) => byte !== 0)) {
       throw new RangeError(`${name} root limbs must be canonical zero-extended u128 values`);
     }
     return Buffer.concat([high.subarray(16), low.subarray(16)]).toString("hex");
   };
   const u16 = (index: number, name: string) => {
     const field = fields[index]!;
-    if (field.subarray(0, 30).some((byte) => byte !== 0)) {
+    if (field.subarray(0, 30).some((byte: number) => byte !== 0)) {
       throw new RangeError(`${name} must be a canonical u16 public field`);
     }
     return field.readUInt16BE(30);

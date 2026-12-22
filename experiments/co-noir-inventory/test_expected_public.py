@@ -51,6 +51,27 @@ class PublicEncodingTests(unittest.TestCase):
             self.assertEqual([int.from_bytes(encoded[i:i + 32], 'big') for i in range(0, len(encoded), 32)],
                              [7] * 32 + [11] * 32 + [13] * 32 + [2, 1])
 
+    def test_rootpacked_dual_statement_has_exactly_eight_root_limbs_and_two_transfers(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('CC_TEST_TMP', os.getcwd())) as directory:
+            root = Path(directory)
+            source, output = root / 'synthetic.toml', root / 'public.bin'
+            names = [f'expected_{name}_root_{limb}' for name in ('policy', 'inventory', 'accepted', 'opening') for limb in ('hi', 'lo')]
+            values = [1, 2, 0x10, 0x20, 0x100, 0x200, 0x1000, 0x2000]
+            source.write_text(''.join(f'{name} = "0x{value:064x}"\n' for name, value in zip(names, values)) +
+                              'transfer_high = "2"\ntransfer_low = "1"\n', encoding='utf-8')
+            result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(output),
+                                     'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'], capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            encoded = output.read_bytes()
+            self.assertEqual(len(encoded), 10 * 32)
+            self.assertEqual([int.from_bytes(encoded[i:i + 32], 'big') for i in range(0, len(encoded), 32)], values + [2, 1])
+            output.unlink()
+            source.write_text(source.read_text().replace(f'0x{values[0]:064x}', '0x' + '1' * 64))
+            self.assertNotEqual(subprocess.run([sys.executable, str(SCRIPT), str(source), str(output),
+                                                'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'],
+                                               capture_output=True).returncode, 0)
+            self.assertFalse(output.exists())
+
     def test_current_tls_config_schema_and_no_overwrite(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('CC_TEST_TMP', os.getcwd())) as directory:
             root = Path(directory)
