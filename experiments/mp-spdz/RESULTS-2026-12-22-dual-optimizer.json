@@ -1,0 +1,70 @@
+{
+  "schema_version": "cc-mp-spdz-four-record-dual-optimizer-v1",
+  "status": "local_integrated_same_host_mpc_candidate; no_public_zk_proof_no_independent_admin_domains_no_settlement",
+  "source_commit": "ef0fa3fa9e2194aa3c77dba7e7094d4272fa0f36",
+  "source_dirty": true,
+  "program": "cc_four_record_dual_optimizer.mpc",
+  "program_sha256": "6db5e89876321110f7d01203a945e96ea826aff1ab8a22736340383b4a96d8a5",
+  "harness": "benchmark.py",
+  "harness_sha256": "f5ff4736d9d0804399cbc10c0e4e10c344e0ebade484f3be9bd7cff2c93a18ed",
+  "baseline_program": "cc_four_record_cycle.mpc",
+  "baseline_program_sha256": "36ac2d5c8df76199096ea66dace55809d5c3ebc0c599973a9359a65fa7b27e5e",
+  "toolchain": {
+    "name": "MP-SPDZ",
+    "version": "0.4.4",
+    "release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
+    "protocol": "malicious Rep3 over a 64-bit ring; three-party honest-majority setting",
+    "network": "localhost",
+    "administrative_domains": 1,
+    "os": "Linux 6.18.64 x86_64",
+    "cpu": "AMD EPYC 9V74",
+    "visible_logical_cpus": 5,
+    "memory_limit_bytes": 17179869184
+  },
+  "relation": {
+    "participants": 3,
+    "obligations": 4,
+    "topology": ["0->1", "1->2", "2->0", "0->1"],
+    "amount_bounds": "1..4",
+    "policy_bounds": "balance/spend cap 0..20; reserve 0..balance; receipt floor 0..4",
+    "objective": "maximize weighted discharge, maximize total discharge, minimize cash movement, then maximize discharge in descending fixed record-position order",
+    "search_space": 625,
+    "certificate": "after secret-shared exact search, derive a four-node residual graph potential with three Bellman-Ford passes and verify all ten forward/reverse residual inequalities inside MPC",
+    "arithmetic_bound": "the largest scalarized edge cost magnitude is 1,982,525; a simple path uses at most three arcs (5,947,575), within the 6,000,000 potential shift bound"
+  },
+  "integrated_runs": {
+    "all-accepted": [
+      {"mp_spdz_seconds": 6.07848, "wall_seconds_including_compile_startup": 18.96514536201721, "all_party_sent_mb": 400.321, "party0_rounds_approx": 8867, "max_sampled_process_group_rss_mb": 561.10, "feasible": true, "owner_scoped_net_positions": [3, -2, -1]},
+      {"mp_spdz_seconds": 9.05778, "wall_seconds_including_compile_startup": 20.798470877984073, "all_party_sent_mb": 400.321, "party0_rounds_approx": 8867, "max_sampled_process_group_rss_mb": 561.17, "feasible": true, "owner_scoped_net_positions": [3, -2, -1]},
+      {"mp_spdz_seconds": 7.59741, "wall_seconds_including_compile_startup": 20.06840192899108, "all_party_sent_mb": 400.321, "party0_rounds_approx": 8867, "max_sampled_process_group_rss_mb": 561.16, "feasible": true, "owner_scoped_net_positions": [3, -2, -1]}
+    ],
+    "parallel-tie": {"mp_spdz_seconds": 5.76204, "all_party_sent_mb": 400.321, "party0_rounds_approx": 8867, "feasible": true, "owner_scoped_net_positions": [1, -1, 0]},
+    "infeasible-floors": {"mp_spdz_seconds": 6.80639, "all_party_sent_mb": 400.321, "party0_rounds_approx": 8867, "feasible": false, "owner_scoped_net_positions": [0, 0, 0]},
+    "mismatched-opening": {"mp_spdz_seconds": 6.09419, "all_party_sent_mb": 400.321, "party0_rounds_approx": 8867, "feasible": false, "owner_scoped_net_positions": [0, 0, 0]}
+  },
+  "baseline_runs": {
+    "program": "four-record-cycle",
+    "scenario": "all-accepted",
+    "runs": [
+      {"mp_spdz_seconds": 7.90805, "wall_seconds_including_compile_startup": 20.69649268401554, "all_party_sent_mb": 469.13, "party0_rounds_approx": 14263, "max_sampled_process_group_rss_mb": 562.61, "feasible": true, "owner_scoped_net_positions": [3, -2, -1]},
+      {"mp_spdz_seconds": 7.14440, "wall_seconds_including_compile_startup": 18.985202017007396, "all_party_sent_mb": 469.13, "party0_rounds_approx": 14263, "max_sampled_process_group_rss_mb": 562.62, "feasible": true, "owner_scoped_net_positions": [3, -2, -1]},
+      {"mp_spdz_seconds": 7.88823, "wall_seconds_including_compile_startup": 20.133257192006567, "all_party_sent_mb": 469.13, "party0_rounds_approx": 14263, "max_sampled_process_group_rss_mb": 562.68, "feasible": true, "owner_scoped_net_positions": [3, -2, -1]}
+    ]
+  },
+  "comparison": {
+    "integrated_median_seconds": 7.59741,
+    "baseline_median_seconds": 7.88823,
+    "observed_median_time_change_percent": -3.69,
+    "all_party_traffic_change_percent": -14.67,
+    "approx_round_change_percent": -37.83,
+    "interpretation": "Small same-host samples show no timing penalty and lower communication for the integrated candidate, but the candidate also replaces the baseline's nested objective comparisons with exact bounded scalarization. These data cannot isolate the certificate's cost or establish a general efficiency improvement."
+  },
+  "limitations": [
+    "This remains a fixed 3-party/four-record, amount-1..4, one topology experiment.",
+    "The fixed positions stand in for descending record-ID rank; arbitrary IDs and general canonical tie behavior are unsupported.",
+    "The protocol keeps the optimizer witness and generated potentials secret-shared within the MPC computation and opens only feasibility plus owner-scoped participant net positions.",
+    "All processes, input files and logs are controlled by one host administrator; this does not establish operator privacy or independent administrative trust.",
+    "There are no participant signatures, authenticated inventory roots, ciphertext/opening equality proofs, public zero-knowledge proof, Soroban verifier, wallet authorization, settlement or receipt.",
+    "The result is not a security-normalized comparison with MASCOT or other systems; only Rep3 was measured here."
+  ]
+}

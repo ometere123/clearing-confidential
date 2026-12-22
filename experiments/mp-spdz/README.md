@@ -112,6 +112,30 @@ On the same MP-SPDZ Rep3 setup, the existing exhaustive four-record solver searc
 
 All processes ran on one host and under one administrator. This is not independent administration or operator privacy. The program is experimental and the exact source/harness hashes and runs are in [`RESULTS-2026-12-22-dual-certificate.json`](RESULTS-2026-12-22-dual-certificate.json).
 
+## Secret-shared optimizer plus dual-certificate construction
+
+`cc_four_record_dual_optimizer.mpc` closes one gap in the preceding experiment: the earlier certificate checker expected a candidate primal flow and potentials as participant inputs. This version performs the bounded 625-candidate canonical search inside Rep3, derives normalized residual potentials in MPC using three Bellman-Ford passes, then checks all ten forward/reverse residual inequalities before revealing only each participant's own net position and one feasibility bit. A party does not receive the complete opening, policy, primal or dual witness as an intermediate result.
+
+Reproduce its three repeated all-accepted samples, parallel-edge canonical tie, and infeasible-floor case with:
+
+```sh
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-optimizer --scenario all-accepted --runs 3
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-optimizer --scenario parallel-tie --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-optimizer --scenario infeasible-floors --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-optimizer --scenario mismatched-opening --runs 1
+python3 experiments/mp-spdz/test_dual_optimizer.py
+```
+
+For a same-host, same-fixture reference, run the existing exhaustive optimizer three times:
+
+```sh
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-cycle --scenario all-accepted --runs 3
+```
+
+The integrated candidate median was 7.597 s vs 7.888 s for the baseline; observed aggregate traffic was 400.321 vs 469.13 MB and approximate rounds were 8,867 vs 14,263. The candidate also changed the objective comparison to an exact bounded scalar that includes its fixed-position tie rank, so this is not an isolated measurement of certificate overhead. It shows that jointly constructing/checking the witness can be integrated without reconstructing it between an optimizer and a verifier, but does not establish a general speedup. Exact observations and code hashes are in [`RESULTS-2026-12-22-dual-optimizer.json`](RESULTS-2026-12-22-dual-optimizer.json).
+
+The fixed three-party/four-record shape and all MP-SPDZ processes, inputs and logs remain under one administrator. Rep3 here has an honest-majority protocol assumption, but same-host process separation is not independent administrative trust. There is still no participant-origin accepted-inventory root, ciphertext/opening proof, public ZK proof, independent node deployment, Soroban verification, wallet authorization, settlement or receipt. The certificate result therefore advances confidential computation research, not the complete confidential clearing protocol or architecture selection.
+
 ## Security and architecture limits
 
 Each process reads its party's input file, but the files, MPC processes, and operator are all on one host in these experiments. Consequently, the benchmark does not establish the intended threat model in which organizations control separate endpoints and a central operator cannot inspect every witness. No key custody, participant identity, authenticated obligation inventory, commitment binding, dropout recovery, auditor disclosure or distributed proof generation is implemented. The feasibility program opens one bit; the weighted optimizer opens feasibility and selected-edge bits, which themselves are information.

@@ -341,6 +341,7 @@ jobs:
           python3 experiments/mp-spdz/test_partial_star.py
           python3 experiments/mp-spdz/test_bounded_cycle.py
           PYTHONDONTWRITEBYTECODE=1 python3 experiments/mp-spdz/test_dual_certificate.py
+          python3 experiments/mp-spdz/test_dual_optimizer.py
           python3 experiments/co-noir-inventory/test_public_fixture.py
           python3 experiments/co-noir-inventory/test_partition_synthetic.py
           python3 experiments/co-noir-inventory/test_summarize_run.py

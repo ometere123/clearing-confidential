@@ -312,6 +312,8 @@ def write_inputs(root: Path, scenario: str, program: str) -> None:
         values = BOUNDED_CYCLE_FIXTURES[scenario]
     elif program == "four-record-cycle":
         values = FOUR_RECORD_CYCLE_FIXTURES[scenario]
+    elif program == "four-record-dual-optimizer":
+        values = FOUR_RECORD_CYCLE_FIXTURES[scenario]
     elif program == "four-record-dual-certificate":
         values = dual_certificate_player_inputs(DUAL_CERTIFICATE_FIXTURES[scenario])
     else:
@@ -499,6 +501,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         "bounded-cycle": "cc_bounded_cycle",
         "four-record-cycle": "cc_four_record_cycle",
         "four-record-dual-certificate": "cc_four_record_dual_certificate",
+        "four-record-dual-optimizer": "cc_four_record_dual_optimizer",
         "constraint": "cc_constraint",
     }[program]
     if protocol == "rep3":
@@ -507,7 +510,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         command = ["Scripts/compile-run.py", "-F", "128", "-E", "mascot", program_name, "--", "-N", "3", "-e"]
     if program == "bounded-cycle":
         command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
-    if program in ("four-record-cycle", "four-record-dual-certificate"):
+    if program in ("four-record-cycle", "four-record-dual-certificate", "four-record-dual-optimizer"):
         command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
     started = time.perf_counter()
     process = subprocess.Popen(command, cwd=root, env=env, stdout=subprocess.PIPE,
@@ -521,7 +524,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         max_single = max(max_single, single_rss)
         time.sleep(0.05)
     output, _ = process.communicate()
-    if program in ("bounded-cycle", "four-record-cycle", "four-record-dual-certificate"):
+    if program in ("bounded-cycle", "four-record-cycle", "four-record-dual-certificate", "four-record-dual-optimizer"):
         # MP-SPDZ stores output per party when -OF . is enabled. The harness
         # reads those separate files only to check the owner-routing fixture;
         # a single-admin runner can still inspect every party's output.
@@ -592,6 +595,13 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         except RuntimeError:
             print(output, file=sys.stderr)
             raise
+    if program == "four-record-dual-optimizer":
+        expected = four_record_cycle_oracle(FOUR_RECORD_CYCLE_FIXTURES[scenario])
+        try:
+            result["four_record_dual_optimizer_outputs"] = parse_bounded_cycle_outputs(output, expected)
+        except RuntimeError:
+            print(output, file=sys.stderr)
+            raise
     return result
 
 
@@ -599,7 +609,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mp-spdz", required=True, type=Path, help="path to MP-SPDZ v0.4.4 distribution")
     parser.add_argument("--protocol", choices=("rep3", "mascot"), default="rep3")
-    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle", "four-record-cycle", "four-record-dual-certificate"), default="constraint")
+    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle", "four-record-cycle", "four-record-dual-certificate", "four-record-dual-optimizer"), default="constraint")
     parser.add_argument("--scenario", default="valid")
     parser.add_argument("--runs", type=int, default=5)
     args = parser.parse_args()
@@ -610,6 +620,7 @@ def main() -> None:
         "bounded-cycle": BOUNDED_CYCLE_FIXTURES,
         "four-record-cycle": FOUR_RECORD_CYCLE_FIXTURES,
         "four-record-dual-certificate": DUAL_CERTIFICATE_FIXTURES,
+        "four-record-dual-optimizer": FOUR_RECORD_CYCLE_FIXTURES,
     }[args.program]
     if args.scenario not in valid_scenarios:
         parser.error(f"scenario must be one of {', '.join(valid_scenarios)} for {args.program}")
@@ -621,6 +632,7 @@ def main() -> None:
         "bounded-cycle": "cc_bounded_cycle.mpc",
         "four-record-cycle": "cc_four_record_cycle.mpc",
         "four-record-dual-certificate": "cc_four_record_dual_certificate.mpc",
+        "four-record-dual-optimizer": "cc_four_record_dual_optimizer.mpc",
     }[args.program]
     source = Path(__file__).with_name(source_name)
     target = root / "Programs" / "Source" / source.name

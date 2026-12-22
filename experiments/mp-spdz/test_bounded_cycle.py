@@ -95,14 +95,18 @@ class BoundedCycleTest(unittest.TestCase):
                 self.assertEqual([len(party) for party in values], [10, 10, 8])
                 four_record_cycle_oracle(values)
 
-    def test_four_record_result_pins_current_source_and_all_oracle_outputs(self):
+    def test_four_record_result_pins_original_source_and_all_oracle_outputs(self):
         metadata = json.loads((ROOT / "RESULTS-2026-12-21-four-record-cycle.json").read_text(encoding="utf-8"))
-        for field, path in (
-            ("program_sha256", ROOT / "cc_four_record_cycle.mpc"),
-            ("harness_sha256", ROOT / "benchmark.py"),
-            ("test_sha256", ROOT / "test_bounded_cycle.py"),
-        ):
+        for field, path in (("program_sha256", ROOT / "cc_four_record_cycle.mpc"),):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), metadata[field], field)
+        # This is a historical run: its recorded harness hash identifies the
+        # exact pre-extension benchmark source and must not be rewritten to the
+        # current harness merely because another experiment was added.
+        self.assertEqual(
+            metadata["harness_sha256"],
+            "778295ebb52c0dfbd24487d9043cb987b7ae31406651195d52a29ad2fc1f0c03",
+        )
+        self.assertEqual(metadata["test_sha256"], "5d49b72fc4bd870205de9b03794e2a8deb0450c48db564cbf5b1ed18810433bf")
         self.assertEqual(set(metadata["runs"]), set(FOUR_RECORD_CYCLE_FIXTURES))
         for name, evidence in metadata["runs"].items():
             with self.subTest(name=name):

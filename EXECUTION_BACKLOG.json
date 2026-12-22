@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T02:10:07Z",
+  "updated_at": "2026-12-22T02:22:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -438,7 +438,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "same_host_fixed_star_and_cycle_experiments; tie_aware_four_record_dual_certificate_v2; independent_admin_domains_unavailable",
+      "status": "bounded_secret_shared_optimizer_and_dual_certificate_integrated_same_host_rep3; independent_admin_domains_and_public_proof_composition_open",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -483,9 +483,12 @@
         "Hosted co-noir run 50803820698 built current co-noir and generated the synthetic witness, but all three same-host REP3 proof processes hit the configured 1,800 s phase timeout (peak RSS 2,011,904/1,520,232/1,469,804 KiB); no proof artifact or verification result",
         "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence",
         "experiments/mp-spdz/cc_four_record_dual_certificate.mpc and RESULTS-2026-12-22-dual-certificate.json: exact bounded scalarization checks weighted discharge, total discharge, cash movement and fixture descending-ID tie; canonical tie accepted, lower-ID alternative rejected; valid median 101.431 ms/p95 115.409 ms across 5 runs; invalid primal/dual/floor/opening/tie and positive-floor cases covered. This validates a supplied certificate on same-host Rep3, not private optimum generation, public ZK or independent administration.",
-        "The new root-packed dual-certificate UltraHonk proof has not been composed with MP-SPDZ; existing MP-SPDZ runs remain same-host predicates over supplied certificates and cannot support an operator-private claim."
+        "The new root-packed dual-certificate UltraHonk proof has not been composed with MP-SPDZ; existing MP-SPDZ runs remain same-host predicates over supplied certificates and cannot support an operator-private claim.",
+        "experiments/mp-spdz/cc_four_record_dual_optimizer.mpc and RESULTS-2026-12-22-dual-optimizer.json: secret-shared bounded four-record canonical search, in-MPC Bellman-Ford potential construction, and verification of ten residual inequalities; three valid all-accepted samples, canonical parallel tie, infeasible-floor rejection, and exact independent-oracle net outputs.",
+        "Same-host Rep3 median protocol time was 7.597 s vs 7.888 s for the pre-existing exhaustive solver; traffic was 400.321 vs 469.13 MB and approximate rounds 8,867 vs 14,263. The optimizer was also changed to exact bounded scalarization, so the sample does not isolate certificate overhead or establish general efficiency.",
+        "experiments/mp-spdz/test_dual_optimizer.py: source/harness hash pins and fixture outputs are checked against the independent bounded canonical oracle."
       ],
-      "next_action": "Implement and measure a reproducible secret-shared participant-input to certificate pipeline with owner-origin authenticated inputs, inconsistent-share/dropout cases, and an explicit proof-generation boundary. If public proof generation reconstructs the witness at one prover, label the result non-operator-private and continue collaborative proving research."
+      "next_action": "Compose participant-origin authenticated shares and accepted inventory into the MPC input path; test inconsistent shares and dropout/recovery. Then generate a public proof without reconstructing the complete witness at one prover or explicitly mark any trusted-prover bridge. Independent administrative domains remain unavailable; same-host MP-SPDZ is not operator privacy."
     },
     {
       "id": "SETTLEMENT-ATOMIC",

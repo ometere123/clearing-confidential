@@ -377,3 +377,16 @@ The same three-participant/four-record Testnet-context witness was re-proved wit
 | Sampled peak RSS | 1,602,871,296 B | 1,413,466,240 B | -11.8% |
 
 These are single-run, same-host, same-toolchain observations, not stable performance claims. The output-only candidate's source/VK/proof hashes are `14efc2e4b2bc4aa95504dac158a86e5d4b2447b3da9c6fcf512f40957a7fd9ad`, `5713fa7ffcd5070d5f6ad3abeaa3042d2d02f9fda44fca896694a2949dbcb47f`, and `162437ab663a51ecd70a3148301ef8901fd283f82ec782d613a1926f75e33ec9`; the committed fixture records the full run configuration and limitations. Its UltraHonk EVM-target proof has been verified locally without a witness and changed inventory root and transfer outputs are negative verification cases. This is not Soroban verification, current authenticated ledger state, operator-private computation, hidden settlement, atomic settlement, or a receipt. Public transfers remain visible and may disclose invoice information. No settlement was submitted.
+
+## Integrated MPC optimizer and residual-dual certificate
+
+The MP-SPDZ Rep3 experiment now performs an exact bounded search on secret shares, constructs a four-node residual potential inside the MPC computation, and checks the certificate before revealing one feasibility bit and owner-scoped participant net positions. It covers the same fixed four-record/three-party all-accepted workload as `cc_four_record_cycle.mpc`, plus the canonical parallel-edge tie and an infeasible receipt-floor case.
+
+| Configuration | Runs | Protocol time | Aggregate traffic | Approx. rounds | Sampled peak RSS |
+|---|---:|---:|---:|---:|---:|
+| Existing exhaustive four-record optimizer | 3 | 7.144–7.908 s; median 7.888 s | 469.130 MB | 14,263 | 562.61–562.68 MB |
+| Scalarized optimizer + in-MPC dual construction/check | 3 | 6.078–9.058 s; median 7.597 s | 400.321 MB | 8,867 | 561.10–561.17 MB |
+
+The integrated variant matched the exact oracle's all-accepted net positions `[3,-2,-1]`, selected the greater-position parallel obligation in the tie (`[1,-1,0]` nets), and returned infeasible with zero outputs for impossible receipt floors. The residual graph has ten arcs (four obligations, three debit, three receipt); bounded costs make the simple-path potential shift safe in this fixture. See the reproducible artifact [`RESULTS-2026-12-22-dual-optimizer.json`](experiments/mp-spdz/RESULTS-2026-12-22-dual-optimizer.json).
+
+These measurements do not isolate the certificate's marginal cost: the integrated variant also replaces the baseline's nested objective comparisons with exact scalarization that includes its fixed record-position tie score. Its median is 3.69% lower in this small sample, traffic is 14.67% lower and approximate rounds are 37.83% lower; no broad efficiency or scalability conclusion follows. MPC parties do not reconstruct the complete witness within the protocol, but all processes and logs run under one host administrator, so operator privacy and independent administrative trust are not established. This is not a public ZK proof and it does not bind authenticated accepted inventory or settle funds on Stellar.

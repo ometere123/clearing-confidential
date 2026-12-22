@@ -1,0 +1,158 @@
+"""Bounded secret-shared optimizer plus primal/dual optimality check.
+
+This experiment composes the existing 625-candidate canonical optimizer with
+an in-MPC Bellman-Ford potential construction and residual-certificate check.
+It demonstrates that the certificate witness need not be reconstructed by one
+party between optimization and checking. The fixed three-party/four-record
+fixture and same-host administration remain laboratory-only.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln_to
+
+EDGES = [(0, 1), (1, 2), (2, 0), (0, 1)]
+WEIGHTS = [2, 1, 3, 2]
+MAX_AMOUNT = 4
+MAX_POLICY = 20
+MAX_CASH_MOVEMENT = 60
+MAX_TOTAL_DISCHARGE = 16
+MAX_TIE_SCORE = 624
+CASH_SCALE = MAX_TIE_SCORE + 1
+TOTAL_SCALE = MAX_CASH_MOVEMENT * CASH_SCALE + MAX_TIE_SCORE + 1
+WEIGHT_SCALE = MAX_TOTAL_DISCHARGE * TOTAL_SCALE + MAX_CASH_MOVEMENT * CASH_SCALE + MAX_TIE_SCORE + 1
+EDGE_TIE_WEIGHTS = [1, 5, 25, 125]
+EDGE_COSTS = [-(weight * WEIGHT_SCALE + TOTAL_SCALE + EDGE_TIE_WEIGHTS[i])
+              for i, weight in enumerate(WEIGHTS)]
+POTENTIAL_BOUND = 6_000_000
+
+# Each obligation endpoint provides its own opening and acceptance bit.
+outgoing_amount = [None] * 4
+incoming_amount = [None] * 4
+outgoing_accepted = [None] * 4
+incoming_accepted = [None] * 4
+for edge, (debtor, creditor) in enumerate(EDGES):
+    outgoing_amount[edge] = sint.get_input_from(debtor)
+    incoming_amount[edge] = sint.get_input_from(creditor)
+    outgoing_accepted[edge] = sint.get_input_from(debtor)
+    incoming_accepted[edge] = sint.get_input_from(creditor)
+
+balance = [sint.get_input_from(party) for party in range(3)]
+reserve = [sint.get_input_from(party) for party in range(3)]
+spend_cap = [sint.get_input_from(party) for party in range(3)]
+receipt_floor = [sint.get_input_from(party) for party in range(3)]
+
+domain_ok = sint(1)
+openings_match = sint(1)
+acceptance_consistent = sint(1)
+for edge in range(4):
+    domain_ok = domain_ok * (outgoing_amount[edge] >= 1) * (outgoing_amount[edge] <= MAX_AMOUNT)
+    domain_ok = domain_ok * (incoming_amount[edge] >= 1) * (incoming_amount[edge] <= MAX_AMOUNT)
+    domain_ok = domain_ok * ((outgoing_accepted[edge] == 0) + (outgoing_accepted[edge] == 1))
+    domain_ok = domain_ok * ((incoming_accepted[edge] == 0) + (incoming_accepted[edge] == 1))
+    openings_match = openings_match * (outgoing_amount[edge] == incoming_amount[edge])
+    acceptance_consistent = acceptance_consistent * (outgoing_accepted[edge] == incoming_accepted[edge])
+for party in range(3):
+    domain_ok = domain_ok * (balance[party] >= 0) * (balance[party] <= MAX_POLICY)
+    domain_ok = domain_ok * (reserve[party] >= 0) * (reserve[party] <= balance[party])
+    domain_ok = domain_ok * (spend_cap[party] >= 0) * (spend_cap[party] <= MAX_POLICY)
+    domain_ok = domain_ok * (receipt_floor[party] >= 0) * (receipt_floor[party] <= MAX_AMOUNT)
+
+# Compute the unique lexicographic objective as an exact bounded scalar:
+# maximize weighted discharge, total discharge, minimize cash, then prefer
+# greater record IDs. No public output is opened during this search.
+best_found = sint(0)
+best_objective = sint(0)
+best_discharge = [sint(0) for _ in range(4)]
+best_net = [sint(0) for _ in range(3)]
+for d0 in range(MAX_AMOUNT + 1):
+    for d1 in range(MAX_AMOUNT + 1):
+        for d2 in range(MAX_AMOUNT + 1):
+            for d3 in range(MAX_AMOUNT + 1):
+                discharge = [sint(d0), sint(d1), sint(d2), sint(d3)]
+                net = [discharge[0] + discharge[3] - discharge[2],
+                       discharge[1] - discharge[0] - discharge[3],
+                       discharge[2] - discharge[1]]
+                feasible = domain_ok * openings_match * acceptance_consistent
+                for edge in range(4):
+                    feasible = feasible * (discharge[edge] <= outgoing_amount[edge] * outgoing_accepted[edge])
+                for party in range(3):
+                    floor_ok = (receipt_floor[party] == 0) + (
+                        (receipt_floor[party] != 0) * (net[party] <= -receipt_floor[party])
+                    )
+                    feasible = feasible * (net[party] <= spend_cap[party])
+                    feasible = feasible * (balance[party] - net[party] >= reserve[party])
+                    feasible = feasible * floor_ok
+                weighted = sum(WEIGHTS[edge] * discharge[edge] for edge in range(4))
+                total = sum(discharge)
+                cash = sum((net[party] > 0).if_else(net[party], sint(0)) for party in range(3))
+                tie_score = sum(EDGE_TIE_WEIGHTS[edge] * discharge[edge] for edge in range(4))
+                objective = weighted * WEIGHT_SCALE + total * TOTAL_SCALE - cash * CASH_SCALE + tie_score
+                replace = feasible * ((1 - best_found) + best_found * (objective > best_objective))
+                best_found = replace.if_else(sint(1), best_found)
+                best_objective = replace.if_else(objective, best_objective)
+                for edge in range(4):
+                    best_discharge[edge] = replace.if_else(discharge[edge], best_discharge[edge])
+                for party in range(3):
+                    best_net[party] = replace.if_else(net[party], best_net[party])
+
+debit = [(best_net[party] > 0).if_else(best_net[party], sint(0)) for party in range(3)]
+credit = [(best_net[party] < 0).if_else(-best_net[party], sint(0)) for party in range(3)]
+debit_capacity = []
+credit_capacity = []
+for party in range(3):
+    available = balance[party] - reserve[party]
+    debit_capacity.append((spend_cap[party] < available).if_else(spend_cap[party], available))
+    incoming = sint(0)
+    for edge, (_, creditor) in enumerate(EDGES):
+        if creditor == party:
+            incoming = incoming + incoming_amount[edge] * incoming_accepted[edge]
+    credit_capacity.append(incoming)
+
+flow = best_discharge + debit + credit
+lower = [sint(0) for _ in range(7)] + receipt_floor
+capacity = [outgoing_amount[edge] * outgoing_accepted[edge] for edge in range(4)] + debit_capacity + credit_capacity
+tails = [0, 1, 2, 0, 3, 3, 3, 0, 1, 2]
+heads = [1, 2, 0, 1, 0, 1, 2, 3, 3, 3]
+costs = EDGE_COSTS + [CASH_SCALE] * 3 + [0] * 3
+
+# The four-node residual graph has no negative cycle for the selected optimum.
+# Three Bellman-Ford passes suffice for shortest simple paths from the virtual
+# zero-cost source (all initial distances are zero). The path-cost bound is
+# 3 * 1,982,525 = 5,947,575; shifting by six million keeps potentials in range.
+distance = [sint(0) for _ in range(4)]
+for _ in range(3):
+    for arc in range(10):
+        u = tails[arc]
+        v = heads[arc]
+        forward_candidate = distance[u] + costs[arc]
+        forward_improves = (flow[arc] < capacity[arc]) * (forward_candidate < distance[v])
+        distance[v] = forward_improves.if_else(forward_candidate, distance[v])
+        reverse_candidate = distance[v] - costs[arc]
+        reverse_improves = (flow[arc] > lower[arc]) * (reverse_candidate < distance[u])
+        distance[u] = reverse_improves.if_else(reverse_candidate, distance[u])
+potential = [value + POTENTIAL_BOUND for value in distance]
+
+# Verify the generated witness independently inside the same MPC execution.
+certificate_ok = best_found * domain_ok * openings_match * acceptance_consistent
+for party in range(3):
+    certificate_ok = certificate_ok * (debit[party] <= debit_capacity[party])
+    certificate_ok = certificate_ok * (credit[party] >= receipt_floor[party])
+    certificate_ok = certificate_ok * (credit[party] <= credit_capacity[party])
+    certificate_ok = certificate_ok * (potential[party] >= 0) * (potential[party] <= POTENTIAL_BOUND * 2)
+certificate_ok = certificate_ok * (potential[3] >= 0) * (potential[3] <= POTENTIAL_BOUND * 2)
+for arc in range(10):
+    forward_open = flow[arc] < capacity[arc]
+    reverse_open = flow[arc] > lower[arc]
+    forward_reduced = costs[arc] + potential[tails[arc]] - potential[heads[arc]]
+    reverse_reduced = -costs[arc] + potential[heads[arc]] - potential[tails[arc]]
+    certificate_ok = certificate_ok * ((1 - forward_open) + forward_open * (forward_reduced >= 0))
+    certificate_ok = certificate_ok * ((1 - reverse_open) + reverse_open * (reverse_reduced >= 0))
+
+for party in range(3):
+    net_output = certificate_ok.if_else(best_net[party], sint(0))
+    print_ln_to(
+        party,
+        "participant=%s clearing_feasible=%s net=%s",
+        party,
+        certificate_ok.reveal_to(party),
+        net_output.reveal_to(party),
+    )
