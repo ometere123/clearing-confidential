@@ -2,7 +2,15 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Current continuation checkpoint — 2026-12-22 04:50 UTC
+## Current continuation checkpoint — 2026-12-22 05:00 UTC
+
+Latest pushed `work` is `58ae45a`. Its accepted-mask and sanitized diagnostic changes are being checked by CI `50976663552`; prior CI `50973768642` passed all nine jobs on `5180a9d`, including browser and localnet. The matched co-noir tie run `50975047500` is still proving.
+
+The prior hosted CI measured specific Groth16/BN254 Soroban host-model candidate calls at 27.674M CPU-cost / 287,827 memory-cost units for six public fields and 28.703M / 298,565 for nine public fields. Both passed after resetting to the default model budget. These are stateless candidates, not the 10-field complete-inventory proof, a Testnet cost measurement, or a composed settlement transaction.
+
+No settlement was enabled. The complete inventory/output relation is still not enforced by a full-ZK Soroban verifier, and neither operator-private computation nor a proof-bound atomic settlement exists. Continue from the mask-matrix CI and matched tie run, then work on full-ZK state binding and participant-owned input distribution.
+
+## Previous checkpoint — 2026-12-22 04:50 UTC
 
 Latest pushed `work` is `5180a9d1b3eecf789e196d6c655e625a80bdac3b`; local work now adds bounded accepted-mask coverage and explicit fail-closed checks. Hosted CI `50973768642` remains active. The original Clearing repository and infrastructure remain untouched.
 

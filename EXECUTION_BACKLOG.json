@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T04:49:42Z",
+  "updated_at": "2026-12-22T04:59:49Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -670,7 +670,7 @@
     },
     {
       "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
-      "status": "hosted_ci_50973768642_in_progress; dual_mask_space_exercised_locally; co_noir_dual_50970726941_failed_proof_transport; matched_tie_50975047500_queued",
+      "status": "ci_50973768642_success; mask_coverage_58ae45a_pushed; ci_50976663552_in_progress; dual_collaborative_50970726941_failed; matched_tie_50975047500_in_progress",
       "depends_on": [
         "DUAL-ROOTPACK-ULTRAHONK-V1",
         "MPC-REP3-COLLABORATIVE-PROOF"
@@ -709,10 +709,12 @@
         "The witness harness now reports accepted mask/count, records the eight observed supported masks in its bounded scope, fails early on an empty accepted inventory, and CI exercises all supported masks plus expected fail-closed rejection for the other eight. The circuit statement/source is unchanged by this harness and CI expansion.",
         "Hosted co-noir root-packed dual retry 50970726941 completed with failure on 5180a9d. Public setup generated the pinned circuit and VK; three synthetic shared witnesses completed in 4.62 s each at 40,060\u201345,356 KiB. VK generation took 7.842 s. All three proof processes failed after 1,268.26\u20131,268.36 s at 1,942,220\u20132,312,904 KiB; two were tagged `mpc_tls_authentication` by the former broad TLS/handshake/certificate classifier (this does not establish authentication as the cause), one `unclassified`. No proof was emitted or verified and the 1,800 s timeout did not fire. Private process logs were discarded; root cause remains unknown.",
         "Matched root-packed tie run 50975047500 was queued on pushed commit 5180a9d with `merge_inputs=true`, accepted mask 9 and the same synthetic seed; outcome pending.",
-        "experiments/co-noir-inventory/classify_failure.py now emits the non-causal `mpc_tls` bucket because raw logs are discarded and generic TLS text cannot prove an authentication failure; the summary allowlist retains `mpc_tls_authentication` only for historical records. Public-source review confirmed co-noir uses mutual TLS with per-peer certificate matching and the pinned example certificates are valid from 1975 through 4096; the hosted private error text is unavailable, so this check does not identify the actual failure."
+        "experiments/co-noir-inventory/classify_failure.py now emits the non-causal `mpc_tls` bucket because raw logs are discarded and generic TLS text cannot prove an authentication failure; the summary allowlist retains `mpc_tls_authentication` only for historical records. Public-source review confirmed co-noir uses mutual TLS with per-peer certificate matching and the pinned example certificates are valid from 1975 through 4096; the hosted private error text is unavailable, so this check does not identify the actual failure.",
+        "Hosted CI 50973768642 completed successfully across all nine jobs on 5180a9d. Three repeated Groth16/BN254 netting-dual Soroban host-model samples each measured 27,674,520 CPU-cost and 287,827 memory-cost units; the nine-public-input four-edge net-output samples each measured 28,702,921 CPU-cost and 298,565 memory-cost units. Both candidate verifier tests also passed after resetting the host model to its default budget. These are not deployed costs for the root-packed complete-inventory statement and do not include an atomic state transition.",
+        "Expanded accepted-mask and diagnostic changes were committed as 58ae45a and pushed. Hosted CI 50976663552 is running on that commit, including eight supported dual-relation masks and explicit fail-closed tests for empty/out-of-output-topology masks. The matched co-noir tie run 50975047500 remains active on 5180a9d."
       ],
-      "next_action": "Resolve hosted CI 50973768642, then inspect the matched tie run 50975047500 for proof outcome and public-only timing/RSS/communication. Investigate the recurring co-noir TLS-authentication failure without retaining private logs. Preserve the current UltraHonk proof as a local proving candidate only; continue full-ZK Soroban verification, authenticated live inventory/output binding and operator-private computation. Settlement remains gated."
+      "next_action": "Resolve CI 50976663552. Inspect matched tie run 50975047500, including sanitized output and telemetry. Continue full-ZK Soroban verifier and live accepted-inventory/output binding; keep settlement disabled until those are sound."
     }
   ],
-  "next_action": "Finish hosted CI 50973768642. Inspect matched collaborative tie run 50975047500. Continue root-packed accepted-inventory/output relation coverage and full-ZK Soroban verifier work; investigate co-noir TLS transport failures using sanitized-only diagnostics. Do not enable settlement."
+  "next_action": "Resolve CI 50976663552, then inspect matched tie run 50975047500. Continue an architecture-independent accepted-inventory/output relation and full-ZK Soroban verifier path while investigating co-noir transport failures through sanitized diagnostics. Do not enable settlement."
 }
