@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T02:22:00Z",
+  "updated_at": "2026-12-22T02:31:13Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -132,7 +132,7 @@
     },
     {
       "id": "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
-      "status": "local_reproducibility_and_offline_candidate_verification_passed; hosted_successor_pending",
+      "status": "full_clean_run_and_public_proof_verification_passed_hosted_CI_50951717333_for_ef0fa3f",
       "depends_on": [],
       "acceptance": "Generated Noir source matches the checked-in circuit independent of witness-only seeds, dynamic counts, accepted masks, record-ID seeds and ciphertext seeds. Line-ending differences do not create false drift. Genuine drift fails closed with committed/generated hashes and relation context, without printing circuit bytes.",
       "evidence": [
@@ -152,9 +152,10 @@
         "experiments/ultrahonk/scripts/regenerate-inventory-sources.mts: local check passed for all 19 synthetic generated source families; context-specific live Testnet source remains excluded",
         "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts: source/VK remain pinned while nondeterministic proof hash and one-run timing/RSS are not asserted as exact values; positive size/input/measurement shape checked",
         "Hosted run 50937848239 passed all nine jobs for 165b60c but predates the current local edits; successor CI pending",
-        "The offline verifier now reconstructs the Testnet-context base source and temporary Noir project in clean CI, derives the matching VK, and verifies the output-only proof without a witness. Local negative checks reject a changed inventory root and each public transfer field; hosted validation is pending."
+        "The offline verifier now reconstructs the Testnet-context base source and temporary Noir project in clean CI, derives the matching VK, and verifies the output-only proof without a witness. Local negative checks reject a changed inventory root and each public transfer field; hosted validation is pending.",
+        "GitHub Actions run 50951717333 completed all nine jobs successfully for ef0fa3f, including the offline output-only proof verifier and round-specific source/VK regeneration path. Later c977f24 and SDK adapter edits are not covered by this run."
       ],
-      "next_action": "Run the new hosted CI job and resolve all failures. Keep round-specialized source regeneration and artifact key matching in CI; then extend the circuit/contract interface beyond this bounded candidate."
+      "next_action": "Retain the clean-run verifier in CI and continue extending accepted-inventory/output linkage; validate each later source family and matching proof/VK in hosted clean environments."
     },
     {
       "id": "NET-RECEIPT-FLOOR-SEMANTICS",
@@ -438,7 +439,7 @@
     },
     {
       "id": "MPC-DISTRIBUTED-PROVING",
-      "status": "bounded_secret_shared_optimizer_and_dual_certificate_integrated_same_host_rep3; independent_admin_domains_and_public_proof_composition_open",
+      "status": "bounded_secret_shared_optimizer_and_dual_certificate_integrated_same_host_rep3_local_passed; hosted_successor_pending; independent_admin_domains_and_public_proof_composition_open",
       "depends_on": [],
       "acceptance": "Participant-held authenticated shares remain distributed through computation and proof generation under explicit collusion and abort thresholds; tests include inconsistent shares, dropout and unauthorized reconstruction; independent admin boundaries are evidenced separately.",
       "evidence": [
@@ -486,7 +487,8 @@
         "The new root-packed dual-certificate UltraHonk proof has not been composed with MP-SPDZ; existing MP-SPDZ runs remain same-host predicates over supplied certificates and cannot support an operator-private claim.",
         "experiments/mp-spdz/cc_four_record_dual_optimizer.mpc and RESULTS-2026-12-22-dual-optimizer.json: secret-shared bounded four-record canonical search, in-MPC Bellman-Ford potential construction, and verification of ten residual inequalities; three valid all-accepted samples, canonical parallel tie, infeasible-floor rejection, and exact independent-oracle net outputs.",
         "Same-host Rep3 median protocol time was 7.597 s vs 7.888 s for the pre-existing exhaustive solver; traffic was 400.321 vs 469.13 MB and approximate rounds 8,867 vs 14,263. The optimizer was also changed to exact bounded scalarization, so the sample does not isolate certificate overhead or establish general efficiency.",
-        "experiments/mp-spdz/test_dual_optimizer.py: source/harness hash pins and fixture outputs are checked against the independent bounded canonical oracle."
+        "experiments/mp-spdz/test_dual_optimizer.py: source/harness hash pins and fixture outputs are checked against the independent bounded canonical oracle.",
+        "Local experiments on MP-SPDZ v0.4.4 Rep3: three all-accepted runs, canonical parallel tie, mismatched opening and infeasible floors; results match the exact independent oracle. Source-hash and result tests pass locally. Commit c977f24 is not included in hosted run 50951717333."
       ],
       "next_action": "Compose participant-origin authenticated shares and accepted inventory into the MPC input path; test inconsistent shares and dropout/recovery. Then generate a public proof without reconstructing the complete witness at one prover or explicitly mark any trusted-prover bridge. Independent administrative domains remain unavailable; same-host MP-SPDZ is not operator privacy."
     },
@@ -628,7 +630,7 @@
     },
     {
       "id": "ZK-INVENTORY-OUTPUT-ONLY-CANDIDATE",
-      "status": "bounded_ultrahonk_candidate_locally_verified_hosted_ci_pending; no_soroban_or_settlement",
+      "status": "bounded_proof_and_offline_verifier_hosted_CI_passed_ef0fa3f; mock_state_adapter_local_passed; no_soroban_or_settlement",
       "depends_on": [
         "MATH-STATEMENT-V2",
         "OPTIMALITY-DUAL-FLOW-RESEARCH"
@@ -641,10 +643,13 @@
         "experiments/ultrahonk/inventory-link/fixtures-inventory-output-only-testnet-v1-ce1cf53bf603/result.json",
         "BENCHMARKS.md: one-run comparison against the same-context 130-field relation; local measurements are explicitly non-conclusive",
         "Local offline verification regenerated circuit source and VK from public context, verified without loading witness, and rejected changed inventory root and either changed public transfer field; verification took 62 ms in this run.",
-        ".github/workflows/ci.yml: clean-run offline verification job added; hosted successor pending."
+        ".github/workflows/ci.yml: clean-run offline verification job added; hosted successor pending.",
+        "packages/stellar/src/confidential-round.ts: bindInventoryOutputStatementToCurrentState first reconstructs all declared records and accepted roots, checks expiry, then compares the public inventory root and two transfer fields; it explicitly returns state_bound_proof_unverified.",
+        "packages/stellar/test/confidential-round.test.ts: 2 additional tests cover matching state, altered root, stale/cancelled round, invalid transfer amount, complete-record reconstruction and returned unverified status. Targeted Soroban SDK suite passed 121 tests and package typecheck.",
+        "GitHub Actions run 50951717333 passed the clean-run output-only proof fixture verification for ef0fa3f; the SDK state adapter was added afterward and has local-only validation."
       ],
-      "next_action": "Use a contract-native accepted-inventory commitment relation and a Soroban-supported verifier candidate to bind current round freshness, participant-origin acceptance, exact policy semantics, public outputs and canonical optimality. Establish honest arithmetic bounds and expand graph topology. Do not enable transfers from this candidate."
+      "next_action": "Run the state adapter against a fresh active Testnet round when available, then implement an on-chain relation/verification path that binds accepted-set completeness and outputs. The mocked SDK adapter is not proof verification, authenticated ledger inclusion, or settlement authorization."
     }
   ],
-  "next_action": "Commit and push the verified per-round circuit reproducibility fix, proof fixture and current Testnet state-binding evidence; resolve hosted CI. Then implement an authenticated, Soroban-compatible accepted-inventory-to-canonical-output proof relation and distributed witness/proof composition. No asset settlement is authorized by this UltraHonk experiment."
+  "next_action": "Integrate the bounded accepted-inventory proof fixture with the existing 4-root sealed-inventory binding and measure its verifier against the Soroban resource envelope. In parallel, extend the authenticated participant-origin share path and collaborative proof composition; keep settlement disabled until the complete inventory, canonical output, round freshness, and participant authorization are verified on-chain."
 }

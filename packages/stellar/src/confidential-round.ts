@@ -100,11 +100,28 @@ export interface ConfidentialOpeningRootPublicStatement {
   transferLow: number;
 }
 
+/** Public fields for the bounded inventory-root plus two-transfer experiment. */
+export interface ConfidentialInventoryOutputPublicStatement {
+  inventoryRoot: string;
+  transferHigh: number;
+  transferLow: number;
+}
+
 export interface ConfidentialOpeningRootStateBinding {
   status: "state_bound_proof_unverified";
   roundId: string;
   currentLedger: number;
   expiresLedger: number;
+  transferHigh: number;
+  transferLow: number;
+}
+
+export interface ConfidentialInventoryOutputStateBinding {
+  status: "state_bound_proof_unverified";
+  roundId: string;
+  currentLedger: number;
+  expiresLedger: number;
+  inventoryRoot: string;
   transferHigh: number;
   transferLow: number;
 }
@@ -443,6 +460,46 @@ export function assertConfidentialOpeningRootStatementMatchesSealedState(input: 
   };
 }
 
+/**
+ * Match an inventory-root/output-only proof statement to a freshly reconstructed
+ * sealed inventory. This adapter authenticates neither the RPC response nor the
+ * proof itself; the proof and ledger state remain separate caller duties.
+ */
+export function assertConfidentialInventoryOutputStatementMatchesSealedState(input: {
+  currentLedger: number;
+  inventory: ConfidentialSealedInventory;
+  statement: ConfidentialInventoryOutputPublicStatement;
+}): ConfidentialInventoryOutputStateBinding {
+  const { currentLedger, inventory, statement } = input;
+  if (!Number.isSafeInteger(currentLedger) || currentLedger < 1 || currentLedger > 0xffff_ffff) {
+    throw new TypeError("current ledger must be a positive u32");
+  }
+  const round = inventory.round;
+  if (round.state !== "Sealed" && round.state !== 1 && round.state !== "1") {
+    throw new Error("inventory output proof statement requires an active sealed round");
+  }
+  const roundId = hex32(round.id, "round id");
+  const expiresLedger = validLedger(round.expires_ledger);
+  if (currentLedger > expiresLedger) throw new Error("inventory output proof statement is bound to an expired round");
+  const inventoryRoot = hex32(round.inventory_root, "inventory root");
+  if (validHex32(statement.inventoryRoot, "statement inventory root") !== inventoryRoot) {
+    throw new Error("inventory output proof root does not match the freshly reconstructed sealed inventory");
+  }
+  if (!Number.isSafeInteger(statement.transferHigh) || statement.transferHigh < 0 || statement.transferHigh > 0xffff
+    || !Number.isSafeInteger(statement.transferLow) || statement.transferLow < 0 || statement.transferLow > 0xffff) {
+    throw new TypeError("public proof transfers must be canonical u16 integers");
+  }
+  return {
+    status: "state_bound_proof_unverified",
+    roundId,
+    currentLedger,
+    expiresLedger,
+    inventoryRoot,
+    transferHigh: statement.transferHigh,
+    transferLow: statement.transferLow,
+  };
+}
+
 /** Recompute the contract's CC-POLICY-ROOT-V1 encoding from the returned participant commitments. */
 export function computeConfidentialPolicyRoot(input: {
   contractId: string;
@@ -673,6 +730,28 @@ export class ConfidentialRoundClient {
       inventory,
       attestations,
       onChainRoot,
+      statement,
+    });
+  }
+
+  /**
+   * Reconstruct a complete sealed inventory before binding the bounded
+   * inventory-root/output statement. The returned status deliberately says
+   * the proof is unverified; callers must still verify it separately.
+   */
+  async bindInventoryOutputStatementToCurrentState(
+    source: string,
+    roundId: string,
+    statement: ConfidentialInventoryOutputPublicStatement,
+  ): Promise<ConfidentialInventoryOutputStateBinding> {
+    validHex32(roundId, "roundId");
+    const inventory = await this.getSealedInventory(source, roundId);
+    if (hex32(inventory.round.id, "returned round id") !== roundId) {
+      throw new Error("RPC returned a different confidential round");
+    }
+    return assertConfidentialInventoryOutputStatementMatchesSealedState({
+      currentLedger: await this.chain.latestLedger(),
+      inventory,
       statement,
     });
   }

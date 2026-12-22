@@ -5,6 +5,7 @@ import {
   CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE,
   CONFIDENTIAL_ROUND_INTERFACE_VERSION,
   ConfidentialRoundClient,
+  assertConfidentialInventoryOutputStatementMatchesSealedState,
   assertConfidentialOpeningRootStatementMatchesSealedState,
   assertConfidentialOpeningRootRpcAgreement,
   computeConfidentialOpeningAttestationRoot,
@@ -423,6 +424,54 @@ describe("ConfidentialRoundClient v2", () => {
       "get_round", "get_inventory_page", "preview_roots", "get_opening_attestation_root",
       "get_opening_attestation", "get_opening_attestation",
     ]);
+  });
+
+  it("binds output-only proof fields to the complete fresh inventory and rejects stale or altered state", () => {
+    const debtor = Keypair.random();
+    const creditor = Keypair.random();
+    const records = [{
+      id: new Uint8Array(Buffer.from("71".repeat(32), "hex")), debtor: debtor.publicKey(), creditor: creditor.publicKey(),
+      commitment: new Uint8Array(Buffer.from("72".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("73".repeat(32), "hex")), version: 2, state: 1,
+    }];
+    const round = sealedRound(records);
+    const inventory = { round, records, computed_accepted_count: 1, preview: previewFor(round) };
+    const statement = { inventoryRoot: Buffer.from(round.inventory_root!).toString("hex"), transferHigh: 2, transferLow: 1 };
+    expect(assertConfidentialInventoryOutputStatementMatchesSealedState({
+      currentLedger: 400, inventory, statement,
+    })).toEqual({
+      status: "state_bound_proof_unverified", roundId, currentLedger: 400, expiresLedger: 500,
+      inventoryRoot: statement.inventoryRoot, transferHigh: 2, transferLow: 1,
+    });
+    expect(() => assertConfidentialInventoryOutputStatementMatchesSealedState({
+      currentLedger: 400, inventory, statement: { ...statement, inventoryRoot: "ff".repeat(32) },
+    })).toThrow(/does not match/);
+    expect(() => assertConfidentialInventoryOutputStatementMatchesSealedState({
+      currentLedger: 501, inventory, statement,
+    })).toThrow(/expired round/);
+    expect(() => assertConfidentialInventoryOutputStatementMatchesSealedState({
+      currentLedger: 400, inventory: { ...inventory, round: { ...round, state: "Cancelled" } }, statement,
+    })).toThrow(/active sealed round/);
+    expect(() => assertConfidentialInventoryOutputStatementMatchesSealedState({
+      currentLedger: 400, inventory, statement: { ...statement, transferLow: 0x1_0000 },
+    })).toThrow(/canonical u16/);
+  });
+
+  it("reconstructs every declared record before returning the output-only state binding", async () => {
+    const debtor = Keypair.random();
+    const creditor = Keypair.random();
+    const records = [{
+      id: new Uint8Array(Buffer.from("81".repeat(32), "hex")), debtor: debtor.publicKey(), creditor: creditor.publicKey(),
+      commitment: new Uint8Array(Buffer.from("82".repeat(32), "hex")), ciphertext_hash: new Uint8Array(Buffer.from("83".repeat(32), "hex")), version: 2, state: 1,
+    }];
+    const round = sealedRound(records);
+    const { client, read, latestLedger } = harness();
+    read.mockResolvedValueOnce(round).mockResolvedValueOnce(records).mockResolvedValueOnce(previewFor(round));
+    const result = await client.bindInventoryOutputStatementToCurrentState(Keypair.random().publicKey(), roundId, {
+      inventoryRoot: Buffer.from(round.inventory_root!).toString("hex"), transferHigh: 2, transferLow: 1,
+    });
+    expect(result.status).toBe("state_bound_proof_unverified");
+    expect(latestLedger).toHaveBeenCalledOnce();
+    expect(read.mock.calls.map((call) => call[2])).toEqual(["get_round", "get_inventory_page", "preview_roots"]);
   });
 
   it("fetches every page across the 32-record boundary without skipping entries", async () => {

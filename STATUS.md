@@ -246,3 +246,11 @@ Added `experiments/mp-spdz/cc_four_record_dual_optimizer.mpc`: one bounded Rep3 
 On the same host and fixture, the candidate's three-run median was 7.597 s, aggregate traffic 400.321 MB and 8,867 approximate rounds, compared with 7.888 s, 469.13 MB and 14,263 rounds for the previous exhaustive optimizer. The candidate also changed the objective comparison to bounded scalarization with a fixed-position tie score, so these measurements do not isolate certificate overhead or establish a general speedup. Same-host processes/files/logs remain visible to one administrator. This is not operator-private infrastructure, a public ZK proof, authenticated accepted-inventory linkage, Soroban verification, asset settlement or a receipt. Exact hashes and run observations are in `experiments/mp-spdz/RESULTS-2026-12-22-dual-optimizer.json`.
 
 Next: connect participant-origin authenticated inventory/policy shares, measure dropout and interrupted-round recovery, and investigate a public-proof composition that does not reconstruct the complete witness at one prover. Continue to keep settlement disabled until inventory, freshness, canonical outputs and authorizations are proved and Soroban-verifiable.
+
+## Read-only output-statement state adapter
+
+`ConfidentialRoundClient.bindInventoryOutputStatementToCurrentState` now reconstructs every declared record and compares the output-only candidate's inventory root and two public transfers against the fresh sealed round, including expiry checks. The returned status remains `state_bound_proof_unverified`; the SDK test uses mocked RPC and does not authenticate ledger inclusion or verify a proof. The earlier synthetic Testnet round is expired, so no live active-round adapter run was recorded. Soroban enforcement and settlement remain unimplemented.
+
+## Hosted checkpoint resolution
+
+GitHub Actions run `50951717333` for pushed commit `ef0fa3f` passed all nine jobs, including the formerly recurring clean-run UltraHonk source/VK/proof verification, TypeScript, contract resource gates, browser/accessibility/playground and localnet. This validates that checkpoint only. The subsequent local `c977f24` integrated MPC dual-certificate work and the new SDK output-state adapter are not in run `50951717333` and require their own hosted successor after push.
