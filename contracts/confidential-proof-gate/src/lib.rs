@@ -3,11 +3,13 @@
 //! Experimental stateful envelope around a separately deployed Groth16 verifier.
 //!
 //! Participants approve a context-bound public statement, and this contract
-//! invokes a verifier selected at construction. It does not prove that the
-//! candidate circuit's aggregate commitments are derived from the accepted
-//! inventory root, does not expose settlement outputs, and does not transfer
-//! assets. It is an authorization and replay-control component for experiments,
-//! not a complete confidential clearing or settlement protocol.
+//! invokes a verifier selected at construction. The bounded four-record path
+//! checks current accepted records, policy commitments, and a sealed V2 root of
+//! creditor assertions before and after proof verification. The circuit proves
+//! openings of accepted commitment values, but the creditor assertion does not
+//! prove ciphertext decryption or encrypted-plaintext consistency. The gate
+//! does not transfer assets and remains an experimental authorization and
+//! replay-control component, not a complete confidential clearing protocol.
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, xdr::ToXdr, Address, Bytes,
@@ -47,6 +49,8 @@ pub enum Error {
     BadInventoryState = 13,
     UnsupportedBoundedInventory = 14,
     BoundedRecordMismatch = 15,
+    OpeningAttestationMissing = 16,
+    OpeningAttestationMismatch = 17,
 }
 
 #[contracttype]
@@ -147,6 +151,8 @@ pub struct BoundedOutputRound {
     pub inventory_root: BytesN<32>,
     pub accepted_root: BytesN<32>,
     pub policy_root: BytesN<32>,
+    pub opening_accepted_root: BytesN<32>,
+    pub opening_attestation_root: BytesN<32>,
     pub expires_ledger: u32,
     pub domain_tag: BytesN<32>,
     pub statement_hash: Option<BytesN<32>>,
@@ -182,6 +188,25 @@ struct InventoryObligation {
     ciphertext_hash: BytesN<32>,
     version: u32,
     state: InventoryObligationState,
+}
+
+/// XDR-compatible view of the bounded V2 root sealed by confidential-round.
+/// That contract derives the root from every accepted creditor assertion and
+/// binds the assertions to the exact inventory record commitment and ciphertext
+/// digest. This gate does not claim that the assertion proves decryption.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct InventoryOpeningAttestationRootV2 {
+    encoding_version: u32,
+    max_records: u32,
+    round_id: BytesN<32>,
+    policy_root: BytesN<32>,
+    inventory_root: BytesN<32>,
+    accepted_root: BytesN<32>,
+    attestation_root: BytesN<32>,
+    expires_ledger: u32,
+    declared_count: u32,
+    accepted_count: u32,
 }
 
 #[contractevent]
@@ -501,6 +526,41 @@ fn load_bounded_inventory_page(
     }
 }
 
+fn load_bounded_opening_root_v2(
+    env: &Env,
+    inventory_contract: &Address,
+    inventory_round_id: &BytesN<32>,
+) -> Result<InventoryOpeningAttestationRootV2, Error> {
+    let args: Vec<Val> = Vec::from_array(env, [inventory_round_id.clone().into_val(env)]);
+    match env.try_invoke_contract::<Option<InventoryOpeningAttestationRootV2>, soroban_sdk::Error>(
+        inventory_contract,
+        &Symbol::new(env, "get_opening_root_v2_bounded4"),
+        args,
+    ) {
+        Ok(Ok(Some(root))) => Ok(root),
+        _ => Err(Error::OpeningAttestationMissing),
+    }
+}
+
+fn validate_bounded_opening_root_v2(
+    root: &InventoryOpeningAttestationRootV2,
+    snapshot: &InventoryRoundSnapshot,
+    inventory_round_id: &BytesN<32>,
+) -> Result<(), Error> {
+    if root.encoding_version != 2
+        || root.max_records != 4
+        || root.round_id != *inventory_round_id
+        || root.policy_root != snapshot.policy_root
+        || snapshot.inventory_root.as_ref() != Some(&root.inventory_root)
+        || root.expires_ledger != snapshot.expires_ledger
+        || root.declared_count != 4
+        || root.accepted_count != 4
+    {
+        return Err(Error::OpeningAttestationMismatch);
+    }
+    Ok(())
+}
+
 struct BoundedInventoryBinding<'a> {
     inventory_contract: &'a Address,
     inventory_round_id: &'a BytesN<32>,
@@ -812,6 +872,9 @@ impl ConfidentialProofGate {
                 expected_participants: &participants,
             },
         )?;
+        let opening_root =
+            load_bounded_opening_root_v2(&env, &inventory_contract, &inventory_round_id)?;
+        validate_bounded_opening_root_v2(&opening_root, &checked_snapshot, &inventory_round_id)?;
         let domain_tag = derive_bounded_output_domain_tag(
             &env,
             &verifier,
@@ -829,6 +892,8 @@ impl ConfidentialProofGate {
             inventory_root,
             accepted_root,
             policy_root: snapshot.policy_root,
+            opening_accepted_root: opening_root.accepted_root,
+            opening_attestation_root: opening_root.attestation_root,
             expires_ledger: snapshot.expires_ledger,
             domain_tag: domain_tag.clone(),
             statement_hash: None,
@@ -840,9 +905,11 @@ impl ConfidentialProofGate {
     }
 
     /// Verifies the experimental 18-field output relation against the exact
-    /// current sealed four-record inventory and the three accepted policy
-    /// commitments. Public participant net outputs and aggregate objectives
-    /// remain visible. No financial state or asset transfer is performed.
+    /// current sealed four-record inventory, all three policy commitments, and
+    /// the immutable V2 root covering all four creditor assertions. Public
+    /// participant net outputs and aggregate objectives remain visible. The
+    /// creditor assertions do not prove decryption. No financial state or asset
+    /// transfer is performed.
     pub fn verify_bounded_output_round(
         env: Env,
         id: BytesN<32>,
@@ -880,6 +947,17 @@ impl ConfidentialProofGate {
                 expected_participants: &round.participants,
             },
         )?;
+        let opening_root = load_bounded_opening_root_v2(
+            &env,
+            &round.inventory_contract,
+            &round.inventory_round_id,
+        )?;
+        validate_bounded_opening_root_v2(&opening_root, &snapshot, &round.inventory_round_id)?;
+        if opening_root.accepted_root != round.opening_accepted_root
+            || opening_root.attestation_root != round.opening_attestation_root
+        {
+            return Err(Error::OpeningAttestationMismatch);
+        }
         let verifier: Address = env
             .storage()
             .instance()
@@ -922,6 +1000,8 @@ impl ConfidentialProofGate {
         nullifier_bytes.extend_from_array(&round.inventory_root.to_array());
         nullifier_bytes.extend_from_array(&round.accepted_root.to_array());
         nullifier_bytes.extend_from_array(&round.policy_root.to_array());
+        nullifier_bytes.extend_from_array(&round.opening_accepted_root.to_array());
+        nullifier_bytes.extend_from_array(&round.opening_attestation_root.to_array());
         let nullifier: BytesN<32> = env.crypto().sha256(&nullifier_bytes).into();
         let nullifier_key = DataKey::BoundedOutputNullifier(nullifier.clone());
         if env.storage().persistent().has(&nullifier_key) {

@@ -121,6 +121,19 @@ fn bounded_context_proof_passes_the_real_verifier_through_the_state_gate() {
         &roots.inventory_root,
         &roots.accepted_root,
     );
+    let accepted_records = inventory_client.get_inventory_page(&inventory_round_id, &0, &4);
+    for record in accepted_records.iter() {
+        inventory_client.mock_all_auths().attest_accepted_opening(
+            &inventory_round_id,
+            &record.id,
+            &record.version,
+            &record.commitment,
+            &record.ciphertext_hash,
+        );
+    }
+    inventory_client
+        .mock_all_auths()
+        .seal_opening_v2_bounded4(&inventory_round_id, &roots.inventory_root);
     let domain = gate_client
         .mock_all_auths()
         .open_bounded_output_round(&gate_round_id, &inventory_round_id);

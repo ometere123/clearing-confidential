@@ -64,6 +64,7 @@ struct MockInventory;
 enum MockInventoryKey {
     Round(BytesN<32>),
     Records(BytesN<32>),
+    OpeningRootV2(BytesN<32>),
 }
 
 #[contractimpl]
@@ -78,6 +79,28 @@ impl MockInventory {
         env.storage()
             .persistent()
             .set(&MockInventoryKey::Records(id), &records);
+    }
+
+    pub fn set_opening_root_v2(env: Env, root: InventoryOpeningAttestationRootV2) {
+        env.storage().persistent().set(
+            &MockInventoryKey::OpeningRootV2(root.round_id.clone()),
+            &root,
+        );
+    }
+
+    pub fn clear_opening_root_v2(env: Env, id: BytesN<32>) {
+        env.storage()
+            .persistent()
+            .remove(&MockInventoryKey::OpeningRootV2(id));
+    }
+
+    pub fn get_opening_root_v2_bounded4(
+        env: Env,
+        id: BytesN<32>,
+    ) -> Option<InventoryOpeningAttestationRootV2> {
+        env.storage()
+            .persistent()
+            .get(&MockInventoryKey::OpeningRootV2(id))
     }
 
     pub fn get_round(env: Env, id: BytesN<32>) -> Result<InventoryRoundSnapshot, InventoryError> {
@@ -444,6 +467,19 @@ fn bounded_output_gate_reads_complete_sealed_inventory_from_real_contract() {
         &roots.inventory_root,
         &roots.accepted_root,
     );
+    let accepted_records = inventory.get_inventory_page(&inventory_id, &0, &4);
+    for record in accepted_records.iter() {
+        inventory.mock_all_auths().attest_accepted_opening(
+            &inventory_id,
+            &record.id,
+            &record.version,
+            &record.commitment,
+            &record.ciphertext_hash,
+        );
+    }
+    inventory
+        .mock_all_auths()
+        .seal_opening_v2_bounded4(&inventory_id, &roots.inventory_root);
 
     let verifier = env.register(MockBoundedVerifier, ());
     let gate_address = env.register(ConfidentialProofGate, (verifier, inventory_address));
@@ -751,6 +787,18 @@ fn bounded_context() -> BoundedContext {
         record_vec.push_back(record.clone());
     }
     inventory_client.set_records(&inventory_round_id, &record_vec);
+    inventory_client.set_opening_root_v2(&InventoryOpeningAttestationRootV2 {
+        encoding_version: 2,
+        max_records: 4,
+        round_id: inventory_round_id.clone(),
+        policy_root: snapshot.policy_root.clone(),
+        inventory_root: snapshot.inventory_root.clone().unwrap(),
+        accepted_root: h(&env, 77),
+        attestation_root: h(&env, 78),
+        expires_ledger: snapshot.expires_ledger,
+        declared_count: 4,
+        accepted_count: 4,
+    });
     BoundedContext {
         client: ConfidentialProofGateClient::new(&env, &contract),
         inventory_client,
@@ -898,6 +946,50 @@ fn bounded_output_gate_rejects_changed_live_inventory_and_invalid_proofs() {
             .ok()
             .unwrap(),
         Error::InvalidProof
+    );
+    assert_eq!(
+        ctx.client.get_bounded_output_round(&ctx.id).state,
+        BoundedOutputState::Open
+    );
+}
+
+#[test]
+fn bounded_output_gate_requires_and_rechecks_complete_creditor_attestations() {
+    let ctx = bounded_context();
+    ctx.inventory_client
+        .clear_opening_root_v2(&ctx.inventory_round_id);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_open_bounded_output_round(&ctx.id, &ctx.inventory_round_id)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningAttestationMissing
+    );
+
+    let ctx = bounded_context();
+    let tag = ctx
+        .client
+        .mock_all_auths()
+        .open_bounded_output_round(&ctx.id, &ctx.inventory_round_id);
+    let statement = bounded_inputs(&ctx, &tag);
+    let mut root = ctx
+        .inventory_client
+        .get_opening_root_v2_bounded4(&ctx.inventory_round_id)
+        .unwrap();
+    root.attestation_root = h(&ctx.env, 99);
+    ctx.inventory_client.set_opening_root_v2(&root);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_bounded_output_round(&ctx.id, &bounded_proof(&ctx.env, 1), &statement)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::OpeningAttestationMismatch
     );
     assert_eq!(
         ctx.client.get_bounded_output_round(&ctx.id).state,

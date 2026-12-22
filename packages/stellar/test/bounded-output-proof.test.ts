@@ -30,6 +30,8 @@ function round(domainTag: string): BoundedOutputRoundView {
     inventory_root: Buffer.from("de".repeat(32), "hex"),
     accepted_root: Buffer.from("ef".repeat(32), "hex"),
     policy_root: Buffer.from("12".repeat(32), "hex"),
+    opening_accepted_root: Buffer.from("34".repeat(32), "hex"),
+    opening_attestation_root: Buffer.from("56".repeat(32), "hex"),
     expires_ledger: 500,
     domain_tag: Buffer.from(domainTag, "hex"),
   };
@@ -155,6 +157,18 @@ describe("BoundedOutputProofGateClient", () => {
     await expect(client.verifyRound(Keypair.random(), roundId, proof, ["00".repeat(32), ...statement.slice(1)], participants)).rejects.toThrow(/domain tag/);
     await expect(client.verifyRound(Keypair.random(), roundId, { ...proof, a: "01" }, statement, participants)).rejects.toThrow(/proof.a/);
     await expect(client.verifyRound(Keypair.random(), roundId, proof, statement, participants.slice(0, 2))).rejects.toThrow(/exactly the three listed/);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed creditor-attestation root from the gate before transaction submission", async () => {
+    const domainTag = deriveBoundedOutputDomainTag(gateDomainInput);
+    const { client, invoke, read } = harness(domainTag);
+    read.mockResolvedValueOnce({
+      ...round(domainTag),
+      opening_attestation_root: new Uint8Array(31),
+    });
+    const statement = [domainTag, ...Array.from({ length: 17 }, () => "00".repeat(32))];
+    await expect(client.verifyRound(Keypair.random(), roundId, proof, statement, participants)).rejects.toThrow(/opening_attestation_root must be 32 bytes/);
     expect(invoke).not.toHaveBeenCalled();
   });
 });

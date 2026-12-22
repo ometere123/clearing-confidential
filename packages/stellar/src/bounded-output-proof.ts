@@ -8,6 +8,8 @@ import { bytes32, Chain, vec } from "./client";
  */
 export const BOUNDED_OUTPUT_PUBLIC_INPUTS = 18 as const;
 export const BOUNDED_OUTPUT_NET_OFFSET = 16n;
+/** Local experimental V2 gate response includes the sealed creditor-assertion roots. */
+export const BOUNDED_OUTPUT_GATE_INTERFACE_VERSION = 2 as const;
 const BN254_FR = BigInt("0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001");
 
 export interface BoundedOutputParticipant {
@@ -59,6 +61,8 @@ export interface BoundedOutputRoundView {
   inventory_root: Uint8Array;
   accepted_root: Uint8Array;
   policy_root: Uint8Array;
+  opening_accepted_root: Uint8Array;
+  opening_attestation_root: Uint8Array;
   expires_ledger: number;
   domain_tag: Uint8Array;
   statement_hash?: Uint8Array;
@@ -228,6 +232,12 @@ export class BoundedOutputProofGateClient {
     const normalized = publicInputs.map((value, index) => scalarHex(value, `publicInputs[${index}]`));
     const round = await this.chain.read<BoundedOutputRoundView>(relayer.publicKey(), this.contractId, "get_bounded_output_round", [bytes32(gateRoundId)]);
     if (Buffer.from(round.id).toString("hex") !== gateRoundId) throw new Error("gate response round id mismatch");
+    for (const [field, value] of [
+      ["opening_accepted_root", round.opening_accepted_root],
+      ["opening_attestation_root", round.opening_attestation_root],
+    ] as const) {
+      if (!(value instanceof Uint8Array) || value.byteLength !== 32) throw new TypeError(`gate response ${field} must be 32 bytes`);
+    }
     if (Buffer.from(round.domain_tag).toString("hex") !== normalized[0]) throw new Error("public input zero does not match the gate's context-derived domain tag");
     exactParticipants(round.participants, signers, "verifyBoundedOutputRound");
     const encodedInputs = vec(normalized.map((value) => xdr.ScVal.scvBytes(Buffer.from(value, "hex"))));

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T07:30:00Z",
+  "updated_at": "2026-12-22T08:34:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -189,7 +189,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "fixed_context_real_bn254_proof_passed_actual_round_contract_and_gate_locally; testnet_inventory_operator_privacy_and_settlement_open",
+      "status": "local_actual_round_and_bn254_proof_passed_with_v2_creditor_assertion_root; hosted_pending; operator_privacy_and_settlement_open",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -370,9 +370,16 @@
         "packages/stellar/src/bounded-output-proof.ts and test/bounded-output-proof.test.ts: exact 18-field statement and BN254 proof codec; context-tag and record-ID byte vector shared with Rust/Soroban; package typecheck and 130/130 Soroban SDK tests pass",
         "experiments/groth16/netting-dual/fixtures-context-bound-lab-20261222/: public-only 18-input proof and VK generated from a private owner-only temporary synthetic witness; exact codec context and record scalars; source/R1CS digests pinned; no witness retained",
         "contracts/groth16-verifier/tests/bounded_gate_integration.rs: actual confidential-round contract creates, accepts and seals all four synthetic records; the exact-context BN254 proof passes the stateful gate; changed output and malformed proof fail without unauthorized transition; replay after acceptance fails. Authorization is test-harness mocked.",
-        "Gate verification call after actual local confidential-round ABI lifecycle: 33,316,597 CPU instructions / 753,247 memory-cost units (one observation; test-harness auth, synthetic inventory and single-contributor setup)."
+        "Gate verification call after actual local confidential-round ABI lifecycle: 33,316,597 CPU instructions / 753,247 memory-cost units (one observation; test-harness auth, synthetic inventory and single-contributor setup).",
+        "contracts/confidential-proof-gate/src/lib.rs: bounded gate requires and rechecks the exact confidential-round V2 fixed-four creditor-assertion root before proof verification; stores its accepted-set and attestation roots in gate state and includes them in the nullifier",
+        "contracts/confidential-proof-gate/src/test.rs: 13/13 tests pass, including missing-root and changed-root rejection; actual confidential-round contract creates and seals four assertions",
+        "contracts/groth16-verifier/tests/bounded_gate_integration.rs: generated 18-input BN254 proof accepted by the actual local inventory and gate contracts after all four creditor assertions are sealed; mutation, malformed proof and replay rejected",
+        "Run 51004848010 artifact 17524702189 (SHA-256 84be88621a127b391361190e85a5bf49c4ba8787c46e439195a3fe31a00fe160) supplied the public proof/VK for the updated local integration; one valid call measured 33,456,162 CPU / 801,364 memory-cost units",
+        "Contract format and proof-gate Clippy with -D warnings pass locally; run 51004848010 Rust job failed on the local test-loop lint that is now fixed; its localnet job passed",
+        "packages/stellar/src/bounded-output-proof.ts and test/bounded-output-proof.test.ts: V2 gate response requires both sealed roots and rejects malformed root lengths before submission; 131/131 SDK tests and typecheck pass",
+        "apps/web/content/generated/sdk.json refreshed for the exact bounded-output V2 SDK interface; pnpm docs:check passes"
       ],
-      "next_action": "Run hosted CI for the real-round-contract integration. Then replace local test-harness authorization with independently controlled participant Testnet transactions and establish ciphertext/opening integrity and operator-private computation before any settlement path."
+      "next_action": "Batch the existing test-loop lint fix and V2 creditor-assertion-root gate binding into one push, resolve one successor hosted CI run, then continue authenticated participant-origin input handling and operator-private computation. Creditor assertions do not prove ciphertext/plaintext consistency; no Testnet proof or settlement is enabled."
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
@@ -403,7 +410,7 @@
         "deployments/testnet-groth16-netting-dual-four-net-outputs-v1.json: valid proof and failed statement/proof transactions at ledgers 6374596/6374598/6374600",
         "V2 exact source/R1CS regenerated; matching local Soroban host suite passed 13/13 and fit default budget at 28,702,921 CPU-model / 298,565 memory-model units. Existing V1 Testnet verifier has different verification material and only its zero-floor fixture was exercised."
       ],
-      "next_action": "The 18-input BN254 proof now passes the real confidential-round contract lifecycle and stateful gate locally, at 33,316,597 CPU / 753,247 memory-cost units for one gate verification call. The integration uses test-harness auth and is not Testnet evidence or settlement-cost evidence. Validate it in one hosted CI run, then measure independently authorized live Testnet state only after participant and privacy requirements are established."
+      "next_action": "The local 18-input proof now passes the actual inventory and gate contracts with complete V2 creditor-assertion-root checks; one local host-model call measured 33,456,162 CPU / 801,364 memory-cost units. This uses synthetic inputs, test-harness auth, a zero test network ID and single-contributor setup, not Testnet or operator-private evidence. Resolve hosted CI, then continue MPC input privacy and canonical relation work."
     },
     {
       "id": "SOROBAN-FULL-ZK-ULTRAHONK",
@@ -445,7 +452,7 @@
         "The net-floor V2 experiment preserves the V1 circuit as historical zero-floor evidence and adds a regression for exact net receipt semantics; it still has fixed synthetic Poseidon commitments and no participant authorization or settlement.",
         "experiments/groth16/netting-dual/net-receipt-floor-audit.mjs passed locally after push candidate changes: the pinned V1 counterexample reproduces; V2 rejects the net payer and accepts the valid positive-floor witness; financial witnesses remain only in removed owner-only temp storage."
       ],
-      "next_action": "A dynamic input path re-derives gate-domain record scalars and checks all seven record/policy commitments before proving. The fixed-context proof now passes through the actual local confidential-round lifecycle and stateful gate, with mutated-output, malformed-proof and replay rejection. Run clean hosted CI, then continue differential math coverage and distributed proving; this local single-contributor test does not establish operator privacy."
+      "next_action": "The local 18-input proof now passes the actual inventory and gate contracts with complete V2 creditor-assertion-root checks; one local host-model call measured 33,456,162 CPU / 801,364 memory-cost units. This uses synthetic inputs, test-harness auth, a zero test network ID and single-contributor setup, not Testnet or operator-private evidence. Resolve hosted CI, then continue MPC input privacy and canonical relation work."
     },
     {
       "id": "ROOT-FIELD-COMPRESSION",
@@ -771,5 +778,5 @@
       "next_action": "Resolve hosted CI for both V2-root fixtures. Then evaluate exact full-ZK Soroban verification cost and compare against Groth16 candidates; the current V2 roots are not deployed and the candidate cannot authorize settlement."
     }
   ],
-  "next_action": "Run the consolidated local contract, SDK, docs and proof-fixture checks, then push one checkpoint and resolve its hosted CI. The local fixed-context BN254 proof now passes the actual confidential-round lifecycle and stateful proof gate, with mutated output, malformed proof and replay rejection. Next replace test-harness authorization with independently controlled participant transactions and establish operator-private computation, ciphertext/opening integrity, complete canonical semantics and proof-bound settlement; no transfer path is enabled."
+  "next_action": "Push one batched checkpoint containing the proof-gate test lint fix, complete creditor-assertion-root binding, and its SDK response checks, then resolve its single hosted CI run. Continue with authenticated participant-origin inputs and operator-private computation; keep settlement disabled until complete canonical proof-to-inventory and authorization bindings are sound."
 }
