@@ -20,6 +20,9 @@ function makeNetwork({ participants, obligations, policies, periodBudget = null 
     if (!Number.isInteger(edge.from) || !Number.isInteger(edge.to) || edge.from < 0 || edge.from >= participants || edge.to < 0 || edge.to >= participants || edge.from === edge.to) {
       throw new RangeError(`invalid endpoints for obligation ${index}`);
     }
+    if (edge.partialAllowed === false || edge.partial_allowed === false) {
+      throw new RangeError(`indivisible obligation ${index} is unsupported by the divisible-flow certificate`);
+    }
     assertInteger(edge.capacity, `obligation ${index} capacity`);
     if (typeof edge.weight !== "bigint" || edge.weight <= 0n) throw new RangeError(`obligation ${index} weight must be positive`);
     totalCapacity += edge.capacity;

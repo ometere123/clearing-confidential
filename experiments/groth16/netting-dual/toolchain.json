@@ -260,6 +260,42 @@
       "result_schema": "cc-groth16-four-cycle-net-outputs-net-floor-v2",
       "enforce_net_receipt_floor": true,
       "proof_relation": "Fixed three-participant/four-obligation divisible cycle; proves bounded weighted/total/cash optimality, exact participant net positions, and net receipt floors by forbidding simultaneous debit and credit. This is a synthetic fixed graph, has no canonical record-ID tie-break, and is supported only where the optimum is unique. Poseidon commitments do not equal deployed SHA-256 inventory roots."
+    },
+    "four-cycle-inventory-output-v1": {
+      "source": "four-cycle-inventory-output-v1.circom",
+      "source_sha256": "0ad93915dae71dc8fa64d3f95587ad3d1606c3ce7a40e6111757f1c976e078a6",
+      "r1cs_sha256": "f1b4c08a24693e42b806ef73f6b89ae171e7bd677686bf71747ceb5f64171053",
+      "constraints": 8288,
+      "wires": 8110,
+      "public_inputs": 18,
+      "private_inputs": 37,
+      "powers_of_tau": 14,
+      "fixture_directory": "fixtures-four-cycle-inventory-output-v1",
+      "result_schema": "cc-groth16-four-cycle-inventory-output-v1",
+      "public_net_offset": 16,
+      "enforce_net_receipt_floor": true,
+      "inventory_output_commitments": true,
+      "dual_potential_bits": 22,
+      "reduced_cost_comparison_bits": 23,
+      "proof_relation": "Experimental fixed three-participant/four-record cycle. Public inputs contain the context field, one field encoding per record ID, one amount commitment per record, one policy commitment per participant, weighted/total/cash aggregates and three offset-encoded participant net outputs. Private openings prove commitment consistency, bounded exact integer conservation, policy feasibility, net receipt floors and primal/dual optimality for the weighted-discharge / total-discharge / minimum-cash objective. The relation has no canonical ID-based tie rule and does not prove completeness against live Soroban state, signatures, ciphertext plaintext consistency or settlement.",
+      "input": {
+        "domain_tag": "20261221",
+        "record_id_scalar": ["101", "102", "103", "104"],
+        "obligation_salt": ["891101", "891102", "891103", "891104"],
+        "policy_salt": ["774411", "774412", "774413"],
+        "amount": ["4", "3", "2", "1"],
+        "discharge": ["4", "3", "2", "1"],
+        "balance": ["10", "10", "10"],
+        "reserve": ["0", "0", "0"],
+        "spend_cap": ["4", "4", "4"],
+        "min_receipt": ["0", "0", "0"],
+        "debit": ["3", "0", "0"],
+        "credit": ["0", "2", "1"],
+        "potential": ["2", "1", "1", "1"],
+        "output_weighted": "19",
+        "output_total": "10",
+        "output_cash": "3"
+      }
     }
   },
   "note": "Source and R1CS hashes are deterministic pins. The temporary local powers-of-tau and Groth16 keys use randomized contributions; proof and verification-key hashes are expected to differ across runs. No setup is security-qualified. The four-cycle-wide-v1 profile is retained as a reproducible baseline; four-cycle-narrow-dual-v1 uses a derived 14-bit normalized potential bound."

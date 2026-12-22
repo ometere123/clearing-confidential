@@ -31,6 +31,24 @@ impl MockVerifier {
     }
 }
 
+#[contract]
+struct MockBoundedVerifier;
+
+#[contractimpl]
+impl MockBoundedVerifier {
+    pub fn require_valid(
+        _env: Env,
+        proof: Bn254Groth16Proof,
+        inputs: Vec<BytesN<32>>,
+    ) -> Result<(), MockError> {
+        if proof.a.get(0).unwrap_or(0) == 1 && inputs.len() == 18 {
+            Ok(())
+        } else {
+            Err(MockError::Rejected)
+        }
+    }
+}
+
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -41,17 +59,51 @@ enum InventoryError {
 #[contract]
 struct MockInventory;
 
+#[contracttype]
+#[derive(Clone)]
+enum MockInventoryKey {
+    Round(BytesN<32>),
+    Records(BytesN<32>),
+}
+
 #[contractimpl]
 impl MockInventory {
     pub fn set_round(env: Env, round: InventoryRoundSnapshot) {
-        env.storage().persistent().set(&round.id, &round);
+        env.storage()
+            .persistent()
+            .set(&MockInventoryKey::Round(round.id.clone()), &round);
+    }
+
+    pub fn set_records(env: Env, id: BytesN<32>, records: Vec<InventoryObligation>) {
+        env.storage()
+            .persistent()
+            .set(&MockInventoryKey::Records(id), &records);
     }
 
     pub fn get_round(env: Env, id: BytesN<32>) -> Result<InventoryRoundSnapshot, InventoryError> {
         env.storage()
             .persistent()
-            .get(&id)
+            .get(&MockInventoryKey::Round(id))
             .ok_or(InventoryError::Missing)
+    }
+
+    pub fn get_inventory_page(
+        env: Env,
+        id: BytesN<32>,
+        offset: u32,
+        limit: u32,
+    ) -> Result<Vec<InventoryObligation>, InventoryError> {
+        let records: Vec<InventoryObligation> = env
+            .storage()
+            .persistent()
+            .get(&MockInventoryKey::Records(id))
+            .ok_or(InventoryError::Missing)?;
+        let end = offset.saturating_add(limit).min(records.len());
+        let mut page = Vec::new(&env);
+        for index in offset..end {
+            page.push_back(records.get(index).ok_or(InventoryError::Missing)?);
+        }
+        Ok(page)
     }
 }
 
@@ -69,6 +121,90 @@ struct Context {
 
 fn h(env: &Env, byte: u8) -> BytesN<32> {
     BytesN::from_array(env, &[byte; 32])
+}
+
+#[test]
+fn bounded_output_context_and_record_id_match_the_typescript_codec_vector() {
+    let env = Env::default();
+    let gate = Address::from_str(
+        &env,
+        "CDGDQ47CLFVMFHUPZSSVOQPZOULT5U6TU3ZSM26SKHDJ7QXZ5SFUCBAT",
+    );
+    let verifier = Address::from_str(
+        &env,
+        "CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR",
+    );
+    let inventory = Address::from_str(
+        &env,
+        "CCHP6REGWBV3X2OJ26PBCLKRZTW2GWFGJU6NTAHJARZWBRNMIYKD6O4J",
+    );
+    let addresses = [
+        Address::from_str(
+            &env,
+            "GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H",
+        ),
+        Address::from_str(
+            &env,
+            "GABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEJXA",
+        ),
+        Address::from_str(
+            &env,
+            "GABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQHGPC",
+        ),
+    ];
+    let mut participants = SVec::new(&env);
+    for (index, address) in addresses.iter().enumerate() {
+        participants.push_back(InventoryParticipantPolicy {
+            address: address.clone(),
+            version: (index + 1) as u32,
+            commitment: h(&env, (index + 1) as u8),
+        });
+    }
+    let snapshot = InventoryRoundSnapshot {
+        id: h(&env, 0xcd),
+        state: InventoryRoundState::Sealed,
+        participants,
+        policy_root: h(&env, 0x12),
+        expires_ledger: 500,
+        inventory_root: None,
+        accepted_root: None,
+        declared_count: 0,
+        accepted_count: 0,
+    };
+    let network = h(&env, 0);
+    let tag = derive_bounded_output_domain_tag_for_gate(
+        &env,
+        &gate,
+        &network,
+        &verifier,
+        &inventory,
+        &h(&env, 0xcd),
+        &h(&env, 0xab),
+        &snapshot,
+    )
+    .unwrap();
+    assert_eq!(
+        tag,
+        BytesN::from_array(
+            &env,
+            &[
+                0x2d, 0x2d, 0x2e, 0xbb, 0xdc, 0xf3, 0x66, 0xe8, 0x47, 0x0d, 0x2b, 0xc3, 0xbe, 0xb7,
+                0xf1, 0xc3, 0x12, 0xd5, 0x97, 0xa7, 0xf8, 0xf8, 0x82, 0xd8, 0xfa, 0x3b, 0xf2, 0xaf,
+                0xc9, 0x41, 0x07, 0x8f,
+            ],
+        )
+    );
+    assert_eq!(
+        bounded_record_id_scalar(&env, &tag, &h(&env, 1)).unwrap(),
+        BytesN::from_array(
+            &env,
+            &[
+                0x1a, 0x0f, 0xe6, 0x09, 0xff, 0xf9, 0x7a, 0x79, 0x8a, 0x45, 0x40, 0xfd, 0x82, 0xcb,
+                0x50, 0x2a, 0x84, 0x39, 0xf1, 0x1e, 0xc1, 0x08, 0x50, 0xee, 0x59, 0x1e, 0x85, 0xd4,
+                0xdc, 0x09, 0x5b, 0x21,
+            ],
+        )
+    );
 }
 
 fn context() -> Context {
@@ -249,6 +385,92 @@ fn links_to_the_real_confidential_inventory_contract() {
 }
 
 #[test]
+fn bounded_output_gate_reads_complete_sealed_inventory_from_real_contract() {
+    let env = Env::default();
+    env.ledger().with_mut(|ledger| {
+        ledger.sequence_number = 100;
+        ledger.min_persistent_entry_ttl = 100;
+        ledger.max_entry_ttl = 6_000_000;
+    });
+    let mut participants = [
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+    ];
+    participants.sort();
+    let inventory_address = env.register(ConfidentialRound, (4u32,));
+    let inventory =
+        clearing_confidential_round::ConfidentialRoundClient::new(&env, &inventory_address);
+    let inventory_id = h(&env, 131);
+    let gate_id = h(&env, 132);
+    let mut policies = SVec::new(&env);
+    for (index, address) in participants.iter().enumerate() {
+        policies.push_back(ParticipantPolicy {
+            address: address.clone(),
+            version: 7,
+            commitment: field(&env, (1 + index) as u8),
+        });
+    }
+    inventory
+        .mock_all_auths()
+        .open_round(&inventory_id, &policies, &500);
+    let parties = [
+        (participants[0].clone(), participants[1].clone()),
+        (participants[1].clone(), participants[2].clone()),
+        (participants[2].clone(), participants[0].clone()),
+        (participants[0].clone(), participants[1].clone()),
+    ];
+    for index in 0..4 {
+        let record_id = h(&env, (140 + index) as u8);
+        inventory.mock_all_auths().register_obligation(
+            &inventory_id,
+            &record_id,
+            &parties[index].0,
+            &parties[index].1,
+            &field(&env, (10 + index) as u8),
+            &h(&env, (20 + index) as u8),
+        );
+        inventory
+            .mock_all_auths()
+            .accept_obligation(&inventory_id, &record_id, &1);
+    }
+    let roots = inventory.preview_roots(&inventory_id);
+    inventory.mock_all_auths().seal_round(
+        &inventory_id,
+        &roots.inventory_root,
+        &roots.accepted_root,
+    );
+
+    let verifier = env.register(MockBoundedVerifier, ());
+    let gate_address = env.register(ConfidentialProofGate, (verifier, inventory_address));
+    let gate = ConfidentialProofGateClient::new(&env, &gate_address);
+    let tag = gate
+        .mock_all_auths()
+        .open_bounded_output_round(&gate_id, &inventory_id);
+    let records = inventory.get_inventory_page(&inventory_id, &0, &4);
+    let mut inputs = SVec::new(&env);
+    inputs.push_back(tag.clone());
+    for record in records.iter() {
+        inputs.push_back(bounded_record_id_scalar(&env, &tag, &record.id).unwrap());
+    }
+    for record in records.iter() {
+        inputs.push_back(record.commitment);
+    }
+    for policy in policies.iter() {
+        inputs.push_back(policy.commitment);
+    }
+    for value in [19, 10, 3, 19, 14, 15] {
+        inputs.push_back(field(&env, value));
+    }
+    gate.mock_all_auths()
+        .verify_bounded_output_round(&gate_id, &bounded_proof(&env, 1), &inputs);
+    assert_eq!(
+        gate.get_bounded_output_round(&gate_id).state,
+        BoundedOutputState::Verified
+    );
+}
+
+#[test]
 fn rejects_unsealed_or_changed_inventory_roots_before_verification() {
     let ctx = context();
     install_inventory(&ctx, InventoryRoundState::Open, 500);
@@ -302,7 +524,7 @@ fn rejects_unsealed_or_changed_inventory_roots_before_verification() {
         Error::BadInventoryState
     );
     let tag = open(&ctx);
-    let mut changed = snapshot(&ctx, InventoryRoundState::Sealed, 500);
+    let mut changed = ctx.inventory_client.get_round(&ctx.inventory_round_id);
     changed.accepted_root = Some(h(&ctx.env, 99));
     ctx.inventory_client.set_round(&changed);
     assert_eq!(
@@ -455,6 +677,228 @@ fn exact_inventory_roots_have_a_single_proof_authorization() {
         Error::Replay
     );
     assert_eq!(client.get_round(&next_id).state, RoundState::Open);
+}
+
+struct BoundedContext {
+    env: Env,
+    client: ConfidentialProofGateClient<'static>,
+    inventory_client: MockInventoryClient<'static>,
+    id: BytesN<32>,
+    inventory_round_id: BytesN<32>,
+    records: [InventoryObligation; 4],
+}
+
+fn bounded_context() -> BoundedContext {
+    let env = Env::default();
+    env.ledger().with_mut(|ledger| {
+        ledger.sequence_number = 100;
+        ledger.min_persistent_entry_ttl = 100;
+        ledger.max_entry_ttl = 6_000_000;
+    });
+    let verifier = env.register(MockBoundedVerifier, ());
+    let inventory = env.register(MockInventory, ());
+    let contract = env.register(ConfidentialProofGate, (verifier.clone(), inventory.clone()));
+    let mut participants = [
+        Address::generate(&env),
+        Address::generate(&env),
+        Address::generate(&env),
+    ];
+    participants.sort();
+    let id = h(&env, 71);
+    let inventory_round_id = h(&env, 72);
+    let mut policies = SVec::new(&env);
+    for (index, address) in participants.iter().enumerate() {
+        policies.push_back(InventoryParticipantPolicy {
+            address: address.clone(),
+            version: 3,
+            commitment: field(&env, (80 + index) as u8),
+        });
+    }
+    let snapshot = InventoryRoundSnapshot {
+        id: inventory_round_id.clone(),
+        state: InventoryRoundState::Sealed,
+        participants: policies,
+        policy_root: h(&env, 79),
+        expires_ledger: 500,
+        inventory_root: Some(h(&env, 75)),
+        accepted_root: Some(h(&env, 76)),
+        declared_count: 4,
+        accepted_count: 4,
+    };
+    let parties = [
+        (participants[0].clone(), participants[1].clone()),
+        (participants[1].clone(), participants[2].clone()),
+        (participants[2].clone(), participants[0].clone()),
+        (participants[0].clone(), participants[1].clone()),
+    ];
+    let records: [InventoryObligation; 4] = core::array::from_fn(|index| InventoryObligation {
+        id: h(&env, (90 + index) as u8),
+        debtor: parties[index].0.clone(),
+        creditor: parties[index].1.clone(),
+        commitment: field(&env, (100 + index) as u8),
+        ciphertext_hash: h(&env, (110 + index) as u8),
+        version: 2,
+        state: InventoryObligationState::Accepted,
+    });
+    let inventory_client = MockInventoryClient::new(&env, &inventory);
+    inventory_client.set_round(&snapshot);
+    let mut record_vec = SVec::new(&env);
+    for record in records.iter() {
+        record_vec.push_back(record.clone());
+    }
+    inventory_client.set_records(&inventory_round_id, &record_vec);
+    BoundedContext {
+        client: ConfidentialProofGateClient::new(&env, &contract),
+        inventory_client,
+        id,
+        inventory_round_id,
+        records,
+        env,
+    }
+}
+
+fn field(env: &Env, value: u8) -> BytesN<32> {
+    let mut bytes = [0u8; 32];
+    bytes[31] = value;
+    BytesN::from_array(env, &bytes)
+}
+
+fn bounded_proof(env: &Env, marker: u8) -> Bn254Groth16Proof {
+    Bn254Groth16Proof {
+        a: BytesN::from_array(env, &[marker; 64]),
+        b: BytesN::from_array(env, &[1; 128]),
+        c: BytesN::from_array(env, &[1; 64]),
+    }
+}
+
+fn bounded_inputs(ctx: &BoundedContext, domain_tag: &BytesN<32>) -> Vec<BytesN<32>> {
+    let mut inputs = SVec::new(&ctx.env);
+    inputs.push_back(domain_tag.clone());
+    for record in ctx.records.iter() {
+        inputs.push_back(bounded_record_id_scalar(&ctx.env, domain_tag, &record.id).unwrap());
+    }
+    for record in ctx.records.iter() {
+        inputs.push_back(record.commitment.clone());
+    }
+    for index in 0..3 {
+        inputs.push_back(field(&ctx.env, (80 + index) as u8));
+    }
+    for value in [19, 10, 3, 19, 14, 15] {
+        inputs.push_back(field(&ctx.env, value));
+    }
+    inputs
+}
+
+#[test]
+fn bounded_output_gate_binds_the_complete_four_record_set_and_policies() {
+    let ctx = bounded_context();
+    let tag = ctx
+        .client
+        .mock_all_auths()
+        .open_bounded_output_round(&ctx.id, &ctx.inventory_round_id);
+    let statement = bounded_inputs(&ctx, &tag);
+    let nullifier = ctx.client.mock_all_auths().verify_bounded_output_round(
+        &ctx.id,
+        &bounded_proof(&ctx.env, 1),
+        &statement,
+    );
+    let stored = ctx.client.get_bounded_output_round(&ctx.id);
+    assert_eq!(stored.state, BoundedOutputState::Verified);
+    assert_eq!(stored.nullifier, Some(nullifier));
+    assert!(stored.statement_hash.is_some());
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_bounded_output_round(&ctx.id, &bounded_proof(&ctx.env, 1), &statement)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::RoundNotOpen
+    );
+}
+
+#[test]
+fn bounded_output_gate_rejects_changed_ids_commitments_policies_and_context() {
+    for field_index in [1u32, 5, 9, 0] {
+        let ctx = bounded_context();
+        let tag = ctx
+            .client
+            .mock_all_auths()
+            .open_bounded_output_round(&ctx.id, &ctx.inventory_round_id);
+        let mut statement = bounded_inputs(&ctx, &tag);
+        let old = statement.get(field_index).unwrap();
+        statement.set(
+            field_index,
+            field(&ctx.env, old.get(31).unwrap().wrapping_add(1)),
+        );
+        assert_eq!(
+            ctx.client
+                .mock_all_auths()
+                .try_verify_bounded_output_round(&ctx.id, &bounded_proof(&ctx.env, 1), &statement)
+                .err()
+                .unwrap()
+                .ok()
+                .unwrap(),
+            if field_index == 0 {
+                Error::WrongDomainTag
+            } else {
+                Error::BoundedRecordMismatch
+            }
+        );
+        assert_eq!(
+            ctx.client.get_bounded_output_round(&ctx.id).state,
+            BoundedOutputState::Open
+        );
+    }
+}
+
+#[test]
+fn bounded_output_gate_rejects_changed_live_inventory_and_invalid_proofs() {
+    let ctx = bounded_context();
+    let tag = ctx
+        .client
+        .mock_all_auths()
+        .open_bounded_output_round(&ctx.id, &ctx.inventory_round_id);
+    let statement = bounded_inputs(&ctx, &tag);
+    let mut changed = ctx.inventory_client.get_round(&ctx.inventory_round_id);
+    changed.policy_root = h(&ctx.env, 120);
+    ctx.inventory_client.set_round(&changed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_bounded_output_round(&ctx.id, &bounded_proof(&ctx.env, 1), &statement)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::UnsupportedBoundedInventory
+    );
+    assert_eq!(
+        ctx.client.get_bounded_output_round(&ctx.id).state,
+        BoundedOutputState::Open
+    );
+
+    let ctx = bounded_context();
+    let tag = ctx
+        .client
+        .mock_all_auths()
+        .open_bounded_output_round(&ctx.id, &ctx.inventory_round_id);
+    let statement = bounded_inputs(&ctx, &tag);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_verify_bounded_output_round(&ctx.id, &bounded_proof(&ctx.env, 0), &statement)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidProof
+    );
+    assert_eq!(
+        ctx.client.get_bounded_output_round(&ctx.id).state,
+        BoundedOutputState::Open
+    );
 }
 
 #[test]

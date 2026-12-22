@@ -307,6 +307,8 @@ dependencies = [
 name = "clearing-confidential-groth16-verifier"
 version = "0.1.0"
 dependencies = [
+ "clearing-confidential-proof-gate",
+ "clearing-confidential-round",
  "serde_json",
  "soroban-sdk",
 ]

@@ -2579,10 +2579,303 @@
           ]
         },
         {
+          "name": "Bn254Groth16Proof",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "a",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 64-byte G1 point as lowercase hex."
+            },
+            {
+              "name": "b",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 128-byte G2 point as lowercase hex."
+            },
+            {
+              "name": "c",
+              "type": "string",
+              "optional": false,
+              "doc": "Uncompressed 64-byte G1 point as lowercase hex."
+            }
+          ]
+        },
+        {
           "name": "bool",
           "kind": "const",
           "doc": "",
           "signature": "(v: boolean): ScValBool"
+        },
+        {
+          "name": "BOUNDED_OUTPUT_NET_OFFSET",
+          "kind": "const",
+          "doc": "",
+          "signature": ""
+        },
+        {
+          "name": "BOUNDED_OUTPUT_PUBLIC_INPUTS",
+          "kind": "const",
+          "doc": "Fixed four-record BN254 experimental relation. This SDK surface preserves\nthe exact field ordering expected by the provisional Soroban gate. It is not\na production-ready clearing protocol or a settlement client.",
+          "signature": ""
+        },
+        {
+          "name": "BoundedOutputDomainInput",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "networkId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "gateContract",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "verifierContract",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventoryContract",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventoryRoundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "gateRoundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expiresLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "BoundedOutputParticipant[]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "BoundedOutputParticipant",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "address",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policyVersion",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "BoundedOutputProofGateClient",
+          "kind": "class",
+          "doc": "Client for the provisional, no-transfer bounded-output gate entrypoints.",
+          "signature": "",
+          "methods": [
+            {
+              "name": "openRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, inventoryRoundId: string, signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "verifyRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, proof: Bn254Groth16Proof, publicInputs: string[], signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            },
+            {
+              "name": "cancelRound",
+              "signature": "(relayer: Keypair, gateRoundId: string, signers: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "BoundedOutputRecord",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "commitment",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "boundedOutputRecordIdScalar",
+          "kind": "function",
+          "doc": "Mirrors the gate's domain-separated record-ID conversion.",
+          "signature": "(domainTag: string, recordId: string): string"
+        },
+        {
+          "name": "BoundedOutputRoundView",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "state",
+              "type": "unknown",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "participants",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_contract",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "domain_tag",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "statement_hash",
+              "type": "Uint8Array<ArrayBufferLike> | undefined",
+              "optional": true,
+              "doc": ""
+            },
+            {
+              "name": "nullifier",
+              "type": "Uint8Array<ArrayBufferLike> | undefined",
+              "optional": true,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "BoundedOutputStatement",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "domainTag",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "records",
+              "type": "BoundedOutputRecord[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policyCommitments",
+              "type": "string[]",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "weightedDischarge",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "totalDischarge",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "cashMoved",
+              "type": "bigint",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "netPositions",
+              "type": "[bigint, bigint, bigint]",
+              "optional": false,
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "buildPlan",
@@ -3827,6 +4120,18 @@
           "signature": "(b64s: string[]): { contract: string | null; topics: any; data: any; }[]"
         },
         {
+          "name": "deriveBoundedOutputDomainTag",
+          "kind": "function",
+          "doc": "Mirrors `derive_bounded_output_domain_tag` in the stateful Soroban gate.\n`networkId` is the 32-byte SHA-256 network ID, not the human passphrase.\nParticipants must be in the inventory contract's canonical address order.",
+          "signature": "(input: BoundedOutputDomainInput): string"
+        },
+        {
+          "name": "encodeBoundedOutputPublicInputs",
+          "kind": "function",
+          "doc": "Encode the complete fixed profile public statement in circuit order.",
+          "signature": "(statement: BoundedOutputStatement): string[]"
+        },
+        {
           "name": "ExecCheck",
           "kind": "interface",
           "doc": "",
@@ -4345,6 +4650,12 @@
               "doc": ""
             }
           ]
+        },
+        {
+          "name": "stellarNetworkIdFromPassphrase",
+          "kind": "function",
+          "doc": "Stellar's network ID is SHA-256 of the exact network passphrase.",
+          "signature": "(passphrase: string): string"
         },
         {
           "name": "struct",

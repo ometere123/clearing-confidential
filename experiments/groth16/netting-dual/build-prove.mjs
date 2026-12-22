@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
@@ -38,7 +38,6 @@ const requestedFixtureDir = process.env.CC_NETTING_DUAL_FIXTURE_DIR;
 const fixtureDir = requestedFixtureDir
   ? path.resolve(path.isAbsolute(requestedFixtureDir) ? requestedFixtureDir : path.join(moduleDir, requestedFixtureDir))
   : defaultFixtureDir;
-const tempDir = mkdtempSync(path.join(os.tmpdir(), "cc-netting-dual-groth16-"));
 const toolRequirePath = path.join(toolRoot, "package.json");
 const { buildPoseidon } = await import(path.join(toolRoot, "node_modules/circomlibjs/build/main.cjs"));
 const snarkjsApi = await import(path.join(toolRoot, "node_modules/snarkjs/build/main.cjs"));
@@ -74,6 +73,25 @@ function decimalBytes32(value) {
   for (let i = 31; i >= 0; i--) { result[i] = Number(n & 255n); n >>= 8n; }
   return result;
 }
+function bn254ScalarBytes(value, field) {
+  const scalar = BigInt(value);
+  if (scalar < 0n || scalar >= BigInt("0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001")) {
+    throw new RangeError(`${field} is outside the canonical BN254 scalar field`);
+  }
+  return decimalBytes32(scalar);
+}
+function hashBn254Scalar(label, context) {
+  let digest = createHash("sha256").update(label, "utf8").update(context).digest();
+  const modulus = BigInt("0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001");
+  if (BigInt(`0x${digest.toString("hex")}`) < modulus) return digest;
+  for (let counter = 1; counter <= 32; counter++) {
+    const suffix = Buffer.alloc(4);
+    suffix.writeUInt32BE(counter);
+    digest = createHash("sha256").update(Buffer.concat([Buffer.from("CC-BN254-FR-RETRY-V1"), digest, suffix])).digest();
+    if (BigInt(`0x${digest.toString("hex")}`) < modulus) return digest;
+  }
+  throw new Error("BN254 scalar rejection sampling exhausted");
+}
 function g1Bytes(point) { return Buffer.concat([decimalBytes32(point[0]), decimalBytes32(point[1])]); }
 function g2Bytes(point) {
   return Buffer.concat([
@@ -90,6 +108,20 @@ function policyCommitmentFor(poseidon, value) {
     ...value.balance.flatMap((balance, i) => [balance, value.reserve[i], value.spend_cap[i], value.min_receipt[i]]),
   ]);
 }
+function refreshCommitments(poseidon, value) {
+  if (profile.inventory_output_commitments === true) {
+    value.obligation_commitment = value.amount.map((amount, index) => poseidonDecimal(poseidon, [
+      value.domain_tag, value.record_id_scalar[index], index, amount, value.obligation_salt[index],
+    ]));
+    value.policy_commitment = value.balance.map((balance, party) => poseidonDecimal(poseidon, [
+      value.domain_tag, party, balance, value.reserve[party], value.spend_cap[party], value.min_receipt[party], value.policy_salt[party],
+    ]));
+    return value;
+  }
+  value.inventory_commitment = poseidonDecimal(poseidon, [value.domain_tag, value.inventory_salt, ...value.amount]);
+  value.policy_commitment = policyCommitmentFor(poseidon, value);
+  return value;
+}
 function requireSafeFixturePath(directory) {
   const experimentRoot = path.resolve(moduleDir);
   const relative = path.relative(experimentRoot, directory);
@@ -105,8 +137,65 @@ const packageManifest = JSON.parse(readFileSync(toolRequirePath, "utf8"));
 for (const [name, version] of Object.entries(toolchain.npm_packages)) {
   if (packageManifest.devDependencies[name] !== version) throw new Error(`Groth16 package manifest drift for ${name}.`);
 }
+const poseidon = await buildPoseidon();
+let input = structuredClone(profile.input);
+let expectedPublicCommitments = null;
+if (process.env.CC_NETTING_DUAL_PRIVATE_INPUT_FILE) {
+  const privateInputPath = path.resolve(process.env.CC_NETTING_DUAL_PRIVATE_INPUT_FILE);
+  const relativeToRepo = path.relative(repo, realpathSync(privateInputPath));
+  const stat = lstatSync(privateInputPath);
+  const isInsideRepo = relativeToRepo === "" || (relativeToRepo !== ".." && !relativeToRepo.startsWith(`..${path.sep}`) && !path.isAbsolute(relativeToRepo));
+  if (!stat.isFile() || stat.isSymbolicLink() || (stat.mode & 0o077) !== 0
+      || isInsideRepo
+      || stat.size > 64 * 1024) {
+    throw new Error("Dynamic witness input must be an owner-only regular file outside the repository and at most 64 KiB.");
+  }
+  const envelope = JSON.parse(readFileSync(privateInputPath, "utf8"));
+  if (!envelope || typeof envelope !== "object" || !envelope.witness || typeof envelope.witness !== "object"
+      || !envelope.expected_public_commitments || !Array.isArray(envelope.record_id_hex)) {
+    throw new Error("Dynamic input requires witness, expected_public_commitments and record_id_hex fields.");
+  }
+  input = structuredClone(envelope.witness);
+  expectedPublicCommitments = envelope.expected_public_commitments;
+  if (!Array.isArray(expectedPublicCommitments.obligation_commitment)
+      || expectedPublicCommitments.obligation_commitment.length !== 4
+      || !Array.isArray(expectedPublicCommitments.policy_commitment)
+      || expectedPublicCommitments.policy_commitment.length !== 3
+      || envelope.record_id_hex.length !== 4) {
+    throw new Error("Dynamic input requires four expected record commitments, three policy commitments and four record IDs.");
+  }
+  const domainBytes = bn254ScalarBytes(input.domain_tag, "domain_tag");
+  for (let i = 0; i < 4; i++) {
+    const recordId = envelope.record_id_hex[i];
+    if (typeof recordId !== "string" || !/^[0-9a-f]{64}$/.test(recordId)) throw new Error("Dynamic record IDs must be 32-byte lowercase hexadecimal.");
+    const derived = BigInt(`0x${hashBn254Scalar("CC-BOUNDED-OUTPUT-RECORD-ID-V1", Buffer.concat([domainBytes, Buffer.from(recordId, "hex")])).toString("hex")}`);
+    if (BigInt(input.record_id_scalar[i]) !== BigInt(derived)) throw new Error("Dynamic record-ID scalar does not match the bounded gate codec.");
+  }
+}
+if (Number.isSafeInteger(profile.public_net_offset)) {
+  const [d0, d1, d2, d3] = input.discharge.map(BigInt);
+  const net = [d0 + d3 - d2, d1 - d0 - d3, d2 - d1];
+  net.forEach((value, index) => {
+    const encoded = value + BigInt(profile.public_net_offset);
+    if (encoded < 0n || encoded >= (1n << 5n)) throw new Error(`Net position ${index} is outside the offset-encoded 5-bit range.`);
+    input[`output_net_${index}`] = encoded.toString();
+  });
+}
+refreshCommitments(poseidon, input);
+if (expectedPublicCommitments) {
+  const matchObligations = expectedPublicCommitments.obligation_commitment.every((value, index) => BigInt(value) === BigInt(input.obligation_commitment[index]));
+  const matchPolicies = expectedPublicCommitments.policy_commitment.every((value, index) => BigInt(value) === BigInt(input.policy_commitment[index]));
+  if (!matchObligations || !matchPolicies) throw new Error("Dynamic witness openings do not match the expected accepted record and policy commitments.");
+}
+
+if (process.env.CC_NETTING_DUAL_VALIDATE_ONLY === "1") {
+  if (!process.env.CC_NETTING_DUAL_PRIVATE_INPUT_FILE) throw new Error("Validate-only mode requires a dynamic private input file.");
+  process.stdout.write("Dynamic bounded witness inputs and public commitment bindings validated; no values emitted.\n");
+  process.exit(0);
+}
 requireSafeFixturePath(fixtureDir);
 if (existsSync(fixtureDir)) throw new Error(`Refusing to overwrite existing public fixtures: ${fixtureDir}`);
+const tempDir = mkdtempSync(path.join(os.tmpdir(), "cc-netting-dual-groth16-"));
 
 try {
   const circuitBase = path.basename(profile.source, ".circom");
@@ -152,22 +241,6 @@ try {
   must(snarkjs, ["zkey", "export", "verificationkey", zkeyFinal, vkPath]);
   timings.disposable_single_contributor_setup_ms = Number((performance.now() - setupStart).toFixed(3));
 
-  const poseidon = await buildPoseidon();
-  const input = structuredClone(profile.input);
-  if (Number.isSafeInteger(profile.public_net_offset)) {
-    const [d0, d1, d2, d3] = input.discharge.map(BigInt);
-    const net = [d0 + d3 - d2, d1 - d0 - d3, d2 - d1];
-    net.forEach((value, index) => {
-      const encoded = value + BigInt(profile.public_net_offset);
-      if (encoded < 0n || encoded >= (1n << 5n)) throw new Error(`Net position ${index} is outside the offset-encoded 5-bit range.`);
-      input[`output_net_${index}`] = encoded.toString();
-    });
-  }
-  input.inventory_commitment = poseidonDecimal(poseidon, [input.domain_tag, input.inventory_salt, ...input.amount]);
-  input.policy_commitment = poseidonDecimal(poseidon, [
-    input.domain_tag, input.policy_salt,
-    ...input.balance.flatMap((balance, i) => [balance, input.reserve[i], input.spend_cap[i], input.min_receipt[i]]),
-  ]);
   const witnessInputPath = path.join(tempDir, "private-witness.json");
   writeFileSync(witnessInputPath, JSON.stringify(input), { mode: 0o600 });
   const witnessStart = performance.now();
@@ -222,21 +295,32 @@ try {
   }
   const outOfRangeAmount = { ...input, amount: [...input.amount] };
   outOfRangeAmount.amount[0] = "5";
-  outOfRangeAmount.inventory_commitment = poseidonDecimal(poseidon, [
-    outOfRangeAmount.domain_tag, outOfRangeAmount.inventory_salt, ...outOfRangeAmount.amount,
-  ]);
+  refreshCommitments(poseidon, outOfRangeAmount);
   const outOfRangeAmountPath = path.join(tempDir, "out-of-range-amount.json");
   writeFileSync(outOfRangeAmountPath, JSON.stringify(outOfRangeAmount), { mode: 0o600 });
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangeAmountPath, path.join(tempDir, "out-of-range-amount.wtns")]);
   const outOfRangePolicy = { ...input, balance: [...input.balance] };
   outOfRangePolicy.balance[0] = "101";
-  outOfRangePolicy.policy_commitment = poseidonDecimal(poseidon, [
-    outOfRangePolicy.domain_tag, outOfRangePolicy.policy_salt,
-    ...outOfRangePolicy.balance.flatMap((balance, i) => [balance, outOfRangePolicy.reserve[i], outOfRangePolicy.spend_cap[i], outOfRangePolicy.min_receipt[i]]),
-  ]);
+  refreshCommitments(poseidon, outOfRangePolicy);
   const outOfRangePolicyPath = path.join(tempDir, "out-of-range-policy.json");
   writeFileSync(outOfRangePolicyPath, JSON.stringify(outOfRangePolicy), { mode: 0o600 });
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangePolicyPath, path.join(tempDir, "out-of-range-policy.wtns")]);
+
+  let changedRecordOpeningRejected = null;
+  if (profile.inventory_output_commitments === true) {
+    const changedRecordOpening = { ...input, obligation_commitment: [...input.obligation_commitment] };
+    changedRecordOpening.obligation_commitment[0] = (BigInt(changedRecordOpening.obligation_commitment[0]) + 1n).toString();
+    const changedRecordOpeningPath = path.join(tempDir, "changed-record-opening.json");
+    writeFileSync(changedRecordOpeningPath, JSON.stringify(changedRecordOpening), { mode: 0o600 });
+    expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, changedRecordOpeningPath, path.join(tempDir, "changed-record-opening.wtns")]);
+    changedRecordOpeningRejected = true;
+
+    const changedRecordId = { ...input, record_id_scalar: [...input.record_id_scalar] };
+    changedRecordId.record_id_scalar[0] = (BigInt(changedRecordId.record_id_scalar[0]) + 1n).toString();
+    const changedRecordIdPath = path.join(tempDir, "changed-record-id.json");
+    writeFileSync(changedRecordIdPath, JSON.stringify(changedRecordId), { mode: 0o600 });
+    expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, changedRecordIdPath, path.join(tempDir, "changed-record-id.wtns")]);
+  }
 
   let positiveNetReceiptFloorWitnessAccepted = null;
   let grossOffsetReceiptFloorRejected = null;
@@ -245,7 +329,7 @@ try {
       ...input,
       min_receipt: ["0", "2", "1"],
     };
-    positiveNetReceiptFloor.policy_commitment = policyCommitmentFor(poseidon, positiveNetReceiptFloor);
+    refreshCommitments(poseidon, positiveNetReceiptFloor);
     const positiveNetReceiptFloorPath = path.join(tempDir, "positive-net-receipt-floor.json");
     const positiveNetReceiptFloorWtnsPath = path.join(tempDir, "positive-net-receipt-floor.wtns");
     writeFileSync(positiveNetReceiptFloorPath, JSON.stringify(positiveNetReceiptFloor), { mode: 0o600 });
@@ -263,7 +347,7 @@ try {
       credit: ["1", input.credit[1], input.credit[2]],
       output_cash: "4",
     };
-    grossOffsetReceiptFloor.policy_commitment = policyCommitmentFor(poseidon, grossOffsetReceiptFloor);
+    refreshCommitments(poseidon, grossOffsetReceiptFloor);
     const grossOffsetReceiptFloorPath = path.join(tempDir, "gross-offset-receipt-floor.json");
     writeFileSync(grossOffsetReceiptFloorPath, JSON.stringify(grossOffsetReceiptFloor), { mode: 0o600 });
     expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, grossOffsetReceiptFloorPath, path.join(tempDir, "gross-offset-receipt-floor.wtns")]);
@@ -303,21 +387,34 @@ try {
     verification_key_file_sha256: sha256(Buffer.from(verificationKeyFile)),
     proof_sha256: sha256(proofBytes),
     public_inputs_sha256: sha256(inputBytes),
-    public_statement: {
-      domain_tag: input.domain_tag,
-      inventory_commitment: input.inventory_commitment,
-      policy_commitment: input.policy_commitment,
-      output_weighted: input.output_weighted,
-      output_total: input.output_total,
-      output_cash: input.output_cash,
-      ...(Number.isSafeInteger(profile.public_net_offset)
-        ? { net_positions_encoded: [input.output_net_0, input.output_net_1, input.output_net_2] }
-        : {}),
-    },
+    public_statement: profile.inventory_output_commitments === true
+      ? {
+          domain_tag: input.domain_tag,
+          record_id_scalars: input.record_id_scalar,
+          obligation_commitments: input.obligation_commitment,
+          policy_commitments: input.policy_commitment,
+          output_weighted: input.output_weighted,
+          output_total: input.output_total,
+          output_cash: input.output_cash,
+          net_positions_encoded: [input.output_net_0, input.output_net_1, input.output_net_2],
+        }
+      : {
+          domain_tag: input.domain_tag,
+          inventory_commitment: input.inventory_commitment,
+          policy_commitment: input.policy_commitment,
+          output_weighted: input.output_weighted,
+          output_total: input.output_total,
+          output_cash: input.output_cash,
+          ...(Number.isSafeInteger(profile.public_net_offset)
+            ? { net_positions_encoded: [input.output_net_0, input.output_net_1, input.output_net_2] }
+            : {}),
+        },
     ...(Number.isSafeInteger(profile.public_net_offset)
       ? { signed_net_position_encoding: `public_net_i = signed_net_i + ${profile.public_net_offset}; fixed supported graph proves values in [8,24]` }
       : {}),
-      public_disclosure: Number.isSafeInteger(profile.public_net_offset)
+    public_disclosure: profile.inventory_output_commitments === true
+      ? "domain tag, four record-ID field encodings, four amount commitments, three policy commitments, aggregate objective values and three offset-encoded participant net positions; no per-obligation amount, discharge, balance, reserve, spend cap or receipt floor is public"
+      : Number.isSafeInteger(profile.public_net_offset)
         ? "domain tag, two Poseidon commitments, weighted/total/cash objective and offset-encoded participant net positions; no per-obligation amount, discharge or participant policy is public"
         : "domain tag, two Poseidon commitments and aggregate (weighted discharge,total discharge,cash); no per-obligation amount, discharge or participant policy is public",
     proof_relation: profile.proof_relation,
@@ -337,6 +434,7 @@ try {
       dual_potential_above_supported_range_rejected: true,
       positive_net_receipt_floor_witness_accepted: positiveNetReceiptFloorWitnessAccepted,
       gross_credit_offset_for_positive_net_payer_rejected: grossOffsetReceiptFloorRejected,
+      changed_record_opening_rejected: changedRecordOpeningRejected,
     },
     limitations: [
       "The fixed circuit proves only its synthetic fixed-topology obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",

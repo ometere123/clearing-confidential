@@ -197,6 +197,9 @@ assert.equal(arithmeticBoundSolved.objective.weightedDischarge, 9n * largeUnit, 
 assert.equal(arithmeticBoundSolved.objective.totalDischarge, 3n * largeUnit, "large total objective remains exact");
 assert.equal(arithmeticBoundSolved.objective.cashMovement, 0n, "large cycle needs no cash movement");
 
+const indivisibleUnsupported = { ...fixtures[0], obligations: fixtures[0].obligations.map((edge, index) => ({ ...edge, partialAllowed: index !== 0 })) };
+assert.throws(() => solveWithCertificate(indivisibleUnsupported), /indivisible obligation 0 is unsupported/, "an explicitly indivisible obligation must not enter the divisible-flow model");
+
 const hostBenchmarks = [];
 for (const participants of [3, 6, 12, 25, 50, 100]) {
   const obligations = [];
@@ -239,6 +242,7 @@ const summary = {
   malformed_dual_certificates_rejected: invalidDualRejected,
   malformed_non_bigint_flow_rejected: malformedFlowTypeRejected,
   malformed_non_bigint_potential_rejected: malformedPotentialTypeRejected,
+  unsupported_indivisible_obligation_rejected: 1,
   parallel_obligation_tied_discharge_vectors: tiedDischargeVectors.map((vector) => vector.map(String)),
   tied_objective_primal_dual_witness_discharge: tieSolved.objective.discharge.map(String),
   alternate_tied_objective_primal_dual_witness_discharge: alternativeTieVerified.discharge.map(String),
@@ -255,7 +259,7 @@ const summary = {
   source_sha256: createHash("sha256").update(source).digest("hex"),
   limitations: [
     "Restricted to integer divisible obligation arcs, participant debit caps/reserves, minimum receipt floors, and an optional aggregate cash budget.",
-    "Does not model indivisible obligations, deadline-derived weights, all production tie behavior, or every canonical Clearing policy/state field.",
+    "Does not model indivisible obligations (explicitly rejected), deadline-derived weights, all production tie behavior, or every canonical Clearing policy/state field.",
     "The certificate is a host-side exact arithmetic witness; no ZK circuit, MPC protocol, Soroban verification, authenticated inventory, or settlement is included.",
     "Finite randomized differential samples are not a general proof that this model is equivalent to the canonical optimizer.",
   ],

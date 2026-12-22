@@ -10,6 +10,7 @@
   "malformed_dual_certificates_rejected": 1,
   "malformed_non_bigint_flow_rejected": 1,
   "malformed_non_bigint_potential_rejected": 1,
+  "unsupported_indivisible_obligation_rejected": 1,
   "parallel_obligation_tied_discharge_vectors": [
     [
       "1",
@@ -42,12 +43,12 @@
       "obligations": 6,
       "repeats": 3,
       "solver_and_certificate_verifier_ms": [
-        0.14,
-        0.094,
-        0.088
+        0.174,
+        0.112,
+        0.048
       ],
-      "median_ms": 0.094,
-      "p95_ms": 0.14,
+      "median_ms": 0.112,
+      "p95_ms": 0.174,
       "flow_plus_potential_entries": 16
     },
     {
@@ -55,12 +56,12 @@
       "obligations": 12,
       "repeats": 3,
       "solver_and_certificate_verifier_ms": [
-        0.72,
-        0.297,
-        0.256
+        0.48,
+        0.124,
+        0.117
       ],
-      "median_ms": 0.297,
-      "p95_ms": 0.72,
+      "median_ms": 0.124,
+      "p95_ms": 0.48,
       "flow_plus_potential_entries": 31
     },
     {
@@ -68,12 +69,12 @@
       "obligations": 24,
       "repeats": 3,
       "solver_and_certificate_verifier_ms": [
-        0.785,
-        1.001,
-        0.769
+        0.476,
+        0.639,
+        0.402
       ],
-      "median_ms": 0.785,
-      "p95_ms": 1.001,
+      "median_ms": 0.476,
+      "p95_ms": 0.639,
       "flow_plus_potential_entries": 61
     },
     {
@@ -81,12 +82,12 @@
       "obligations": 50,
       "repeats": 3,
       "solver_and_certificate_verifier_ms": [
-        5.962,
-        4.06,
-        3.394
+        3.472,
+        4.558,
+        3.309
       ],
-      "median_ms": 4.06,
-      "p95_ms": 5.962,
+      "median_ms": 3.472,
+      "p95_ms": 4.558,
       "flow_plus_potential_entries": 126
     },
     {
@@ -94,12 +95,12 @@
       "obligations": 100,
       "repeats": 3,
       "solver_and_certificate_verifier_ms": [
-        24.124,
-        17.335,
-        16.682
+        13.098,
+        13.567,
+        14.592
       ],
-      "median_ms": 17.335,
-      "p95_ms": 24.124,
+      "median_ms": 13.567,
+      "p95_ms": 14.592,
       "flow_plus_potential_entries": 251
     },
     {
@@ -107,12 +108,12 @@
       "obligations": 200,
       "repeats": 3,
       "solver_and_certificate_verifier_ms": [
-        160.801,
-        129.073,
-        132.976
+        111.981,
+        106.621,
+        118.226
       ],
-      "median_ms": 132.976,
-      "p95_ms": 160.801,
+      "median_ms": 111.981,
+      "p95_ms": 118.226,
       "flow_plus_potential_entries": 501
     }
   ],
@@ -124,10 +125,10 @@
     "visible_logical_cpus": 5,
     "host_memory_bytes": 18882637824
   },
-  "source_sha256": "2214c2558c0919f4ba664857cf696f5d174d91d0673b218a151de8a212733d00",
+  "source_sha256": "deb7072553843449754ca503dd6e0a9777fbeaf63e752c8f14e57c5784443610",
   "limitations": [
     "Restricted to integer divisible obligation arcs, participant debit caps/reserves, minimum receipt floors, and an optional aggregate cash budget.",
-    "Does not model indivisible obligations, deadline-derived weights, all production tie behavior, or every canonical Clearing policy/state field.",
+    "Does not model indivisible obligations (explicitly rejected), deadline-derived weights, all production tie behavior, or every canonical Clearing policy/state field.",
     "The certificate is a host-side exact arithmetic witness; no ZK circuit, MPC protocol, Soroban verification, authenticated inventory, or settlement is included.",
     "Finite randomized differential samples are not a general proof that this model is equivalent to the canonical optimizer."
   ]

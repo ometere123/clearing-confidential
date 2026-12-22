@@ -6,3 +6,4 @@ export * from "./bundle";
 export * from "./execution";
 export * from "./confidential-round";
 export * from "./confidential-proof-gate";
+export * from "./bounded-output-proof";

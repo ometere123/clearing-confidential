@@ -1,0 +1,89 @@
+{
+  "schema_version": "cc-groth16-four-cycle-inventory-output-v1",
+  "status": "experimental_bounded_proof_valid; local_single_contributor_setup; no_inventory_auth_or_settlement",
+  "source_commit": "27ff2d08e4894b801296a3b6e83e1c2f70a9c95b",
+  "source_dirty": true,
+  "source_sha256": "0ad93915dae71dc8fa64d3f95587ad3d1606c3ce7a40e6111757f1c976e078a6",
+  "r1cs_sha256": "f1b4c08a24693e42b806ef73f6b89ae171e7bd677686bf71747ceb5f64171053",
+  "constraints": 8288,
+  "wires": 8110,
+  "public_inputs": 18,
+  "private_inputs": 37,
+  "proof_bytes": 256,
+  "verification_key_canonical_json_bytes": 5384,
+  "verification_key_canonical_json_sha256": "4adb82fd00f8596c07fb63835b22c037b7b14d997e3c14f934ffbbc9922d7d53",
+  "verification_key_file_bytes": 6472,
+  "verification_key_file_sha256": "a0c9312eeb9abcb9cb24f5a928b2713243e28396689256edec5ac303206d3511",
+  "proof_sha256": "0e857c524055ab3e45d947b2c3c98152be62e9369c2d853c9ae069e65483a853",
+  "public_inputs_sha256": "a7ffcc1fd7a05b936ec2e94d6725a689c850b554896213472602c06d92833270",
+  "public_statement": {
+    "domain_tag": "20261221",
+    "record_id_scalars": [
+      "101",
+      "102",
+      "103",
+      "104"
+    ],
+    "obligation_commitments": [
+      "3382582500404920327073255507174996202600666120141475162061382194469284382248",
+      "19528113004019464294452729911127119374892273795075603919885195460058741620070",
+      "4051211890711253160128562822177069366466612377508245298725463970765392666880",
+      "5020229127760905884803181986689682083370291272032926723454127441010729825525"
+    ],
+    "policy_commitments": [
+      "21267563971334318116550021666722320691466917092310539003168633641560471040626",
+      "7925992105647609500669709170048369048033919793589206131316066124267152939310",
+      "998729261948635096194700042369907681382951427113335996679876967903810015663"
+    ],
+    "output_weighted": "19",
+    "output_total": "10",
+    "output_cash": "3",
+    "net_positions_encoded": [
+      "19",
+      "14",
+      "15"
+    ]
+  },
+  "signed_net_position_encoding": "public_net_i = signed_net_i + 16; fixed supported graph proves values in [8,24]",
+  "public_disclosure": "domain tag, four record-ID field encodings, four amount commitments, three policy commitments, aggregate objective values and three offset-encoded participant net positions; no per-obligation amount, discharge, balance, reserve, spend cap or receipt floor is public",
+  "proof_relation": "Experimental fixed three-participant/four-record cycle. Public inputs contain the context field, one field encoding per record ID, one amount commitment per record, one policy commitment per participant, weighted/total/cash aggregates and three offset-encoded participant net outputs. Private openings prove commitment consistency, bounded exact integer conservation, policy feasibility, net receipt floors and primal/dual optimality for the weighted-discharge / total-discharge / minimum-cash objective. The relation has no canonical ID-based tie rule and does not prove completeness against live Soroban state, signatures, ciphertext plaintext consistency or settlement.",
+  "dual_potential_bits": 22,
+  "setup": "BN254 Groth16; disposable local powers-of-tau power 14 and one contributor; not independently contributed or security-qualified",
+  "toolchain": {
+    "compiler": "Circom 2.2.3",
+    "npm_packages": {
+      "circom2": "0.2.23",
+      "circomlib": "2.0.5",
+      "circomlibjs": "0.1.7",
+      "snarkjs": "0.8.1"
+    },
+    "node": "v24.22.3"
+  },
+  "timing_ms": {
+    "circuit_compile_ms": 3183.126,
+    "disposable_single_contributor_setup_ms": 194842.111,
+    "witness_generation_ms": 639.984,
+    "proof_generation_ms": 863.643,
+    "public_verification_ms": 338.828
+  },
+  "adversarial_checks": {
+    "altered_public_output_rejected": true,
+    "invalid_primal_output_witness_rejected": true,
+    "invalid_dual_potential_witness_rejected": true,
+    "derived_potential_boundary_accepted": null,
+    "derived_potential_boundary_plus_one_rejected": null,
+    "amount_above_supported_range_rejected": true,
+    "policy_balance_above_supported_range_rejected": true,
+    "dual_potential_above_supported_range_rejected": true,
+    "positive_net_receipt_floor_witness_accepted": true,
+    "gross_credit_offset_for_positive_net_payer_rejected": true,
+    "changed_record_opening_rejected": true
+  },
+  "limitations": [
+    "The fixed circuit proves only its synthetic fixed-topology obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",
+    "No participant identity/acceptance signatures, ciphertext-opening relation, asset or ledger freshness binding, MPC, operator-private proving, settlement or receipt is included.",
+    "The public aggregate cash and objective values may leak information; this relation does not hide settlement transfers or define selective disclosure.",
+    "The verifier setup is single-contributor and experimental; no independent cryptographic audit or trusted ceremony is claimed.",
+    "The host-side circuit is fixed to one topology and narrow arithmetic bounds; no scalability claim beyond this statement is established."
+  ]
+}

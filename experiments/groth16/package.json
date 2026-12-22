@@ -11,6 +11,8 @@
     "netting-dual:prove-four-bounded": "node netting-dual/build-prove.mjs four-cycle-bounded-potential-v2",
     "netting-dual:prove-four-net-outputs": "node netting-dual/build-prove.mjs four-cycle-net-outputs-v1",
     "netting-dual:prove-four-net-outputs-v2": "node netting-dual/build-prove.mjs four-cycle-net-outputs-net-floor-v2",
+    "netting-dual:prove-four-inventory-output": "node netting-dual/build-prove.mjs four-cycle-inventory-output-v1",
+    "netting-dual:prove-context-bound": "node netting-dual/write-ci-context-input.mjs",
     "netting-dual:audit-net-receipt-floor": "node netting-dual/net-receipt-floor-audit.mjs"
   },
   "devDependencies": {

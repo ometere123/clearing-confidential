@@ -95,8 +95,12 @@ fn main() {
             public_input_count, 9,
             "the net-output experiment must use the nine-input experimental key"
         ),
+        Ok("netting-dual-inventory-output-18") => assert_eq!(
+            public_input_count, 18,
+            "the inventory/output experiment must use the 18-input experimental key"
+        ),
         Ok(_) => panic!(
-            "VERIFIER_RESOURCE_BENCH only accepts explicit values 130, packed-130, netting-dual or netting-dual-net-outputs"
+            "VERIFIER_RESOURCE_BENCH only accepts explicit values 130, packed-130, netting-dual, netting-dual-net-outputs or netting-dual-inventory-output-18"
         ),
         Err(_) => assert!(
             matches!(public_input_count, 2 | 5),
