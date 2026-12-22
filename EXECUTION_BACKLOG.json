@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T01:18:00Z",
+  "updated_at": "2026-12-22T01:39:04Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -568,9 +568,10 @@
         "Focused Stellar suite 118/118 passed; Stellar and SDK typechecks and pnpm docs:check passed locally.",
         "Local proof fixture plus scripts/ultrahonk/inventory-bind-live-testnet.mts: proof independently verified without witness, altered public root rejected, and fresh public RPC response at ledger 6370557 matched sealed policy/inventory/accepted/opening roots and exact transfer fields. RPC source was not independently authenticated; no chain settlement.",
         "Pure state-binding helper now rejects caller-supplied Open, Cancelled and Expired round snapshots even if their roots match; Soroban suite passes 118/118 including these six enum representations and the Stellar package typecheck passes.",
-        "At Testnet ledger 6370742, the read-only verifier checked the pinned proof and two HTTPS endpoints (`soroban-testnet.stellar.org`, `rpc.ankr.com`) each matched the same policy/inventory/accepted/opening roots and transfer outputs. The pure agreement helper reports administrativeIndependenceEstablished=false and ledgerInclusionAuthenticated=false; no settlement was submitted."
+        "At Testnet ledger 6370742, the read-only verifier checked the pinned proof and two HTTPS endpoints (`soroban-testnet.stellar.org`, `rpc.ankr.com`) each matched the same policy/inventory/accepted/opening roots and transfer outputs. The pure agreement helper reports administrativeIndependenceEstablished=false and ledgerInclusionAuthenticated=false; no settlement was submitted.",
+        "evidence/testnet/confidential-opening-root-context-proof-ce1cf53bf603.json: at ledger 6375948, a fresh public RPC response matched the proof roots and transfer fields; source/VK were regenerated from public context and the local proof verified without witness. RPC inclusion is unauthenticated and settlement was not submitted."
       ],
-      "next_action": "Replace endpoint agreement with authenticated ledger inclusion or another cryptographic chain-state proof and enforce proof/state freshness at the on-chain boundary. Two public responses are a consistency signal only; no settlement authorization."
+      "next_action": "The bounded context proof reproduces and matches one current public RPC response, but that response is not authenticated chain state. Establish an authenticated ledger inclusion/finality path and a Soroban-compatible relation before any settlement integration."
     },
     {
       "id": "TESTNET-NET-RECEIPT-V2",
@@ -598,10 +599,28 @@
       "evidence": [
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr",
         "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1/result.json",
-        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: four mask variants preserve circuit source"
+        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: four mask variants preserve circuit source",
+        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: round-specific source generation is stable for each of two distinct contexts, uses different source paths/hashes across rounds, and preserves 13 witness-only static variants."
       ],
       "next_action": "Repeat comparative performance measurements and test exact canonical policy/record-ID semantics against the inherited optimizer, then assess a matching Soroban verifier only after the relation is contract-encoding-compatible. Do not claim the synthetic relation satisfies full accepted-inventory completeness or enables settlement."
+    },
+    {
+      "id": "TESTNET-CONTEXT-PROOF-REPRODUCIBILITY",
+      "status": "local_proof_and_read_only_testnet_binding_verified; no_onchain_verifier_or_settlement",
+      "depends_on": [
+        "OPENING-ATTEST-ROOT",
+        "ZK-OPENING-ROOT-BOUND-RELATION"
+      ],
+      "acceptance": "A bounded context-specific proof is reproducibly generated and verified from public proof artifacts; deterministic source and matching key are reconstructed from its public round context; a changed public statement fails; a read-only fresh Testnet state response matches the proof roots and public transfers. This does not establish authenticated ledger inclusion, independent computation or settlement.",
+      "evidence": [
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-ce1cf53bf603/",
+        "experiments/ultrahonk/scripts/verify-testnet-opening-root-proof.mts",
+        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: 13 static witness variants plus two different Testnet contexts, each repeated for deterministic equality/noncollision",
+        "evidence/testnet/confidential-opening-root-context-proof-ce1cf53bf603.json",
+        "Experiments/ultrahonk/scripts/verify-testnet-opening-root-proof.mts --offline: source and matching VK regenerated from public context, valid public proof verified, changed root rejected without Testnet freshness or RPC dependency. CI workflow invokes this offline mode."
+      ],
+      "next_action": "Extend this bounded relation to a Soroban-verifiable complete accepted inventory and canonical output statement with authenticated current-state binding; continue collaborative prover research. Keep asset settlement disabled until the proof and state are enforced on-chain."
     }
   ],
-  "next_action": "Commit and push the verified reproducibility, proof fixture and evidence updates, then resolve every hosted CI job. Continue with a Soroban-compatible exact-contract-root proof relation and an authenticated participant-input to distributed-certificate experiment; settlement remains disabled until complete proof-to-inventory/output/authorization/freshness binding is established."
+  "next_action": "Commit and push the verified per-round circuit reproducibility fix, proof fixture and current Testnet state-binding evidence; resolve hosted CI. Then implement an authenticated, Soroban-compatible accepted-inventory-to-canonical-output proof relation and distributed witness/proof composition. No asset settlement is authorized by this UltraHonk experiment."
 }

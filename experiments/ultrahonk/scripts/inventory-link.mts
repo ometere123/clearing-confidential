@@ -65,7 +65,9 @@ if (liveContext && (liveContext.format !== 'clearing-confidential/inventory-proo
   throw new Error('Testnet proof context is malformed or does not match the independent V3 deployment');
 }
 const privateWitnessPath = process.env.CC_INVENTORY_PRIVATE_WITNESS_FILE;
-if (openingRootTestnetContextMode !== (privateWitnessPath !== undefined)) throw new Error('Only the Testnet-context relation accepts CC_INVENTORY_PRIVATE_WITNESS_FILE, and it requires one');
+const sourceOnlyCheck = process.argv.includes('--check-source-only');
+if (openingRootTestnetContextMode && !sourceOnlyCheck && privateWitnessPath === undefined) throw new Error('The Testnet-context proving relation requires CC_INVENTORY_PRIVATE_WITNESS_FILE');
+if (!openingRootTestnetContextMode && privateWitnessPath !== undefined) throw new Error('Only the Testnet-context relation accepts CC_INVENTORY_PRIVATE_WITNESS_FILE');
 if (privateWitnessPath) {
   const resolvedWitnessPath = path.resolve(privateWitnessPath);
   const witnessStat = lstatSync(resolvedWitnessPath);
@@ -644,14 +646,19 @@ const packedSource = openingRootDynamicSubsetPackedMode ? packInventoryRootField
 const tieSource = openingRootDynamicSubsetCanonicalTieMode ? addCanonicalIdTieBreak(packedSource) : packedSource;
 const source = openingRootDynamicSubsetDualMode ? addDualOptimalityCertificate(tieSource) : tieSource;
 mkdirSync(dir,{recursive:true});
-const sourcePath=path.join(dir,openingRootDynamicSubsetDualMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr':openingRootDynamicSubsetCanonicalTieMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1.nr':openingRootDynamicSubsetPackedMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr':openingRootTestnetContextMode?'generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr':openingRootMixedDynamicCountMode?'generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr':openingRootDynamicSubsetMode?'generated-partial-cycle-opening-root-dynamic-subset-v1.nr':openingRootAcceptedSubsetMode?'generated-partial-cycle-opening-root-accepted-subset-v1.nr':openingRootIndivisibleDynamicCountMode?'generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr':openingRootDynamicCountMode?'generated-partial-cycle-opening-root-dynamic-count-v1.nr':openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
+const sourcePath=openingRootTestnetContextMode
+  ? path.join(workRoot,'testnet-context-circuits',roundId,'generated-partial-cycle-opening-root-mixed-testnet-context-v1.nr')
+  : path.join(dir,openingRootDynamicSubsetDualMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr':openingRootDynamicSubsetCanonicalTieMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1.nr':openingRootDynamicSubsetPackedMode?'generated-partial-cycle-opening-root-dynamic-subset-rootpack-v1.nr':openingRootMixedDynamicCountMode?'generated-partial-cycle-opening-root-mixed-dynamic-count-v1.nr':openingRootDynamicSubsetMode?'generated-partial-cycle-opening-root-dynamic-subset-v1.nr':openingRootAcceptedSubsetMode?'generated-partial-cycle-opening-root-accepted-subset-v1.nr':openingRootIndivisibleDynamicCountMode?'generated-partial-cycle-opening-root-indivisible-dynamic-count-v1.nr':openingRootDynamicCountMode?'generated-partial-cycle-opening-root-dynamic-count-v1.nr':openingRootCount2Mode?'generated-partial-cycle-opening-root-count2-v1.nr':openingRootMode?'generated-partial-cycle-opening-root-v1.nr':dynamicCiphertextMode?'generated-partial-cycle-private-records-v1.nr':dynamicIdsMode?'generated-partial-cycle-private-ids-v1.nr':dynamicCountMode?'generated-partial-cycle-dynamic-count-v1.nr':partialCycleFourMode?'generated-partial-cycle-four-unique-v1.nr':partialCycleUniqueMode?'generated-partial-cycle-unique-v2.nr':partialCycleMode?'generated-partial-cycle-v1.nr':partialPolicyMode?'generated-partial-star-policy-v2.nr':partialMode?'generated-partial-star.nr':'generated.nr');
 const normalizeSource = (text:string) => text.replace(/\r\n?/g,'\n');
 const canonicalSource = normalizeSource(source);
-if (process.argv.includes('--write-source')) writeFileSync(sourcePath,canonicalSource);
-else {
+mkdirSync(path.dirname(sourcePath),{recursive:true,mode:openingRootTestnetContextMode?0o700:0o755});
+if (process.argv.includes('--write-source')) writeFileSync(sourcePath,canonicalSource,{mode:openingRootTestnetContextMode?0o600:0o644});
+else if (openingRootTestnetContextMode && !existsSync(sourcePath)) {
+  writeFileSync(sourcePath,canonicalSource,{flag:'wx',mode:0o600});
+} else {
   const trackedSource = normalizeSource(readFileSync(sourcePath,'utf8'));
   if (trackedSource !== canonicalSource) {
-    throw new Error(`Generated circuit source mismatch for ${relation} (${path.relative(root,sourcePath)}): committed_sha256=${sha(trackedSource).toString('hex')} generated_sha256=${sha(canonicalSource).toString('hex')}. If the relation change is intentional, rerun this exact command with --write-source and review the generated-source diff.`);
+    throw new Error(`Generated circuit source mismatch for ${relation} (${path.relative(root,sourcePath)}): recorded_sha256=${sha(trackedSource).toString('hex')} generated_sha256=${sha(canonicalSource).toString('hex')}${openingRootTestnetContextMode?'':' . If the relation change is intentional, rerun this exact command with --write-source and review the generated-source diff.'}`);
   }
 }
 if (process.argv.includes('--check-source-only')) {
@@ -899,7 +906,10 @@ const started=Date.now();
 const {program} = await compile_program(createFileManager(project),project,()=>{});
 const noir = new Noir(program);
 const { witness } = await noir.execute(vals);
-if (openingRootDynamicSubsetDualMode) {
+if (openingRootTestnetContextMode) {
+  result.public_output={transfers:expectedTransfers};
+  result.public_disclosure={proof_public_inputs:130,private_omitted:['weighted discharge','total discharge','cash moved','per-obligation amount and discharge','residual liabilities','participant policy openings']};
+} else if (openingRootDynamicSubsetDualMode) {
   if(acceptedMask===9) {
     const invalidPotential=[0,0,0,0];
     let invalidDualAccepted=false;
@@ -1175,6 +1185,7 @@ if (process.argv.includes('--prove')) {
     writeFileSync(path.join(output,'proof.bin'),proof.proof);
     writeFileSync(path.join(output,'public-inputs.json'),JSON.stringify(proof.publicInputs,null,2)+'\n');
     writeFileSync(path.join(output,'verification-key.bin'),verificationKey);
+    if (openingRootTestnetContextMode) writeFileSync(path.join(output,'circuit.nr'),canonicalSource);
     if (liveContext) writeFileSync(path.join(output,'context.json'),JSON.stringify(liveContext,null,2)+'\n');
     const crsFiles=['bn254_g1_compressed.dat','bn254_g2.dat','grumpkin_g1_v2.flat.dat'].map(name=>({name,sha256:sha(readFileSync(path.join(crsPath,name))).toString('hex')}));
     Object.assign(result,{status:'local_zk_proof_verified',proof_bytes:proof.proof.length,public_inputs:proof.publicInputs.length,verification_key_bytes:verificationKey.length,proof_sha256:sha(proof.proof).toString('hex'),verification_key_sha256:sha(verificationKey).toString('hex'),circuit_sizes:circuitSizes,verification_key_ms:keyMs,proof_generation_ms:proveMs,verification_ms:verifyMs,peak_process_rss_bytes:process.resourceUsage().maxRSS*1024,altered_public_input_rejected:true,proof_system:'UltraHonk EVM transcript, ZK enabled, single-threaded WASM',runs:1,source_commit:executionCommit,source_dirty:executionDirty,script_sha256:scriptHash,node_version:process.version,noir_version:program.noir_version,bb_js_version:'5.3.0',platform:`${os.platform()} ${os.release()} ${os.arch()}`,cpu_model:os.cpus()[0]?.model,logical_cpus:os.cpus().length,total_memory_bytes:os.totalmem(),crs_files:crsFiles});

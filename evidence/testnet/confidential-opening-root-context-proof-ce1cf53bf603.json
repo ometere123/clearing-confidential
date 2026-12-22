@@ -1,0 +1,29 @@
+{
+  "status": "fresh_testnet_roots_bound_and_local_proof_verified",
+  "fixture": "fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-ce1cf53bf603",
+  "contract_id": "CAMMDOHB2FEXWEVIDIZKNANCVCOOACTPOTHKWNV5GSH5Y6LSRN4IPOLK",
+  "round_id": "ce1cf53bf6034bfd22e3d8be211a1eb3e04b135d0fb0d8c91244d2e31831e530",
+  "current_ledger": 6375948,
+  "expires_ledger": 6376817,
+  "roots": {
+    "policy": "56f6db9c957bc6a27d5704abb50f023e7661c81d3fa0a2ecc475efff34e9919f",
+    "inventory": "2b7bb137ffe9724298bd1521ee8ad4876d5eb077717ba4713b3e97065c059cb1",
+    "accepted": "7d0d60daf3c1ab5399bacfba024b095a64a0db1434e8f1525a611f4d7b82301f",
+    "opening_attestation": "22f75217751b05fab8995c252448a276a06089d43b2a0f86cb7068c768e36402"
+  },
+  "public_inputs": 130,
+  "public_transfers": [
+    2,
+    1
+  ],
+  "proof_sha256": "839dcbdccb1ec49c877136d8b5537e8285becabb24112ee3bde71488d456d002",
+  "circuit_source_sha256": "62ed3bfd25846401b149d4b0c4296c04547b96301930166d51c2e8d5e0ba4562",
+  "altered_public_input_rejected": true,
+  "circuit_source_reproduced": true,
+  "verification_key_derived_from_reproduced_circuit": true,
+  "witness_loaded": false,
+  "administrative_independence_established": false,
+  "ledger_inclusion_authenticated": false,
+  "soroban_proof_verification": false,
+  "settlement_submitted": false
+}

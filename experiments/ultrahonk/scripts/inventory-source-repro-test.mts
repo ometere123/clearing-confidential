@@ -1,6 +1,9 @@
 #!/usr/bin/env -S pnpm exec tsx
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,9 +57,53 @@ for (const variant of variants) {
   }
 }
 
+const contextFixture = path.join(root, 'experiments/ultrahonk/inventory-link',
+  'fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c/context.json');
+const originalContext = JSON.parse(readFileSync(contextFixture, 'utf8')) as Record<string, unknown>;
+const secondRound = createHash('sha256').update('CCC context-specific circuit reproducibility test/round-2').digest('hex');
+const secondContext = { ...originalContext, round_id: secondRound };
+const temp = mkdtempSync(path.join(os.tmpdir(), 'ccc-source-repro-'));
+const contextWorkDir = path.join(temp, 'work');
+const firstContextPath = path.join(temp, 'round-1.context.json');
+const secondContextPath = path.join(temp, 'round-2.context.json');
+writeFileSync(firstContextPath, JSON.stringify(originalContext));
+writeFileSync(secondContextPath, JSON.stringify(secondContext));
+function checkContextCircuit(contextPath: string) {
+  const result = spawnSync(process.execPath, [cli, generator, '--check-source-only'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...cleanEnv, CC_INVENTORY_WORK_DIR: contextWorkDir,
+      CC_INVENTORY_RELATION: 'partial-cycle-opening-root-mixed-testnet-context-v1',
+      CC_INVENTORY_CONTEXT_FILE: contextPath },
+  });
+  if (result.status !== 0) throw new Error(`Testnet-context source check failed:\n${result.stderr || result.stdout}`);
+  const row = JSON.parse(result.stdout.trim().split(/\r?\n/).at(-1) ?? '{}') as {
+    status?: string; source_file?: string; source_sha256?: string;
+  };
+  assert.equal(row.status, 'generated_source_matches');
+  assert.match(row.source_sha256 ?? '', /^[0-9a-f]{64}$/);
+  assert.ok(row.source_file);
+  return row;
+}
+try {
+  const first = checkContextCircuit(firstContextPath);
+  const firstAgain = checkContextCircuit(firstContextPath);
+  const second = checkContextCircuit(secondContextPath);
+  const secondAgain = checkContextCircuit(secondContextPath);
+  assert.equal(first.source_file, firstAgain.source_file, 'Repeated context must reuse the same source path');
+  assert.equal(first.source_sha256, firstAgain.source_sha256, 'Repeated context must reproduce identical source');
+  assert.equal(second.source_file, secondAgain.source_file, 'Second context must reuse its own source path');
+  assert.equal(second.source_sha256, secondAgain.source_sha256, 'Second context must reproduce identical source');
+  assert.notEqual(first.source_file, second.source_file, 'Different rounds must not collide on one generated-source path');
+  assert.notEqual(first.source_sha256, second.source_sha256, 'Round-bound context must alter the generated circuit');
+} finally {
+  rmSync(temp, { recursive: true, force: true });
+}
+
 console.log(JSON.stringify({
   status: 'source_reproducibility_passed',
   variants: variants.length,
   circuit_sources: [...hashes.entries()].map(([key, value]) => ({ key, sha256: value.hash, witness_variants: value.labels })),
-  checked: 'committed-source equality plus witness-only seed/count/mask/ID/ciphertext invariance',
+  testnet_context_circuits: 2,
+  checked: 'committed static-source equality, witness-only invariance, and deterministic noncolliding round-specific Testnet circuit generation',
 }));
