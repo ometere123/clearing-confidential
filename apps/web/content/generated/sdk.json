@@ -1091,6 +1091,16 @@
               "doc": "Fetch sealed V3 state and bind a decoded proof statement to its roots.\nThe result is still explicitly unverified: this does not verify the proof,\nauthenticate the RPC provider, or authorize settlement."
             },
             {
+              "name": "bindRootPackedDualStatementToCurrentState",
+              "signature": "(source: string, roundId: string, publicInputs: readonly string[]): Promise<ConfidentialOpeningRootStateBinding>",
+              "doc": "Decode the experimental ten-field UltraHonk statement and bind its four\nroots and two public transfers to fresh sealed state. This still does not\nverify the proof or authenticate the RPC snapshot."
+            },
+            {
+              "name": "bindInventoryOutputStatementToCurrentState",
+              "signature": "(source: string, roundId: string, statement: ConfidentialInventoryOutputPublicStatement): Promise<ConfidentialInventoryOutputStateBinding>",
+              "doc": "Reconstruct a complete sealed inventory before binding the bounded\ninventory-root/output statement. The returned status deliberately says\nthe proof is unverified; callers must still verify it separately."
+            },
+            {
               "name": "cancelRound",
               "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
               "doc": ""
@@ -2422,6 +2432,12 @@
           "signature": "(a: string): ScVal"
         },
         {
+          "name": "assertConfidentialInventoryOutputStatementMatchesSealedState",
+          "kind": "function",
+          "doc": "Match an inventory-root/output-only proof statement to a freshly reconstructed\nsealed inventory. This adapter authenticates neither the RPC response nor the\nproof itself; the proof and ledger state remain separate caller duties.",
+          "signature": "(input: { currentLedger: number; inventory: ConfidentialSealedInventory; statement: ConfidentialInventoryOutputPublicStatement; }): ConfidentialInventoryOutputStateBinding"
+        },
+        {
           "name": "assertConfidentialOpeningRootRpcAgreement",
           "kind": "function",
           "doc": "Require two or more distinct HTTPS RPC hosts to return a state binding for\nthe same statement. This detects disagreement and malformed endpoint\nconfiguration; it is not a cryptographic ledger proof and does not prove\nthat the hosts have independent operators or infrastructure.",
@@ -2827,6 +2843,12 @@
           "signature": ""
         },
         {
+          "name": "CONFIDENTIAL_ROOT_PACKED_DUAL_PUBLIC_INPUT_COUNT",
+          "kind": "const",
+          "doc": "Public input ordering for the ten-field root-packed dual-certificate candidate.",
+          "signature": ""
+        },
+        {
           "name": "CONFIDENTIAL_ROUND_INTERFACE_VERSION",
           "kind": "const",
           "doc": "",
@@ -2849,6 +2871,82 @@
           "kind": "const",
           "doc": "",
           "signature": ""
+        },
+        {
+          "name": "ConfidentialInventoryOutputPublicStatement",
+          "kind": "interface",
+          "doc": "Public fields for the bounded inventory-root plus two-transfer experiment.",
+          "signature": "",
+          "fields": [
+            {
+              "name": "inventoryRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
+        },
+        {
+          "name": "ConfidentialInventoryOutputStateBinding",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "status",
+              "type": "\"state_bound_proof_unverified\"",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "roundId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "currentLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expiresLedger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventoryRoot",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferHigh",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "transferLow",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "ConfidentialInventoryParticipant",
@@ -3535,6 +3633,16 @@
               "doc": "Fetch sealed V3 state and bind a decoded proof statement to its roots.\nThe result is still explicitly unverified: this does not verify the proof,\nauthenticate the RPC provider, or authorize settlement."
             },
             {
+              "name": "bindRootPackedDualStatementToCurrentState",
+              "signature": "(source: string, roundId: string, publicInputs: readonly string[]): Promise<ConfidentialOpeningRootStateBinding>",
+              "doc": "Decode the experimental ten-field UltraHonk statement and bind its four\nroots and two public transfers to fresh sealed state. This still does not\nverify the proof or authenticate the RPC snapshot."
+            },
+            {
+              "name": "bindInventoryOutputStatementToCurrentState",
+              "signature": "(source: string, roundId: string, statement: ConfidentialInventoryOutputPublicStatement): Promise<ConfidentialInventoryOutputStateBinding>",
+              "doc": "Reconstruct a complete sealed inventory before binding the bounded\ninventory-root/output statement. The returned status deliberately says\nthe proof is unverified; callers must still verify it separately."
+            },
+            {
               "name": "cancelRound",
               "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
               "doc": ""
@@ -3611,6 +3719,12 @@
           "kind": "type",
           "doc": "",
           "signature": ""
+        },
+        {
+          "name": "decodeConfidentialRootPackedDualPublicInputs",
+          "kind": "function",
+          "doc": "Decode the exact UltraHonk root-packed public input order without verifying its proof.",
+          "signature": "(publicInputs: readonly string[]): ConfidentialOpeningRootPublicStatement"
         },
         {
           "name": "decodeEvents",
