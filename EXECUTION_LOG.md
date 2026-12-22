@@ -1218,3 +1218,9 @@
 
 - Hosted CI run `50970688858` on pushed commit `bc5b960e0216f2c89d5e9cf8478359006f6bc378` completed successfully across all nine jobs: contract/WASM, guards, UltraHonk, actionlint, Rust/Clippy, Groth16, TypeScript, browser and localnet. This validates the pushed CRS profile-isolation and generated-circuit work; it does not include the subsequent fresh-cache proxy fix in `60edad7`.
 - The collaborative root-packed dual retry `50970726941` remains in progress on `bc5b960`. It is the first run with the finer sanitized classifier and loopback communication telemetry. Wait for it to finish before dispatching the matched tie circuit. No run result or architecture conclusion is inferred from a still-running step.
+
+## 2026-12-22 04:38 UTC — push local verifier hardening and research gate
+
+- Committed the proxy fix as `60edad7cff07a42fdcf290dfbef6f5a6e0199100` and the published-Verifier compatibility finding as `5180a9d1b3eecf789e196d6c655e625a80bdac3b`; pushed both to `origin/work`. Hosted CI run `50973768642` is queued. The separate co-noir workflow `50970726941` remains active; its workflow has no shared push concurrency group, so the push did not cancel it.
+- CI `50970688858` regenerated and verified the 956,934-gate root-packed dual proof on its runner: 10,304 bytes, 89.641 s proof, 24.206 s public verification, 24.640 s VK derivation and 2.253 GB sampled RSS. Changed public input was rejected. This remains one hosted sample, with no Soroban verification or authenticated live state; details are in `BENCHMARKS.md`.
+- The pending CI now includes a 32 MiB proxy-response regression test and changed docs/backlog. The full workspace typecheck and CLI tests passed before the docs-only follow-up; `pnpm docs:check`, JSON validation and `git diff --check` pass after the complete push.

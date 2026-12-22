@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T04:37:00Z",
+  "updated_at": "2026-12-22T04:38:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -670,7 +670,7 @@
     },
     {
       "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
-      "status": "hosted_ci_50970688858_success; dual_retry_50970726941_in_progress; matched_tie_pending; fresh_cache_verification_passed_local_and_committed",
+      "status": "hosted_ci_50970688858_success_and_rootpack_dual_reproved; successor_ci_50973768642_queued; dual_retry_50970726941_in_progress; matched_tie_pending; fresh_cache_verification_passed_local_and_committed",
       "depends_on": [
         "DUAL-ROOTPACK-ULTRAHONK-V1",
         "MPC-REP3-COLLABORATIVE-PROOF"
@@ -703,10 +703,11 @@
         "Fresh-cache proof verifiers initially failed because Node fetch bypassed HTTPS_PROXY (ECONNREFUSED), then because the CLI proxy helper capped stdout at 16 MiB while Barretenberg requested a 32 MiB ranged CRS file (ENOBUFS). `installProxyAwareFetch` now keeps the 16 MiB default and accepts explicit bounds; CRS scripts opt into 64 MiB. `packages/cli/test/proxy-fetch.test.ts` exercises a full 32 MiB response.",
         "With the proxy-aware 64 MiB option, `inventory-verify.mts` succeeded from a new empty cache, downloaded the pinned CRS via proxy, verified the proof without witness, and rejected a changed public field. `verify-inventory-output-only-proof.mts` succeeded from another empty cache, regenerated source/VK, and rejected changed inventory root and transfer fields. Neither run performed Soroban verification or settlement.",
         "Final post-fix full workspace typecheck and CLI suite passed. `pnpm --filter @clearing-confidential/cli test` passed 4 tests including the 32 MiB proxy test. An initial disk-full retry was resolved by removing only six disposable fresh CRS caches under /tmp, freeing 365 MiB; repository fixtures and research were preserved.",
-        "Hosted CI run 50970688858 completed successfully across all nine jobs on bc5b960, including contract/WASM, Guards, UltraHonk, actionlint, Rust/Clippy, Groth16 host verification, TypeScript/browser signer checks, docs and localnet. It predates commit 60edad7 and the R53 verifier research update."
+        "Hosted CI run 50970688858 completed successfully across all nine jobs on bc5b960, including contract/WASM, Guards, UltraHonk, actionlint, Rust/Clippy, Groth16 host verification, TypeScript/browser signer checks, docs and localnet. It predates commit 60edad7 and the R53 verifier research update.",
+        "The same hosted run regenerated and verified the 956,934-gate root-packed dual full-ZK proof: 10,304 proof bytes, 89.641 s proving, 24.206 s verify, 24.640 s VK derivation, 2,253,135,872 B sampled peak RSS on 4-vCPU Intel Xeon 6973P-C / Linux 7.0 / Node 22.23.5. It rejected changed public input; source/VK hashes match existing fixture family. One sample; no Soroban verification or live-state binding."
       ],
-      "next_action": "Inspect dual run 50970726941 when it completes, including sanitized failure category, timing, RSS and communication telemetry. Then run the matched tie relation with the same settings and compare results. Push commits 60edad7 and the verifier compatibility finding without cancelling the manual co-noir run; obtain hosted CI for the proxy fix. Continue accepted-inventory/output proof relation and full-ZK Soroban compatibility work; keep settlement gated."
+      "next_action": "Inspect dual run 50970726941 when it completes, including sanitized failure category, timing, RSS and communication telemetry. Then run the matched tie relation with the same settings and compare results. Resolve successor CI 50973768642. Continue accepted-inventory/output proof relation and full-ZK Soroban compatibility work; keep settlement gated."
     }
   ],
-  "next_action": "Record the successful CI 50970688858, inspect active collaborative dual run 50970726941, and then run the matched tie relation with the same safe classifier/telemetry. Push the fresh-cache proxy fix and verified verifier compatibility research after recording the current CI; continue mathematical inventory/output binding and a full-ZK-compatible Soroban verifier path while preserving operator-privacy and sound settlement gates."
+  "next_action": "Resolve successor CI 50973768642 for the pushed fresh-cache proxy fix and verifier compatibility research. Inspect active collaborative dual run 50970726941, then run the matched tie relation with the same safe classifier/telemetry. Continue mathematical inventory/output binding and a full-ZK-compatible Soroban verifier path while preserving operator-privacy and sound settlement gates."
 }

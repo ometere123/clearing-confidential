@@ -2,9 +2,9 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Current continuation checkpoint — 2026-12-22 04:37 UTC
+## Current continuation checkpoint — 2026-12-22 04:40 UTC
 
-Latest pushed `work` checkpoint is `bc5b960e0216f2c89d5e9cf8478359006f6bc378`; CI `50970688858` completed successfully across all nine jobs. Local commit `60edad7cff07a42fdcf290dfbef6f5a6e0199100` fixes fresh-cache proxy/CRS download handling, and the Soroban full-ZK verifier research update is being committed next. The original Clearing repository remains untouched. Collaborative dual run `50970726941` is still active on `bc5b960`. The prior Cloudflare Worker Buffer decoder type error is resolved by explicit callback parameter types.
+Latest pushed `work` checkpoint is `5180a9d1b3eecf789e196d6c655e625a80bdac3b`. CI `50970688858` completed successfully across all nine jobs; successor CI `50973768642` is running the proxy fix and verifier research update. Hosted dual run `50970726941` remains active on `bc5b960`. The original Clearing repository remains untouched. The prior Cloudflare Worker Buffer decoder type error is resolved by explicit callback parameter types.
 
 The recurring generated-circuit verifier failure was traced to compiling from a generator workspace that `--check-source-only` intentionally did not create. Both public-proof verifiers now create fresh unique Noir packages with explicit `Nargo.toml` and regenerated source, derive the matching verification key and remove their per-run directories. Local offline verification of both the Testnet-context proof and output-only proof passed, including changed-root/output rejection. They loaded no witness and did not verify on Soroban or settle.
 
@@ -24,7 +24,7 @@ The fresh verifier next exposed two environment-specific gaps: it bypassed the t
 
 The final full typecheck and CLI tests passed with the proxy-limit option. A disk-full retry occurred after four repeated fresh-cache experiments: only the six disposable `/tmp/cc-*crs*` caches created in this turn were deleted, freeing 365 MB; the committed proof fixtures and workspace research were preserved. The hosted CI run is on the earlier push and was allowed to continue; do not treat the environment cleanup as a product test failure.
 
-Read the published `ultrahonk_soroban_verifier` 0.1.1 README, source and provenance plus `stellar-zk-ultrahonk` 0.1.2. The former is an MIT OR Apache licensed Soroban implementation, but it supports Barretenberg 0.87's non-ZK UltraKeccak flavor and explicitly does not implement UltraZK or provide witness hiding. It cannot verify the current full-ZK UltraHonk clearing proof without switching to a privacy-incompatible proof flavor. The Stellar ZK crate inspected is a proving backend, not evidence for a full-ZK Soroban verifier. Added this evidence-based exclusion to the architecture gate and a dedicated backlog item; retain the full-ZK candidate while investigating an actually compatible verifier path. Docs and JSON checks pass. No new Testnet transaction or settlement was submitted.
+Read the published `ultrahonk_soroban_verifier` 0.1.1 README, source and provenance plus `stellar-zk-ultrahonk` 0.1.2. The former is an MIT OR Apache licensed Soroban implementation, but it supports Barretenberg 0.87's non-ZK UltraKeccak flavor and explicitly does not implement UltraZK or provide witness hiding. It cannot verify the current full-ZK UltraHonk clearing proof without switching to a privacy-incompatible proof flavor. The Stellar ZK crate inspected is a proving backend, not evidence for a full-ZK Soroban verifier. Added this evidence-based exclusion to the architecture gate and a dedicated backlog item; retain the full-ZK candidate while investigating an actually compatible verifier path. CI `50970688858` also regenerated and verified the same root-packed dual proof, rejecting a changed public input; its single hosted sample is recorded in `BENCHMARKS.md`. No new Testnet transaction or settlement was submitted.
 
 ## Previous checkpoint — 2026-12-21 23:24 UTC
 
