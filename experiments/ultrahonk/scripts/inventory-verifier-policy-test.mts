@@ -519,12 +519,15 @@ const dualInputs = JSON.parse(readFileSync(`${dualFixture}/public-inputs.json`, 
 requirePinnedInventoryResearchCircuit(dualSource, dualKey, dualResult);
 assert.equal(dualResult.relation, 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1');
 assert.equal(dualResult.source_sha256, 'bdbdf3cb6b36c5f08ff44700155457b19492b116049ee3cba2bb8a7e38727835');
-assert.equal(dualResult.proof_sha256, 'a334183bb165a53fc024e6abc70c7a1d0e6c77c75a94e9976839c9715bcd6275');
 assert.equal(dualResult.verification_key_sha256, '47165d8c6ed9cc3b5978f04e9de8f9a066ba9e2a3d087c8ebffb091137465dc0');
 assert.deepEqual(dualResult.circuit_sizes, [956934, 1048576]);
-assert.equal(dualResult.proof_generation_ms, 115636);
-assert.equal(dualResult.verification_ms, 27059);
-assert.equal(dualResult.peak_process_rss_bytes, 2081533952);
+assert.equal(dualResult.proof_bytes, 10304);
+assert.equal(dualResult.public_inputs, 10);
+assert.match(dualResult.proof_sha256, /^[0-9a-f]{64}$/);
+for (const measurement of [dualResult.proof_generation_ms, dualResult.verification_ms, dualResult.peak_process_rss_bytes]) {
+  assert.equal(Number.isSafeInteger(measurement), true);
+  assert.ok(measurement > 0);
+}
 assert.equal(dualInputs.length, 10);
 assert.match(dualSource.toString('utf8'), /fn assert_residual_arc/);
 assert.match(dualSource.toString('utf8'), /potential: \[u32; 4\]/);

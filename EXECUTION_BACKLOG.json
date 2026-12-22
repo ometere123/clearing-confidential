@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T00:53:00Z",
+  "updated_at": "2026-12-22T01:18:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -15,7 +15,7 @@
         "packages/clearing-math/README.md",
         "MATHEMATICAL_SPECIFICATION.md"
       ],
-      "next_action": "Keep transfer addresses/amounts explicitly public and treat inference through them as a settlement-privacy limitation; bind this output schema into a future sound proof relation."
+      "next_action": "The bounded UltraHonk dual candidate binds fixture-reconstructed contract-format roots and its two public transfer amounts. Extend this interface to the authenticated live CC-ROUND-INVENTORY-V1 state and full canonical transfer/policy statement in a Soroban-compatible verifier; public transfers remain a disclosed/inferable field."
     },
     {
       "id": "GATE-INVENTORY-V2",
@@ -124,13 +124,15 @@
         "experiments/flow-dual/test-netting-certificate.mjs and results-certificate.json: added two distinct parallel-edge discharge vectors with identical (weighted,total,cash), confirmed the primal/dual witness proves the tuple but does not select a record-level tie; exact 10^15-unit cycle verifies objective (9e15,3e15,0)",
         "Latest 100-participant/200-obligation three-sample host median was 122.524 ms (range 106.865–140.569 ms), versus prior commit 44.377 ms; same declared EPYC/Node host, short-run variance remains high and no stable throughput claim is made",
         "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs now reject non-BigInt primal and dual fields without throwing; final local run passed both malformed type cases, 65 feasible / 17 infeasible seeded cases, two valid tied discharge vectors, and exact 10^15-unit arithmetic",
-        "experiments/mp-spdz/RESULTS-2026-12-22-dual-certificate.json: V2 bounded base-5 scalarization encodes descending record-ID discharge after weighted/total/cash objectives; canonical higher-ID parallel tie accepted and lower-ID equal-objective alternative rejected; five valid Rep3 runs 79.895–115.409 ms (median 101.431 ms), 4.05823 MB global communication, ~158 rounds. Same-host supplied-certificate check only, no distributed optimizer or public proof."
+        "experiments/mp-spdz/RESULTS-2026-12-22-dual-certificate.json: V2 bounded base-5 scalarization encodes descending record-ID discharge after weighted/total/cash objectives; canonical higher-ID parallel tie accepted and lower-ID equal-objective alternative rejected; five valid Rep3 runs 79.895–115.409 ms (median 101.431 ms), 4.05823 MB global communication, ~158 rounds. Same-host supplied-certificate check only, no distributed optimizer or public proof.",
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr and fixture: bounded primal/residual-dual objective proof with four roots, ten public fields, 956,934 gates and 10,304-byte proof; masks 3/9/10/15 checks pass; public-only verification passes and changed input rejects",
+        "One-run same-machine comparison with the root-packed tie relation: 15,057 fewer gates and about 17.9% lower sampled RSS, but about 7.6% slower proving and 21.3% slower verification; one run each, no stable claim"
       ],
-      "next_action": "Use the bounded V2 certificate as a candidate relation in an end-to-end collaborative prover experiment: secret-share participant-owned openings, compute or jointly derive a primal/dual candidate, and compare certificate generation plus verification against exhaustive optimization on identical fixtures. Existing same-host check validates supplied witnesses only; arbitrary IDs and canonical ties remain unsupported."
+      "next_action": "Compare repeated samples, then test whether circuit root hashing can be replaced by a verified contract-compatible commitment/encoding without weakening accepted-inventory binding. Separately compose a participant-input MPC run with a proof candidate; no local prover or single operator may receive the complete witness for an operator-private claim."
     },
     {
       "id": "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
-      "status": "local_reproducibility_regressions_and_hosted_v2_successor_all_pass",
+      "status": "locally_passed_13_witness_variants_and_19_source_families_hosted_successor_pending",
       "depends_on": [],
       "acceptance": "Generated Noir source matches the checked-in circuit independent of witness-only seeds, dynamic counts, accepted masks, record-ID seeds and ciphertext seeds. Line-ending differences do not create false drift. Genuine drift fails closed with committed/generated hashes and relation context, without printing circuit bytes.",
       "evidence": [
@@ -145,9 +147,13 @@
         "The boundary mutation now runs only when `enforce_derived_dual_potential_bound=true`, which is set only on `four-cycle-bounded-potential-v2`. Local fresh V1 proof generation and local V2 boundary/plus-one proof generation both pass; a hosted full successor remains required.",
         "experiments/groth16/netting-dual/build-prove.mjs: recursive profile inheritance fixes nested V2 setup parameter resolution; local V2 proof generation succeeded after the prior “Power must be between 1 and 28” failure.",
         "experiments/groth16/netting-dual/net-receipt-floor-audit.mjs: freshly recompiles V1 and V2, checks source/R1CS shape pins, reproduces V1 gross-credit offset acceptance, confirms V2 rejection and confirms valid positive floor acceptance.",
-        "Hosted CI run 50934804272 passed all nine jobs, including nested V2 profile resolution, fresh proof generation, the cross-version net-receipt semantic audit, Soroban host verification and the existing source-reproducibility checks."
+        "Hosted CI run 50934804272 passed all nine jobs, including nested V2 profile resolution, fresh proof generation, the cross-version net-receipt semantic audit, Soroban host verification and the existing source-reproducibility checks.",
+        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: local 13 witness-only variants across five generated source families passed, including four accepted-mask settings for the dual relation",
+        "experiments/ultrahonk/scripts/regenerate-inventory-sources.mts: local check passed for all 19 synthetic generated source families; context-specific live Testnet source remains excluded",
+        "experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts: source/VK remain pinned while nondeterministic proof hash and one-run timing/RSS are not asserted as exact values; positive size/input/measurement shape checked",
+        "Hosted run 50937848239 passed all nine jobs for 165b60c but predates the current local edits; successor CI pending"
       ],
-      "next_action": "Keep the generated-source invariance suite as a regression gate. Continue to add the accepted-inventory relation only through deterministic generated source/R1CS pins, and add mutation coverage for every new witness-dependent byte encoding."
+      "next_action": "Keep committed-source equality, witness-only invariance and clean regenerate checks in CI. Push the current changes and resolve hosted successor; when a generator changes intentionally, review source diff and regenerate its matching VK/proof before changing pins."
     },
     {
       "id": "NET-RECEIPT-FLOOR-SEMANTICS",
@@ -170,7 +176,7 @@
     },
     {
       "id": "ZK-ACCEPTED-SET",
-      "status": "synthetic_fixed_graph_v2_net_floor_semantics_corrected; accepted_record_to_output_linkage_open; no settlement",
+      "status": "synthetic_rootpacked_dual_relation_proven_locally; canonical_contract_inventory_linkage_open; no Soroban verifier_or_settlement",
       "depends_on": [
         "MATH-DIFFERENTIAL-PARITY",
         "MPC-DISTRIBUTED-PROVING"
@@ -344,9 +350,10 @@
         "experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-v1",
         "deployments/testnet-groth16-netting-dual-four-net-outputs-v1.json",
         "V1 positive-floor counterexample reproduced and fixed in V2 by disallowing simultaneous debit/credit; this does not establish authenticated accepted-inventory linkage or general canonical parity.",
-        "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally."
+        "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally.",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1/: synthetic opening/accepted/inventory/policy root relation and bounded dual outputs; not authenticated Testnet state and no participant signature/ciphertext equality"
       ],
-      "next_action": "Implement a versioned bounded accepted-record relation using the exact CC-ROUND-INVENTORY-V1 encodings, all accepted records, exact policy context and canonical net outputs; include source-generation pins and mutations for omitted, duplicated, stale and changed-output records. Keep the current V2 stateless verifier out of settlement."
+      "next_action": "Translate the exact CC-ROUND-INVENTORY-V1 encodings and authenticated participant policy into a proof relation; test omitted/duplicated/stale/malformed accepted entries and canonical outputs. Keep this synthetic UltraHonk proof outside settlement."
     },
     {
       "id": "SOROBAN-VERIFIER-ARITY",
@@ -473,9 +480,10 @@
         "GitHub Actions run 50806384536 for accepted-subset changes was automatically cancelled when successor commit bb40684 was pushed; latest hosted CI run 50807388793 includes those changes and is pending",
         "Hosted co-noir run 50803820698 built current co-noir and generated the synthetic witness, but all three same-host REP3 proof processes hit the configured 1,800 s phase timeout (peak RSS 2,011,904/1,520,232/1,469,804 KiB); no proof artifact or verification result",
         "Sanitized failed-run fixture: experiments/co-noir-inventory/fixtures-partial-cycle-private-records-v1-timeout-50803820698.json; this is a bounded timeout result, not a soundness failure or independent-admin evidence",
-        "experiments/mp-spdz/cc_four_record_dual_certificate.mpc and RESULTS-2026-12-22-dual-certificate.json: exact bounded scalarization checks weighted discharge, total discharge, cash movement and fixture descending-ID tie; canonical tie accepted, lower-ID alternative rejected; valid median 101.431 ms/p95 115.409 ms across 5 runs; invalid primal/dual/floor/opening/tie and positive-floor cases covered. This validates a supplied certificate on same-host Rep3, not private optimum generation, public ZK or independent administration."
+        "experiments/mp-spdz/cc_four_record_dual_certificate.mpc and RESULTS-2026-12-22-dual-certificate.json: exact bounded scalarization checks weighted discharge, total discharge, cash movement and fixture descending-ID tie; canonical tie accepted, lower-ID alternative rejected; valid median 101.431 ms/p95 115.409 ms across 5 runs; invalid primal/dual/floor/opening/tie and positive-floor cases covered. This validates a supplied certificate on same-host Rep3, not private optimum generation, public ZK or independent administration.",
+        "The new root-packed dual-certificate UltraHonk proof has not been composed with MP-SPDZ; existing MP-SPDZ runs remain same-host predicates over supplied certificates and cannot support an operator-private claim."
       ],
-      "next_action": "Implement a same-host functional composition that derives and secret-shares bounded primal/dual witnesses from participant-owned inputs, then proves the supplied certificate and compares it to the exact oracle. Record that all processes have one administrator; prepare independent-node deployment instructions without claiming operator privacy."
+      "next_action": "Implement and measure a reproducible secret-shared participant-input to certificate pipeline with owner-origin authenticated inputs, inconsistent-share/dropout cases, and an explicit proof-generation boundary. If public proof generation reconstructs the witness at one prover, label the result non-operator-private and continue collaborative proving research."
     },
     {
       "id": "SETTLEMENT-ATOMIC",
@@ -490,7 +498,7 @@
         "contracts/confidential-proof-gate",
         "docs/spec/13_CONFIDENTIAL_PROOF_GATE.md"
       ],
-      "next_action": "Keep settlement disabled. First build and verify a relation for dynamic accepted inventory completeness, participant authorization, current root freshness, ciphertext/opening equality and canonical public outputs; then implement and measure a Soroban-compatible verifier and atomic transfer/receipt adapter."
+      "next_action": "Do not implement or enable asset movement from the current synthetic UltraHonk relation. First establish a Soroban-compatible proof relation over authenticated complete inventory, exact canonical outputs, participant authorization and current round state; then implement a stateful nullifier-protected atomic transfer and receipt adapter."
     },
     {
       "id": "PRODUCT-CONFIDENTIAL-WORKFLOW",
@@ -578,7 +586,22 @@
         "Hosted GitHub Actions run 50934804272 passed all nine jobs for source checkpoint 71fbef11dcf87e019a39d08fa93ccd921340cac5; it validated V2 source/R1CS pins, proof generation, adversarial witnesses and matching Soroban host verification."
       ],
       "next_action": "Do not connect this stateless verifier to asset movement. Continue proof-to-inventory and canonical-output linkage; only enable a settlement adapter after a complete authenticated proof relation exists."
+    },
+    {
+      "id": "DUAL-ROOTPACK-ULTRAHONK-V1",
+      "status": "locally_proven_synthetic_bounded_candidate; no_soroban_verifier_or_operator_privacy",
+      "depends_on": [
+        "MATH-DIFFERENTIAL-PARITY",
+        "OPTIMALITY-DUAL-FLOW-RESEARCH"
+      ],
+      "acceptance": "For the declared fixed 3-party/four-record graph and masks 3/9/10/15, prove exact root/opening linkage, bounded canonical scalarized objective using primal feasibility and residual dual potentials, public transfer binding, no-wrap bounds, and reject changed roots, openings, nonoptimal or noncanonical tie witnesses; reproduce proof verification from public artifacts.",
+      "evidence": [
+        "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr",
+        "experiments/ultrahonk/inventory-link/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1/result.json",
+        "experiments/ultrahonk/scripts/inventory-source-repro-test.mts: four mask variants preserve circuit source"
+      ],
+      "next_action": "Repeat comparative performance measurements and test exact canonical policy/record-ID semantics against the inherited optimizer, then assess a matching Soroban verifier only after the relation is contract-encoding-compatible. Do not claim the synthetic relation satisfies full accepted-inventory completeness or enables settlement."
     }
   ],
-  "next_action": "Push the verified V2 Testnet manifest, evidence and local CI additions. Resolve the successor CI run that includes the dual-certificate oracle test. Then implement exact accepted-inventory-to-canonical-output linkage and collaboratively derive a primal/dual witness; keep settlement disabled until proof soundness and state binding are established."
+  "next_action": "Commit and push the verified reproducibility, proof fixture and evidence updates, then resolve every hosted CI job. Continue with a Soroban-compatible exact-contract-root proof relation and an authenticated participant-input to distributed-certificate experiment; settlement remains disabled until complete proof-to-inventory/output/authorization/freshness binding is established."
 }
