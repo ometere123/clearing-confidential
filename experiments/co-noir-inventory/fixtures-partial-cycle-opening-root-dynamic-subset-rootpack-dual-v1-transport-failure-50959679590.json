@@ -37,6 +37,12 @@
   },
   "verification_key_generation_seconds": 7.938,
   "proof_emitted": false,
+  "sanitized_actions_artifact": {
+    "artifact_id": "19746759",
+    "size_bytes": 2586,
+    "expires_at": "2026-12-23T03:30:58Z",
+    "download_from_execution_environment": "HTTP 403"
+  },
   "public_proof_verification": "not_run",
   "altered_public_input_check": "not_run",
   "cryptographic_soundness_result": "not_assessed",
