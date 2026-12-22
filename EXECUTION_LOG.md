@@ -1069,6 +1069,14 @@
 - Next: extend accepted inventory and ciphertext/commitment binding into the relation and replace fixture ranks with authenticated ID ordering. In parallel retain the V2 net-floor cross-version CI audit, then deploy only the stateless V2 verifier after hosted CI passes. Settlement remains disabled until inventory/output proof linkage is sound.
 
 
+## 2026-12-22 — recorded the V2 net-receipt host check
+
+- Added a repeatable Chromium video driver that reruns the pinned V1/V2 witness audit and the exact V2 Groth16 fixture through the local Soroban host suite before capture.
+- Preserved original WebM, H.264 MP4 and captions. ffprobe confirms 1920×1080 at 13.16 seconds. The video shows the historical V1 counterexample acceptance, V2 rejection, positive-floor witness acceptance, 13/13 host tests and local CPU/memory model costs. No private witness or key material is shown.
+- Manifest source baseline is cb1f42b; it marks the worktree dirty because the recording driver and evidence were not yet part of the recorded source commit. Scope remains a synthetic fixed graph and local host model, with no live root binding, Testnet verifier call, operator-private computation or settlement.
+- Next: resolve hosted run 50934804272 for commit 71fbef1; if green, deploy the matching isolated stateless V2 Testnet verifier. Push the separately committed dual-certificate CI test and recording evidence after updating the backlog with hosted results.
+
+
 ## 2026-12-21 23:37 UTC — Public participant net-output Groth16 candidate
 
 - Added versioned `four-cycle-net-outputs-v1` on the existing fixed four-obligation BN254 dual relation. It binds three participant net positions in addition to weighted discharge, total discharge and cash. Signed nets are offset by 16 into 5-bit public fields; the fixture encodes `[3,-2,-1]` as `[19,14,15]`. A changed net witness and changed final public field reject.

@@ -1,0 +1,65 @@
+{
+  "title": "Groth16 V2 net-receipt-floor correction",
+  "source_commit": "cb1f42b60d6979fdec36b6bcac94e5bd6a6af626",
+  "worktree_dirty_for_evidence_script": true,
+  "recorded_at_utc": "2026-12-22T00:32:58.203Z",
+  "resolution": "1920x1080",
+  "duration_seconds": 13.16,
+  "commands": {
+    "audit": [
+      "npm",
+      "--prefix",
+      "experiments/groth16",
+      "run",
+      "netting-dual:audit-net-receipt-floor"
+    ],
+    "host_test": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "contracts/Cargo.toml",
+      "-p",
+      "clearing-confidential-groth16-verifier",
+      "--locked",
+      "--",
+      "--nocapture"
+    ]
+  },
+  "fixture_directory": "experiments/groth16/netting-dual/fixtures-four-cycle-net-outputs-net-floor-v2",
+  "audit": {
+    "historical_v1_gross_credit_counterexample_reproduced": true,
+    "v2_rejects_gross_credit_for_net_payer": true,
+    "v2_accepts_valid_net_receipt_floor_witness": true
+  },
+  "host_tests_passed": 13,
+  "public_artifacts": {
+    "v1_counterexample_accepted": true,
+    "v2_counterexample_rejected": true,
+    "v2_positive_floor_witness_accepted": true,
+    "soroban_host_tests_passed": 13,
+    "public_inputs": 9,
+    "proof_bytes": 256,
+    "proof_sha256": "a35e1e038b5b70e8f9c1f122b89192425746bb8b36b2f0d58eaaa2a642927af7",
+    "public_inputs_sha256": "adac1dc3e7b871d328cc55e1c0f6b092b61582b4033fb29872fba85b138c3af7",
+    "verification_key_sha256": "12b57b7109f1b3322d21e19191f3b34aebdd61174083028df34187c44f3816d7",
+    "source_sha256": "0e20c57249b72f6810df44172b4263a5ba4dbc6b65df57e3ddf3b848cceb4100",
+    "r1cs_sha256": "cc2c365d86967ea2e5e206d6932a81b705075367f012b32d0139af5f46389184",
+    "host_cost_cpu_model": 28702921,
+    "host_cost_memory_model": 298565
+  },
+  "scope_note": "Local synthetic relation and Soroban host model only; no live inventory linkage, Testnet call, operator-private computation, or settlement.",
+  "artifacts": {
+    "original_webm": {
+      "path": "net-receipt-floor-v2-local-2026-12-22-original.webm",
+      "sha256": "f92f9e72e67961bc097955ed281d0ea1501119079bb5f5c16f87f700f8555cc6"
+    },
+    "sanitized_mp4": {
+      "path": "net-receipt-floor-v2-local-2026-12-22-sanitized.mp4",
+      "sha256": "659fbb936209581fc91a2b014c68b6e2ced4b94c94e59a37acffc1fef432b7b9"
+    },
+    "captions_vtt": {
+      "path": "net-receipt-floor-v2-local-2026-12-22-captions.vtt",
+      "sha256": "035b4a4c6417577e6ccdef6286ab28eeb1aac74d9d295ee648ed44acd1558e7d"
+    }
+  }
+}

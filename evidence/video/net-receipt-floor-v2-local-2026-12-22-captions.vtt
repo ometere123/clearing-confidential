@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+The prior bounded circuit used gross credit for a positive receipt floor and accepted this net-payer counterexample.
+
+00:00:03.000 --> 00:00:06.000
+The versioned V2 relation rejects the offset case and accepts a valid positive net-receipt floor.
+
+00:00:06.000 --> 00:00:09.000
+The matching nine-input Groth16 proof passes 13 local Soroban host tests within the default host budget.
+
+00:00:09.000 --> 00:00:13.000
+This is synthetic local evidence. It does not bind live accepted inventory or authorize settlement.
