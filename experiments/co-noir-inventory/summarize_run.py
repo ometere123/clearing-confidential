@@ -13,6 +13,7 @@ CATEGORIES = {'memory_allocation', 'unsupported_operation', 'mpc_transport', 'pr
 PARTIES = {'all', 'runner', 'public-and-amounts', 'policies', 'openings-and-selection'}
 OUTCOMES = {'success', 'failure', 'cancelled', 'skipped'}
 RELATIONS = {'indivisible-star-v1', 'partial-star-policy-v2', 'partial-cycle-private-records-v1',
+             'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1',
              'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'}
 
 

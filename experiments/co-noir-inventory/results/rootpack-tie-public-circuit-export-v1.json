@@ -1,0 +1,22 @@
+{
+  "schema_version": "clearing-confidential-public-circuit-export/1",
+  "status": "public_circuit_compiled_locally",
+  "relation": "partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1",
+  "source_commit_at_export": "988a39348a598d6e366272742ef2d92cc559cf01",
+  "source_path": "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1.nr",
+  "source_sha256": "480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158",
+  "exporter_path": "experiments/ultrahonk/scripts/export-inventory-circuit.mjs",
+  "exporter_sha256": "dc9e4a8c0f03e752dc81e0872d306c125500333086ed042081608259de834159",
+  "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+  "circuit_json_sha256": "0cd1ac272e6b992f700047634906358467cc906710dd14f42f3932ed95620a9a",
+  "bytecode_sha256": "4cd8450664d92eb2ee639e8599269c1c9005bec72b849dd09579492a8ae4934b",
+  "scope": {
+    "public_fixed_circuit_only": true,
+    "private_inputs_loaded": false,
+    "witness_generated": false,
+    "proof_generated": false,
+    "proof_verified": false,
+    "soroban_verifier": false,
+    "settlement": false
+  }
+}

@@ -34,14 +34,15 @@ elif relation == 'partial-cycle-private-records-v1':
         'policies': ('balance', 'spend_cap', 'reserve', 'min_receipt'),
         'openings-and-selection': ('record_ids', 'ciphertext_hashes', 'salts', 'discharge'),
     }
-elif relation == 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1':
+elif relation in ('partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1',
+                  'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'):
     roots = tuple(f'expected_{root}_root_{limb}' for root in ('policy', 'inventory', 'accepted', 'opening') for limb in ('hi', 'lo'))
     groups = {
         'public-and-amounts': (*roots, 'transfer_high', 'transfer_low'),
         'policies': ('balance', 'spend_cap', 'reserve', 'min_receipt'),
         'openings-and-selection': ('record_count', 'accepted', 'record_ids', 'ciphertext_hashes',
                                    'opening_attestation_digests', 'opaque_commitments', 'amount', 'salts',
-                                   'discharge', 'potential'),
+                                   'discharge', *(('potential',) if relation.endswith('-dual-v1') else ())),
     }
 else:
     raise SystemExit('Unsupported collaborative research relation')
@@ -53,7 +54,9 @@ def bounded(value, minimum, maximum):
 def array_of(value, length, minimum, maximum):
     return isinstance(value, list) and len(value) == length and all(bounded(item, minimum, maximum) for item in value)
 
-if relation != 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1' and not all(
+rootpacked_relation = relation in ('partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1',
+                                   'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1')
+if not rootpacked_relation and not all(
         array_of(values[name], 32, 0, 255) for name in ('expected_policy_root', 'expected_inventory_root', 'expected_accepted_root')):
     raise SystemExit('Malformed synthetic public roots')
 if not all(bounded(values[name], 0, 65535) for name in ('transfer_high', 'transfer_low')):
@@ -84,7 +87,7 @@ if relation == 'partial-cycle-private-records-v1':
         raise SystemExit('Malformed private inventory IDs or ciphertext digests')
     if not isinstance(values['salts'], list) or len(values['salts']) != 7 or not all(array_of(salt, 32, 0, 255) for salt in values['salts']):
         raise SystemExit('Malformed private policy/obligation salts')
-elif relation == 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1':
+elif rootpacked_relation:
     packed_roots = {name for fields in groups.values() for name in fields if name.startswith('expected_')}
     if packed_roots != {f'expected_{root}_root_{limb}' for root in ('policy', 'inventory', 'accepted', 'opening') for limb in ('hi', 'lo')}:
         raise SystemExit('Malformed root-packed public statement schema')
@@ -117,7 +120,7 @@ elif relation == 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1':
             raise SystemExit(f'Malformed private record field: {name}')
     if not isinstance(values['salts'], list) or len(values['salts']) != 7 or not all(array_of(salt, 32, 0, 255) for salt in values['salts']):
         raise SystemExit('Malformed private policy/obligation salts')
-    if not isinstance(values['potential'], list) or len(values['potential']) != 4 or not all(bounded(value, 0, 6000000) for value in values['potential']):
+    if relation.endswith('-dual-v1') and (not isinstance(values['potential'], list) or len(values['potential']) != 4 or not all(bounded(value, 0, 6000000) for value in values['potential'])):
         raise SystemExit('Malformed bounded residual potential witness')
 elif relation in ('indivisible-star-v1', 'partial-star-policy-v2'):
     if not array_of(values['amount'], 2, 100, 199) or not all(array_of(values[name], 3, 100, 199) for name in ('balance', 'spend_cap')):

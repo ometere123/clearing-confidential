@@ -13,7 +13,8 @@ with Path(sys.argv[1]).open('rb') as source:
     values = tomllib.load(source)
 
 fields = []
-if relation == 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1':
+if relation in ('partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1',
+                'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'):
     for name in ('expected_policy_root', 'expected_inventory_root', 'expected_accepted_root', 'expected_opening_root'):
         for limb in ('hi', 'lo'):
             value = values.get(f'{name}_{limb}')

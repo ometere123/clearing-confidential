@@ -39,6 +39,8 @@ class RunnerPreflightDiagnosticsTest(unittest.TestCase):
             self.assertEqual(process.returncode, 1)
             result = summarize(work / 'public', 'failure', True)
             self.assertTrue(result['diagnostics_file_present'])
+            self.assertEqual((work / 'public' / 'performance.tsv').read_text(encoding='ascii'),
+                             'phase\tparty\telapsed_seconds\tmax_rss_kib\n')
             self.assertEqual(result['failure_categories'], [{
                 'phase': 'preflight',
                 'party': 'runner',

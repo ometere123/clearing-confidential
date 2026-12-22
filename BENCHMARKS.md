@@ -269,6 +269,21 @@ A later varied-ID review found a soundness gap in this original V1 relation: pri
 
 The separate `partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1` fixture exercises the equal-objective parallel-edge case from the inherited optimizer's adversarial test. In this graph/policy fixture, it selects the lexicographically greater ID. The bounded base-5 score models that selection and each private record ID is included in the corresponding obligation-commitment preimage. Four additional ID seeds (1, 2, 7, 15) passed canonical witness checks with identical generated source bytes; the canonical math test checks the same graph under all 24 ID permutations. This is not a global tie-break specification. The 10-field proof is 10,304 B with 971,991 ACIR gates / 1,048,576 dyadic and a 1,888 B VK. Source/VK/proof SHA-256 values are `480dce130add265964abc12985f1f55197cf600ac98ff6c95c76c382e8002158`, `2ddc2a182686cecfa2c51f878939a04478896aed6b77f9ad13df42c3a8f72d23`, and `30b2f32c29a40a497414429ad955e0fe1bb586977421dc42376821c98c15091b`. One local run used 107.840 s to prove, 25.630 s to verify, 31.315 s to derive the VK and 2,520,596,480 B sampled peak RSS. Fresh public-only verification passed and rejected a changed public input. No Soroban verification, operator privacy, or settlement is established.
 
+### Matched fixed-instance dual-certificate comparison
+
+The root-packed tie and residual-dual UltraHonk fixtures use the same seed-11 synthetic four-record cycle, accepted mask 9, policies, ten public fields, root packing and public outputs. Their difference is the optimality check: the tie circuit evaluates all 625 bounded discharge vectors and applies the fixture's ID-based tie score; the dual circuit checks residual reduced costs using a private potential witness. Both were compiled/proved once on Linux 6.18.64, Node 24.22.3, Noir 1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c and the same five-logical-CPU AMD EPYC 9V74 host.
+
+| Metric | Exhaustive tie | Residual dual | Change with dual |
+|---|---:|---:|---:|
+| ACIR gates | 971,991 | 956,934 | −1.55% |
+| Proof size | 10,304 B | 10,304 B | unchanged |
+| Proof generation | 107.840 s | 116.021 s | +7.59% |
+| Public verification | 25.630 s | 31.093 s | +21.31% |
+| Verification-key derivation | 31.315 s | 30.568 s | −2.39% |
+| Sampled peak RSS | 2,520,596,480 B | 2,070,609,920 B | −17.85% |
+
+This single-run result shows a small gate reduction and lower measured peak memory, while proof generation and verification were slower. It does not establish that dual certificates improve UltraHonk throughput. The separate co-noir comparison is now wired with the same public statement and synthetic inventory/policies to test collaborative REP3 proving behavior; its dual run is still active and the exhaustive tie baseline has not yet run. Both are same-host, one-administrator, semi-honest experiments; no operator-private or independent-domain conclusion follows. The fixed graph and tie model are bounded research cases, not general canonical optimality proofs.
+
 
 ## Bounded netting-dual Groth16 / Soroban experiment
 

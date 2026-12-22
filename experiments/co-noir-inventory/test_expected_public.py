@@ -59,13 +59,14 @@ class PublicEncodingTests(unittest.TestCase):
             values = [1, 2, 0x10, 0x20, 0x100, 0x200, 0x1000, 0x2000]
             source.write_text(''.join(f'{name} = "0x{value:064x}"\n' for name, value in zip(names, values)) +
                               'transfer_high = "2"\ntransfer_low = "1"\n', encoding='utf-8')
-            result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(output),
-                                     'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'], capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr.decode())
-            encoded = output.read_bytes()
-            self.assertEqual(len(encoded), 10 * 32)
-            self.assertEqual([int.from_bytes(encoded[i:i + 32], 'big') for i in range(0, len(encoded), 32)], values + [2, 1])
-            output.unlink()
+            for relation in ('partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1',
+                             'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'):
+                result = subprocess.run([sys.executable, str(SCRIPT), str(source), str(output), relation], capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr.decode())
+                encoded = output.read_bytes()
+                self.assertEqual(len(encoded), 10 * 32)
+                self.assertEqual([int.from_bytes(encoded[i:i + 32], 'big') for i in range(0, len(encoded), 32)], values + [2, 1])
+                output.unlink()
             source.write_text(source.read_text().replace(f'0x{values[0]:064x}', '0x' + '1' * 64))
             self.assertNotEqual(subprocess.run([sys.executable, str(SCRIPT), str(source), str(output),
                                                 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1'],

@@ -12,7 +12,7 @@ cc_work="$(realpath "$CC_MPC_WORK")"
 cc_memory_limit_kib="${CC_CO_NOIR_VIRTUAL_MEMORY_KIB:-4194304}"
 cc_phase_timeout_seconds="${CC_CO_NOIR_PHASE_TIMEOUT_SECONDS:-900}"
 cc_relation="${CC_INVENTORY_RELATION:-indivisible-star-v1}"
-case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2|partial-cycle-private-records-v1|partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
+case "$cc_relation" in indivisible-star-v1|partial-star-policy-v2|partial-cycle-private-records-v1|partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1|partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1) ;; *) printf 'Unsupported collaborative research relation\n' >&2; exit 1;; esac
 case "$cc_work/" in "$cc_repo/"*) printf 'Scratch must be outside the repository\n' >&2; exit 1;; esac
 [ "$(stat -c '%a' "$cc_work")" = 700 ] || { printf 'Scratch must be owner-only\n' >&2; exit 1; }
 
@@ -23,6 +23,7 @@ for cc_dir in configs inputs output public; do
 done
 mkdir "$cc_work/configs" "$cc_work/inputs" "$cc_work/output" "$cc_work/public"
 printf 'phase\tparty\texit_code\tcategory\n' > "$cc_work/public/diagnostics.tsv"
+printf 'phase\tparty\telapsed_seconds\tmax_rss_kib\n' > "$cc_work/public/performance.tsv"
 cc_current_phase=preflight
 cc_current_party=runner
 cc_failure_recorded=0
@@ -144,7 +145,20 @@ cc_phase() {
     fi
   done
   printf '%s phase elapsed-seconds and max-RSS-KiB by process:\n' "$cc_name"
-  for cc_id in 0 1 2; do if [ -f "output/time-$cc_name-$cc_id" ]; then cat "output/time-$cc_name-$cc_id"; fi; done
+  for cc_id in 0 1 2; do
+    cc_stats="output/time-$cc_name-$cc_id"
+    if [ -f "$cc_stats" ]; then
+      read -r cc_elapsed cc_rss < "$cc_stats"
+      if ! [[ "$cc_elapsed" =~ ^[0-9]+\.[0-9]{2}$ && "$cc_rss" =~ ^[0-9]+$ ]]; then
+        printf 'Malformed sanitized process metric\n' >&2
+        cc_record_failure "$cc_name" "$cc_id" 1 /dev/null
+        cc_failed=1
+      else
+        printf '%s\t%s\t%s\t%s\n' "$cc_name" "$cc_id" "$cc_elapsed" "$cc_rss" >> public/performance.tsv
+      fi
+      cat "$cc_stats"
+    fi
+  done
   [ "$cc_failed" -eq 0 ] || return 1
 }
 cc_current_phase=witness

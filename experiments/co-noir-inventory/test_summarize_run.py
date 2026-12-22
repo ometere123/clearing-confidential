@@ -62,6 +62,8 @@ class SanitizedRunSummaryTest(unittest.TestCase):
             self.assertEqual(private_records['relation'], 'partial-cycle-private-records-v1')
             rootpacked = summarize(Path(temporary), 'success', False, 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1')
             self.assertEqual(rootpacked['relation'], 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1')
+            tie = summarize(Path(temporary), 'success', False, 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1')
+            self.assertEqual(tie['relation'], 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1')
             unsafe = summarize(Path(temporary) / 'other', 'success', True, 'private-witness-name')
             self.assertEqual(unsafe['relation'], 'unknown')
 

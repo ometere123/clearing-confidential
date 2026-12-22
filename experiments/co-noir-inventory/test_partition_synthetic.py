@@ -201,6 +201,26 @@ class SyntheticPartitionTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(list(output.iterdir()), [])
 
+    def test_rootpacked_tie_baseline_has_same_public_statement_without_dual_potential(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, output = root / 'input.toml', root / 'groups'
+            output.mkdir()
+            values = fixed_rootpacked_dual_cycle()
+            del values['potential']
+            write_toml(source, values)
+            result = subprocess.run(['python3', str(PARTITIONER), str(source), str(output),
+                                     'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1'],
+                                    cwd=ROOT, check=False, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            groups = {path.stem: tomllib.loads(path.read_text(encoding='utf-8')) for path in output.glob('*.toml')}
+            self.assertEqual(set(groups['public-and-amounts']), {f'expected_{name}_root_{limb}' for name in ('policy', 'inventory', 'accepted', 'opening') for limb in ('hi', 'lo')} | {'transfer_high', 'transfer_low'})
+            original = tomllib.loads((root / 'input.toml').read_text(encoding='utf-8'))
+            self.assertEqual(groups['policies'], {key: original[key] for key in
+                                                 ('balance', 'spend_cap', 'reserve', 'min_receipt')})
+            self.assertNotIn('potential', groups['openings-and-selection'])
+            self.assertEqual({key for group in groups.values() for key in group}, set(values))
+
 
 if __name__ == '__main__':
     unittest.main()
