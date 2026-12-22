@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkVerifierBackend } from '@aztec/bb.js';
 import { requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
 import { pinnedCrsDirectory, profileFromFixture, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
+import { CRS_PROXY_RESPONSE_LIMIT_BYTES, installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const name=process.env.CC_INVENTORY_FIXTURE_NAME ?? 'fixtures-v1';
 if(!/^fixtures-[a-z0-9-]+$/.test(name)) throw new Error('Invalid fixture name');
@@ -46,6 +47,7 @@ const crsProfile=profileFromFixture(result,name);
 const crsCacheRoot=process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root,'..','.cc-proof-work','crs');
 const crsPath=pinnedCrsDirectory(crsCacheRoot,crsProfile);
 verifyExistingCrsEntries(crsPath,crsProfile);
+installProxyAwareFetch({ maxResponseBytes: CRS_PROXY_RESPONSE_LIMIT_BYTES });
 const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath,srsSize:crsProfile==='bb-srs-1048576-v1'?2**20:undefined});
 try {
   verifyPinnedCrsDirectory(crsPath,crsProfile);

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkVerifierBackend } from '@aztec/bb.js';
 import { pinnedCrsDirectory, profileFromFixture, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
-import { installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
+import { CRS_PROXY_RESPONSE_LIMIT_BYTES, installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
 import { Chain, TESTNET } from '../../../packages/stellar/src/client';
 import { assertConfidentialOpeningRootRpcAgreement, ConfidentialRoundClient, type ConfidentialOpeningRootPublicStatement } from '../../../packages/stellar/src/confidential-round';
 import { requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
@@ -58,6 +58,7 @@ const crsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..'
 const crsProfile = profileFromFixture(result, fixtureName);
 const crsPath = pinnedCrsDirectory(crsCacheRoot, crsProfile);
 verifyExistingCrsEntries(crsPath, crsProfile);
+installProxyAwareFetch({ maxResponseBytes: CRS_PROXY_RESPONSE_LIMIT_BYTES });
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath,
   srsSize: crsProfile === 'bb-srs-1048576-v1' ? 2 ** 20 : undefined });
 let proofVerified = false;
@@ -75,7 +76,6 @@ try {
   await api.destroy();
 }
 
-installProxyAwareFetch();
 const manifest = JSON.parse(readFileSync(path.join(root, 'deployments/testnet-confidential-round-v3.json'), 'utf8'));
 if (manifest.product !== 'clearing-confidential' || manifest.network !== 'stellar-testnet'
   || manifest.network_passphrase !== TESTNET.passphrase || manifest.contract_id !== context.contract_id

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkBackend, UltraHonkVerifierBackend } from '@aztec/bb.js';
 import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
+import { CRS_PROXY_RESPONSE_LIMIT_BYTES, installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
 import { compile_program, createFileManager } from '@noir-lang/noir_wasm';
 import { transformInventoryOutputOnlySource } from './inventory-output-only-transform.mts';
 
@@ -57,6 +58,7 @@ const { program } = await compile_program(createFileManager(project), project, (
 const crsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot, 'crs');
 const crsPath = pinnedCrsDirectory(crsCacheRoot, 'bb-srs-1048576-v1');
 verifyExistingCrsEntries(crsPath, 'bb-srs-1048576-v1');
+installProxyAwareFetch({ maxResponseBytes: CRS_PROXY_RESPONSE_LIMIT_BYTES });
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
 try {
   verifyPinnedCrsDirectory(crsPath, 'bb-srs-1048576-v1');

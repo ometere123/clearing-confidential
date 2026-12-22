@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T04:17:00Z",
+  "updated_at": "2026-12-22T04:30:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -655,7 +655,7 @@
     },
     {
       "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
-      "status": "dual_and_matched_tie_failed_before_proof; fresh_isolated_ultrahonk_proof_reproduced; classifier_and_crs_guard_local; hosted_successor_pending",
+      "status": "dual_retry_50970726941_in_progress; matched_tie_pending; fresh_cache_proof_and_verification_passed; proxy_download_fix_local; hosted_ci_50970688858_in_progress",
       "depends_on": [
         "DUAL-ROOTPACK-ULTRAHONK-V1",
         "MPC-REP3-COLLABORATIVE-PROOF"
@@ -683,10 +683,14 @@
         "experiments/co-noir-inventory/classify_failure.py and test_classify_failure.py: fixed non-sensitive failure categories for TLS authentication, connectivity, peer closure, timeout, frame/protocol, memory, panic and other known failure classes; classifier and complete co-noir suite pass 26 tests. These improvements postdate both failed runs.",
         "experiments/ultrahonk/scripts/crs-integrity.mjs and crs-integrity.test.mjs: profile-isolated CRS cache paths, exact public CRS file hash pins, pre-init stale-entry checks and post-init full verification; seven local unit tests pass. Full workspace typecheck and generated source reproducibility checks pass locally; hosted validation is pending.",
         "A fresh root-packed dual proof run used an empty profile-isolated CRS cache root. Barretenberg downloaded all three expected 1,048,576-point profile files; post-initialization SHA-256 checks matched the pinned profile. Proof generation 108.891 s, public verification 28.610 s, VK derivation 29.129 s, peak RSS 2,033,864,704 B, 10,304-byte proof. A separate public-only verifier process reloaded the saved artifact, verified it without a witness, and rejected a changed public field. Fixture: experiments/ultrahonk/inventory-link/fixtures-srs-isolated-repro-2026-12-22/. The source revision was d7d1cc8 with a dirty worktree, so this is not a clean-checkout reproduction.",
-        "Final local validation after the isolated-cache proof: pnpm -r --if-present typecheck and test, pnpm docs:check, 26 co-noir tests, 7 CRS integrity tests, 13 witness/context source-repro variants, all 19 static source families, actionlint v1.7.7, bash -n, JSON parse and git diff --check passed."
+        "Final local validation after the isolated-cache proof: pnpm -r --if-present typecheck and test, pnpm docs:check, 26 co-noir tests, 7 CRS integrity tests, 13 witness/context source-repro variants, all 19 static source families, actionlint v1.7.7, bash -n, JSON parse and git diff --check passed.",
+        "GitHub Actions dual retry 50970726941 is running with seed 11, accepted mask 9, merge_inputs=true and the updated finer failure classifier plus loopback communication telemetry. It is on pushed bc5b960; result not yet available.",
+        "Fresh-cache proof verifiers initially failed because Node fetch bypassed HTTPS_PROXY (ECONNREFUSED), then because the CLI proxy helper capped stdout at 16 MiB while Barretenberg requested a 32 MiB ranged CRS file (ENOBUFS). `installProxyAwareFetch` now keeps the 16 MiB default and accepts explicit bounds; CRS scripts opt into 64 MiB. `packages/cli/test/proxy-fetch.test.ts` exercises a full 32 MiB response.",
+        "With the proxy-aware 64 MiB option, `inventory-verify.mts` succeeded from a new empty cache, downloaded the pinned CRS via proxy, verified the proof without witness, and rejected a changed public field. `verify-inventory-output-only-proof.mts` succeeded from another empty cache, regenerated source/VK, and rejected changed inventory root and transfer fields. Neither run performed Soroban verification or settlement.",
+        "Final post-fix full workspace typecheck and CLI suite passed. `pnpm --filter @clearing-confidential/cli test` passed 4 tests including the 32 MiB proxy test. An initial disk-full retry was resolved by removing only six disposable fresh CRS caches under /tmp, freeing 365 MiB; repository fixtures and research were preserved."
       ],
-      "next_action": "Review and run the full local test/typecheck set, commit and push the profile-isolated CRS guard and safer failure classifier, and resolve hosted CI. Then repeat matched co-noir dual/tie experiments with current per-phase communication telemetry and finer safe categories; preserve the earlier result as inconclusive. In parallel, continue the accepted-inventory-to-canonical-output proof relation and Soroban verifier feasibility; settlement remains disabled until proof, live state, outputs, participant authorization and replay are soundly bound."
+      "next_action": "Resolve currently active CI run 50970688858 for bc5b960 and dual run 50970726941; do not cancel them with a new push. When the dual run completes, inspect its sanitized categories, timing, RSS and communication deltas. Then run the matched tie relation with the same settings and compare results. Finish docs validation, commit/push the local proxy fetch fix and obtain its hosted CI. Continue accepted-inventory/output proof relation and Soroban compatibility work in parallel; keep settlement gated."
     }
   ],
-  "next_action": "Commit/push the fully locally validated CRS reproducibility guard, fresh-cache proof artifact and safer co-noir classifier, then resolve hosted CI. Retry matched co-noir dual/tie experiments with current communication telemetry and finer safe categories. Continue accepted-inventory/output proof relation and Soroban verification feasibility in parallel; keep settlement gated until live inventory, exact output, authorization and replay binding are sound."
+  "next_action": "Resolve CI run 50970688858 and collaborative dual retry 50970726941. Then run matched co-noir tie with the current safe classifier/telemetry, compare only if both emit proofs or useful diagnostics, and commit/push the fresh-cache proxy fix. Continue mathematical inventory/output binding and Soroban verification feasibility, preserving the requirement for operator privacy and sound settlement authorization."
 }
