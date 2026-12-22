@@ -1049,6 +1049,26 @@
 - Next: resolve run `50927612838`, record the full hosted result, then implement exact live inventory/accepted-record and opening-to-output binding and continue the operator-private distributed computation work. Do not enable settlement from this fixed synthetic proof.
 
 
+## 2026-12-22 — recursive profile and net-receipt-floor correction
+
+- Reproduced the nested profile-resolution failure: V2 extended the net-output profile, which in turn extended the narrow profile that owns `powers_of_tau`; a one-level merge left the setup parameter undefined and failed with “Power must be between 1 and 28.” The proof runner now resolves the full inheritance chain and detects unknown parents/cycles.
+- Audited the V1 relation against canonical net-receipt semantics. It accepted a bounded gross-credit-offset counterexample because its floor constrained gross credit while allowing simultaneous debit. V1’s preserved public fixture has zero floors, so its previously deployed Testnet verifier evidence remains a verifier test only and does not validate nonzero floors.
+- Added versioned V2 constraint `debit[i] * credit[i] == 0`, plus a regression that compiles both pinned circuits, demonstrates V1 acceptance, demonstrates V2 rejection, and confirms a valid positive floor. The V2 proof regenerated with source/R1CS hashes `0e20c572…` / `cc2c365d…`; its 4,186-constraint proof verified locally.
+- Matching local Soroban verifier host tests passed 13/13 under the default budget; three V2 samples used 28,702,921 CPU-model / 298,565 memory-model units. This is host-model evidence, not V2 Testnet evidence.
+- Added a canonical-adapter differential regression for a positive net receipt floor. The case that would have gross credit `1` plus debit `4` while retaining net payer position `3` is rejected by canonical constraints; the selected canonical result matches the exhaustive tiny-domain objective oracle. The clearing-math package passed 8 Node tests, 26 Vitest cases and TypeScript typecheck locally.
+- Hosted run `50929260359` for `e402daa` completed successfully with all nine jobs green. This V2 work is newer and requires a complete hosted successor. No V2 verifier was deployed, and no asset settlement was enabled.
+- Immediate continuation: push the V2 correction and tie-aware dual-certificate update, then resolve the complete hosted successor including the cross-version semantic regression and fresh V2 proof/host verification. If hosted validation passes, build a matching isolated V2 stateless verifier and record valid/invalid proof evidence. Continue accepted-inventory/output linkage and operator-private computation next; no proof-only checkpoint closes those requirements.
+
+
+## 2026-12-22 — bounded dual certificate now includes record-ID tie
+
+- The prior four-edge MPC dual certificate established weighted discharge, total discharge and cash movement, but admitted a noncanonical equal-objective parallel-edge discharge. Replaced that objective scalarization with a bounded base-5 descending record-rank term. Fixture bounds use tie score at most 624, cash scale 625, total scale 38,125 and weighted scale 648,125; reduced-cost feasibility remains a linear ten-arc check.
+- Extended the independent harness to derive bounded residual potentials, compare against the canonical exhaustive oracle including the record-rank tie, and test a canonical higher-ID tie plus a lower-ID alternative. The canonical candidate passed secret-shared Rep3 validation; the noncanonical candidate, invalid dual, invalid primal, floor violation and endpoint opening mismatch were rejected with owner nets zeroed.
+- Repeated valid Rep3 samples measured 79.895–115.409 ms (median 101.431 ms; nearest-rank p95 115.409 ms), 4.05823 MB aggregate party communication, about 158 rounds, and 62.65–74.52 MB sampled process-group RSS. Artifact hashes and every scenario are in `experiments/mp-spdz/RESULTS-2026-12-22-dual-certificate.json`; deterministic Python oracle tests pass.
+- This is still a same-host, one-administrator predicate over a supplied primal/dual witness. It does not find the optimum, prove the relation publicly, bind arbitrary authenticated record IDs to the rank, prove completeness against live inventory, or authorize transfers. The exhaustive solver's 7.399 s / 469.13 MB result is not an equivalent comparison because it computes the optimum.
+- Next: extend accepted inventory and ciphertext/commitment binding into the relation and replace fixture ranks with authenticated ID ordering. In parallel retain the V2 net-floor cross-version CI audit, then deploy only the stateless V2 verifier after hosted CI passes. Settlement remains disabled until inventory/output proof linkage is sound.
+
+
 ## 2026-12-21 23:37 UTC — Public participant net-output Groth16 candidate
 
 - Added versioned `four-cycle-net-outputs-v1` on the existing fixed four-obligation BN254 dual relation. It binds three participant net positions in addition to weighted discharge, total discharge and cash. Signed nets are offset by 16 into 5-bit public fields; the fixture encodes `[3,-2,-1]` as `[19,14,15]`. A changed net witness and changed final public field reject.

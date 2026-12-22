@@ -89,6 +89,216 @@ FOUR_RECORD_CYCLE_FIXTURES = {
         [3, 0, 2, 0, 14, 0, 13, 0],
     ],
 }
+DUAL_CERTIFICATE_FIXTURES = {
+    "valid": {
+        "amounts": [4, 3, 2, 1], "accepted": [1, 1, 1, 1],
+        "discharge": [4, 3, 2, 1],
+        "policies": [[16, 1, 13, 0], [15, 1, 12, 1], [14, 0, 13, 0]],
+    },
+    "valid-positive-floors": {
+        "amounts": [4, 3, 2, 1], "accepted": [1, 1, 1, 1],
+        "discharge": [4, 3, 2, 1],
+        "policies": [[16, 1, 13, 0], [15, 1, 12, 2], [14, 0, 13, 1]],
+    },
+    "canonical-record-id-tie": {
+        "amounts": [1, 1, 1, 1], "accepted": [1, 0, 0, 1],
+        "discharge": [0, 0, 0, 1],
+        "policies": [[10, 9, 10, 0], [10, 0, 10, 0], [10, 0, 10, 0]],
+    },
+    "invalid-canonical-record-id-tie": {
+        "amounts": [1, 1, 1, 1], "accepted": [1, 0, 0, 1],
+        "discharge": [1, 0, 0, 0],
+        "policies": [[10, 9, 10, 0], [10, 0, 10, 0], [10, 0, 10, 0]],
+    },
+    "invalid-dual": {
+        "amounts": [4, 3, 2, 1], "accepted": [1, 1, 1, 1],
+        "discharge": [4, 3, 2, 1],
+        "policies": [[16, 1, 13, 0], [15, 1, 12, 1], [14, 0, 13, 0]],
+        "potential": [0, 0, 0], "root_potential": 0, "use_supplied_potential": True,
+    },
+    "invalid-primal": {
+        "amounts": [4, 3, 2, 1], "accepted": [1, 1, 1, 1],
+        "discharge": [3, 3, 2, 1],
+        "policies": [[16, 1, 13, 0], [15, 1, 12, 1], [14, 0, 13, 0]],
+        "potential": [1, 0, 0], "root_potential": 0,
+    },
+    "invalid-net-floor": {
+        "amounts": [4, 3, 2, 1], "accepted": [1, 1, 1, 1],
+        "discharge": [4, 3, 2, 1],
+        "policies": [[16, 1, 13, 1], [15, 1, 12, 0], [14, 0, 13, 0]],
+        "potential": [1, 0, 0], "root_potential": 0,
+    },
+    "invalid-opening": {
+        "amounts": [4, 3, 2, 1], "accepted": [1, 1, 1, 1],
+        "discharge": [4, 3, 2, 1],
+        "policies": [[16, 1, 13, 0], [15, 1, 12, 1], [14, 0, 13, 0]],
+        "potential": [1, 0, 0], "root_potential": 0,
+        "incoming_amount_override": {"party": 1, "edge": 0, "value": 5},
+    },
+}
+
+MAX_POLICY = 20
+MAX_EDGE_AMOUNT = 4
+MAX_EDGE_COUNT = 4
+MAX_TOTAL_DISCHARGE = MAX_EDGE_AMOUNT * MAX_EDGE_COUNT
+MAX_CASH_MOVEMENT = MAX_POLICY * 3
+MAX_TIE_SCORE = MAX_EDGE_AMOUNT * sum(5 ** i for i in range(MAX_EDGE_COUNT))
+CASH_SCALE = MAX_TIE_SCORE + 1
+TOTAL_SCALE = MAX_CASH_MOVEMENT * CASH_SCALE + MAX_TIE_SCORE + 1
+WEIGHT_SCALE = MAX_TOTAL_DISCHARGE * TOTAL_SCALE + MAX_CASH_MOVEMENT * CASH_SCALE + MAX_TIE_SCORE + 1
+EDGE_TIE_WEIGHTS = [5 ** i for i in range(MAX_EDGE_COUNT)]
+POTENTIAL_BOUND = 6_000_000
+
+
+def dual_objective_costs() -> list[int]:
+    """Scalarize (weighted, total, -cash, descending record-ID discharge)."""
+    return [-(weight * WEIGHT_SCALE + TOTAL_SCALE + EDGE_TIE_WEIGHTS[i])
+            for i, weight in enumerate((2, 1, 3, 2))] + [CASH_SCALE] * 3 + [0] * 3
+
+
+def derive_dual_potentials(case: dict) -> tuple[list[int], int]:
+    """Derive a feasible integer potential for the supplied residual graph.
+
+    Bellman-Ford runs over the public bounded experiment data in this harness;
+    the MPC program still checks the supplied potentials as private inputs.
+    A negative cycle means the proposed primal is not scalar-optimal.
+    """
+    edges = [(0, 1), (1, 2), (2, 0), (0, 1)]
+    net = [case["discharge"][0] + case["discharge"][3] - case["discharge"][2],
+           case["discharge"][1] - case["discharge"][0] - case["discharge"][3],
+           case["discharge"][2] - case["discharge"][1]]
+    debit = [max(value, 0) for value in net]
+    credit = [max(-value, 0) for value in net]
+    capacities = [case["amounts"][i] * case["accepted"][i] for i in range(4)]
+    for balance, reserve, cap, _ in case["policies"]:
+        capacities.append(min(cap, balance - reserve))
+    for party in range(3):
+        capacities.append(sum(case["amounts"][i] * case["accepted"][i]
+                              for i, (_, creditor) in enumerate(edges) if creditor == party))
+    lower = [0] * 7 + [policy[3] for policy in case["policies"]]
+    flow = case["discharge"] + debit + credit
+    tails = [0, 1, 2, 0, 3, 3, 3, 0, 1, 2]
+    heads = [1, 2, 0, 1, 0, 1, 2, 3, 3, 3]
+    costs = dual_objective_costs()
+    arcs = []
+    for f, lo, hi, cost, tail, head in zip(flow, lower, capacities, costs, tails, heads):
+        if f < hi:
+            arcs.append((tail, head, cost))
+        if f > lo:
+            arcs.append((head, tail, -cost))
+    distance = [0, 0, 0, 0]
+    for _ in range(3):
+        updated = False
+        for tail, head, cost in arcs:
+            if distance[head] > distance[tail] + cost:
+                distance[head] = distance[tail] + cost
+                updated = True
+        if not updated:
+            break
+    else:
+        if any(distance[head] > distance[tail] + cost for tail, head, cost in arcs):
+            raise ValueError("proposed primal has a negative residual cycle")
+    shift = -min(distance)
+    potential = [value + shift for value in distance[:3]]
+    root_potential = distance[3] + shift
+    if max(potential + [root_potential]) > POTENTIAL_BOUND:
+        raise ValueError("derived dual potential exceeds the experiment bound")
+    return potential, root_potential
+
+
+def dual_certificate_player_inputs(case: dict) -> list[list[int]]:
+    edges = [(0, 1), (1, 2), (2, 0), (0, 1)]
+    if case.get("use_supplied_potential"):
+        potential, root_potential = case["potential"], case["root_potential"]
+    else:
+        try:
+            potential, root_potential = derive_dual_potentials(case)
+        except ValueError:
+            # Non-optimal candidates have no feasible residual potential; a
+            # bounded placeholder lets the MPC verifier reject the witness.
+            potential, root_potential = [0, 0, 0], 0
+    inputs = []
+    for party in range(3):
+        values = []
+        for edge, (debtor, creditor) in enumerate(edges):
+            if debtor == party:
+                values.extend((case["amounts"][edge], case["accepted"][edge], case["discharge"][edge]))
+            if creditor == party:
+                amount = case["amounts"][edge]
+                override = case.get("incoming_amount_override")
+                if override and override["party"] == party and override["edge"] == edge:
+                    amount = override["value"]
+                values.extend((amount, case["accepted"][edge], case["discharge"][edge]))
+        values.extend(case["policies"][party])
+        values.append(potential[party])
+        if party == 0:
+            values.append(root_potential)
+        inputs.append(values)
+    return inputs
+
+
+def four_record_cycle_fixture_from_dual(case: dict) -> list[list[int]]:
+    a, accepted, policies = case["amounts"], case["accepted"], case["policies"]
+    return [
+        [a[0], accepted[0], a[2], accepted[2], a[3], accepted[3], *policies[0]],
+        [a[0], accepted[0], a[1], accepted[1], a[3], accepted[3], *policies[1]],
+        [a[1], accepted[1], a[2], accepted[2], *policies[2]],
+    ]
+
+
+def dual_certificate_oracle(case: dict) -> dict:
+    """Independently validate the proposed flow/potentials and objective."""
+    amounts, accepted, discharge = case["amounts"], case["accepted"], case["discharge"]
+    policies = case["policies"]
+    try:
+        potential, root_potential = (
+            (case["potential"], case["root_potential"])
+            if case.get("use_supplied_potential") else derive_dual_potentials(case)
+        )
+    except ValueError:
+        return {"feasible": False, "net_positions": [0, 0, 0]}
+    edges = [(0, 1), (1, 2), (2, 0), (0, 1)]
+    net = [discharge[0] + discharge[3] - discharge[2],
+           discharge[1] - discharge[0] - discharge[3],
+           discharge[2] - discharge[1]]
+    valid = all(1 <= amount <= 4 for amount in amounts)
+    valid = valid and all(flag in (0, 1) for flag in accepted)
+    valid = valid and all(0 <= flow <= amounts[i] * accepted[i] for i, flow in enumerate(discharge))
+    valid = valid and len(policies) == 3 and len(potential) == 3
+    for i, (balance, reserve, cap, floor) in enumerate(policies):
+        valid = valid and 0 <= reserve <= balance <= 20 and 0 <= cap <= 20 and 0 <= floor <= 4
+        valid = valid and net[i] <= cap and balance - net[i] >= reserve
+        valid = valid and (floor == 0 or net[i] <= -floor)
+    valid = valid and 0 <= root_potential <= POTENTIAL_BOUND and all(0 <= value <= POTENTIAL_BOUND for value in potential)
+    valid = valid and case.get("incoming_amount_override") is None
+
+    costs = dual_objective_costs()
+    flows = discharge + [max(value, 0) for value in net] + [max(-value, 0) for value in net]
+    lowers = [0] * 7 + [policy[3] for policy in policies]
+    capacities = [amounts[i] * accepted[i] for i in range(4)]
+    capacities.extend(min(cap, balance - reserve) for balance, reserve, cap, _ in policies)
+    for party in range(3):
+        capacities.append(sum(amounts[edge] * accepted[edge] for edge, (_, creditor) in enumerate(edges) if creditor == party))
+    potentials = potential + [root_potential]
+    tails = [0, 1, 2, 0, 3, 3, 3, 0, 1, 2]
+    heads = [1, 2, 0, 1, 0, 1, 2, 3, 3, 3]
+    if valid:
+        for flow, lower, capacity, cost, u, v in zip(flows, lowers, capacities, costs, tails, heads):
+            if flow < capacity and cost + potentials[u] - potentials[v] < 0:
+                valid = False
+            if flow > lower and -cost + potentials[v] - potentials[u] < 0:
+                valid = False
+
+    cycle = four_record_cycle_oracle(four_record_cycle_fixture_from_dual(case), include_discharge=True)
+    weighted = sum(flow * weight for flow, weight in zip(discharge, (2, 1, 3, 2)))
+    total = sum(discharge)
+    cash = sum(max(value, 0) for value in net)
+    tie_score = sum(flow * weight for flow, weight in zip(discharge, EDGE_TIE_WEIGHTS))
+    valid = valid and cycle["feasible"] and (weighted, total, cash, tie_score) == (
+        cycle["weighted"], cycle["total"], cycle["cash"],
+        sum(flow * weight for flow, weight in zip(cycle["discharge"], EDGE_TIE_WEIGHTS)),
+    )
+    return {"feasible": valid, "net_positions": net if valid else [0, 0, 0]}
 
 
 def write_inputs(root: Path, scenario: str, program: str) -> None:
@@ -102,6 +312,8 @@ def write_inputs(root: Path, scenario: str, program: str) -> None:
         values = BOUNDED_CYCLE_FIXTURES[scenario]
     elif program == "four-record-cycle":
         values = FOUR_RECORD_CYCLE_FIXTURES[scenario]
+    elif program == "four-record-dual-certificate":
+        values = dual_certificate_player_inputs(DUAL_CERTIFICATE_FIXTURES[scenario])
     else:
         values = FIXTURES[scenario]
     for party, pair in enumerate(values):
@@ -207,7 +419,7 @@ def parse_bounded_cycle_outputs(output: str, expected: dict) -> dict:
     return result
 
 
-def four_record_cycle_oracle(values: list[list[int]]) -> dict:
+def four_record_cycle_oracle(values: list[list[int]], include_discharge: bool = False) -> dict:
     """Enumerate all bounded discharge vectors for four directed records."""
     if len(values) != 3 or [len(party) for party in values] != [10, 10, 8]:
         raise ValueError("four-record fixture must contain 10/10/8 endpoint and policy inputs")
@@ -245,16 +457,19 @@ def four_record_cycle_oracle(values: list[list[int]]) -> dict:
             weighted = sum(discharge[i] * edges[i][6] for i in range(4))
             total = sum(discharge)
             cash = sum(max(position, 0) for position in net)
-            candidate = (weighted, total, -cash)
+            candidate = (weighted, total, -cash, tuple(reversed(discharge)))
             if best is None or candidate > best[0]:
-                best = candidate, net, weighted, total, cash
-    return {
+                best = candidate, net, weighted, total, cash, list(discharge)
+    result = {
         "feasible": best is not None,
         "weighted": best[2] if best else 0,
         "total": best[3] if best else 0,
         "cash": best[4] if best else 0,
         "net_positions": best[1] if best else [0, 0, 0],
     }
+    if include_discharge:
+        result["discharge"] = best[5] if best else [0, 0, 0, 0]
+    return result
 
 
 def sample_group_rss(pgid: int, page_size: int) -> tuple[int, int]:
@@ -283,6 +498,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         "partial-star": "cc_partial_star",
         "bounded-cycle": "cc_bounded_cycle",
         "four-record-cycle": "cc_four_record_cycle",
+        "four-record-dual-certificate": "cc_four_record_dual_certificate",
         "constraint": "cc_constraint",
     }[program]
     if protocol == "rep3":
@@ -291,7 +507,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         command = ["Scripts/compile-run.py", "-F", "128", "-E", "mascot", program_name, "--", "-N", "3", "-e"]
     if program == "bounded-cycle":
         command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
-    if program == "four-record-cycle":
+    if program in ("four-record-cycle", "four-record-dual-certificate"):
         command.extend(["--", "-OF", "."] if protocol == "rep3" else ["-OF", "."])
     started = time.perf_counter()
     process = subprocess.Popen(command, cwd=root, env=env, stdout=subprocess.PIPE,
@@ -305,7 +521,7 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         max_single = max(max_single, single_rss)
         time.sleep(0.05)
     output, _ = process.communicate()
-    if program in ("bounded-cycle", "four-record-cycle"):
+    if program in ("bounded-cycle", "four-record-cycle", "four-record-dual-certificate"):
         # MP-SPDZ stores output per party when -OF . is enabled. The harness
         # reads those separate files only to check the owner-routing fixture;
         # a single-admin runner can still inspect every party's output.
@@ -369,6 +585,13 @@ def run_once(root: Path, protocol: str, scenario: str, program: str) -> dict:
         except RuntimeError:
             print(output, file=sys.stderr)
             raise
+    if program == "four-record-dual-certificate":
+        expected = dual_certificate_oracle(DUAL_CERTIFICATE_FIXTURES[scenario])
+        try:
+            result["four_record_dual_certificate_outputs"] = parse_bounded_cycle_outputs(output, expected)
+        except RuntimeError:
+            print(output, file=sys.stderr)
+            raise
     return result
 
 
@@ -376,7 +599,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mp-spdz", required=True, type=Path, help="path to MP-SPDZ v0.4.4 distribution")
     parser.add_argument("--protocol", choices=("rep3", "mascot"), default="rep3")
-    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle", "four-record-cycle"), default="constraint")
+    parser.add_argument("--program", choices=("constraint", "weighted-optimizer", "partial-star", "bounded-cycle", "four-record-cycle", "four-record-dual-certificate"), default="constraint")
     parser.add_argument("--scenario", default="valid")
     parser.add_argument("--runs", type=int, default=5)
     args = parser.parse_args()
@@ -386,6 +609,7 @@ def main() -> None:
         "partial-star": PARTIAL_STAR_FIXTURES,
         "bounded-cycle": BOUNDED_CYCLE_FIXTURES,
         "four-record-cycle": FOUR_RECORD_CYCLE_FIXTURES,
+        "four-record-dual-certificate": DUAL_CERTIFICATE_FIXTURES,
     }[args.program]
     if args.scenario not in valid_scenarios:
         parser.error(f"scenario must be one of {', '.join(valid_scenarios)} for {args.program}")
@@ -396,6 +620,7 @@ def main() -> None:
         "partial-star": "cc_partial_star.mpc",
         "bounded-cycle": "cc_bounded_cycle.mpc",
         "four-record-cycle": "cc_four_record_cycle.mpc",
+        "four-record-dual-certificate": "cc_four_record_dual_certificate.mpc",
     }[args.program]
     source = Path(__file__).with_name(source_name)
     target = root / "Programs" / "Source" / source.name

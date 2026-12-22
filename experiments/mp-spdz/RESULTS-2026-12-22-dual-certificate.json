@@ -1,0 +1,438 @@
+{
+  "schema_version": "cc-mp-spdz-four-record-dual-certificate-v2",
+  "status": "local_functional_same_host_mpc_bounded_dual_certificate_v2; no_private_optimizer_no_zk_proof_no_settlement",
+  "source_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
+  "source_dirty": true,
+  "program": "cc_four_record_dual_certificate.mpc",
+  "program_sha256": "35da1d8c1acb50e209abee1e9d45da90a656862de0d9aca53ca5ec2fc8ad44f6",
+  "harness": "benchmark.py",
+  "harness_sha256": "778295ebb52c0dfbd24487d9043cb987b7ae31406651195d52a29ad2fc1f0c03",
+  "oracle_test": "test_dual_certificate.py",
+  "oracle_test_sha256": "1eec3befd49ef3030d816095d89c1370132a922bb7b8684ea1919bb82c17549b",
+  "toolchain": {
+    "name": "MP-SPDZ",
+    "version": "0.4.4",
+    "release_commit": "113c4e47dd94bca9ecab029d2f0abe649bea5c52",
+    "protocol": "malicious Rep3 over a 64-bit ring; three-party honest-majority setting",
+    "python": "3.12.14",
+    "command": "python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario valid --runs 5"
+  },
+  "network": {
+    "participants": 3,
+    "obligations": 4,
+    "directed_topology": [
+      "0->1",
+      "1->2",
+      "2->0",
+      "0->1"
+    ],
+    "weights": [
+      2,
+      1,
+      3,
+      2
+    ]
+  },
+  "certificate_relation": {
+    "proof_kind": "MPC predicate only; not a public zero-knowledge proof",
+    "function": "Check supplied private primal flows, policy feasibility, participant-origin endpoint agreement, and residual reduced-cost inequalities for a scalarized bounded objective.",
+    "arcs_checked": 10,
+    "arcs": "4 obligation + 3 debit + 3 receipt",
+    "potential_bound": [
+      0,
+      6000000
+    ],
+    "objective_order": "maximize weighted discharge; maximize total discharge; minimize cash movement; then lexicographically maximize discharge in descending record-ID order for the four-edge fixture",
+    "scalarization": {
+      "cash_scale": 625,
+      "total_scale": 38125,
+      "weighted_scale": 648125,
+      "tie_base": 5,
+      "max_tie_score": 624
+    },
+    "tie_semantics": "The canonical greater-ID parallel-edge tie is accepted; an equal weighted/total/cash candidate discharging the lower-ID record is rejected. This encoding only covers the fixed 4-edge bounded fixture."
+  },
+  "environment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "see /proc/cpuinfo",
+    "visible_logical_cpus": 5,
+    "cgroup_memory_limit_bytes": 17179869184,
+    "administrative_domains": 1,
+    "network": "localhost"
+  },
+  "compiler_summary": {
+    "integer_bits": 9254,
+    "integer_opens": 151,
+    "integer_triples": 15940,
+    "simple_multiplications": 15940,
+    "virtual_machine_rounds": 136,
+    "observed_rounds_approx": 158,
+    "expected_online_communication_mb": 0.769112,
+    "expected_offline_communication_mb": 3.25308
+  },
+  "valid_run_summary": {
+    "samples": 5,
+    "protocol_seconds_including_offline_online": [
+      0.101431,
+      0.107654,
+      0.0917517,
+      0.115409,
+      0.0798947
+    ],
+    "median_seconds": 0.101431,
+    "nearest_rank_p95_seconds": 0.115409,
+    "global_communication_mb": 4.05823,
+    "sampled_process_group_rss_mb": [
+      74.52,
+      67.45,
+      74.42,
+      62.65,
+      67.74
+    ]
+  },
+  "runs": {
+    "valid": [
+      {
+        "wall_seconds_including_compile_startup": 0.9291785829991568,
+        "mp_spdz_seconds_including_offline_and_online": 0.101431,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 74.52,
+        "max_sampled_single_process_rss_mb": 49.66,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            3,
+            -2,
+            -1
+          ]
+        }
+      },
+      {
+        "wall_seconds_including_compile_startup": 0.8920175189850852,
+        "mp_spdz_seconds_including_offline_and_online": 0.107654,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 67.45,
+        "max_sampled_single_process_rss_mb": 51.48,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            3,
+            -2,
+            -1
+          ]
+        }
+      },
+      {
+        "wall_seconds_including_compile_startup": 0.9249304270197172,
+        "mp_spdz_seconds_including_offline_and_online": 0.0917517,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 74.42,
+        "max_sampled_single_process_rss_mb": 48.33,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            3,
+            -2,
+            -1
+          ]
+        }
+      },
+      {
+        "wall_seconds_including_compile_startup": 0.7879489049955737,
+        "mp_spdz_seconds_including_offline_and_online": 0.115409,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 62.65,
+        "max_sampled_single_process_rss_mb": 46.4,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            3,
+            -2,
+            -1
+          ]
+        }
+      },
+      {
+        "wall_seconds_including_compile_startup": 0.7867191870172974,
+        "mp_spdz_seconds_including_offline_and_online": 0.0798947,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 67.74,
+        "max_sampled_single_process_rss_mb": 51.48,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            3,
+            -2,
+            -1
+          ]
+        }
+      }
+    ],
+    "valid-positive-floors": [
+      {
+        "wall_seconds_including_compile_startup": 0.6618689459864981,
+        "mp_spdz_seconds_including_offline_and_online": 0.0707195,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 62.18,
+        "max_sampled_single_process_rss_mb": 45.93,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            3,
+            -2,
+            -1
+          ]
+        }
+      }
+    ],
+    "canonical-record-id-tie": [
+      {
+        "wall_seconds_including_compile_startup": 0.7184618360188324,
+        "mp_spdz_seconds_including_offline_and_online": 0.0750862,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 62.72,
+        "max_sampled_single_process_rss_mb": 46.47,
+        "revealed_feasible": true,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": true,
+          "owner_scoped_net_positions": [
+            1,
+            -1,
+            0
+          ]
+        }
+      }
+    ],
+    "invalid-canonical-record-id-tie": [
+      {
+        "wall_seconds_including_compile_startup": 0.6648643449880183,
+        "mp_spdz_seconds_including_offline_and_online": 0.081206,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 63.35,
+        "max_sampled_single_process_rss_mb": 47.09,
+        "revealed_feasible": false,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": false,
+          "owner_scoped_net_positions": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "invalid-dual": [
+      {
+        "wall_seconds_including_compile_startup": 0.7609144309826661,
+        "mp_spdz_seconds_including_offline_and_online": 0.109564,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 71.31,
+        "max_sampled_single_process_rss_mb": 44.55,
+        "revealed_feasible": false,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": false,
+          "owner_scoped_net_positions": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "invalid-primal": [
+      {
+        "wall_seconds_including_compile_startup": 0.8666268580127507,
+        "mp_spdz_seconds_including_offline_and_online": 0.0667131,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 69.07,
+        "max_sampled_single_process_rss_mb": 52.82,
+        "revealed_feasible": false,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": false,
+          "owner_scoped_net_positions": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "invalid-net-floor": [
+      {
+        "wall_seconds_including_compile_startup": 0.6641602799936663,
+        "mp_spdz_seconds_including_offline_and_online": 0.0840799,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 69.26,
+        "max_sampled_single_process_rss_mb": 53.01,
+        "revealed_feasible": false,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": false,
+          "owner_scoped_net_positions": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "invalid-opening": [
+      {
+        "wall_seconds_including_compile_startup": 0.7272077199886553,
+        "mp_spdz_seconds_including_offline_and_online": 0.0833549,
+        "party0_sent_mb": 1.35276,
+        "party0_rounds_approx": 158,
+        "all_party_sent_mb": 4.05823,
+        "max_sampled_process_group_rss_mb": 63.96,
+        "max_sampled_single_process_rss_mb": 47.71,
+        "revealed_feasible": false,
+        "compiler_summary": "Expected communication is 0.769112 MB online and 3.25308 MB offline.",
+        "four_record_dual_certificate_outputs": {
+          "feasible": false,
+          "owner_scoped_net_positions": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "exhaustive_optimizer_reference": {
+    "source": "RESULTS-2026-12-21-four-record-cycle.json",
+    "scenario": "all-accepted",
+    "purpose": "Compute the bounded optimum by checking 625 candidates, not merely verify a supplied candidate.",
+    "one_sample_protocol_seconds_including_offline_online": 7.39912,
+    "global_communication_mb": 469.13,
+    "rounds_approx": 14263,
+    "sampled_process_group_rss_mb": 563.57,
+    "comparison_warning": "Not an equivalent-workload benchmark: certificate-check cost excludes the private optimization needed to produce primal/dual witnesses."
+  },
+  "limitations": [
+    "All three parties and their input files/processes were controlled on one host by one administrator; this is not independent administration or operator privacy.",
+    "The program verifies a supplied witness and does not compute the private optimum, prove record-level canonical tie behavior, or generate a standalone ZK proof.",
+    "No participant signature, authenticated live inventory root, ciphertext/opening equality, Soroban verification, wallet authorization, settlement, receipt, dropout recovery, or production key ceremony is included.",
+    "The experiment is fixed to four edges, three participants, small integer ranges, and a synthetic test set; no scale claim follows.",
+    "The public test output records only per-owner synthetic net positions and validity; never substitute private financial data."
+  ],
+  "scenarios": [
+    {
+      "name": "valid",
+      "samples": 5,
+      "accepted": true,
+      "net_positions": [
+        3,
+        -2,
+        -1
+      ]
+    },
+    {
+      "name": "valid-positive-floors",
+      "samples": 1,
+      "accepted": true,
+      "net_positions": [
+        3,
+        -2,
+        -1
+      ]
+    },
+    {
+      "name": "canonical-record-id-tie",
+      "samples": 1,
+      "accepted": true,
+      "net_positions": [
+        1,
+        -1,
+        0
+      ]
+    },
+    {
+      "name": "invalid-canonical-record-id-tie",
+      "samples": 1,
+      "accepted": false,
+      "net_positions": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "invalid-dual",
+      "samples": 1,
+      "accepted": false,
+      "net_positions": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "invalid-primal",
+      "samples": 1,
+      "accepted": false,
+      "net_positions": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "invalid-net-floor",
+      "samples": 1,
+      "accepted": false,
+      "net_positions": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "invalid-opening",
+      "samples": 1,
+      "accepted": false,
+      "net_positions": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

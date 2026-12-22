@@ -17,12 +17,17 @@ const toolchain = JSON.parse(readFileSync(path.join(moduleDir, "toolchain.json")
 const profileName = process.argv[2] ?? process.env.CC_NETTING_DUAL_PROFILE ?? "three-cycle-v1";
 const selectedProfile = toolchain.profiles[profileName];
 if (!selectedProfile) throw new Error(`Unsupported netting-dual profile: ${profileName}`);
-const profile = selectedProfile.extends
-  ? { ...toolchain.profiles[selectedProfile.extends], ...selectedProfile }
-  : selectedProfile;
-if (selectedProfile.extends && !toolchain.profiles[selectedProfile.extends]) {
-  throw new Error(`Unknown parent profile ${selectedProfile.extends} for ${profileName}`);
+function resolveProfile(name, ancestry = new Set()) {
+  const definition = toolchain.profiles[name];
+  if (!definition) throw new Error(`Unknown parent profile ${name} for ${profileName}`);
+  if (ancestry.has(name)) throw new Error(`Profile inheritance cycle for ${profileName}: ${[...ancestry, name].join(" -> ")}`);
+  if (!definition.extends) return { ...definition };
+  return {
+    ...resolveProfile(definition.extends, new Set([...ancestry, name])),
+    ...definition,
+  };
 }
+const profile = resolveProfile(profileName);
 const circuitPath = path.join(moduleDir, profile.source);
 const expectedSourceSha256 = profile.source_sha256;
 const expectedR1csSha256 = profile.r1cs_sha256;
@@ -78,6 +83,12 @@ function g2Bytes(point) {
 }
 function poseidonDecimal(poseidon, values) {
   return poseidon.F.toObject(poseidon(values.map((value) => BigInt(value)))).toString();
+}
+function policyCommitmentFor(poseidon, value) {
+  return poseidonDecimal(poseidon, [
+    value.domain_tag, value.policy_salt,
+    ...value.balance.flatMap((balance, i) => [balance, value.reserve[i], value.spend_cap[i], value.min_receipt[i]]),
+  ]);
 }
 function requireSafeFixturePath(directory) {
   const experimentRoot = path.resolve(moduleDir);
@@ -227,6 +238,38 @@ try {
   writeFileSync(outOfRangePolicyPath, JSON.stringify(outOfRangePolicy), { mode: 0o600 });
   expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, outOfRangePolicyPath, path.join(tempDir, "out-of-range-policy.wtns")]);
 
+  let positiveNetReceiptFloorWitnessAccepted = null;
+  let grossOffsetReceiptFloorRejected = null;
+  if (profile.enforce_net_receipt_floor === true) {
+    const positiveNetReceiptFloor = {
+      ...input,
+      min_receipt: ["0", "2", "1"],
+    };
+    positiveNetReceiptFloor.policy_commitment = policyCommitmentFor(poseidon, positiveNetReceiptFloor);
+    const positiveNetReceiptFloorPath = path.join(tempDir, "positive-net-receipt-floor.json");
+    const positiveNetReceiptFloorWtnsPath = path.join(tempDir, "positive-net-receipt-floor.wtns");
+    writeFileSync(positiveNetReceiptFloorPath, JSON.stringify(positiveNetReceiptFloor), { mode: 0o600 });
+    must(snarkjs, ["wtns", "calculate", witnessWasm, positiveNetReceiptFloorPath, positiveNetReceiptFloorWtnsPath]);
+    must(snarkjs, ["wtns", "check", r1cs, positiveNetReceiptFloorWtnsPath]);
+    positiveNetReceiptFloorWitnessAccepted = true;
+
+    // This has the same obligation net positions as the fixture but gives the
+    // net payer a gross credit of one and an extra debit of one. A gross-credit
+    // lower bound accepts it; an exact net-receipt policy must reject it.
+    const grossOffsetReceiptFloor = {
+      ...input,
+      min_receipt: ["1", "0", "0"],
+      debit: ["4", input.debit[1], input.debit[2]],
+      credit: ["1", input.credit[1], input.credit[2]],
+      output_cash: "4",
+    };
+    grossOffsetReceiptFloor.policy_commitment = policyCommitmentFor(poseidon, grossOffsetReceiptFloor);
+    const grossOffsetReceiptFloorPath = path.join(tempDir, "gross-offset-receipt-floor.json");
+    writeFileSync(grossOffsetReceiptFloorPath, JSON.stringify(grossOffsetReceiptFloor), { mode: 0o600 });
+    expectFailure(snarkjs, ["wtns", "calculate", witnessWasm, grossOffsetReceiptFloorPath, path.join(tempDir, "gross-offset-receipt-floor.wtns")]);
+    grossOffsetReceiptFloorRejected = true;
+  }
+
   const proof = JSON.parse(readFileSync(proofPath, "utf8"));
   const publicInputs = JSON.parse(readFileSync(publicPath, "utf8"));
   const verificationKey = JSON.parse(readFileSync(vkPath, "utf8"));
@@ -292,6 +335,8 @@ try {
       amount_above_supported_range_rejected: true,
       policy_balance_above_supported_range_rejected: true,
       dual_potential_above_supported_range_rejected: true,
+      positive_net_receipt_floor_witness_accepted: positiveNetReceiptFloorWitnessAccepted,
+      gross_credit_offset_for_positive_net_payer_rejected: grossOffsetReceiptFloorRejected,
     },
     limitations: [
       "The fixed circuit proves only its synthetic fixed-topology obligation amounts; it does not link to the Soroban inventory contract or prove completeness against real participant inventories.",

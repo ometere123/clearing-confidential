@@ -246,6 +246,20 @@
       "result_schema": "cc-groth16-four-cycle-net-outputs-v1",
       "public_net_offset": 16,
       "proof_relation": "Fixed three-participant/four-obligation divisible cycle; proves the bounded weighted/total/cash optimum and binds three offset-encoded participant net positions. The relation does not encode the canonical record-ID tie-break and is supported only when the optimum is unique. Poseidon commitments are synthetic and do not equal the deployed SHA-256 inventory roots."
+    },
+    "four-cycle-net-outputs-net-floor-v2": {
+      "extends": "four-cycle-net-outputs-v1",
+      "source": "four-cycle-net-outputs-net-floor-v2.circom",
+      "source_sha256": "0e20c57249b72f6810df44172b4263a5ba4dbc6b65df57e3ddf3b848cceb4100",
+      "r1cs_sha256": "cc2c365d86967ea2e5e206d6932a81b705075367f012b32d0139af5f46389184",
+      "constraints": 4186,
+      "wires": 3999,
+      "public_inputs": 9,
+      "private_inputs": 32,
+      "fixture_directory": "fixtures-four-cycle-net-outputs-net-floor-v2",
+      "result_schema": "cc-groth16-four-cycle-net-outputs-net-floor-v2",
+      "enforce_net_receipt_floor": true,
+      "proof_relation": "Fixed three-participant/four-obligation divisible cycle; proves bounded weighted/total/cash optimality, exact participant net positions, and net receipt floors by forbidding simultaneous debit and credit. This is a synthetic fixed graph, has no canonical record-ID tie-break, and is supported only where the optimum is unique. Poseidon commitments do not equal deployed SHA-256 inventory roots."
     }
   },
   "note": "Source and R1CS hashes are deterministic pins. The temporary local powers-of-tau and Groth16 keys use randomized contributions; proof and verification-key hashes are expected to differ across runs. No setup is security-qualified. The four-cycle-wide-v1 profile is retained as a reproducible baseline; four-cycle-narrow-dual-v1 uses a derived 14-bit normalized potential bound."

@@ -89,6 +89,29 @@ Controlled invalid Rep3 cases used 91 approximate rounds and 0.828 MB total part
 
 Compiler/runtime details, exact values and source/harness hashes are in [`RESULTS-2026-12-20.json`](RESULTS-2026-12-20.json). MP-SPDZ reported protocol time includes preprocessing/offline and online phases. The compiler estimates offline/online communication but the experiment did not separate their timings. Building `mascot-offline.x` was blocked by missing `clang++` and libsodium development headers; the insecure `Fake-Offline` path was deliberately not used. Sampled RSS is read every 50 ms and can miss spikes or double-count shared pages. Wall time includes compilation and startup.
 
+## Collaborative primal/dual certificate check
+
+`cc_four_record_dual_certificate.mpc` verifies a supplied secret-shared primal flow and normalized node-potential vector for the same fixed three-party/four-record network as the Groth16 proof candidate. Each debtor/creditor enters its own amount, acceptance bit and proposed discharge; each participant enters its policy and potential; party 0 enters the circulation-root potential. The program checks endpoint agreement, amount/acceptance bounds, conservation through net-derived debit/credit flows, policy floors/caps/reserves, and both forward and reverse reduced costs for the residual arcs. It opens only one certificate-valid bit and each participant's own net position.
+
+Reproduce against an MP-SPDZ v0.4.4 installation with:
+
+```sh
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario valid --runs 5
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario canonical-record-id-tie --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario invalid-canonical-record-id-tie --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario invalid-dual --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario invalid-primal --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario invalid-net-floor --runs 1
+python3 experiments/mp-spdz/benchmark.py --mp-spdz /path/to/mp-spdz-0.4.4 --protocol rep3 --program four-record-dual-certificate --scenario invalid-opening --runs 1
+python3 experiments/mp-spdz/test_dual_certificate.py
+```
+
+V2 encodes the bounded objective tuple (weighted discharge, total discharge, negative cash movement, descending record-ID discharge) with scales 648,125 / 38,125 / 625 and a base-5 tie score bounded by 624. Five valid protocol samples used 79.895–115.409 ms (median 101.431 ms), 4.05823 MB global traffic, about 158 rounds, and 62.65–74.52 MB sampled process-group RSS. Positive net-receipt floors and the canonical greater-ID parallel-edge tie passed. The equal-objective lower-ID alternative, malformed openings, wrong primal flow, wrong potentials, and net-payer receipt-floor violation all returned infeasible with owner nets zeroed. The bounded relation has ten arcs (four obligation, three debit, three receipt) and checks a linear number of residual inequalities. This is a certificate verifier, not a private optimizer or a public ZK proof: obtaining and secret-sharing a correct primal/dual witness is not solved by this program.
+
+On the same MP-SPDZ Rep3 setup, the existing exhaustive four-record solver searched 625 candidates and one all-accepted sample took 7.399 s, 469.13 MB and about 14,263 rounds. Those values are not a direct performance comparison: the new program checks a supplied candidate/certificate while the old program computes an optimum. The cost gap motivates testing a distributed optimizer that outputs secret-shared primal/dual witnesses, but does not show end-to-end speedup. The tie encoding uses fixture edge positions as descending record-ID ranks; arbitrary IDs, dynamic inventories and global tie semantics still need an authenticated proof relation.
+
+All processes ran on one host and under one administrator. This is not independent administration or operator privacy. The program is experimental and the exact source/harness hashes and runs are in [`RESULTS-2026-12-22-dual-certificate.json`](RESULTS-2026-12-22-dual-certificate.json).
+
 ## Security and architecture limits
 
 Each process reads its party's input file, but the files, MPC processes, and operator are all on one host in these experiments. Consequently, the benchmark does not establish the intended threat model in which organizations control separate endpoints and a central operator cannot inspect every witness. No key custody, participant identity, authenticated obligation inventory, commitment binding, dropout recovery, auditor disclosure or distributed proof generation is implemented. The feasibility program opens one bit; the weighted optimizer opens feasibility and selected-edge bits, which themselves are information.

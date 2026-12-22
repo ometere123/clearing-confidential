@@ -1,0 +1,163 @@
+"""Secret-shared verification of a bounded four-record primal/dual witness.
+
+The parties input participant-owned obligation openings, accepted flags,
+proposed partial discharges, participant policies, and each participant's
+normalized dual potential. Party 0 also supplies the root potential. The
+program checks primal feasibility and every residual reduced-cost condition
+for the same fixed 3-party/4-record flow relation used by the Groth16 circuit.
+It verifies a supplied certificate; it does not compute the optimum or create
+a public zero-knowledge proof. The three MP-SPDZ processes are same-host.
+"""
+from Compiler.types import sint
+from Compiler.library import print_ln_to
+
+EDGES = [(0, 1), (1, 2), (2, 0), (0, 1)]
+WEIGHTS = [2, 1, 3, 2]
+MAX_AMOUNT = 4
+MAX_POLICY = 20
+POTENTIAL_BOUND = 6000000
+# Exact bounded scalarization of (weighted discharge, total discharge,
+# negative cash movement, descending record-ID discharge). Per-edge amount is
+# at most 4, so base 5 encodes a unique lexicographic tie score under 624.
+MAX_TIE_SCORE = 624
+CASH_SCALE = MAX_TIE_SCORE + 1
+MAX_CASH_MOVEMENT = 60
+MAX_TOTAL_DISCHARGE = 16
+TOTAL_SCALE = MAX_CASH_MOVEMENT * CASH_SCALE + MAX_TIE_SCORE + 1
+WEIGHT_SCALE = MAX_TOTAL_DISCHARGE * TOTAL_SCALE + MAX_CASH_MOVEMENT * CASH_SCALE + MAX_TIE_SCORE + 1
+EDGE_TIE_WEIGHTS = [1, 5, 25, 125]
+EDGE_COSTS = [-(weight * WEIGHT_SCALE + TOTAL_SCALE + EDGE_TIE_WEIGHTS[i])
+              for i, weight in enumerate(WEIGHTS)]
+
+edge_amount = [None] * len(EDGES)
+edge_accepted = [None] * len(EDGES)
+edge_discharge = [None] * len(EDGES)
+opening_ok = sint(1)
+acceptance_ok = sint(1)
+discharge_agreement_ok = sint(1)
+
+participant_potential = [None] * 3
+root_potential = None
+balance = [None] * 3
+reserve = [None] * 3
+spend_cap = [None] * 3
+receipt_floor = [None] * 3
+
+# Every private field is entered by its participant owner. Both endpoints
+# independently enter each obligation amount/accepted bit/proposed discharge.
+for party in range(3):
+    for edge, (debtor, creditor) in enumerate(EDGES):
+        if debtor == party:
+            outgoing_amount = sint.get_input_from(party)
+            outgoing_accepted = sint.get_input_from(party)
+            outgoing_discharge = sint.get_input_from(party)
+            if edge_amount[edge] is None:
+                edge_amount[edge] = outgoing_amount
+                edge_accepted[edge] = outgoing_accepted
+                edge_discharge[edge] = outgoing_discharge
+            else:
+                opening_ok = opening_ok * (edge_amount[edge] == outgoing_amount)
+                acceptance_ok = acceptance_ok * (edge_accepted[edge] == outgoing_accepted)
+                discharge_agreement_ok = discharge_agreement_ok * (edge_discharge[edge] == outgoing_discharge)
+        if creditor == party:
+            incoming_amount = sint.get_input_from(party)
+            incoming_accepted = sint.get_input_from(party)
+            incoming_discharge = sint.get_input_from(party)
+            if edge_amount[edge] is None:
+                edge_amount[edge] = incoming_amount
+                edge_accepted[edge] = incoming_accepted
+                edge_discharge[edge] = incoming_discharge
+            else:
+                opening_ok = opening_ok * (edge_amount[edge] == incoming_amount)
+                acceptance_ok = acceptance_ok * (edge_accepted[edge] == incoming_accepted)
+                discharge_agreement_ok = discharge_agreement_ok * (edge_discharge[edge] == incoming_discharge)
+
+    balance[party] = sint.get_input_from(party)
+    reserve[party] = sint.get_input_from(party)
+    spend_cap[party] = sint.get_input_from(party)
+    receipt_floor[party] = sint.get_input_from(party)
+    participant_potential[party] = sint.get_input_from(party)
+    if party == 0:
+        root_potential = sint.get_input_from(party)
+
+domain_ok = sint(1)
+for edge in range(len(EDGES)):
+    domain_ok = domain_ok * (edge_amount[edge] >= 1) * (edge_amount[edge] <= MAX_AMOUNT)
+    domain_ok = domain_ok * ((edge_accepted[edge] == 0) + (edge_accepted[edge] == 1))
+    domain_ok = domain_ok * (edge_discharge[edge] >= 0) * (edge_discharge[edge] <= MAX_AMOUNT)
+    domain_ok = domain_ok * (edge_discharge[edge] <= edge_amount[edge] * edge_accepted[edge])
+for party in range(3):
+    domain_ok = domain_ok * (balance[party] >= 0) * (balance[party] <= MAX_POLICY)
+    domain_ok = domain_ok * (reserve[party] >= 0) * (reserve[party] <= balance[party])
+    domain_ok = domain_ok * (spend_cap[party] >= 0) * (spend_cap[party] <= MAX_POLICY)
+    domain_ok = domain_ok * (receipt_floor[party] >= 0) * (receipt_floor[party] <= MAX_AMOUNT)
+    domain_ok = domain_ok * (participant_potential[party] >= 0) * (participant_potential[party] <= POTENTIAL_BOUND)
+domain_ok = domain_ok * (root_potential >= 0) * (root_potential <= POTENTIAL_BOUND)
+
+net = [
+    edge_discharge[0] + edge_discharge[3] - edge_discharge[2],
+    edge_discharge[1] - edge_discharge[0] - edge_discharge[3],
+    edge_discharge[2] - edge_discharge[1],
+]
+debit = [(net[party] > 0).if_else(net[party], sint(0)) for party in range(3)]
+credit = [(net[party] < 0).if_else(-net[party], sint(0)) for party in range(3)]
+
+primal_ok = domain_ok * opening_ok * acceptance_ok * discharge_agreement_ok
+for party in range(3):
+    available = balance[party] - reserve[party]
+    debit_capacity = (spend_cap[party] < available).if_else(spend_cap[party], available)
+    incoming_capacity = sint(0)
+    for edge, (_, creditor) in enumerate(EDGES):
+        if creditor == party:
+            incoming_capacity = incoming_capacity + edge_amount[edge] * edge_accepted[edge]
+    primal_ok = primal_ok * (debit[party] <= debit_capacity)
+    primal_ok = primal_ok * (credit[party] >= receipt_floor[party])
+    primal_ok = primal_ok * (credit[party] <= incoming_capacity)
+
+# The circulation contains four obligation arcs, three debit arcs from root,
+# and three receipt arcs to root. For an arc u->v, cost c and flow f, every
+# open forward residual must satisfy c + pi[u] - pi[v] >= 0; every open reverse
+# residual must satisfy -c + pi[v] - pi[u] >= 0. These O(E+V) checks certify
+# minimum scalarized cost (W, D, -cash, descending record-ID discharge) for
+# this divisible network. This bounded tie encoding is not a general ID scheme.
+tail = [0, 1, 2, 0, 3, 3, 3, 0, 1, 2]
+head = [1, 2, 0, 1, 0, 1, 2, 3, 3, 3]
+cost = EDGE_COSTS + [CASH_SCALE, CASH_SCALE, CASH_SCALE, 0, 0, 0]
+flow = edge_discharge + debit + credit
+lower = [sint(0) for _ in range(7)] + receipt_floor
+capacity = [edge_amount[edge] * edge_accepted[edge] for edge in range(4)] + [None] * 3 + [None] * 3
+potential = participant_potential + [root_potential]
+for party in range(3):
+    available = balance[party] - reserve[party]
+    capacity[4 + party] = (spend_cap[party] < available).if_else(spend_cap[party], available)
+    capacity[7 + party] = sint(0)
+    for edge, (_, creditor) in enumerate(EDGES):
+        if creditor == party:
+            capacity[7 + party] = capacity[7 + party] + edge_amount[edge] * edge_accepted[edge]
+
+dual_ok = domain_ok * opening_ok * acceptance_ok * discharge_agreement_ok
+for arc in range(10):
+    u = tail[arc]
+    v = head[arc]
+    forward_open = flow[arc] < capacity[arc]
+    reverse_open = flow[arc] > lower[arc]
+    forward_reduced = cost[arc] + potential[u] - potential[v]
+    reverse_reduced = -cost[arc] + potential[v] - potential[u]
+    forward_ok = (1 - forward_open) + forward_open * (forward_reduced >= 0)
+    reverse_ok = (1 - reverse_open) + reverse_open * (reverse_reduced >= 0)
+    dual_ok = dual_ok * forward_ok * reverse_ok
+
+certificate_ok = primal_ok * dual_ok
+for party in range(3):
+    certificate_ok = certificate_ok * ((net[party] > 0).if_else(net[party], sint(0)) == debit[party])
+    certificate_ok = certificate_ok * ((net[party] < 0).if_else(-net[party], sint(0)) == credit[party])
+
+for party in range(3):
+    accepted_net = certificate_ok.if_else(net[party], sint(0))
+    print_ln_to(
+        party,
+        "participant=%s clearing_feasible=%s net=%s",
+        party,
+        certificate_ok.reveal_to(party),
+        accepted_net.reveal_to(party),
+    )

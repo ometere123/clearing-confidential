@@ -6,7 +6,7 @@
   "program": "cc_four_record_cycle.mpc",
   "program_sha256": "36ac2d5c8df76199096ea66dace55809d5c3ebc0c599973a9359a65fa7b27e5e",
   "harness": "benchmark.py",
-  "harness_sha256": "3a24fbaaf61c764afe1ca49bed2a45c556fbc38c25a0430a92f36bd950e4cf77",
+  "harness_sha256": "778295ebb52c0dfbd24487d9043cb987b7ae31406651195d52a29ad2fc1f0c03",
   "test_sha256": "5d49b72fc4bd870205de9b03794e2a8deb0450c48db564cbf5b1ed18810433bf",
   "toolchain": {
     "name": "MP-SPDZ",

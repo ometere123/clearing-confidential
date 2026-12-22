@@ -273,6 +273,30 @@ describe("canonical Clearing adapter", () => {
     expect(checked.result.net_positions.map((entry: any) => entry.net)).toEqual(["3", "-2", "-1"]);
   });
 
+  it("enforces receipt floors on net position rather than gross credit", () => {
+    const parties = [
+      { address: partyA, balance: "10", reserve: "0", max_debit: "4", min_receipt: "1", policy_version: 1 },
+      { address: partyB, balance: "10", reserve: "0", max_debit: "4", min_receipt: "0", policy_version: 1 },
+      { address: partyC, balance: "10", reserve: "0", max_debit: "4", min_receipt: "0", policy_version: 1 },
+    ];
+    const edges = [
+      { id: "1".padStart(64, "0"), debtor: partyA, creditor: partyB, amount: "4", version: 1, weight: 2, partial_allowed: true },
+      { id: "2".padStart(64, "0"), debtor: partyB, creditor: partyC, amount: "3", version: 1, weight: 1, partial_allowed: true },
+      { id: "3".padStart(64, "0"), debtor: partyC, creditor: partyA, amount: "2", version: 1, weight: 3, partial_allowed: true },
+      { id: "4".padStart(64, "0"), debtor: partyA, creditor: partyB, amount: "1", version: 1, weight: 2, partial_allowed: true },
+    ];
+    const round = makeSnapshot(parties, edges);
+    const checked = solveAndVerifyCanonicalSnapshot(round);
+    const oracle = exhaustiveCanonicalOracle(round);
+    expect(checked.verification.verified).toBe(true);
+    expect(oracle).toBeDefined();
+    expect(BigInt(checked.result.net_positions[0].net)).toBeLessThanOrEqual(-1n);
+    expect(checked.result.net_positions[0].net).not.toBe("3");
+    expect([checked.result.W, checked.result.D, checked.result.cash_moved]).toEqual([
+      oracle!.w.toString(), oracle!.d.toString(), oracle!.cash.toString(),
+    ]);
+  });
+
   it("differentially verifies MPC results for rejected-edge subsets against canonical Clearing", () => {
     const parties = [
       { address: partyA, balance: "6", reserve: "1", max_debit: "3", min_receipt: "0", policy_version: 1 },
