@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-Latest pushed checkpoint is `6e6eb312b2cac5fea98be5974fb95c58be7107ad` on the independent `work` branch, with Vercel Git deployment disabled by remote ancestor `86e74021042da14db72f3f7b92c6bf5e5305be45`. Local commit `d91fe9c` contains the contracts-workspace rustfmt correction and is not pushed. The working tree also contains Clippy-driven binding-struct and test-loop cleanup, plus integration-readiness/handover updates. GitHub Actions run `51001229673` for `6e6eb31` remains active: Rust stopped at the initial import-order check; `ultrahonk`, `contract`, `guards`, `actionlint`, and Groth16 generation/state-gate test passed; TypeScript is still active. Finish run `51001229673`, batch and push the verified local follow-ups, then validate successor CI without re-enabling Vercel deployments.
+Latest pushed checkpoint is `6e6eb312b2cac5fea98be5974fb95c58be7107ad` on the independent `work` branch, with Vercel Git deployment disabled by remote ancestor `86e74021042da14db72f3f7b92c6bf5e5305be45`. Local commits `d91fe9c` and `1f42098` are not pushed. GitHub Actions run `51001229673` for `6e6eb31` completed with failure because Rust stopped at import-order formatting. Guards, actionlint, UltraHonk, Testnet-compatible contract WASM, Groth16 generation/state-gate test, TypeScript and localnet integration passed; browser was skipped because Rust failed. The local formatting and Clippy corrections pass targeted checks. Push both local commits together and validate the exact tree in successor CI without re-enabling Vercel deployments.
 
 ## Current technical state
 
