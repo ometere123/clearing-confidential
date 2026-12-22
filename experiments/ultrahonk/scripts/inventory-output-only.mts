@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { Barretenberg, BackendType, UltraHonkBackend } from '@aztec/bb.js';
+import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 import { Noir } from '@noir-lang/noir_js';
 import { compile_program, createFileManager } from '@noir-lang/noir_wasm';
 import { transformInventoryOutputOnlySource } from './inventory-output-only-transform.mts';
@@ -96,13 +97,16 @@ const inventoryRoot = fieldLimbHex(privateInputs.expected_inventory_root_hi)
 const { program } = await compile_program(createFileManager(sourceDir), sourceDir, () => {});
 const noir = new Noir(program);
 const { witness } = await noir.execute(privateInputs);
-const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot, 'crs');
+const crsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot, 'crs');
+const crsPath = pinnedCrsDirectory(crsCacheRoot, 'bb-srs-1048576-v1');
+verifyExistingCrsEntries(crsPath, 'bb-srs-1048576-v1');
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
 const fixtureName = `fixtures-inventory-output-only-testnet-v1-${String(context.round_id).slice(0, 12)}`;
 const fixtureDir = path.join(root, 'experiments/ultrahonk/inventory-link', fixtureName);
 if (existsSync(fixtureDir)) throw new Error('Refusing to replace an existing proof fixture');
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 try {
+  verifyPinnedCrsDirectory(crsPath, 'bb-srs-1048576-v1');
   const sizes = await api.acirGetCircuitSizes(gunzipSync(Buffer.from(program.bytecode, 'base64')), false, false);
   const backend = new UltraHonkBackend(program.bytecode, api);
   const startedKey = Date.now();

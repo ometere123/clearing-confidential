@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { performance } from "node:perf_hooks";
 import { gunzipSync } from "node:zlib";
 import { Barretenberg, BackendType, UltraHonkBackend } from "@aztec/bb.js";
+import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from "./crs-integrity.mjs";
 import { Noir } from "@noir-lang/noir_js";
 import { compile_program, createFileManager } from "@noir-lang/noir_wasm";
 
@@ -17,7 +18,8 @@ const tempRoot = mkdtempSync(path.join(os.tmpdir(), "cc-ultrahonk-"));
 const project = path.join(tempRoot, "project");
 const poseidonPath = path.join(tempRoot, "poseidon");
 const poseidonCommit = "0880c371e88e583d39515fd3f877538657ac41eb";
-const srsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(os.tmpdir(), "cc-ultrahonk-crs");
+const srsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(os.tmpdir(), "cc-ultrahonk-crs");
+const srsPath = pinnedCrsDirectory(srsCacheRoot, "bb-default-v1");
 const fixtureDir = path.join(experimentRoot, "fixtures");
 const sampleCount = 5;
 const requiredSrsFiles = ["bn254_g1_compressed.dat", "bn254_g2.dat", "grumpkin_g1_v2.flat.dat"];
@@ -73,6 +75,7 @@ try {
   installProxyAwareFetch();
   mkdirSync(project, { recursive: true });
   mkdirSync(srsPath, { recursive: true, mode: 0o700 });
+  verifyExistingCrsEntries(srsPath, "bb-default-v1");
   git(["clone", "--depth", "1", "--branch", "v0.3.0", "https://github.com/noir-lang/poseidon.git", poseidonPath]);
   const observedPoseidonCommit = git(["-C", poseidonPath, "rev-parse", "HEAD"]);
   if (observedPoseidonCommit !== poseidonCommit) throw new Error(`Poseidon v0.3.0 resolved to unexpected commit ${observedPoseidonCommit}.`);
@@ -94,6 +97,7 @@ try {
     crsPath: srsPath,
     logger: (message) => process.stderr.write(`${message}\n`),
   });
+  verifyPinnedCrsDirectory(srsPath, "bb-default-v1");
   const backendAndSrsInitMs = performance.now() - apiStarted;
   const circuitSizes = await api.acirGetCircuitSizes(gunzipSync(Buffer.from(artifact.bytecode, "base64")), false, false);
 

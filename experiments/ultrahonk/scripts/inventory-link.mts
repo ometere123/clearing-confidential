@@ -17,6 +17,7 @@ import { computeConfidentialInventoryRoots, computeConfidentialOpeningAttestatio
 import { solveAndVerifyCanonicalSnapshot } from '../../../packages/clearing-math/src/canonical';
 import { expectedInputsFromInventoryResearchSnapshot } from './inventory-state.mts';
 import { encodeInventoryResearchPublicStatement, encodePackedInventoryResearchPublicStatement, requireExpectedInventoryPublicInputs } from './inventory-verifier-policy.mts';
+import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const dir = path.join(root, 'experiments/ultrahonk/inventory-link');
@@ -1180,10 +1181,15 @@ if (process.argv.includes('--prove')) {
       return new Response(bytes.subarray(0,i),{status:Number(bytes.subarray(i+mark.length).toString('ascii')),headers:{'content-type':'application/octet-stream'}});
     };
   }
-  const crsPath=process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot,'crs');
+  const srsSize=((dynamicCountMode && openingRootMode) || openingRootAcceptedSubsetMode || openingRootDynamicSubsetMode)?2**20:undefined;
+  const crsProfile=srsSize===undefined?'bb-default-v1':'bb-srs-1048576-v1';
+  const crsCacheRoot=process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot,'crs');
+  const crsPath=pinnedCrsDirectory(crsCacheRoot,crsProfile);
   mkdirSync(crsPath,{recursive:true,mode:0o700});
-  const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath,srsSize:(dynamicCountMode && openingRootMode) || openingRootAcceptedSubsetMode || openingRootDynamicSubsetMode?2**20:undefined});
+  verifyExistingCrsEntries(crsPath,crsProfile);
+  const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath,srsSize});
   try {
+    const crsFiles=verifyPinnedCrsDirectory(crsPath,crsProfile);
     const circuitSizes=await api.acirGetCircuitSizes(gunzipSync(Buffer.from(program.bytecode,'base64')),false,false);
     const backend=new UltraHonkBackend(program.bytecode,api);
     const options={verifierTarget:'evm' as const};
@@ -1200,8 +1206,7 @@ if (process.argv.includes('--prove')) {
     writeFileSync(path.join(output,'verification-key.bin'),verificationKey);
     if (openingRootTestnetContextMode) writeFileSync(path.join(output,'circuit.nr'),canonicalSource);
     if (liveContext) writeFileSync(path.join(output,'context.json'),JSON.stringify(liveContext,null,2)+'\n');
-    const crsFiles=['bn254_g1_compressed.dat','bn254_g2.dat','grumpkin_g1_v2.flat.dat'].map(name=>({name,sha256:sha(readFileSync(path.join(crsPath,name))).toString('hex')}));
-    Object.assign(result,{status:'local_zk_proof_verified',proof_bytes:proof.proof.length,public_inputs:proof.publicInputs.length,verification_key_bytes:verificationKey.length,proof_sha256:sha(proof.proof).toString('hex'),verification_key_sha256:sha(verificationKey).toString('hex'),circuit_sizes:circuitSizes,verification_key_ms:keyMs,proof_generation_ms:proveMs,verification_ms:verifyMs,peak_process_rss_bytes:process.resourceUsage().maxRSS*1024,altered_public_input_rejected:true,proof_system:'UltraHonk EVM transcript, ZK enabled, single-threaded WASM',runs:1,source_commit:executionCommit,source_dirty:executionDirty,script_sha256:scriptHash,node_version:process.version,noir_version:program.noir_version,bb_js_version:'5.3.0',platform:`${os.platform()} ${os.release()} ${os.arch()}`,cpu_model:os.cpus()[0]?.model,logical_cpus:os.cpus().length,total_memory_bytes:os.totalmem(),crs_files:crsFiles});
+    Object.assign(result,{status:'local_zk_proof_verified',proof_bytes:proof.proof.length,public_inputs:proof.publicInputs.length,verification_key_bytes:verificationKey.length,proof_sha256:sha(proof.proof).toString('hex'),verification_key_sha256:sha(verificationKey).toString('hex'),circuit_sizes:circuitSizes,verification_key_ms:keyMs,proof_generation_ms:proveMs,verification_ms:verifyMs,peak_process_rss_bytes:process.resourceUsage().maxRSS*1024,altered_public_input_rejected:true,proof_system:'UltraHonk EVM transcript, ZK enabled, single-threaded WASM',crs_profile:crsProfile,runs:1,source_commit:executionCommit,source_dirty:executionDirty,script_sha256:scriptHash,node_version:process.version,noir_version:program.noir_version,bb_js_version:'5.3.0',platform:`${os.platform()} ${os.release()} ${os.arch()}`,cpu_model:os.cpus()[0]?.model,logical_cpus:os.cpus().length,total_memory_bytes:os.totalmem(),crs_files:crsFiles});
     writeFileSync(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n');
   } finally { await api.destroy(); }
 } else result.limitations=(result.limitations as string[]).concat('no proof generated or verified in this run');

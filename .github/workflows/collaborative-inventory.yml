@@ -39,6 +39,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Check sanitized diagnostic output allow-list
         run: |
+          python3 experiments/co-noir-inventory/test_classify_failure.py
           python3 experiments/co-noir-inventory/test_summarize_run.py
           python3 experiments/co-noir-inventory/test_run_preflight.py
           python3 experiments/co-noir-inventory/test_partition_synthetic.py

@@ -313,6 +313,7 @@ jobs:
           CC_TEST_TMP: ${{ runner.temp }}
         run: |
           npm ci --prefix experiments/ultrahonk --ignore-scripts
+          node --test experiments/ultrahonk/scripts/crs-integrity.test.mjs
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-source-repro-test.mts
           pnpm exec tsx experiments/ultrahonk/scripts/regenerate-inventory-sources.mts
           pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts

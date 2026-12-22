@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkBackend, UltraHonkVerifierBackend } from '@aztec/bb.js';
+import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 import { compile_program, createFileManager } from '@noir-lang/noir_wasm';
 import { transformInventoryOutputOnlySource } from './inventory-output-only-transform.mts';
 
@@ -53,9 +54,12 @@ mkdirSync(path.join(project, 'src'), { recursive: true, mode: 0o700 });
 writeFileSync(path.join(project, 'Nargo.toml'), '[package]\nname = "cc_inventory_output_only_verify_v1"\ntype = "bin"\nauthors = ["Clearing Confidential"]\n', { flag: 'wx', mode: 0o600 });
 writeFileSync(path.join(project, 'src/main.nr'), source, { flag: 'wx', mode: 0o600 });
 const { program } = await compile_program(createFileManager(project), project, () => {});
-const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot, 'crs');
+const crsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.join(workRoot, 'crs');
+const crsPath = pinnedCrsDirectory(crsCacheRoot, 'bb-srs-1048576-v1');
+verifyExistingCrsEntries(crsPath, 'bb-srs-1048576-v1');
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
 try {
+  verifyPinnedCrsDirectory(crsPath, 'bb-srs-1048576-v1');
   const backend = new UltraHonkBackend(program.bytecode, api);
   const derivedKey = await backend.getVerificationKey({ verifierTarget: 'evm' });
   assert.equal(Buffer.from(derivedKey).equals(verificationKey), true, 'verification key must derive from the regenerated relation');

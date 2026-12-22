@@ -75,16 +75,7 @@ cd "$cc_work"
 cc_current_phase=preflight
 python3 "$cc_repo/experiments/co-noir-inventory/expected_public.py" "$CC_SYNTHETIC_INPUT" public/expected-public-input "$cc_relation"
 cc_diagnose() {
-  if grep -qiE 'out of memory|memory allocation|cannot allocate memory' "$1"; then printf 'memory_allocation'
-  elif grep -qiE 'unsupported|not implemented' "$1"; then printf 'unsupported_operation'
-  elif grep -qiE 'certificate|handshake|connection refused|connection reset|tls|transport' "$1"; then printf 'mpc_transport'
-  elif grep -qiE 'panicked|panic at|thread .*panic' "$1"; then printf 'prover_panic'
-  elif grep -qiE 'no such file|cannot find.*file' "$1"; then printf 'missing_file'
-  elif grep -qiE 'command not found|executable file not found' "$1"; then printf 'command_missing'
-  elif grep -qiE 'permission denied|operation not permitted' "$1"; then printf 'permission_denied'
-  elif grep -qiE 'could not execute|failed to spawn|failed to launch' "$1"; then printf 'process_launcher_failure'
-  elif grep -qiE 'parse error|deserializ|invalid input format' "$1"; then printf 'input_parsing'
-  else printf 'unclassified'; fi
+  python3 "$cc_repo/experiments/co-noir-inventory/classify_failure.py" "$1"
 }
 cc_record_failure() {
   local cc_phase_name="$1" cc_party="$2" cc_status="$3" cc_log="$4" cc_category

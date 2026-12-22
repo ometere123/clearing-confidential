@@ -12,6 +12,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkBackend, UltraHonkVerifierBackend } from '@aztec/bb.js';
+import { pinnedCrsDirectory, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 import { compile_program, createFileManager } from '@noir-lang/noir_wasm';
 import { Chain, TESTNET } from '../../../packages/stellar/src/client';
 import { ConfidentialRoundClient } from '../../../packages/stellar/src/confidential-round';
@@ -162,10 +163,13 @@ const binding = offline ? undefined : await (async () => {
   return state;
 })();
 
-const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..', '.cc-proof-work', 'crs');
+const crsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..', '.cc-proof-work', 'crs');
+const crsPath = pinnedCrsDirectory(crsCacheRoot, 'bb-srs-1048576-v1');
+verifyExistingCrsEntries(crsPath, 'bb-srs-1048576-v1');
 const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath, srsSize: 2 ** 20 });
 let verifyProject: string | undefined;
 try {
+  verifyPinnedCrsDirectory(crsPath, 'bb-srs-1048576-v1');
   const workRoot = path.resolve(process.env.CC_INVENTORY_WORK_DIR ?? path.resolve(root, '..', '.cc-proof-work'));
   mkdirSync(workRoot, { recursive: true, mode: 0o700 });
   const project = mkdtempSync(path.join(workRoot, 'verify-inventory-opening-root-'));

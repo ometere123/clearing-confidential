@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkVerifierBackend } from '@aztec/bb.js';
+import { pinnedCrsDirectory, profileFromFixture, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 import { installProxyAwareFetch } from '../../../packages/cli/src/proxy-fetch';
 import { Chain, TESTNET } from '../../../packages/stellar/src/client';
 import { assertConfidentialOpeningRootRpcAgreement, ConfidentialRoundClient, type ConfidentialOpeningRootPublicStatement } from '../../../packages/stellar/src/confidential-round';
@@ -53,10 +54,15 @@ if (!result.public_output || result.public_output.transfers?.length !== 2
   throw new Error('Public transfer projection does not match the specialized participant context and proof fields');
 }
 
-const crsPath = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..', '.cc-proof-work', 'crs');
-const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath });
+const crsCacheRoot = process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root, '..', '.cc-proof-work', 'crs');
+const crsProfile = profileFromFixture(result, fixtureName);
+const crsPath = pinnedCrsDirectory(crsCacheRoot, crsProfile);
+verifyExistingCrsEntries(crsPath, crsProfile);
+const api = await Barretenberg.new({ backend: BackendType.Wasm, threads: 1, crsPath,
+  srsSize: crsProfile === 'bb-srs-1048576-v1' ? 2 ** 20 : undefined });
 let proofVerified = false;
 try {
+  verifyPinnedCrsDirectory(crsPath, crsProfile);
   const verifier = new UltraHonkVerifierBackend(api);
   proofVerified = await verifier.verifyProof({ proof, publicInputs, verificationKey }, { verifierTarget: 'evm' });
   if (!proofVerified) throw new Error('Public proof does not verify under its pinned UltraHonk key');

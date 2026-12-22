@@ -20,6 +20,7 @@ class SanitizedRunSummaryTest(unittest.TestCase):
                 'witness\t0\t127\tmissing_file\n'
                 'prove\t1\t1\tmpc_transport\n'
                 'prove\t2\t124\tphase_timeout\n'
+                'prove\t0\t1\tmpc_peer_closed\n'
                 'witness\t1\t1\tprivate-secret-value\n'
                 'unknown\t1\t1\tinput_parsing\n'
                 'merge\tGSECRET\t1\tinput_parsing\n',
@@ -37,6 +38,7 @@ class SanitizedRunSummaryTest(unittest.TestCase):
                 {'phase': 'witness', 'party': '0', 'exit_code': 127, 'category': 'missing_file'},
                 {'phase': 'prove', 'party': '1', 'exit_code': 1, 'category': 'mpc_transport'},
                 {'phase': 'prove', 'party': '2', 'exit_code': 124, 'category': 'phase_timeout'},
+                {'phase': 'prove', 'party': '0', 'exit_code': 1, 'category': 'mpc_peer_closed'},
             ])
             encoded = json.dumps(result)
             self.assertNotIn('GSECRET', encoded)

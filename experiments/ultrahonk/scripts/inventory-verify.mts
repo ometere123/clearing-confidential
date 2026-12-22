@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Barretenberg, BackendType, UltraHonkVerifierBackend } from '@aztec/bb.js';
 import { requireExpectedInventoryPublicInputs, requirePinnedInventoryResearchCircuit } from './inventory-verifier-policy.mts';
+import { pinnedCrsDirectory, profileFromFixture, verifyExistingCrsEntries, verifyPinnedCrsDirectory } from './crs-integrity.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const name=process.env.CC_INVENTORY_FIXTURE_NAME ?? 'fixtures-v1';
 if(!/^fixtures-[a-z0-9-]+$/.test(name)) throw new Error('Invalid fixture name');
@@ -41,9 +42,13 @@ requirePinnedInventoryResearchCircuit(readFileSync(path.join(root,'experiments/u
 const expectedPath=process.env.CC_INVENTORY_EXPECTED_PUBLIC_INPUTS;
 if(expectedPath) requireExpectedInventoryPublicInputs(publicInputs,JSON.parse(readFileSync(expectedPath,'utf8')));
 if(sha(proof)!==result.proof_sha256 || sha(verificationKey)!==result.verification_key_sha256) throw new Error('Public artifact hash mismatch');
-const crsPath=process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root,'..','.cc-proof-work','crs');
-const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath});
+const crsProfile=profileFromFixture(result,name);
+const crsCacheRoot=process.env.CC_ULTRAHONK_CRS_DIR ?? path.resolve(root,'..','.cc-proof-work','crs');
+const crsPath=pinnedCrsDirectory(crsCacheRoot,crsProfile);
+verifyExistingCrsEntries(crsPath,crsProfile);
+const api=await Barretenberg.new({backend:BackendType.Wasm,threads:1,crsPath,srsSize:crsProfile==='bb-srs-1048576-v1'?2**20:undefined});
 try {
+  verifyPinnedCrsDirectory(crsPath,crsProfile);
   const backend=new UltraHonkVerifierBackend(api);
   const options={verifierTarget:'evm' as const};
   if(!(await backend.verifyProof({proof,publicInputs,verificationKey},options))) throw new Error('Public fixture proof rejected');
