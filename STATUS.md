@@ -2,13 +2,13 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Latest continuation — 2026-12-22 07:30 UTC
+## Latest continuation — 2026-12-22 07:34 UTC
 
 Fast-forwarded cleanly from `27ff2d08e4894b801296a3b6e83e1c2f70a9c95b` to remote `86e74021042da14db72f3f7b92c6bf5e5305be45`, which disables automatic Vercel Git deployments. Local proof-gate work remains intact. The bounded gate has a matching TypeScript SDK for BN254 context derivation, record-ID scalars, exact 18-field statement encoding and participant signer preflight. Rust/Soroban and TypeScript share an exact XDR/SHA test vector.
 
 A dynamic, owner-only witness pipeline recomputed all seven accepted record/policy commitments before proving. A fixed-context 18-input proof passed the actual BN254 verifier through the stateful gate after the actual local `confidential-round` contract created, bilaterally accepted, sealed and served the synthetic four-record inventory. Mutated output and malformed proof were rejected without changing open state; replay after acceptance was rejected. One local host-model verification measured 33,316,597 CPU / 753,247 memory-cost units. The test uses test-harness authorization, synthetic values, a fixed zero network ID and a disposable single-contributor setup. It is not Testnet evidence, operator-private proof, or settlement. Current settlement remains disabled.
 
-The real-contract integration test passes locally (1/1). Earlier focused checks pass: proof-gate Rust tests 12/12, SDK tests 130/130, SDK typecheck and generated docs check. The CI runner recreates the context-specific synthetic witness in an owner-only temporary directory and removes it after proving; fresh hosted validation is pending. Next validate this integration in hosted CI, then replace test-harness participant authorization with independently controlled participant transactions and establish operator-private computation before any settlement path.
+The real-contract integration test passes locally (1/1). Earlier focused checks pass: proof-gate Rust tests 12/12, SDK tests 130/130, SDK typecheck and generated docs check. Hosted run `51001229673` is testing the consolidated commit. Its Rust job found only an import-order formatting issue in the new integration test; the contracts-workspace formatter and proof integration now pass locally. The TypeScript, WASM and Groth16 jobs were still running at this update. A formatting-only follow-up will wait until that run finishes to avoid overlapping expensive proof jobs. Then replace test-harness participant authorization with independently controlled participant transactions and establish operator-private computation before any settlement path.
 
 ## Current continuation checkpoint — 2026-12-22 06:05 UTC
 

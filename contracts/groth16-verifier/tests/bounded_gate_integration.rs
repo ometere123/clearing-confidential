@@ -1,8 +1,8 @@
 use clearing_confidential_groth16_verifier::Groth16Verifier;
-use clearing_confidential_round::{ConfidentialRound, ConfidentialRoundClient, ParticipantPolicy};
 use clearing_confidential_proof_gate::{
     Bn254Groth16Proof, BoundedOutputState, ConfidentialProofGate, ConfidentialProofGateClient,
 };
+use clearing_confidential_round::{ConfidentialRound, ConfidentialRoundClient, ParticipantPolicy};
 use soroban_sdk::{testutils::Ledger as _, Address, BytesN, Env, Vec};
 use std::{env, path::PathBuf};
 
