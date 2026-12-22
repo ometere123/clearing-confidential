@@ -2,7 +2,17 @@
 
 This is an implementation checkpoint, not a product release or completion claim. The attached PRD remains the acceptance source; see [`ACCEPTANCE_MATRIX.md`](ACCEPTANCE_MATRIX.md).
 
-## Current continuation checkpoint — 2026-12-22 04:40 UTC
+## Current continuation checkpoint — 2026-12-22 04:50 UTC
+
+Latest pushed `work` is `5180a9d1b3eecf789e196d6c655e625a80bdac3b`; local work now adds bounded accepted-mask coverage and explicit fail-closed checks. Hosted CI `50973768642` remains active. The original Clearing repository and infrastructure remain untouched.
+
+The residual-dual bounded relation was exercised over all 16 four-record accepted masks without generating new proofs. Non-empty masks `1,3,7,8,9,10,11,15` passed the inherited canonical optimizer/certificate and relation mutation checks. Empty inventory is now rejected explicitly. Masks `2,4,5,6,12,13,14` fail closed because their canonical result requires a payer topology outside this candidate's public statement (participant 0 paying participants 1 and/or 2). CI is expanded to run all eight supported masks and assert rejection of the other eight. These remain three-participant/four-record witness checks; they do not generalize the network or prove on Soroban.
+
+Collaborative retry `50970726941` completed unsuccessfully: three shared witnesses passed in 4.62 seconds each; verification-key generation took 7.842 seconds. Three proof processes then failed after 1,268.26–1,268.36 seconds at 1.942–2.313 GiB sampled RSS. Two were tagged `mpc_tls_authentication` by the previous broad classifier and one remained `unclassified`. That old tag matched generic TLS/handshake/certificate text and does not identify authentication as the cause. No proof was emitted; private process logs were discarded. Matched tie run `50975047500` has been queued with the same seed, mask 9 and merged three-group inputs. These are same-host processes and cannot establish operator privacy.
+
+Local docs checks pass; pinned actionlint 1.7.7 and `git diff --check` pass. No Testnet state or contract changed and no settlement was submitted. The supported circuit family still lacks a full-ZK Soroban verifier and authenticated live-state proof enforcement. Operator-private computation, receipts, recovery and complete Confidential-mode workflows remain open.
+
+## Previous checkpoint — 2026-12-22 04:40 UTC
 
 Latest pushed `work` checkpoint is `5180a9d1b3eecf789e196d6c655e625a80bdac3b`. CI `50970688858` completed successfully across all nine jobs; successor CI `50973768642` is running the proxy fix and verifier research update. Hosted dual run `50970726941` remains active on `bc5b960`. The original Clearing repository remains untouched. The prior Cloudflare Worker Buffer decoder type error is resolved by explicit callback parameter types.
 

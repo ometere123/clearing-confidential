@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 PHASES = {'preflight', 'split', 'merge', 'witness', 'prove'}
-CATEGORIES = {'memory_allocation', 'unsupported_operation', 'mpc_transport', 'mpc_tls_authentication',
+CATEGORIES = {'memory_allocation', 'unsupported_operation', 'mpc_transport', 'mpc_tls', 'mpc_tls_authentication',
               'mpc_connectivity', 'mpc_peer_closed', 'mpc_timeout', 'mpc_frame_protocol', 'prover_panic',
               'missing_file', 'command_missing', 'permission_denied', 'process_launcher_failure',
               'input_parsing', 'phase_timeout', 'unclassified'}

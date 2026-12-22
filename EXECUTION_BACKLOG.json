@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T04:38:00Z",
+  "updated_at": "2026-12-22T04:49:42Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -670,7 +670,7 @@
     },
     {
       "id": "CO-NOIR-ROOTPACK-DUAL-RELATION",
-      "status": "hosted_ci_50970688858_success_and_rootpack_dual_reproved; successor_ci_50973768642_queued; dual_retry_50970726941_in_progress; matched_tie_pending; fresh_cache_verification_passed_local_and_committed",
+      "status": "hosted_ci_50973768642_in_progress; dual_mask_space_exercised_locally; co_noir_dual_50970726941_failed_proof_transport; matched_tie_50975047500_queued",
       "depends_on": [
         "DUAL-ROOTPACK-ULTRAHONK-V1",
         "MPC-REP3-COLLABORATIVE-PROOF"
@@ -704,10 +704,15 @@
         "With the proxy-aware 64 MiB option, `inventory-verify.mts` succeeded from a new empty cache, downloaded the pinned CRS via proxy, verified the proof without witness, and rejected a changed public field. `verify-inventory-output-only-proof.mts` succeeded from another empty cache, regenerated source/VK, and rejected changed inventory root and transfer fields. Neither run performed Soroban verification or settlement.",
         "Final post-fix full workspace typecheck and CLI suite passed. `pnpm --filter @clearing-confidential/cli test` passed 4 tests including the 32 MiB proxy test. An initial disk-full retry was resolved by removing only six disposable fresh CRS caches under /tmp, freeing 365 MiB; repository fixtures and research were preserved.",
         "Hosted CI run 50970688858 completed successfully across all nine jobs on bc5b960, including contract/WASM, Guards, UltraHonk, actionlint, Rust/Clippy, Groth16 host verification, TypeScript/browser signer checks, docs and localnet. It predates commit 60edad7 and the R53 verifier research update.",
-        "The same hosted run regenerated and verified the 956,934-gate root-packed dual full-ZK proof: 10,304 proof bytes, 89.641 s proving, 24.206 s verify, 24.640 s VK derivation, 2,253,135,872 B sampled peak RSS on 4-vCPU Intel Xeon 6973P-C / Linux 7.0 / Node 22.23.5. It rejected changed public input; source/VK hashes match existing fixture family. One sample; no Soroban verification or live-state binding."
+        "The same hosted run regenerated and verified the 956,934-gate root-packed dual full-ZK proof: 10,304 proof bytes, 89.641 s proving, 24.206 s verify, 24.640 s VK derivation, 2,253,135,872 B sampled peak RSS on 4-vCPU Intel Xeon 6973P-C / Linux 7.0 / Node 22.23.5. It rejected changed public input; source/VK hashes match existing fixture family. One sample; no Soroban verification or live-state binding.",
+        "Local bounded dual-relation witness validation covered all 16 four-record accepted masks: non-empty masks 1, 3, 7, 8, 9, 10, 11 and 15 passed the canonical optimizer/certificate, root, dual and mutation checks; mask 0 is explicitly rejected as empty; masks 2, 4, 5, 6, 12, 13 and 14 fail closed because the selected public transfers require a payer topology outside the participant-0-only output schema. No new proof was generated for this mask sweep.",
+        "The witness harness now reports accepted mask/count, records the eight observed supported masks in its bounded scope, fails early on an empty accepted inventory, and CI exercises all supported masks plus expected fail-closed rejection for the other eight. The circuit statement/source is unchanged by this harness and CI expansion.",
+        "Hosted co-noir root-packed dual retry 50970726941 completed with failure on 5180a9d. Public setup generated the pinned circuit and VK; three synthetic shared witnesses completed in 4.62 s each at 40,060\u201345,356 KiB. VK generation took 7.842 s. All three proof processes failed after 1,268.26\u20131,268.36 s at 1,942,220\u20132,312,904 KiB; two were tagged `mpc_tls_authentication` by the former broad TLS/handshake/certificate classifier (this does not establish authentication as the cause), one `unclassified`. No proof was emitted or verified and the 1,800 s timeout did not fire. Private process logs were discarded; root cause remains unknown.",
+        "Matched root-packed tie run 50975047500 was queued on pushed commit 5180a9d with `merge_inputs=true`, accepted mask 9 and the same synthetic seed; outcome pending.",
+        "experiments/co-noir-inventory/classify_failure.py now emits the non-causal `mpc_tls` bucket because raw logs are discarded and generic TLS text cannot prove an authentication failure; the summary allowlist retains `mpc_tls_authentication` only for historical records. Public-source review confirmed co-noir uses mutual TLS with per-peer certificate matching and the pinned example certificates are valid from 1975 through 4096; the hosted private error text is unavailable, so this check does not identify the actual failure."
       ],
-      "next_action": "Inspect dual run 50970726941 when it completes, including sanitized failure category, timing, RSS and communication telemetry. Then run the matched tie relation with the same settings and compare results. Resolve successor CI 50973768642. Continue accepted-inventory/output proof relation and full-ZK Soroban compatibility work; keep settlement gated."
+      "next_action": "Resolve hosted CI 50973768642, then inspect the matched tie run 50975047500 for proof outcome and public-only timing/RSS/communication. Investigate the recurring co-noir TLS-authentication failure without retaining private logs. Preserve the current UltraHonk proof as a local proving candidate only; continue full-ZK Soroban verification, authenticated live inventory/output binding and operator-private computation. Settlement remains gated."
     }
   ],
-  "next_action": "Resolve successor CI 50973768642 for the pushed fresh-cache proxy fix and verifier compatibility research. Inspect active collaborative dual run 50970726941, then run the matched tie relation with the same safe classifier/telemetry. Continue mathematical inventory/output binding and a full-ZK-compatible Soroban verifier path while preserving operator-privacy and sound settlement gates."
+  "next_action": "Finish hosted CI 50973768642. Inspect matched collaborative tie run 50975047500. Continue root-packed accepted-inventory/output relation coverage and full-ZK Soroban verifier work; investigate co-noir TLS transport failures using sanitized-only diagnostics. Do not enable settlement."
 }

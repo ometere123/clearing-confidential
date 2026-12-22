@@ -8,7 +8,9 @@ import sys
 RULES = (
     ('memory_allocation', r'out of memory|memory allocation|allocate memory'),
     ('unsupported_operation', r'unsupported|not implemented'),
-    ('mpc_tls_authentication', r'certificate|handshake|\btls\b|unknown ca|peer authentication'),
+    # Historical logs are discarded; the broad public-safe classifier cannot
+    # distinguish certificate rejection from another TLS transport error.
+    ('mpc_tls', r'certificate|handshake|\btls\b|unknown ca|peer authentication'),
     ('mpc_connectivity', r'connection refused|no route to host|network is unreachable|failed to connect'),
     ('mpc_peer_closed', r'connection reset|broken pipe|unexpected eof|connection aborted|connection closed|peer closed|closed the socket'),
     ('mpc_timeout', r'connection timed out|timed out|deadline exceeded'),

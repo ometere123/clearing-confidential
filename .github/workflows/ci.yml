@@ -377,7 +377,20 @@ jobs:
           CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 CC_INVENTORY_TEST_SEED=0 CC_INVENTORY_ACCEPTED_MASK=10 CC_INVENTORY_DYNAMIC_ID_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1-mask10 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          for mask in 3 9 10 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+          for mask in 1 3 7 8 9 10 11 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
+          for mask in 0 2 4 5 6 12 13 14; do
+            log="$RUNNER_TEMP/cc-unsupported-mask-$mask.log"
+            if CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts > "$log" 2>&1; then
+              printf 'Unsupported accepted mask %s unexpectedly entered the bounded relation\n' "$mask"
+              exit 1
+            fi
+            if [ "$mask" -eq 0 ]; then
+              grep -q 'Empty accepted inventory is outside the bounded clearing relation' "$log"
+            else
+              grep -q 'Selected canonical output is outside the fixed participant-0-payer relation' "$log"
+            fi
+            rm -f "$log"
+          done
           CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=9 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-ci pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --prove
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-ci pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
           CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts

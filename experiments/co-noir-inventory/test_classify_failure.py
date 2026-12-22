@@ -8,7 +8,7 @@ from classify_failure import classify_text
 class FailureClassificationTest(unittest.TestCase):
     def test_classifies_common_private_runtime_failures_without_returning_text(self):
         cases = {
-            'TLS handshake certificate alert for private peer': 'mpc_tls_authentication',
+            'TLS handshake certificate alert for private peer': 'mpc_tls',
             'connection refused by 127.0.0.1:21211': 'mpc_connectivity',
             'connection reset by peer': 'mpc_peer_closed',
             'operation timed out': 'mpc_timeout',
@@ -26,7 +26,7 @@ class FailureClassificationTest(unittest.TestCase):
                 self.assertNotIn(message, category)
 
     def test_transport_specific_categories_precede_generic_transport(self):
-        self.assertEqual(classify_text('TLS peer connection reset'), 'mpc_tls_authentication')
+        self.assertEqual(classify_text('TLS peer connection reset'), 'mpc_tls')
         self.assertEqual(classify_text('peer closed the socket unexpectedly'), 'mpc_peer_closed')
         self.assertEqual(classify_text('MPC transport failed'), 'mpc_transport')
 
