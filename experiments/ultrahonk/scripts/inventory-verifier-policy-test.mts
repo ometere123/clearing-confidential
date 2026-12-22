@@ -531,6 +531,12 @@ assert.match(dualSource.toString('utf8'), /potential: \[u32; 4\]/);
 assert.deepEqual(dualResult.optimality_certificate.objective_scalarization, {
   weighted_scale: 648125, total_scale: 38125, cash_scale: 625, tie_base: 5, tie_max: 624,
 });
+assert.deepEqual(dualResult.optimality_certificate.validated_accepted_masks, [3, 9, 10, 15]);
+assert.deepEqual(Object.keys(dualResult.public_output).sort(), ['transfers']);
+assert.deepEqual(dualResult.public_disclosure.private_omitted, [
+  'weighted discharge', 'total discharge', 'cash moved', 'per-obligation amount and discharge',
+  'residual liabilities', 'participant policy openings',
+]);
 assert.equal(dualResult.checks.includes('bounded primal feasibility and residual-arc dual certificate'), true);
 assert.equal(dualResult.limitations.includes('synthetic witness seen by local prover'), true);
 assert.throws(() => requirePinnedInventoryResearchCircuit(dualSource, dualKey, { ...dualResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);

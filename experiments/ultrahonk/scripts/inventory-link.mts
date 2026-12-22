@@ -1085,7 +1085,9 @@ if (syntheticInputPath) {
   const toml=Object.entries(vals).map(([name,value])=>`${name} = ${render(value)}`).join('\n')+'\n';
   writeFileSync(path.join(parent,path.basename(syntheticInputPath)),toml,{mode:0o600,flag:'wx'});
 }
-const cycleScope=openingRootDynamicSubsetCanonicalTieMode
+const cycleScope=openingRootDynamicSubsetDualMode
+  ? 'fixed synthetic metadata and three-participant/four-record cycle; exact accepted-set and opening-root linkage is checked, but settlement is restricted to participant 0 paying participants 1 and 2; the residual dual certificate proves the scalarized canonical objective without enumerating candidates; witness masks 3, 9, 10 and 15 passed, other topologies and masks remain unvalidated'
+  : openingRootDynamicSubsetCanonicalTieMode
   ? 'fixed synthetic metadata, exactly three participants and four declared cycle records; every accepted record is opened and accepted/rejected statuses bind the full inventory, accepted and opening roots; this fixture models the inherited optimizer’s observed lexicographically greatest-ID-first tie for larger discharge using a bounded base-5 score; the parallel-edge mask-9 tie and mask-10 path branch are exercised'
   : openingRootDynamicSubsetMode
   ? 'fixed synthetic metadata, exactly three participants and four declared cycle records with witness-selected accepted/rejected states; every accepted record is opened, rejected commitments are opaque, statuses are bound into full, accepted and opening roots; only unique optima with participant 0 as sole payer and amounts 1..4/policies 10..19 are supported'
@@ -1114,9 +1116,15 @@ if (openingRootDynamicSubsetDualMode) result.optimality_certificate={
   objective_scalarization:{weighted_scale:648125,total_scale:38125,cash_scale:625,tie_base:5,tie_max:624},
   circuit_exhaustive_candidate_search:false,
   scope:'fixed three-participant four-record cycle topology; experimental objective scalarization checked against canonical optimizer for this bounded fixture',
+  validated_accepted_masks:[3,9,10,15],
 };
 if (openingRootSubsetMode) Object.assign(result,{declared_count:records.length,accepted_count:records.filter(record=>record.state===1).length,rejected_count:records.filter(record=>record.state===2).length,rejected_commitments_opened:false});
-if (partialCycleMode) result.public_output={weighted_discharge:checked.result.W,total_discharge:checked.result.D,cash_moved:checked.result.cash_moved,transfers:expectedTransfers};
+if (openingRootDynamicSubsetDualMode) {
+  // The proof statement carries only roots and public transfer amounts. Do not
+  // serialize witness-derived objective totals in the public fixture metadata.
+  result.public_output={transfers:expectedTransfers};
+  result.public_disclosure={proof_public_inputs:10,private_omitted:['weighted discharge','total discharge','cash moved','per-obligation amount and discharge','residual liabilities','participant policy openings']};
+} else if (partialCycleMode) result.public_output={weighted_discharge:checked.result.W,total_discharge:checked.result.D,cash_moved:checked.result.cash_moved,transfers:expectedTransfers};
 if (varyCycleInputs || varyFourCyclePolicies || varyDynamicAmounts) {
   // Publish only a digest of this deterministic synthetic scenario plus the
   // already-public settlement projection. Never emit the private openings.
