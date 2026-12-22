@@ -31,7 +31,16 @@ function makeNetwork({ participants, obligations, policies, periodBudget = null 
     const policy = policies[i];
     for (const field of ["balance", "reserve", "spendCap", "minReceipt"]) assertInteger(policy[field], `policy ${i}.${field}`);
     if (policy.reserve > policy.balance) throw new RangeError(`policy ${i} reserve exceeds balance`);
-    const debitCap = policy.spendCap < policy.balance - policy.reserve ? policy.spendCap : policy.balance - policy.reserve;
+    // A positive minimum receipt requires this participant's signed net
+    // position to be negative. Do not let a root-to-participant debit arc
+    // cancel against the participant-to-root receipt arc: that would create
+    // an artificial self-funded receipt and admit a flow that is not a
+    // canonical Clearing net position. For zero-floor participants, the
+    // minimum-cost dual excludes simultaneous positive debit and receipt
+    // flows because the debit arc has strictly positive unit cost.
+    const debitCap = policy.minReceipt > 0n
+      ? 0n
+      : policy.spendCap < policy.balance - policy.reserve ? policy.spendCap : policy.balance - policy.reserve;
     debitCaps.push(debitCap);
     creditFloors.push(policy.minReceipt);
     cashBound += debitCap;

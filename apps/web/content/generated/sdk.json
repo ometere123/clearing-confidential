@@ -1076,6 +1076,11 @@
               "doc": "Seal creditor assertions against a freshly checked live inventory snapshot."
             },
             {
+              "name": "sealOpeningAttestationsV2Bounded4",
+              "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Seal the versioned fixed-four-slot proof-circuit root candidate."
+            },
+            {
               "name": "getOpeningAttestation",
               "signature": "(source: string, roundId: string, obligationId: string): Promise<ConfidentialOpeningAttestation>",
               "doc": ""
@@ -1083,6 +1088,11 @@
             {
               "name": "getOpeningAttestationRoot",
               "signature": "(source: string, roundId: string): Promise<ConfidentialOpeningAttestationRoot>",
+              "doc": ""
+            },
+            {
+              "name": "getOpeningAttestationRootV2Bounded4",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialBoundedOpeningAttestationRootV2>",
               "doc": ""
             },
             {
@@ -2807,6 +2817,12 @@
           ]
         },
         {
+          "name": "computeConfidentialBoundedOpeningRootsV2",
+          "kind": "function",
+          "doc": "Experimental bounded V2 root codec for at most four declared records.\nInventory V1 already commits every ordered record and its state. The V2\naccepted root therefore commits the inventory root and accepted count,\nwhile the attestation root hashes exactly four digest slots (zero padded).\nThis removes the 2^n accepted-subset hash fan-out used by the first circuit.",
+          "signature": "(input: { contractId: string; networkPassphrase: string; inventory: ConfidentialSealedInventory; attestations: ConfidentialOpeningAttestation[]; }): { encodingVersion: 2; maxRecords: 4; acceptedRoot: string; attestationRoot: string; }"
+        },
+        {
           "name": "computeConfidentialInventoryRoots",
           "kind": "function",
           "doc": "Recompute the published CC-ROUND-INVENTORY-V1 byte encoding from sealed state and page records.",
@@ -2871,6 +2887,74 @@
           "kind": "const",
           "doc": "",
           "signature": ""
+        },
+        {
+          "name": "ConfidentialBoundedOpeningAttestationRootV2",
+          "kind": "interface",
+          "doc": "",
+          "signature": "",
+          "fields": [
+            {
+              "name": "encoding_version",
+              "type": "2",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "max_records",
+              "type": "4",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "round_id",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "policy_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "inventory_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "attestation_root",
+              "type": "Uint8Array<ArrayBufferLike>",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "expires_ledger",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "declared_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "accepted_count",
+              "type": "number",
+              "optional": false,
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "ConfidentialInventoryOutputPublicStatement",
@@ -3618,6 +3702,11 @@
               "doc": "Seal creditor assertions against a freshly checked live inventory snapshot."
             },
             {
+              "name": "sealOpeningAttestationsV2Bounded4",
+              "signature": "(relayer: Keypair, roundId: string, participantSigners: Keypair[]): Promise<{ txHash: string; ledger: number; returnValue: any; }>",
+              "doc": "Seal the versioned fixed-four-slot proof-circuit root candidate."
+            },
+            {
               "name": "getOpeningAttestation",
               "signature": "(source: string, roundId: string, obligationId: string): Promise<ConfidentialOpeningAttestation>",
               "doc": ""
@@ -3625,6 +3714,11 @@
             {
               "name": "getOpeningAttestationRoot",
               "signature": "(source: string, roundId: string): Promise<ConfidentialOpeningAttestationRoot>",
+              "doc": ""
+            },
+            {
+              "name": "getOpeningAttestationRootV2Bounded4",
+              "signature": "(source: string, roundId: string): Promise<ConfidentialBoundedOpeningAttestationRootV2>",
               "doc": ""
             },
             {

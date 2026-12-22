@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T06:04:33Z",
+  "updated_at": "2026-12-22T06:21:34Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -103,9 +103,11 @@
         "packages/clearing-math/test/canonical.test.ts: all-accepted four-record MPC candidate matches the inherited optimizer and certificate verifier (discharges [4,3,2,1], W=19,D=10,cash=3, nets [3,-2,-1]); canonical suite 24/24 passed",
         "packages/clearing-math/test/canonical.test.ts: restricted min-cost flow primal/dual witness agrees with canonical Clearing on a divisible three-party offsetting cycle; canonical suite 25/25 passed locally",
         "The root-packed bounded tie experiment matches this fixture's observed greatest-ID-first discharge selection, but does not specify general tie semantics.",
-        "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally."
+        "packages/clearing-math/test/canonical.test.ts: new gross-credit-offset regression matches the inherited canonical solver and an exhaustive objective oracle; clearing-math passed 8 Node tests, 26 Vitest cases and typecheck locally.",
+        "packages/clearing-math/test/canonical.test.ts: 48 deterministic generated all-divisible 3-party workloads match canonical feasibility and W/D/cash objectives against the restricted primal/dual solver; the canonical independent verifier passes for every optimal result.",
+        "experiments/flow-dual/test-netting-certificate.mjs: fixed regression rejects artificial paired debit/receipt arcs that previously allowed a positive receipt floor to be self-funded."
       ],
-      "next_action": "Continue differential cases across graph shapes, policy ties and record-ID permutations. Treat greatest-ID-first as an observed fixture behavior only until the inherited optimizer's global tie semantics are specified; expand proof support only where equivalence is checked."
+      "next_action": "Continue differential testing across deadlines, period budgets, input order, ties, and larger graph shapes. Keep the restricted dual-flow domain explicit; expand only after exact parity against the inherited optimizer and independent verifier."
     },
     {
       "id": "OPTIMALITY-DUAL-FLOW-RESEARCH",
@@ -126,9 +128,13 @@
         "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs now reject non-BigInt primal and dual fields without throwing; final local run passed both malformed type cases, 65 feasible / 17 infeasible seeded cases, two valid tied discharge vectors, and exact 10^15-unit arithmetic",
         "experiments/mp-spdz/RESULTS-2026-12-22-dual-certificate.json: V2 bounded base-5 scalarization encodes descending record-ID discharge after weighted/total/cash objectives; canonical higher-ID parallel tie accepted and lower-ID equal-objective alternative rejected; five valid Rep3 runs 79.895–115.409 ms (median 101.431 ms), 4.05823 MB global communication, ~158 rounds. Same-host supplied-certificate check only, no distributed optimizer or public proof.",
         "experiments/ultrahonk/inventory-link/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr and fixture: bounded primal/residual-dual objective proof with four roots, ten public fields, 956,934 gates and 10,304-byte proof; masks 3/9/10/15 checks pass; public-only verification passes and changed input rejects",
-        "One-run same-machine comparison with the root-packed tie relation: 15,057 fewer gates and about 17.9% lower sampled RSS, but about 7.6% slower proving and 21.3% slower verification; one run each, no stable claim"
+        "One-run same-machine comparison with the root-packed tie relation: 15,057 fewer gates and about 17.9% lower sampled RSS, but about 7.6% slower proving and 21.3% slower verification; one run each, no stable claim",
+        "packages/clearing-math/test/canonical.test.ts: 48 generated divisible networks match inherited Clearing feasibility and weighted-discharge, total-discharge, and cash-movement objectives.",
+        "experiments/flow-dual/netting-certificate.mjs and test-netting-certificate.mjs: disabled debit arcs for positive mandatory receipt floors; fixed false-feasibility regression plus 80 seeded oracle cases pass (65 feasible, 18 infeasible across fixed/generated cases).",
+        "Repeated sparse host benchmarks (100 participants/200 obligations) varied materially: medians 44.377, 122.524, 146.280, then 132.976 ms; latest three samples 129.073–160.801 ms, 501 flow/potential entries. No stable throughput claim is made.",
+        "apps/web/content/generated/sdk.json was regenerated after hosted CI run 50987752510 found stale generated SDK docs for the new V2 root methods; the local generated-doc diff now matches source."
       ],
-      "next_action": "The four-record dual candidate is 452 gates smaller than the matched tie circuit in one UltraHonk sample, but was 7.6% slower proving and 21.3% slower verifying; the collaborative same-host dual and tie runs both failed before proof emission. Preserve the residual-dual certificate for further testing, but do not claim collaborative efficiency. Obtain repeated successful paired proof runs and expand the dual relation beyond this fixed graph."
+      "next_action": "Continue the restricted relation only within tested canonical semantics, then test whether its smaller linear certificate reduces collaborative proof cost. Current UltraHonk dual comparison is a single local sample and collaborative co-noir dual/tie runs emitted no proof; do not claim efficiency or operator privacy. Investigate safe sanitized diagnostics and complete inventory/output linkage separately."
     },
     {
       "id": "ZK-GENERATED-SOURCE-REPRODUCIBILITY",
@@ -156,7 +162,8 @@
         "GitHub Actions run 50951717333 completed all nine jobs successfully for ef0fa3f, including the offline output-only proof verifier and round-specific source/VK regeneration path. Later c977f24 and SDK adapter edits are not covered by this run.",
         "The bounded V2-root source initially failed its accepted-root constraint; source/contract byte comparison found four trailing zero bytes after the two u32 counts. The V2 source now matches exact 213-byte accepted-root and 379-byte opening-root preimages, enforced by inventory-root-v2-transform-test.mts.",
         "Two local V2-root proofs (accepted masks 9 and 7) regenerated from the same deterministic source and matching VK; fresh witness-free verification accepted both and rejected all eight public-field mutations. Exact public fixtures are experiments/ultrahonk/inventory-link/fixtures-inventory-bound-root-v2-seed11-mask9 and fixtures-inventory-bound-root-v2-seed12-mask7.",
-        "GitHub Actions run 50981413177 completed successfully across all nine jobs for predecessor 5541f9d4; it predates the V2-root transformation and must not be treated as validation of these edits."
+        "GitHub Actions run 50981413177 completed successfully across all nine jobs for predecessor 5541f9d4; it predates the V2-root transformation and must not be treated as validation of these edits.",
+        "GitHub Actions run 50987752510's UltraHonk job passed source regeneration and witness-free verification of the bounded root V2 proof fixtures. Its separate localnet docs gate failed because generated SDK docs for the V2 root methods were stale; `apps/web/content/generated/sdk.json` was regenerated locally and will be included in the next full run."
       ],
       "next_action": "Run hosted CI for the V2-root source transform and both public-only proof fixtures. Keep generated source/VK regeneration and all-field mutation rejection in the hosted clean environment."
     },

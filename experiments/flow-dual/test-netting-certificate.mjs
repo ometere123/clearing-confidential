@@ -47,6 +47,25 @@ const fixtures = [
     ],
     periodBudget: null,
   },
+  {
+    // Regression: receipt lower bounds must not be met by sending synthetic
+    // cash from the same participant back into the root. The prior network
+    // admitted paired debit/receipt arcs for parties 0 and 2 even though the
+    // only actual cycle payer (party 1) could not fund the two net-receipt
+    // floors. Canonical Clearing correctly treats this workload as infeasible.
+    participants: 3,
+    obligations: [
+      { from: 0, to: 2, capacity: 4n, weight: 2n },
+      { from: 2, to: 1, capacity: 4n, weight: 2n },
+      { from: 1, to: 0, capacity: 4n, weight: 2n },
+    ],
+    policies: [
+      { balance: 4n, reserve: 2n, spendCap: 3n, minReceipt: 2n },
+      { balance: 1n, reserve: 0n, spendCap: 5n, minReceipt: 0n },
+      { balance: 4n, reserve: 1n, spendCap: 1n, minReceipt: 2n },
+    ],
+    periodBudget: null,
+  },
 ];
 
 let checked = 0;

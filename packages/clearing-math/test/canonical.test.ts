@@ -149,6 +149,117 @@ describe("canonical Clearing adapter", () => {
       .toEqual([BigInt(canonical.result.W), BigInt(canonical.result.D), BigInt(canonical.result.cash_moved)]);
   });
 
+  it("rejects a receipt floor that cannot be satisfied by true net receipts", () => {
+    const parties = [
+      { address: partyA, balance: "4", reserve: "2", max_debit: "3", min_receipt: "2", policy_version: 1 },
+      { address: partyB, balance: "1", reserve: "0", max_debit: "5", min_receipt: "0", policy_version: 1 },
+      { address: partyC, balance: "4", reserve: "1", max_debit: "1", min_receipt: "2", policy_version: 1 },
+    ];
+    const edges = [
+      { id: "0000000000000000000000000000000000000000000000000000000000000101", debtor: partyA, creditor: partyC, amount: "4", version: 1, weight: 2, partial_allowed: true },
+      { id: "0000000000000000000000000000000000000000000000000000000000000102", debtor: partyC, creditor: partyB, amount: "4", version: 1, weight: 2, partial_allowed: true },
+      { id: "0000000000000000000000000000000000000000000000000000000000000103", debtor: partyB, creditor: partyA, amount: "4", version: 1, weight: 2, partial_allowed: true },
+    ];
+    const round = makeSnapshot(parties, edges);
+    const canonical = solveAndVerifyCanonicalSnapshot(round);
+    const problem = {
+      participants: parties.length,
+      obligations: [{ from: 0, to: 2, capacity: 4n, weight: 2n }, { from: 2, to: 1, capacity: 4n, weight: 2n }, { from: 1, to: 0, capacity: 4n, weight: 2n }],
+      policies: [
+        { balance: 4n, reserve: 2n, spendCap: 3n, minReceipt: 2n },
+        { balance: 1n, reserve: 0n, spendCap: 5n, minReceipt: 0n },
+        { balance: 4n, reserve: 1n, spendCap: 1n, minReceipt: 2n },
+      ],
+      periodBudget: null,
+    };
+    const dual = solveFlowDualCertificate(problem);
+
+    expect(canonical.result.status).toBe("INFEASIBLE");
+    expect(canonical.verification.verified).toBe(true);
+    expect(dual.feasible).toBe(false);
+  });
+
+  it("differentially checks the restricted primal/dual flow model against Clearing on generated divisible networks", () => {
+    let state = 0x5c1ea2;
+    const next = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state;
+    };
+    const pick = (low: number, high: number) => low + (next() % (high - low + 1));
+
+    for (let caseIndex = 0; caseIndex < 48; caseIndex++) {
+      const participants = [partyA, partyB, partyC].map((address) => {
+        const balance = pick(0, 12);
+        return {
+          address,
+          balance: String(balance),
+          reserve: String(pick(0, balance)),
+          max_debit: String(pick(0, 8)),
+          min_receipt: String(pick(0, 5)),
+          policy_version: 1,
+        };
+      });
+      const edgeCount = pick(2, 5);
+      const edges = Array.from({ length: edgeCount }, (_, edgeIndex) => {
+        const debtorIndex = pick(0, participants.length - 1);
+        const creditorIndex = (debtorIndex + pick(1, participants.length - 1)) % participants.length;
+        return {
+          id: (0x5c1ea200 + caseIndex * 5 + edgeIndex).toString(16).padStart(64, "0"),
+          debtor: participants[debtorIndex]!.address,
+          creditor: participants[creditorIndex]!.address,
+          amount: String(pick(1, 5)),
+          version: 1,
+          weight: pick(1, 4),
+          partial_allowed: true,
+        };
+      });
+      const round = makeSnapshot(participants, edges);
+      const canonical = solveAndVerifyCanonicalSnapshot(round);
+      const participantIndex = new Map(participants.map((participant, index) => [participant.address, index]));
+      const problem = {
+        participants: participants.length,
+        obligations: edges.map((edge) => ({
+          from: participantIndex.get(edge.debtor)!,
+          to: participantIndex.get(edge.creditor)!,
+          capacity: BigInt(edge.amount),
+          weight: BigInt(edge.weight),
+        })),
+        policies: participants.map((participant) => ({
+          balance: BigInt(participant.balance),
+          reserve: BigInt(participant.reserve),
+          spendCap: BigInt(participant.max_debit),
+          minReceipt: BigInt(participant.min_receipt),
+        })),
+        periodBudget: null,
+      };
+      const dual = solveFlowDualCertificate(problem);
+      const caseDescription = JSON.stringify({
+        parties: participants,
+        edges,
+        dualFeasible: dual.feasible,
+        canonicalStatus: canonical.result.status,
+      });
+
+      if (canonical.result.status === "INFEASIBLE") {
+        expect(dual.feasible, `dual feasibility case ${caseIndex}: ${caseDescription}`).toBe(false);
+        continue;
+      }
+      expect(canonical.result.status, `canonical result case ${caseIndex}: ${caseDescription}`).toBe("OPTIMAL");
+      expect(dual.feasible, `dual feasibility case ${caseIndex}: ${caseDescription}`).toBe(true);
+      if (!dual.feasible) throw new Error(`dual certificate case ${caseIndex} unexpectedly infeasible`);
+      expect(verifyFlowDualCertificate(problem, dual.certificate).ok, `dual certificate case ${caseIndex}`).toBe(true);
+      expect([
+        dual.objective.weightedDischarge.toString(),
+        dual.objective.totalDischarge.toString(),
+        dual.objective.cashMovement.toString(),
+      ], `canonical objective parity case ${caseIndex}`).toEqual([
+        canonical.result.W,
+        canonical.result.D,
+        canonical.result.cash_moved,
+      ]);
+    }
+  });
+
   it("keeps legacy lexicographic priority separate from canonical weighted discharge", () => {
     const canonical = solveAndVerifyCanonicalSnapshot(weightedCounterexample);
     const legacy = solveClearingRound(makeLegacyRound(weightedCounterexample));
