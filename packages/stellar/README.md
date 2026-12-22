@@ -22,6 +22,8 @@ This interface submits only participant/policy commitments, obligation IDs, comm
 
 `bindInventoryOutputStatementToCurrentState` is an additional read-only experiment for the bounded four-field UltraHonk candidate. It reconstructs every declared record, checks the sealed root preview and expiry, and compares the proof's public inventory root and two transfers with current round state. Its result is explicitly `state_bound_proof_unverified`: it does not verify the proof, authenticate RPC ledger inclusion, enforce the statement in Soroban, link the separate opening-attestation root, or authorize settlement. The proof remains EVM-target and settlement remains unavailable.
 
+`bindRootPackedDualStatementToCurrentState` accepts the experimental ten-field UltraHonk public-input encoding (four SHA-256 roots split into zero-extended big-endian `u128` limbs, followed by two public `u16` transfers), decodes it strictly, then checks it against the complete sealed inventory and opening-attestation state. This prevents callers from hand-mapping roots or accepting noncanonical limbs. It still returns `state_bound_proof_unverified`: it does not verify the proof, authenticate the RPC snapshot, bind an asset/contract/network statement inside the proof, or authorize settlement. The proof is synthetic, fixed-topology and EVM-target; the public transfers remain visible.
+
 The opt-in Testnet exercise is `pnpm testnet:confidential-round:v2`. It writes a separate v2 manifest and contract address, and it records whether the readback covered every declared record. `pnpm testnet:confidential-round:v2:reuse` appends another round only after the recorded contract and WASM hash match.
 
 ## Experimental confidential-proof-gate interface (v1)

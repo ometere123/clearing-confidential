@@ -107,6 +107,47 @@ export interface ConfidentialInventoryOutputPublicStatement {
   transferLow: number;
 }
 
+/** Public input ordering for the ten-field root-packed dual-certificate candidate. */
+export const CONFIDENTIAL_ROOT_PACKED_DUAL_PUBLIC_INPUT_COUNT = 10 as const;
+
+/** Decode the exact UltraHonk root-packed public input order without verifying its proof. */
+export function decodeConfidentialRootPackedDualPublicInputs(
+  publicInputs: readonly string[],
+): ConfidentialOpeningRootPublicStatement {
+  if (!Array.isArray(publicInputs) || publicInputs.length !== CONFIDENTIAL_ROOT_PACKED_DUAL_PUBLIC_INPUT_COUNT) {
+    throw new TypeError("root-packed dual statement must contain exactly ten public fields");
+  }
+  const fields = publicInputs.map((value, index) => {
+    if (typeof value !== "string" || !/^0x[0-9a-f]{64}$/.test(value)) {
+      throw new TypeError(`root-packed public field ${index} must be canonical 32-byte lowercase hexadecimal`);
+    }
+    return Buffer.from(value.slice(2), "hex");
+  });
+  const root = (index: number, name: string) => {
+    const high = fields[index]!;
+    const low = fields[index + 1]!;
+    if (high.subarray(0, 16).some((byte) => byte !== 0) || low.subarray(0, 16).some((byte) => byte !== 0)) {
+      throw new RangeError(`${name} root limbs must be canonical zero-extended u128 values`);
+    }
+    return Buffer.concat([high.subarray(16), low.subarray(16)]).toString("hex");
+  };
+  const u16 = (index: number, name: string) => {
+    const field = fields[index]!;
+    if (field.subarray(0, 30).some((byte) => byte !== 0)) {
+      throw new RangeError(`${name} must be a canonical u16 public field`);
+    }
+    return field.readUInt16BE(30);
+  };
+  return {
+    policyRoot: root(0, "policy"),
+    inventoryRoot: root(2, "inventory"),
+    acceptedRoot: root(4, "accepted-set"),
+    openingAttestationRoot: root(6, "opening-attestation"),
+    transferHigh: u16(8, "transfer high"),
+    transferLow: u16(9, "transfer low"),
+  };
+}
+
 export interface ConfidentialOpeningRootStateBinding {
   status: "state_bound_proof_unverified";
   roundId: string;
@@ -732,6 +773,23 @@ export class ConfidentialRoundClient {
       onChainRoot,
       statement,
     });
+  }
+
+  /**
+   * Decode the experimental ten-field UltraHonk statement and bind its four
+   * roots and two public transfers to fresh sealed state. This still does not
+   * verify the proof or authenticate the RPC snapshot.
+   */
+  async bindRootPackedDualStatementToCurrentState(
+    source: string,
+    roundId: string,
+    publicInputs: readonly string[],
+  ): Promise<ConfidentialOpeningRootStateBinding> {
+    return this.bindOpeningRootStatementToCurrentState(
+      source,
+      roundId,
+      decodeConfidentialRootPackedDualPublicInputs(publicInputs),
+    );
   }
 
   /**

@@ -4,6 +4,7 @@ import { addr, Chain } from "../src/client";
 import {
   CONFIDENTIAL_ROUND_MAX_INVENTORY_PAGE_SIZE,
   CONFIDENTIAL_ROUND_INTERFACE_VERSION,
+  decodeConfidentialRootPackedDualPublicInputs,
   ConfidentialRoundClient,
   assertConfidentialInventoryOutputStatementMatchesSealedState,
   assertConfidentialOpeningRootStatementMatchesSealedState,
@@ -83,6 +84,13 @@ function openingAttestationFor(round: ReturnType<typeof sealedRound>, record: {
     ciphertext_hash: record.ciphertext_hash,
     digest: new Uint8Array(digestBytes),
   };
+}
+
+function rootPackedInputs(roots: [string, string, string, string], transfers: [number, number]) {
+  const rootFields = roots.flatMap((root) => [root.slice(0, 32), root.slice(32)]);
+  const rootLimb = (half: string) => `0x${"00".repeat(16)}${half}`;
+  const u16Field = (amount: number) => `0x${"00".repeat(30)}${amount.toString(16).padStart(4, "0")}`;
+  return [...rootFields.map(rootLimb), ...transfers.map(u16Field)];
 }
 
 describe("ConfidentialRoundClient v2", () => {
@@ -381,6 +389,22 @@ describe("ConfidentialRoundClient v2", () => {
     })).toThrow(/current ledger must be a positive u32/);
   });
 
+  it("decodes only canonical ten-field root-packed public statements", () => {
+    const roots: [string, string, string, string] = ["11".repeat(32), "22".repeat(32), "33".repeat(32), "44".repeat(32)];
+    const fields = rootPackedInputs(roots, [513, 65535]);
+    expect(decodeConfidentialRootPackedDualPublicInputs(fields)).toEqual({
+      policyRoot: roots[0], inventoryRoot: roots[1], acceptedRoot: roots[2],
+      openingAttestationRoot: roots[3], transferHigh: 513, transferLow: 65535,
+    });
+    expect(() => decodeConfidentialRootPackedDualPublicInputs(fields.slice(0, 9))).toThrow(/exactly ten/);
+    expect(() => decodeConfidentialRootPackedDualPublicInputs(fields.map((field, index) => index === 2 ? field.replace("0x", "0X") : field)))
+      .toThrow(/canonical 32-byte/);
+    expect(() => decodeConfidentialRootPackedDualPublicInputs(fields.map((field, index) => index === 4 ? `0x01${field.slice(4)}` : field)))
+      .toThrow(/zero-extended u128/);
+    expect(() => decodeConfidentialRootPackedDualPublicInputs(fields.map((field, index) => index === 8 ? `0x${"00".repeat(29)}01${"00".repeat(2)}` : field)))
+      .toThrow(/canonical u16/);
+  });
+
   it("fetches the complete V3 sealed state before returning an unverified binding", async () => {
     const a = Keypair.random();
     const b = Keypair.random();
@@ -410,14 +434,16 @@ describe("ConfidentialRoundClient v2", () => {
       .mockResolvedValueOnce(onChainRoot)
       .mockResolvedValueOnce(attestations[0])
       .mockResolvedValueOnce(attestations[1]);
-    const result = await client.bindOpeningRootStatementToCurrentState(Keypair.random().publicKey(), roundId, {
-      policyRoot: Buffer.from(round.policy_root).toString("hex"),
-      inventoryRoot: Buffer.from(round.inventory_root!).toString("hex"),
-      acceptedRoot: Buffer.from(round.accepted_root!).toString("hex"),
-      openingAttestationRoot: openingRoot,
-      transferHigh: 1,
-      transferLow: 3,
-    });
+    const result = await client.bindRootPackedDualStatementToCurrentState(
+      Keypair.random().publicKey(),
+      roundId,
+      rootPackedInputs([
+        Buffer.from(round.policy_root).toString("hex"),
+        Buffer.from(round.inventory_root!).toString("hex"),
+        Buffer.from(round.accepted_root!).toString("hex"),
+        openingRoot,
+      ], [1, 3]),
+    );
     expect(result.status).toBe("state_bound_proof_unverified");
     expect(latestLedger).toHaveBeenCalledOnce();
     expect(read.mock.calls.map((call) => call[2])).toEqual([

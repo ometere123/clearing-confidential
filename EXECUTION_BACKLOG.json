@@ -562,7 +562,7 @@
     },
     {
       "id": "ZK-STATE-BIND-ADAPTER",
-      "status": "read_only_sdk_state_binding_tests_and_live_public_rpc_proof_binding_passed",
+      "status": "rootpacked_public_statement_decoder_and_read_only_state_binding_local_passed; no_proof_verification_or_settlement",
       "depends_on": [
         "OPENING-ATTEST-ROOT",
         "ZK-OPENING-ROOT-BOUND-RELATION"
@@ -576,9 +576,11 @@
         "Local proof fixture plus scripts/ultrahonk/inventory-bind-live-testnet.mts: proof independently verified without witness, altered public root rejected, and fresh public RPC response at ledger 6370557 matched sealed policy/inventory/accepted/opening roots and exact transfer fields. RPC source was not independently authenticated; no chain settlement.",
         "Pure state-binding helper now rejects caller-supplied Open, Cancelled and Expired round snapshots even if their roots match; Soroban suite passes 118/118 including these six enum representations and the Stellar package typecheck passes.",
         "At Testnet ledger 6370742, the read-only verifier checked the pinned proof and two HTTPS endpoints (`soroban-testnet.stellar.org`, `rpc.ankr.com`) each matched the same policy/inventory/accepted/opening roots and transfer outputs. The pure agreement helper reports administrativeIndependenceEstablished=false and ledgerInclusionAuthenticated=false; no settlement was submitted.",
-        "evidence/testnet/confidential-opening-root-context-proof-ce1cf53bf603.json: at ledger 6375948, a fresh public RPC response matched the proof roots and transfer fields; source/VK were regenerated from public context and the local proof verified without witness. RPC inclusion is unauthenticated and settlement was not submitted."
+        "evidence/testnet/confidential-opening-root-context-proof-ce1cf53bf603.json: at ledger 6375948, a fresh public RPC response matched the proof roots and transfer fields; source/VK were regenerated from public context and the local proof verified without witness. RPC inclusion is unauthenticated and settlement was not submitted.",
+        "packages/stellar/src/confidential-round.ts: decodeConfidentialRootPackedDualPublicInputs strictly decodes 4 roots as 8 zero-extended u128 limbs and 2 u16 transfers; bindRootPackedDualStatementToCurrentState forwards to full sealed inventory/opening-root binding.",
+        "packages/stellar/test/confidential-round.test.ts: 122/122 focused tests pass locally, including malformed arity/hex/limbs, output range and complete mocked state path. This decoder revision remains outside hosted CI."
       ],
-      "next_action": "The bounded context proof reproduces and matches one current public RPC response, but that response is not authenticated chain state. Establish an authenticated ledger inclusion/finality path and a Soroban-compatible relation before any settlement integration."
+      "next_action": "Use the decoder with a fresh active Testnet opening-root proof fixture when one exists; then implement the full verifier/state-binding path in Soroban. Do not enable settlement: the root-packed UltraHonk proof remains EVM-target, the RPC snapshot is unauthenticated, and asset/network/contract/output authorization is not enforced on chain."
     },
     {
       "id": "TESTNET-NET-RECEIPT-V2",
@@ -651,5 +653,5 @@
       "next_action": "Run the state adapter against a fresh active Testnet round when available, then implement an on-chain relation/verification path that binds accepted-set completeness and outputs. The mocked SDK adapter is not proof verification, authenticated ledger inclusion, or settlement authorization."
     }
   ],
-  "next_action": "Integrate the bounded accepted-inventory proof fixture with the existing 4-root sealed-inventory binding and measure its verifier against the Soroban resource envelope. In parallel, extend the authenticated participant-origin share path and collaborative proof composition; keep settlement disabled until the complete inventory, canonical output, round freshness, and participant authorization are verified on-chain."
+  "next_action": "Run hosted CI for the root-packed statement bridge and resolve failures. In parallel, implement an authenticated accepted-inventory-to-canonical-output relation that can be verified within Soroban budgets; extend participant-origin shared-input/proof composition and keep settlement disabled until all inventory, freshness, output and authorization checks are enforced on chain."
 }

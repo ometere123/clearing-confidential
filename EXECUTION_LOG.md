@@ -1141,3 +1141,10 @@
 - The result is explicitly `state_bound_proof_unverified`. The adapter does not verify UltraHonk, authenticate the RPC source, enforce the check on Soroban, bind the separate opening-attestation root or authorize any transaction.
 - Added unit regressions for exact root match, changed root, stale/cancelled state, invalid public amount and complete inventory page reads. The targeted Soroban SDK suite passed 121 tests and package typecheck; `pnpm docs:check` passed.
 - The adapter has not been run against fresh live Testnet state; the previous synthetic round has expired. It is a read-only integration building block only.
+
+## 2026-12-22 02:38 UTC — root-packed proof statement bridge
+
+- Added a typed decoder for the experimental UltraHonk 10-field public statement: four SHA-256 roots encoded as eight zero-extended big-endian u128 limbs, followed by two public u16 transfers.
+- `ConfidentialRoundClient.bindRootPackedDualStatementToCurrentState` now routes decoded fields into the existing complete sealed-inventory and opening-attestation root check. Malformed arity/hex, oversized root limbs and over-u16 transfer values fail closed.
+- The focused Soroban suite passes 122/122 and package typecheck passes. The adapter remains a mocked-RPC state check; it does not verify UltraHonk, authenticate ledger inclusion, bind explicit asset/network/contract statement fields, or authorize settlement.
+- CI run 50955322174 for `cd82e99` is still in progress and does not include this decoder change.

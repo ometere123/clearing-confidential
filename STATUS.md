@@ -254,3 +254,8 @@ Next: connect participant-origin authenticated inventory/policy shares, measure 
 ## Hosted checkpoint resolution
 
 GitHub Actions run `50951717333` for pushed commit `ef0fa3f` passed all nine jobs, including the formerly recurring clean-run UltraHonk source/VK/proof verification, TypeScript, contract resource gates, browser/accessibility/playground and localnet. This validates that checkpoint only. The subsequent local `c977f24` integrated MPC dual-certificate work and the new SDK output-state adapter are not in run `50951717333` and require their own hosted successor after push.
+
+
+## Root-packed statement bridge
+
+The SDK now decodes the exact ten public fields of the bounded root-packed dual-certificate UltraHonk candidate and feeds all four roots plus two public transfers through the existing full sealed inventory/opening-attestation state-binding adapter. The focused suite passes 122 tests and the Soroban package typecheck passes locally. This is a typed read-only integration path only. It does not verify the proof, authenticate the RPC snapshot, prove asset/network/contract binding in the circuit, enforce settlement on chain or hide public transfers. Hosted CI for predecessor `cd82e99` is still running; this decoder change is local and requires its own hosted run.
