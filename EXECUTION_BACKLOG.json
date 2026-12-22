@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T03:39:00Z",
+  "updated_at": "2026-12-22T03:43:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -678,10 +678,11 @@
         "Matched tie baseline: same ten public fields and seeded inventory/policies, exhaustive 625-discharge comparison instead of the private residual potential; actual seeded relation generation, 320-byte encoding and exact three-group recombination passed locally. The 24 harness tests, source compile, node syntax, bash syntax and git diff checks pass.",
         "experiments/co-noir-inventory/results/rootpack-tie-public-circuit-export-v1.json: pinned local source/circuit/bytecode hashes; no witness or collaborative proof generated.",
         "Existing matched UltraHonk fixtures (one run each, same host and ten-field statement): dual reduced gates 1.55% and sampled peak RSS 17.85%, but proof generation was 7.59% slower and public verification 21.31% slower than exhaustive tie; no throughput claim.",
-        "The harness now uploads a public-only `performance.tsv` with allow-listed per-process witness/proof elapsed seconds and peak RSS; old dual-run measurements can be read from its hosted action log."
+        "The harness now uploads public-only `performance.tsv` per-process witness/proof time and peak RSS, plus `communication.tsv` aggregate loopback Rx/Tx deltas per phase. The current dual/tie workflow attempts predate communication telemetry, so a matched repeat is required; interface counters are not per-party payload sizes.",
+        "The root-packed dual transport-failure artifact download returned HTTP 403 via CLI and HTTP 404 via the connector, but public hashes, timings, RSS and coarse categories were recovered from the action log."
       ],
-      "next_action": "Resolve whether the dual proof failure is specific to the residual-dual circuit by completing matched tie run 50963440580 with the same seed/mask and compare witness/proof time, RSS, failure category, proof outcome and verification. Raw dual process logs are unavailable because they were deleted by the privacy guard; do not infer soundness or root cause. In parallel, continue the authenticated accepted-inventory to canonical-output relation; settlement remains disabled until live state, outputs and authorization are soundly bound."
+      "next_action": "Resolve whether the dual proof failure is specific to the residual-dual circuit by completing matched tie run 50963440580 with the same seed/mask and compare witness/proof time, RSS, failure category, proof outcome and verification. Then repeat both relations using the new public communication.tsv loopback counters if the comparison remains informative. Raw dual process logs are unavailable because they were deleted by the privacy guard; do not infer soundness or root cause. In parallel, continue the authenticated accepted-inventory to canonical-output relation; settlement remains disabled until live state, outputs and authorization are soundly bound."
     }
   ],
-  "next_action": "Resolve follow-up CI run 50963414751, finish tie baseline run 50963440580 and preserve its public performance/diagnostic artifact. Compare against dual run 50959679590, which failed before proof emission with two MPC-transport and one unclassified process errors after about 1263 seconds. Continue the Soroban-compatible accepted-inventory-to-canonical-output relation; keep settlement disabled until proof, live state, outputs, participant authorization and replay protection are soundly bound."
+  "next_action": "Resolve follow-up CI run 50963414751, finish tie baseline run 50963440580 and preserve its public performance/diagnostic artifact. Compare against dual run 50959679590, which failed before proof emission with two MPC-transport and one unclassified process errors after about 1263 seconds. Repeat the matched experiment with the newly added per-phase aggregate loopback counters if these results distinguish the circuits. Continue the Soroban-compatible accepted-inventory-to-canonical-output relation; keep settlement disabled until proof, live state, outputs, participant authorization and replay protection are soundly bound."
 }

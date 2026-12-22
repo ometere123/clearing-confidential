@@ -290,6 +290,8 @@ Hosted co-noir run `50959679590` used the 956,934-gate root-packed dual relation
 
 Raw process logs were discarded by the runner to avoid publishing private shares or witness material, so the underlying transport error cannot be identified from this run. The public GitHub artifact endpoint returned HTTP 403 when the sanitized artifact was fetched from this environment; the runner's safe categories, timings and public hashes remain in the action log. This is a collaborative runtime failure, not a proof soundness failure, timeout, or evidence of operator privacy. A matched exhaustive-tie REP3 run with the same seed and accepted mask is in progress to check whether the failure is specific to the dual circuit.
 
+Neither run has a per-phase network-byte measurement: the first predates public telemetry capture, and the tie workflow was dispatched from the same pre-instrumentation commit. `communication.tsv` now records aggregate loopback Rx/Tx byte deltas for future runs. These host-level counters are not per-party payload sizes and may include other localhost activity; a matched repeat of both relations is needed before comparing communication cost.
+
 
 ## Bounded netting-dual Groth16 / Soroban experiment
 

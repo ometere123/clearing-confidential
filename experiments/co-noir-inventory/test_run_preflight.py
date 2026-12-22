@@ -41,6 +41,10 @@ class RunnerPreflightDiagnosticsTest(unittest.TestCase):
             self.assertTrue(result['diagnostics_file_present'])
             self.assertEqual((work / 'public' / 'performance.tsv').read_text(encoding='ascii'),
                              'phase\tparty\telapsed_seconds\tmax_rss_kib\n')
+            self.assertEqual((work / 'public' / 'communication.tsv').read_text(encoding='ascii'),
+                             'phase\tinterface\treceive_bytes\ttransmit_bytes\n')
+            self.assertEqual((work / 'public' / 'communication.tsv').read_text(encoding='ascii'),
+                             'phase\tinterface\treceive_bytes\ttransmit_bytes\n')
             self.assertEqual(result['failure_categories'], [{
                 'phase': 'preflight',
                 'party': 'runner',

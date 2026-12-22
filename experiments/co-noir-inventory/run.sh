@@ -24,6 +24,7 @@ done
 mkdir "$cc_work/configs" "$cc_work/inputs" "$cc_work/output" "$cc_work/public"
 printf 'phase\tparty\texit_code\tcategory\n' > "$cc_work/public/diagnostics.tsv"
 printf 'phase\tparty\telapsed_seconds\tmax_rss_kib\n' > "$cc_work/public/performance.tsv"
+printf 'phase\tinterface\treceive_bytes\ttransmit_bytes\n' > "$cc_work/public/communication.tsv"
 cc_current_phase=preflight
 cc_current_party=runner
 cc_failure_recorded=0
@@ -126,7 +127,13 @@ else
 fi
 cc_phase() {
   local cc_name="$1" cc_id cc_pid cc_failed=0 cc_status
+  local cc_rx_before cc_tx_before cc_rx_after cc_tx_after
   local -a cc_pids=()
+  if ! read -r cc_rx_before cc_tx_before < <(awk -F: '$1 ~ /^[[:space:]]*lo[[:space:]]*$/ { sub(/^[[:space:]]+/, "", $2); split($2, fields, /[[:space:]]+/); print fields[1], fields[9]; found=1 } END { if (!found) exit 1 }' /proc/net/dev); then
+    printf 'Unable to read loopback counters before phase\n' >&2
+    cc_record_failure "$cc_name" runner 1 /dev/null
+    return 1
+  fi
   for cc_id in 0 1 2; do
     if [ "$cc_name" = witness ]; then
       (ulimit -v "$cc_memory_limit_kib"; RAYON_NUM_THREADS=1 python3 "$cc_repo/experiments/co-noir-inventory/timed_process.py" --timeout-seconds "$cc_phase_timeout_seconds" --stats-file "output/time-$cc_name-$cc_id" -- "$CC_CO_NOIR_BIN" generate-witness --input "$cc_share_prefix.$cc_id.shared" --circuit "$CC_CIRCUIT" --protocol REP3 --config "configs/party$cc_id.toml" --out "output/inventory.$cc_id.shared" > "output/$cc_name-$cc_id.log" 2>&1) &
@@ -159,6 +166,15 @@ cc_phase() {
       cat "$cc_stats"
     fi
   done
+  if read -r cc_rx_after cc_tx_after < <(awk -F: '$1 ~ /^[[:space:]]*lo[[:space:]]*$/ { sub(/^[[:space:]]+/, "", $2); split($2, fields, /[[:space:]]+/); print fields[1], fields[9]; found=1 } END { if (!found) exit 1 }' /proc/net/dev) \
+      && [[ "$cc_rx_before" =~ ^[0-9]+$ && "$cc_tx_before" =~ ^[0-9]+$ && "$cc_rx_after" =~ ^[0-9]+$ && "$cc_tx_after" =~ ^[0-9]+$ ]] \
+      && (( cc_rx_after >= cc_rx_before && cc_tx_after >= cc_tx_before )); then
+    printf '%s\tlo\t%s\t%s\n' "$cc_name" "$((cc_rx_after - cc_rx_before))" "$((cc_tx_after - cc_tx_before))" >> public/communication.tsv
+  else
+    printf 'Unable to calculate loopback counter delta\n' >&2
+    cc_record_failure "$cc_name" runner 1 /dev/null
+    cc_failed=1
+  fi
   [ "$cc_failed" -eq 0 ] || return 1
 }
 cc_current_phase=witness
