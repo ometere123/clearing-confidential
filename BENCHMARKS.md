@@ -284,6 +284,12 @@ The root-packed tie and residual-dual UltraHonk fixtures use the same seed-11 sy
 
 This single-run result shows a small gate reduction and lower measured peak memory, while proof generation and verification were slower. It does not establish that dual certificates improve UltraHonk throughput. The separate co-noir comparison is now wired with the same public statement and synthetic inventory/policies to test collaborative REP3 proving behavior; its dual run is still active and the exhaustive tie baseline has not yet run. Both are same-host, one-administrator, semi-honest experiments; no operator-private or independent-domain conclusion follows. The fixed graph and tie model are bounded research cases, not general canonical optimality proofs.
 
+### Co-noir root-packed dual proving attempt
+
+Hosted co-noir run `50959679590` used the 956,934-gate root-packed dual relation, seed 11, accepted mask 9, merged synthetic inputs and pinned TACEO co-noir v0.7.0. On a 4-vCPU Intel Xeon 6975P-C runner under a 4-GiB per-process virtual-memory cap, shared-witness generation succeeded in 4.62 s per party (about 40–46 MiB peak RSS). Verification-key generation took 7.938 s. Each proof process then exited nonzero after 1,262.76–1,262.93 s with 1.93–2.31 GiB peak RSS; the configured 1,800 s phase timeout was not reached. Two failures were coarsely categorized as MPC transport and one as unclassified. No proof was emitted, so public proof verification and altered-public-input rejection were not run. The full sanitized result and hashes are in [`experiments/co-noir-inventory/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-transport-failure-50959679590.json`](experiments/co-noir-inventory/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-transport-failure-50959679590.json).
+
+Raw process logs were discarded by the runner to avoid publishing private shares or witness material, so the underlying transport error cannot be identified from this run. The public GitHub artifact endpoint returned HTTP 403 when the sanitized artifact was fetched from this environment; the runner's safe categories, timings and public hashes remain in the action log. This is a collaborative runtime failure, not a proof soundness failure, timeout, or evidence of operator privacy. A matched exhaustive-tie REP3 run with the same seed and accepted mask is in progress to check whether the failure is specific to the dual circuit.
+
 
 ## Bounded netting-dual Groth16 / Soroban experiment
 

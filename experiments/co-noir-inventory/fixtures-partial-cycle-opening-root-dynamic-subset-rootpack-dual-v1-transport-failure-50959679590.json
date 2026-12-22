@@ -1,0 +1,54 @@
+{
+  "schema_version": "clearing-confidential-co-noir-run/1",
+  "status": "distributed_proof_failed_before_emission",
+  "run_id": "50959679590",
+  "source_commit": "988a39348a598d6e366272742ef2d92cc559cf01",
+  "relation": "partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1",
+  "accepted_mask": 9,
+  "seed": 11,
+  "merge_inputs": true,
+  "proof_protocol": "pinned TACEO co-noir v0.7.0, REP3, BN254 CRS and Keccak transcript",
+  "co_noir_commit": "f761f0d8bff8b9f66cc4711c802f293de5ed67e7",
+  "co_noir_binary_sha256": "1181ff41fe404719fc83239c27e1363d29e7a4122d81ca6db7de33b6774cbd64",
+  "circuit_json_sha256": "19accdaba84910da2f2d10417bd6d9e6bef6eb1e84961a9d74714e8973779493",
+  "circuit_source_sha256": "bdbdf3cb6b36c5f08ff44700155457b19492b116049ee3cba2bb8a7e38727835",
+  "crs_sha256": {
+    "bn254_g1": "a4c09243519a07823c7ca992441fb925c158f87e3d19a0ff57a2c3c788963cec",
+    "bn254_g2": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+  },
+  "runner": {
+    "os_kernel": "Linux 7.0.0-1018-aws x86_64",
+    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "cpu_count": 4,
+    "host_memory_kib": 16078392,
+    "per_process_virtual_memory_limit_kib": 4194304,
+    "phase_timeout_seconds": 1800
+  },
+  "witness_phase": {
+    "elapsed_seconds": [4.62, 4.62, 4.62],
+    "max_rss_kib": [45688, 42640, 40140],
+    "exit_codes": [0, 0, 0]
+  },
+  "proof_phase": {
+    "elapsed_seconds": [1262.86, 1262.76, 1262.93],
+    "max_rss_kib": [2113768, 2313320, 1933812],
+    "exit_codes": [1, 1, 1],
+    "failure_categories": ["mpc_transport", "unclassified", "mpc_transport"]
+  },
+  "verification_key_generation_seconds": 7.938,
+  "proof_emitted": false,
+  "public_proof_verification": "not_run",
+  "altered_public_input_check": "not_run",
+  "cryptographic_soundness_result": "not_assessed",
+  "timeout": false,
+  "raw_process_logs_preserved": false,
+  "raw_process_logs_note": "The runner deletes process logs and uploads only allow-listed diagnostics to avoid exposing synthetic private shares or witness data.",
+  "artifact_download": "GitHub Actions public artifact download returned HTTP 403 in the execution environment; sanitized timings, error categories and public hashes were captured from the hosted action log.",
+  "trust_limitations": [
+    "All three REP3 processes shared one hosted runner and one administrator.",
+    "REP3 is semi-honest in this experiment.",
+    "The input partitioner read the complete synthetic input before splitting.",
+    "No operator-privacy or independently administered trust claim follows."
+  ],
+  "interpretation": "All three synthetic witness-generation processes completed. Each proof process exited nonzero before any proof was emitted, after about 1263 seconds. Two failures were classified as MPC transport and one as unclassified; the safe logging policy prevents identifying the underlying message. This is a distributed runtime/transport failure, not a proof soundness failure, proof acceptance, or timeout result."
+}
