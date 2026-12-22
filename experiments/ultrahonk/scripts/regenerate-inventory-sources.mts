@@ -30,6 +30,7 @@ const relations: Array<{ relation: string; env?: Record<string, string> }> = [
   { relation: 'partial-cycle-opening-root-dynamic-subset-v1', env: { CC_INVENTORY_ACCEPTED_MASK: '3' } },
   { relation: 'partial-cycle-opening-root-dynamic-subset-rootpack-v1', env: { CC_INVENTORY_ACCEPTED_MASK: '3' } },
   { relation: 'partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1', env: { CC_INVENTORY_ACCEPTED_MASK: '9', CC_INVENTORY_DYNAMIC_ID_SEED: '7' } },
+  { relation: 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1', env: { CC_INVENTORY_ACCEPTED_MASK: '9', CC_INVENTORY_TEST_SEED: '11' } },
 ];
 
 const outputs: Array<{ relation: string; source_file: string; source_sha256: string }> = [];

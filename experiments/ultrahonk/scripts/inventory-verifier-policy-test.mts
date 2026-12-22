@@ -511,6 +511,30 @@ assert.equal(tieResult.checks.includes('fixed objective-equal case matches inher
 assert.equal(tieResult.limitations.includes('the private record ID is included in each obligation commitment preimage'), true);
 assert.throws(() => requirePinnedInventoryResearchCircuit(tieSource, tieKey, { ...tieResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
 
+const dualSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1.nr`);
+const dualFixture = `${dir}/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1`;
+const dualKey = readFileSync(`${dualFixture}/verification-key.bin`);
+const dualResult = JSON.parse(readFileSync(`${dualFixture}/result.json`, 'utf8'));
+const dualInputs = JSON.parse(readFileSync(`${dualFixture}/public-inputs.json`, 'utf8')) as string[];
+requirePinnedInventoryResearchCircuit(dualSource, dualKey, dualResult);
+assert.equal(dualResult.relation, 'partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1');
+assert.equal(dualResult.source_sha256, 'bdbdf3cb6b36c5f08ff44700155457b19492b116049ee3cba2bb8a7e38727835');
+assert.equal(dualResult.proof_sha256, 'a334183bb165a53fc024e6abc70c7a1d0e6c77c75a94e9976839c9715bcd6275');
+assert.equal(dualResult.verification_key_sha256, '47165d8c6ed9cc3b5978f04e9de8f9a066ba9e2a3d087c8ebffb091137465dc0');
+assert.deepEqual(dualResult.circuit_sizes, [956934, 1048576]);
+assert.equal(dualResult.proof_generation_ms, 115636);
+assert.equal(dualResult.verification_ms, 27059);
+assert.equal(dualResult.peak_process_rss_bytes, 2081533952);
+assert.equal(dualInputs.length, 10);
+assert.match(dualSource.toString('utf8'), /fn assert_residual_arc/);
+assert.match(dualSource.toString('utf8'), /potential: \[u32; 4\]/);
+assert.deepEqual(dualResult.optimality_certificate.objective_scalarization, {
+  weighted_scale: 648125, total_scale: 38125, cash_scale: 625, tie_base: 5, tie_max: 624,
+});
+assert.equal(dualResult.checks.includes('bounded primal feasibility and residual-arc dual certificate'), true);
+assert.equal(dualResult.limitations.includes('synthetic witness seen by local prover'), true);
+assert.throws(() => requirePinnedInventoryResearchCircuit(dualSource, dualKey, { ...dualResult, source_sha256: '0'.repeat(64) }), /pinned inventory research circuit/);
+
 const archivedTieSource = readFileSync(`${dir}/generated-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1-pre-id-binding.nr`);
 const archivedTieResult = JSON.parse(readFileSync(`${dir}/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1-pre-id-binding/result.json`, 'utf8'));
 assert.equal(createHash('sha256').update(archivedTieSource).digest('hex'), '7d85c8a4020a63cc26b8984ec1ac95fa94962742ae59f321b5800f134e005a28');
