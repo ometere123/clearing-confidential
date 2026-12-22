@@ -49,7 +49,7 @@
   "timeout": false,
   "raw_process_logs_preserved": false,
   "raw_process_logs_note": "The runner deletes process logs and uploads only allow-listed diagnostics to avoid exposing synthetic private shares or witness data.",
-  "artifact_download": "GitHub Actions public artifact download returned HTTP 403 in the execution environment; sanitized timings, error categories and public hashes were captured from the hosted action log.",
+  "artifact_download": "GitHub Actions public artifact download returned HTTP 403 via CLI and HTTP 404 via the connector in this execution environment; sanitized timings, error categories and public hashes were captured from the hosted action log.",
   "trust_limitations": [
     "All three REP3 processes shared one hosted runner and one administrator.",
     "REP3 is semi-honest in this experiment.",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T03:34:00Z",
+  "updated_at": "2026-12-22T03:39:00Z",
   "branch": "work",
   "baseline_commit": "e402daaedaf4d4277569fd233cd1b2fd1ad416ed",
   "items": [
@@ -672,8 +672,8 @@
         "Actual seeded `inventory-link.mts` synthetic input generation, ten-field encoder and three-group partition/recombine preflight passed locally; temporary synthetic scratch was deleted.",
         "experiments/co-noir-inventory/results/rootpack-dual-public-circuit-export-v1.json: reproducible pinned Noir export, 505225-byte circuit JSON and hashes; no local witness/proof generated.",
         "GitHub Actions run 50959679590: all 3 synthetic shared witnesses completed; proof processes exited 1 after 1262.76-1262.93 seconds (two mpc_transport, one unclassified), no proof emitted or verified, 1.93-2.31 GiB peak RSS. The 1800-second timeout was not reached.",
-        "Sanitized failure fixture experiments/co-noir-inventory/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-transport-failure-50959679590.json preserves public hashes, metrics, coarse categories and limitations; raw logs were deleted by design. GitHub artifact download returned HTTP 403 in this execution environment.",
-        "Pushed successor 12e285714b75da13cffcfb2124850110aeb969e8. Follow-up CI run 50963414751 is in progress; matched co-noir tie baseline run 50963440580 is queued with merge_inputs=true and the same seed/mask.",
+        "Sanitized failure fixture experiments/co-noir-inventory/fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-transport-failure-50959679590.json preserves public hashes, metrics, coarse categories and limitations; raw logs were deleted by design. GitHub artifact download returned HTTP 403 via CLI and 404 via connector in this execution environment.",
+        "Pushed successor 12e285714b75da13cffcfb2124850110aeb969e8. Follow-up CI run 50963414751 is in progress; matched co-noir tie baseline run 50963440580 built co-noir/circuit and entered shared witness/proof generation with merge_inputs=true and the same seed/mask.",
         "Hosted CI run 50959672422 passed actionlint, guards, UltraHonk, Groth16, TypeScript, Rust, contract and browser jobs; only the localnet generated-SDK-doc check failed. Regenerated apps/web/content/generated/sdk.json locally to include the two existing state-binding exports; follow-up hosted CI remains pending.",
         "Matched tie baseline: same ten public fields and seeded inventory/policies, exhaustive 625-discharge comparison instead of the private residual potential; actual seeded relation generation, 320-byte encoding and exact three-group recombination passed locally. The 24 harness tests, source compile, node syntax, bash syntax and git diff checks pass.",
         "experiments/co-noir-inventory/results/rootpack-tie-public-circuit-export-v1.json: pinned local source/circuit/bytecode hashes; no witness or collaborative proof generated.",
