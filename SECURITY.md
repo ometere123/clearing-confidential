@@ -1,26 +1,32 @@
 # Security
 
-**Status: research-stage application extension. Not audited. Stellar Testnet only.** The repository inherits Standard-mode contract and application code, but Clearing Confidential has no deployed multilateral settlement contract or hosted settlement API. Its confidential obligation and settlement protocol is not implemented. Do not use real funds.
+**Not audited. Stellar Testnet only. Never use real money.**
 
 ## Reporting
-Open a private security advisory on the GitHub repository (Security → Report a vulnerability). Please do not file public issues for undisclosed vulnerabilities. There is no bug bounty.
 
-## What the system defends against, and how
-| Threat | Mitigation | Where it is tested |
-|---|---|---|
-| Untrusted/buggy solver | Inherited Standard-mode code has an independent TypeScript certificate verifier and a contract feasibility check. This is not a proof of a confidential result. | `packages/verifier`, `packages/stellar`, optimizer and contract tests |
-| Malicious participant / relayer / compromised UI | Inherited Standard-mode flows collect per-participant Soroban authorization for a plan. CCC's confidential participant and operator threat model is not yet implemented end to end. | `contracts/clearing`, `apps/api` tests |
-| Replay / duplicate batches / stale state | Inherited contract code binds batches to obligation and policy versions and expires plans by ledger. No CCC settlement contract is deployed. | `contracts/clearing` tests |
-| Database or indexer claiming settlement | Inherited API code requires chain evidence before recording a confirmed Standard-mode settlement. No hosted CCC D1 or relayer is configured. | `packages/db`, `apps/api` tests |
-| Double submission / lost response | Write-ahead `execution_attempts` (tx hash stored before send), Durable Object single-flight lock, idempotency keys; unknown outcomes are resolved by hash. | `apps/api` tests |
-| Session theft / CSRF / cross-tenant access | SEP-53 wallet sign-in, single-use nonce, HttpOnly cookie, CSRF header, Origin check, rate limits, every query scoped by `org_id` (primary keys lead with it); other orgs get 404, not 403. | `apps/api`, `packages/db` |
-| Secrets at rest | Stored auth entries are AES-256-GCM encrypted with AAD `org|proposal|address`. The app never holds user keys. | `apps/api` |
+Open a private advisory on the GitHub repository (Security → Report a vulnerability). Please don't open a public issue. There is no bug bounty.
 
-## Known limits and residual risk (read these)
-- **Not audited.** Test counts and open requirements are in `ACCEPTANCE_MATRIX.md`; passing tests are not a proof of absence of bugs.
-- **Fixed-token trust:** the settlement token's issuer can freeze or claw back; Clearing cannot protect against that. A token trustline/issuer restriction causes an atomic failure, not partial settlement.
-- **Wallet trust:** signing safety depends on the wallet showing what is being signed. Clearing shows a plain-language plan and verifies the call tree, but cannot control wallet UI.
-- **Unmet matrix items:** I27 (archival/restore of expired ledger entries) is not demonstrated on a TTL-expiring network, and I29 is only partly covered (scoped delegation exists; the smart-account demo enforces a per-transfer limit only); see the status file.
-- **Optimality limits:** exact optimization is guaranteed only for ≤ 8 indivisible obligations per snapshot; beyond that the result is labelled `FEASIBLE_ONLY` (feasible, no optimality claim) or `UNKNOWN`.
-- **Atomicity scope:** a batch is atomic; separate batches are not. Large networks must be split and are never described as one atomic settlement.
-- **No hosted settlement keys:** CCC deployment configuration contains no relayer secret or deployed settlement identity. A public Standard-mode browser lab can create disposable Testnet keys when a user runs it.
+## Private rounds: what can go wrong
+
+The tests behind each protection are in the threat table in [EVIDENCE.md](EVIDENCE.md).
+
+- **Demo keys.** The last setup step had one contributor. Whoever ran it could have kept the secret and could then forge proofs. A real deployment needs a ceremony with several independent contributors. A forged proof would still need all three signatures.
+- **The coordinator sees everything.** Its browser makes the proof. It could also leak amounts or stop the round.
+- **The payments leak differences.** In a triangle they equal the differences between cleared amounts. If someone already knows one amount, they learn more.
+- **Small guesses are blocked by the salt, not by the commitment.** Losing or leaking a salt exposes its amount.
+- **Encrypted amounts stay on a public ledger.** Anyone who later gets a recipient's encryption key can read what was sent to it.
+- **Browser storage.** Keys, amounts and salts are kept in the browser of each party. Anyone with access to that browser profile can read them. If the storage is cleared before the record is downloaded, the private record is lost.
+- **Balances are self-declared.** The proof does not check a reserve against the live balance. If there is too little cash, the whole transaction reverts.
+- **Any party can stall a round** by not signing. No money moves, and the round expires.
+- **Limits are honoured, not judged.** A party can declare false limits about itself. It cannot change another party's debt or limits.
+- **Test token.** Anyone can mint `CLRTEST`. It has no value.
+
+## Standard mode, inherited from Clearing
+
+This code is kept for the later merge and is not deployed from here.
+
+- The optimizer is untrusted: an independent TypeScript verifier checks its certificate, and the contract checks that the plan is feasible.
+- Each participant signs the exact plan. Plans are tied to versions and expire.
+- Exact optimality is guaranteed only for up to 8 indivisible debts. Larger inputs are labelled `FEASIBLE_ONLY` or `UNKNOWN`.
+- Sessions use a wallet signature, a one-time nonce, an HttpOnly cookie and a CSRF header.
+- The issuer of a settlement token can freeze it or claw it back.

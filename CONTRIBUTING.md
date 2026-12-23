@@ -1,9 +1,18 @@
 # Contributing
 
-Clearing Confidential is a Stellar **Testnet-only** project. Never commit secrets, seeds or mainnet material.
+Stellar Testnet only. Never commit secrets, seeds or Mainnet material.
 
-- Toolchain: versions pinned in `rust-toolchain.toml`, `package.json` and `pnpm-lock.yaml`. The CCC verifier and any future independent settlement deployment belong in `deployments/`.
-- Before opening a change: `cargo fmt --all --check`, `cargo clippy --workspace -- -D warnings`, `cargo test --workspace --profile ci --locked`, `pnpm typecheck`, `pnpm test`, and `node scripts/check-infrastructure-isolation.mjs`.
-- Money is always `bigint`/decimal strings. No floating point in any financial path.
-- Local D1 is the only configured application database and is never authoritative for settlement state; only the reconciler, reading chain evidence, may write `CONFIRMED`. No remote CCC database is currently configured.
-- Report security issues privately; see `SECURITY.md`.
+- Money moves only with a valid proof and every signature, exactly as proven, once. A change that weakens this will not be accepted.
+- `spec/INTERFACE.md` is the source of truth, and only the project lead changes it.
+- Every feature change comes with tests. The 240 example in `circuits/fixtures/rounds.json` drives the optimizer, circuit, contract and page tests. Never use its salts in a live round.
+- If the circuit changes, the keys, `manifest.json`, the verifier and the deployed contracts change with it. `pnpm circuit:check` fails when they disagree.
+- Nothing may import from `archive/`.
+- Money is always a `bigint` or a whole-number string, never a floating-point number.
+
+Before opening a change:
+
+```bash
+pnpm typecheck && pnpm test && pnpm docs:check
+cargo test --workspace --locked && cargo test --manifest-path contracts/Cargo.toml --workspace --locked
+pnpm --filter @clearing-confidential/web build && scripts/test-private-page.sh   # settles on Testnet
+```

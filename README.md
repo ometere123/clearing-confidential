@@ -1,61 +1,73 @@
 # Clearing Confidential
 
-Clearing Confidential develops optional confidential clearing capabilities on the Clearing application foundation. This repository has its own history, package namespace, Testnet identities, contracts, deployment configuration, and evidence. It inherits Clearing's public source code, but does not use its deployment wallets, contracts, databases, relayers, credentials, or hosting resources. The original Clearing repository and its infrastructure are not modified.
+Three companies owe each other money in a circle. They settle what they can without showing the public how much anyone owed.
 
-The application uses Clearing's actual Next.js frontend, design system, API, optimizer, certificate verifier, SDK, CLI, and documentation structure. Confidential capabilities remain experimental and are surfaced with their current limits.
+**Stellar Testnet only. Not audited. The proving keys are for demonstration.**
 
-**Stellar Testnet only · no real funds · no independent security audit.**
+## The example
 
-## Current state
+| | Owed | Cleared | Still open |
+| --- | --- | --- | --- |
+| A owes B | 100 | 90 | 10 |
+| B owes C | 80 | 80 | 0 |
+| C owes A | 60 | 40 | 20 |
 
-- The inherited application and its offline mathematical demonstrations are present in this repository.
-- The confidential research prototype contains salted obligation commitments, recipient encryption experiments, a bounded exact reference solver, and an on-chain Groth16 verifier experiment.
-- The Groth16 experiment proves a bounded amount statement. It does not prove a complete confidential clearing round, hide the prover's witness from the prover, or settle assets.
-- No confidential multilateral settlement contract or independent hosted API has been deployed. Production API routes are disabled unless an explicitly configured independent Worker is supplied. Local development uses a local Worker and D1.
-- The app's primary layout and visual system come from Clearing. The confidential lab retains the earlier commitment demonstration under the Lab route.
+240 is owed and 210 is cleared by A paying B 10 and C 10. 30 stays open. A pays at most 20; B and C each receive at least 10.
 
-See [the acceptance matrix](ACCEPTANCE_MATRIX.md), [privacy model](PRIVACY_MODEL.md), [mathematical specification](MATHEMATICAL_SPECIFICATION.md), [cryptographic architecture](CRYPTOGRAPHIC_ARCHITECTURE.md), [security readiness](SECURITY_READINESS.md), and [known limitations](KNOWN_LIMITATIONS.md) for evidence and open requirements.
+One rule: money moves only with a valid proof and every signature, exactly as proven, once.
 
-## Upstream baseline
-
-The application foundation was imported from the consolidated `main` branch of [ometere123/clearing](https://github.com/ometere123/clearing) at commit `a32bd52984b5949a0da6693bab698ec1acde8084`. Both repository histories are retained in this repository. The original repository remains read-only for this effort.
-
-The repeatable fetch, merge, configuration isolation, and change inventory are documented in [UPSTREAM_ALIGNMENT.md](UPSTREAM_ALIGNMENT.md).
-
-## Run locally
-
-Requirements: Node 22 or newer, pnpm 10, and Rust 1.100.1 for native and contract builds.
+## Try it
 
 ```bash
 pnpm install
-pnpm --filter @clearing-confidential/web dev
+pnpm --filter @clearing-confidential/web dev   # then open http://localhost:3000/private
 ```
 
-The frontend is available at `http://localhost:3000`. For the API, in another terminal:
+Choose the demo path. It creates throwaway Testnet keys, so you need no wallet. You can change the amounts. With three Stellar wallets, use the wallet path instead: each party opens the round link in its own browser.
+
+To check everything from a fresh clone, including a real settlement and ten attacks on Testnet:
 
 ```bash
-pnpm --filter @clearing-confidential/api db:migrate:local
-pnpm --filter @clearing-confidential/api dev
+pnpm install && pnpm reproduce
 ```
 
-Wrangler uses local D1 and Durable Objects. Its committed database identifiers are local placeholders; the deployment command is disabled until independent infrastructure and free-tier eligibility are confirmed. The app never falls back to the original Clearing API.
+It needs Node 22+, pnpm 10 and Rust 1.100.1 with the `wasm32v1-none` target. It needs no keys or accounts.
 
-Useful checks:
+## Who sees what
 
-```bash
-pnpm test:privacy-core
-pnpm test:clearing-math
-pnpm -r --if-present typecheck
-pnpm -r --if-present test
-pnpm --filter @clearing-confidential/web build
-```
+- **Hidden from the public:** each debt, each cleared and remaining amount, every limit, and the totals 240, 210 and 30.
+- **Public:** who takes part, who owes whom, the final payments, and when it happened.
+- **The payments reveal something too.** In a triangle they equal the differences between the cleared amounts. In the example anyone can see that A→B cleared 20 more than C→A.
+- **The coordinator sees every amount**, because the coordinator's browser makes the proof. Each debt is also known to the two parties in it.
+- The numbers in the example are public because they are printed here.
 
-## Research and evidence
+## How it works
 
-- [Research register](RESEARCH_REGISTER.md) and [competitive analysis](COMPETITIVE_ANALYSIS.md)
-- [Threat model](THREAT_MODEL.md) and [privacy model](PRIVACY_MODEL.md)
-- [Benchmarks](BENCHMARKS.md) and [evidence index](EVIDENCE_INDEX.md)
-- [Deployment manifest](DEPLOYMENT_MANIFEST.md) and [integration readiness](INTEGRATION_READINESS.md)
-- [Execution log](EXECUTION_LOG.md) and [handover](HANDOVER.md)
+1. The coordinator opens a round for three named parties. Each party joins with its own signature and an encryption key.
+2. Each debtor publishes a commitment to the debt and encrypts the amount for the creditor and the coordinator. The creditor accepts or rejects that exact commitment.
+3. Each party commits to its limits.
+4. The coordinator's browser finds the best plan and makes a Groth16 proof that the plan obeys every debt and limit.
+5. All three parties sign. One transaction checks the round, the signatures and the proof, moves the money, and stores commitments to what stays open.
 
-Existing video recordings and their sanitized versions are indexed under [`evidence/video/`](evidence/video/). They show the earlier verifier experiment only, not a completed confidential clearing or settlement workflow.
+The contract works out the payments from the proven numbers. Nobody can pass it an amount or a transfer list.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `spec/INTERFACE.md` | The rule, public inputs, contract calls and errors |
+| `circuits/` | The circuit, its keys and hashes, and the shared 240 example |
+| `contracts/confidential-round`, `confidential-proof-gate`, `groth16-verifier`, `test-token` | The four contracts on Testnet |
+| `packages/privacy-core` | Commitments, encryption and the clearing rule; runs in browsers |
+| `apps/web/features/private-round` | The guided page at `/private` |
+| `archive/` | Stopped research. No product code uses it |
+
+## What came from Clearing, and what is new
+
+**From [Clearing](https://github.com/ometere123/clearing)**, imported at commit `a32bd52` on 20 December 2026: the website and its design, the API and database, the Standard-mode optimizer, certificate verifier, SDK and CLI, and the `clearing` and `smart-account` contracts. Clearing itself began on 13 December, and part of it was written before 14 December 16:00 UTC.
+
+**New since 14 December 2026, 16:00 UTC:** everything about private rounds: the circuit and its keys, the four private-round contracts, `packages/privacy-core`, the `/private` page, their tests and all Testnet evidence. The current three-party versions are from 23 December; earlier four-party contract and commitment experiments are from 20 to 22 December. `archive/` holds that research, and some older Clearing documents. Commits to Clearing after 14 December 16:00 are listed by `git log a32bd52 --since=2026-12-14T16:00:00Z`.
+
+## Documents
+
+[EVIDENCE.md](EVIDENCE.md) says what is proven and what is not. [SECURITY.md](SECURITY.md) lists the limits. [MERGE.md](MERGE.md) explains how to join this with Clearing. [spec/INTERFACE.md](spec/INTERFACE.md) is the contract between the parts. MIT licence; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
