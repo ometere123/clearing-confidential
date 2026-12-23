@@ -1,0 +1,26 @@
+{
+  "description": "The one demo round. A owes B 100, B owes C 80, C owes A 60. These numbers are public.",
+  "owed": ["100", "80", "60"],
+  "policies": [
+    { "balance": "1000", "reserve": "0", "spendCap": "20", "minReceipt": "0" },
+    { "balance": "1000", "reserve": "0", "spendCap": "0", "minReceipt": "10" },
+    { "balance": "1000", "reserve": "0", "spendCap": "0", "minReceipt": "10" }
+  ],
+  "expected": {
+    "cleared": ["80", "70", "60"],
+    "residual": ["20", "10", "0"],
+    "nets": ["20", "-10", "-10"],
+    "totalOwed": "240",
+    "totalCleared": "210",
+    "totalOpen": "30",
+    "transfers": [
+      { "from": 0, "to": 1, "amount": "10" },
+      { "from": 0, "to": 2, "amount": "10" }
+    ]
+  },
+  "samePublicPayments": {
+    "description": "Different debts, identical public payments.",
+    "owed": ["75", "500", "45"],
+    "cleared": ["65", "55", "45"]
+  }
+}

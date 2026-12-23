@@ -1,0 +1,22 @@
+{
+  "name": "@clearing-confidential/circuits",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "GPL-3.0",
+  "description": "Three-party private clearing circuit, its keys, and its tests",
+  "scripts": {
+    "check": "node scripts/keys.mjs check",
+    "check:setup": "node scripts/keys.mjs check --setup",
+    "setup": "node scripts/keys.mjs setup",
+    "test": "node --test test/*.test.mjs",
+    "vector": "node scripts/make-vector.mjs"
+  },
+  "devDependencies": {
+    "@clearing-confidential/privacy-core": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0",
+    "circom2": "0.2.23",
+    "circomlib": "2.0.5",
+    "snarkjs": "0.8.1"
+  }
+}

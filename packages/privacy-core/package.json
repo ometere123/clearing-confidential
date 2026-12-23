@@ -15,9 +15,23 @@
     "./proof-field-encoding": {
       "types": "./src/proof-field-encoding.d.ts",
       "import": "./src/proof-field-encoding.mjs"
-    }
+    },
+    "./private-round": {
+      "types": "./src/private-round.d.ts",
+      "import": "./src/private-round.mjs"
+    },
+    "./fixtures/round-240.json": "./fixtures/round-240.json"
   },
   "description": "Experimental local commitments, envelopes, bilateral acceptance signatures, and signed inventory roots; not a clearing proof system",
-  "engines": { "node": ">=22" },
-  "scripts": { "test": "node --test test/*.test.mjs" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.0",
+    "poseidon-lite": "0.3.0"
+  }
 }

@@ -1,0 +1,31 @@
+{
+  "warning": "DEMO ONLY. The final setup phase has one contributor, who could forge proofs if they kept their secret. Do not use with real money.",
+  "proof_system": "Groth16",
+  "curve": "BN254",
+  "circom": "2.2.3",
+  "circomlib": "2.0.5",
+  "snarkjs": "0.8.1",
+  "simplification": "--O2",
+  "max_amount": 1000000,
+  "circuit": {
+    "source_sha256": "0462143a9d903491db57c9c125e040a763282b2b929d4751768959b69b369170",
+    "r1cs_sha256": "04c45f5850962fed1963061ae270dcbcad7aee224fa679f28e88bf9a4e4e0a83",
+    "witness_wasm_sha256": "0e6adc67059b4aa2f44a11d79b8e2a79aa47c4a641dbd13a59d8dcd76515278a",
+    "constraints": 5581,
+    "wires": 5499,
+    "public_inputs": 16,
+    "private_inputs": 37
+  },
+  "powers_of_tau": {
+    "url": "https://circom.info/powersOfTau28_hez_final_13.ptau",
+    "power": 13,
+    "blake2b": "58efc8bf2834d04768a3d7ffcd8e1e23d461561729beaac4e3e7a47829a1c9066d5320241e124a1a8e8aa6c75be0ba66f65bc8239a0542ed38e11276f6fdb4d9",
+    "ceremony": "Hermez / Perpetual Powers of Tau"
+  },
+  "phase_2_contributors": 1,
+  "files": {
+    "proving_key.zkey": "d30e03df5a873801102aeb2b14f4d65b703ab2c63e444547a60c52b4cde1beca",
+    "verification_key.json": "4527445ee5fc71f9e22ef770cd4a48a2d83a75b95628ba5feb9c069cbfaa43f8",
+    "private_round.wasm": "0e6adc67059b4aa2f44a11d79b8e2a79aa47c4a641dbd13a59d8dcd76515278a"
+  }
+}
