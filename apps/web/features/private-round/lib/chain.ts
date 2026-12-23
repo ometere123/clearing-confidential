@@ -1,11 +1,11 @@
 // Minimal Soroban transport for a private round. Runs in the browser and in Node.
 // One signing path for everyone: a fee-paying source account submits, and each
 // party signs only the authorization entry that names it.
-import { Account, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, buildAuthorizationEntryPreimage, inspectAuthEntry, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Account, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, buildAuthorizationEntryPreimage, inspectAuthEntry, StrKey, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 
 export const TESTNET = { rpcUrl: "https://soroban-testnet.stellar.org", friendbotUrl: "https://friendbot.stellar.org", passphrase: "Test SDF Network ; September 2015", explorer: "https://stellar.expert/explorer/testnet" } as const;
-/** About eight minutes at five seconds a ledger. */
-export const APPROVAL_LEDGERS = 100;
+/** About an hour at five seconds a ledger. */
+export const APPROVAL_LEDGERS = 720;
 
 export interface EntrySigner {
   address: string;
@@ -24,12 +24,20 @@ export const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charC
 export const toBase64 = (b: Uint8Array) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function simulationError(error: string): ChainError {
-  // The first diagnostic event names the contract that raised the error.
-  const code = error.match(/Error\(Contract, #(\d+)\)/);
-  const at = error.match(/\[Diagnostic Event\][^\n]*?contract:(C[A-Z2-7]{55})[^\n]*Error\(Contract/) ?? error.match(/contract:(C[A-Z2-7]{55})/);
-  return new ChainError(error, "simulation", code ? Number(code[1]) : undefined, at?.[1]);
+/** Finds which contract raised the final error: codes repeat between contracts, so the code alone is ambiguous. */
+export function simulationError(sim: { error: string; events?: xdr.DiagnosticEvent[] }): ChainError {
+  const found = sim.error.match(/Error\(Contract, #(\d+)\)/); const code = found ? Number(found[1]) : undefined;
+  let origin: string | undefined;
+  for (const { event } of sim.events ?? []) {
+    const topics = ((event.body as any).v0?.topics ?? []) as xdr.ScVal[];
+    // ScVal::Error is 12 bytes: type 2, contract error 0, then the code.
+    const raw = topics[1]?.toXDR();
+    if (!origin && event.contractId && topics[0] && scValToNative(topics[0]) === "error" && raw?.length === 12 && raw[3] === 2 && raw[7] === 0 && new DataView(raw.buffer, raw.byteOffset).getUint32(8) === code) origin = StrKey.encodeContract(fromHexString(String(event.contractId)));
+  }
+  const auth = (sim.events ?? []).some(({ event }) => ((event.body as any).v0?.topics ?? []).some((t: xdr.ScVal) => { const r = t.toXDR(); return r[3] === 2 && r.length === 12 && r[7] === 9; }));
+  return new ChainError(auth && !/Error\(Auth/.test(sim.error) ? `${sim.error} Error(Auth)` : sim.error, "simulation", code, origin);
 }
+const fromHexString = (h: string) => Uint8Array.from(h.match(/../g)!, (x) => parseInt(x, 16));
 
 export interface Prepared { contractId: string; method: string; args: string[]; entries: string[]; validUntil: number }
 export interface Submitted { hash: string; ledger: number; value: any; envelopeBytes: number; resources: { instructions: number; readBytes: number; writeBytes: number; minResourceFee: string } }
@@ -64,14 +72,14 @@ export class Chain {
   async read(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<any> {
     const source = new Account("GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF", "0");
     const sim = await this.server.simulateTransaction(this.build(source, contractId, method, args));
-    if (rpc.Api.isSimulationError(sim)) throw simulationError(sim.error);
+    if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
     return scValToNative(sim.result!.retval);
   }
 
   /** Simulates the call and returns the authorization entries that still need a party's signature. */
   async prepare(source: string, contractId: string, method: string, args: xdr.ScVal[], ttl = APPROVAL_LEDGERS): Promise<Prepared> {
     const sim = await this.server.simulateTransaction(this.build(await this.server.getAccount(source), contractId, method, args));
-    if (rpc.Api.isSimulationError(sim)) throw simulationError(sim.error);
+    if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
     return { contractId, method, args: args.map((a) => a.toXDR("base64")), entries: sim.result!.auth.map((e) => e.toXDR("base64")), validUntil: sim.latestLedger + ttl };
   }
 
@@ -87,15 +95,19 @@ export class Chain {
     catch (e) { throw new ChainError(`Signature rejected: ${e}`, "signature"); }
   }
 
-  /** Submits with the given signed entries. `force` skips the pre-flight so an attack can be shown failing on the ledger itself. */
+  /** Submits with the given signed entries. A call that would fail is refused by simulation before any fee is paid. */
   async submit(source: Keypair, p: Prepared, signedEntries: string[]): Promise<Submitted> {
     const auth = signedEntries.map((e) => xdr.SorobanAuthorizationEntry.fromXDR(e, "base64"));
     const raw = this.build(await this.server.getAccount(source.publicKey()), p.contractId, p.method, p.args.map((a) => xdr.ScVal.fromXDR(a, "base64")), auth);
     const sim = await this.server.simulateTransaction(raw);
-    if (rpc.Api.isSimulationError(sim)) throw simulationError(sim.error);
+    if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
+    // Another party may grow the shared round record between simulation and
+    // execution, so leave headroom. Unused refundable fees come back.
+    const need = sim.transactionData.build().resources;
+    sim.transactionData.setResources(Math.ceil(need.instructions * 1.1) + 500_000, need.diskReadBytes + 2_000, need.writeBytes + 2_000).setResourceFee(String(BigInt(sim.minResourceFee) * 12n / 10n + 100_000n));
     const tx = rpc.assembleTransaction(raw, sim).build();
     tx.sign(source);
-    const data = sim.transactionData.build().resources;
+    const data = need;
     const done = await this.send(tx);
     return { hash: done.txHash, ledger: done.ledger, value: done.returnValue ? scValToNative(done.returnValue) : undefined, envelopeBytes: fromBase64(tx.toXDR()).length,
       resources: { instructions: data.instructions, readBytes: data.diskReadBytes, writeBytes: data.writeBytes, minResourceFee: sim.minResourceFee } };
@@ -132,7 +144,7 @@ export class Chain {
     const run = async (op: xdr.Operation) => {
       const raw = new TransactionBuilder(await this.server.getAccount(source.publicKey()), { fee: "10000000", networkPassphrase: this.passphrase }).addOperation(op).setTimeout(120).build();
       const sim = await this.server.simulateTransaction(raw);
-      if (rpc.Api.isSimulationError(sim)) throw simulationError(sim.error);
+      if (rpc.Api.isSimulationError(sim)) throw simulationError(sim);
       const tx = rpc.assembleTransaction(raw, sim).build(); tx.sign(source);
       return this.send(tx);
     };

@@ -32,6 +32,9 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
+      snarkjs:
+        specifier: 0.8.1
+        version: 0.8.1
       tsup:
         specifier: ^9.0.0
         version: 9.0.0(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)
@@ -138,6 +141,9 @@ importers:
       react-dom:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
+      snarkjs:
+        specifier: 0.8.1
+        version: 0.8.1
     devDependencies:
       '@playwright/test':
         specifier: ^1.55.0

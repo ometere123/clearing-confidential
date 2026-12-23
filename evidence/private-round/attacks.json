@@ -1,0 +1,124 @@
+{
+  "ran_at": "2026-12-23T05:04:39.606Z",
+  "deployment": {
+    "inventory": "CB6T6X55FA6S7XX3HYVJLQ62UOSGCUKXBSAK77KSBM66773HFGSR56X5",
+    "gate": "CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT",
+    "verifier": "CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D",
+    "testToken": "CCBFCTKJJBSSGDA4MEKVGA4X7LFYLAIEEIZDX5PPCDF5WG5EOVGGLOW6",
+    "testTokenSymbol": "CLRTEST",
+    "provingKeySha256": "d30e03df5a873801102aeb2b14f4d65b703ab2c63e444547a60c52b4cde1beca",
+    "witnessWasmSha256": "0e6adc67059b4aa2f44a11d79b8e2a79aa47c4a641dbd13a59d8dcd76515278a"
+  },
+  "demo_numbers_are_public": true,
+  "round_id": "2519408d58fefba5dc12b13c0f0915b39543b6b72f1e358f2654d1985949feed",
+  "parties": [
+    "GDKRQQ5VIPR6OBCF5YP32AUBDZY7DZLFU27ZBLVEFDYW75PXI44SSCUU",
+    "GAEE5PJTHFD2IEH456TNJYN7NROPHNOCGXX3IKKRXMBLJO7O5RBP55YM",
+    "GALPAWJG7VGN6LMHZT4K3GQ3VOQKOWIME2N5GTE3PMXHKXMPWV2L4ELD"
+  ],
+  "transaction": "fb0e569a2882a9cdc2ea3047a5262e7245aa8ab2a6c7406a764b18892bd6cb3a",
+  "ledger": 6395737,
+  "payments": [
+    {
+      "amount": "100000000",
+      "from": "GDKRQQ5VIPR6OBCF5YP32AUBDZY7DZLFU27ZBLVEFDYW75PXI44SSCUU",
+      "to": "GAEE5PJTHFD2IEH456TNJYN7NROPHNOCGXX3IKKRXMBLJO7O5RBP55YM"
+    },
+    {
+      "amount": "100000000",
+      "from": "GDKRQQ5VIPR6OBCF5YP32AUBDZY7DZLFU27ZBLVEFDYW75PXI44SSCUU",
+      "to": "GALPAWJG7VGN6LMHZT4K3GQ3VOQKOWIME2N5GTE3PMXHKXMPWV2L4ELD"
+    }
+  ],
+  "envelope_bytes": 6796,
+  "resources": {
+    "instructions": 39612191,
+    "readBytes": 432,
+    "writeBytes": 1400,
+    "minResourceFee": "95176806"
+  },
+  "core_metrics": {
+    "read_entry": 19,
+    "write_entry": 7,
+    "ledger_read_byte": 432,
+    "ledger_write_byte": 1400,
+    "read_key_byte": 120,
+    "write_key_byte": 0,
+    "read_data_byte": 432,
+    "write_data_byte": 1400,
+    "read_code_byte": 0,
+    "write_code_byte": 0,
+    "emit_event": 3,
+    "emit_event_byte": 1288,
+    "cpu_insn": 38008908,
+    "mem_byte": 3460700,
+    "invoke_time_nsecs": 9297257,
+    "max_rw_key_byte": 116,
+    "max_rw_data_byte": 728,
+    "max_rw_code_byte": 0,
+    "max_emit_event_byte": 280
+  },
+  "attacks": {
+    "low_balance": {
+      "result": "refused",
+      "reason": "LOW_FUNDS",
+      "balances_unchanged": true,
+      "failed_transaction": null
+    },
+    "bad_proof": {
+      "result": "refused",
+      "reason": "INVALID_PROOF",
+      "balances_unchanged": true,
+      "failed_transaction": "4c45e36cf8247835cf938a7b6801836b44e8d8d8895b3e3d78bb84d1a177f609"
+    },
+    "changed_payment": {
+      "result": "refused",
+      "reason": "INVALID_PROOF",
+      "balances_unchanged": true,
+      "failed_transaction": "dac89b9704d124936c64a66427fa6850dcd692fac131d0ac6c79e711df17dcb9"
+    },
+    "changed_commitment": {
+      "result": "refused",
+      "reason": "COMMITMENT_MISMATCH",
+      "balances_unchanged": true,
+      "failed_transaction": "28da218c832fa85b27b6a8d7954fc13b9732ade1739636a4e1ee3ca42fe637e2"
+    },
+    "missing_signature": {
+      "result": "refused",
+      "reason": "MISSING_SIGNATURE",
+      "balances_unchanged": true,
+      "failed_transaction": "3430952aa9a75cc52271ad37f1f5f06078ee0a80ce67159136cbb6f4472bdad7"
+    },
+    "wrong_network": {
+      "result": "refused",
+      "reason": "MISSING_SIGNATURE",
+      "balances_unchanged": true,
+      "failed_transaction": "f65a5a5a12a6742edd1970f2b9dea1b0352d50ec8094ab5fe813f50406b0e36f"
+    },
+    "replay": {
+      "result": "refused",
+      "reason": "ALREADY_SETTLED",
+      "balances_unchanged": true,
+      "failed_transaction": "5fc151b34d880600b2b056f5a01ba4072edd45cf082cc2d20c60a38971a63ad2"
+    },
+    "wrong_contract": {
+      "result": "refused",
+      "reason": "WRONG_DOMAIN",
+      "balances_unchanged": true,
+      "failed_transaction": null,
+      "other_gate": "CAMT7GVJ4D76YCKZC6TWAOP74QJYJCMQA2WRYO3XXFK4H55GDKJ6TGIA"
+    },
+    "reused_record": {
+      "result": "refused",
+      "reason": "RECORD_MISMATCH",
+      "balances_unchanged": true,
+      "failed_transaction": null
+    },
+    "expired_round": {
+      "result": "refused",
+      "reason": "ROUND_EXPIRED",
+      "balances_unchanged": true,
+      "failed_transaction": "68f6c8f134db64992d0d64653d81f39b39d2d6dcc6d73e4e3974a802fec38cd1"
+    }
+  }
+}

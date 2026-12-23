@@ -1,0 +1,34 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "deployed_at": "2026-12-23T05:01:43.735Z",
+  "warning": "Testnet only. Demo keys: the final setup phase has one contributor.",
+  "verifier": {
+    "contract_id": "CB5EKLV2ZFCGTWNNCIFDWSVS2TIGSXW4MHPQNOQNINVUI4SZGUAUD62D",
+    "wasm_sha256": "3a44dcab8a4744d2678165a246e13b59fa8d1ff4578ba1dab5aa1bea937dc194",
+    "wasm_bytes": 7285,
+    "upload_tx": "7539470766e723ab293035c68b15872adbb1b8ec3d51426a9e068f00e842ced1",
+    "create_tx": "3d8e712bd2763e0ccffe92d94e31a74614b266bc4ccff5403a5988506cf3f8e2"
+  },
+  "inventory": {
+    "contract_id": "CB6T6X55FA6S7XX3HYVJLQ62UOSGCUKXBSAK77KSBM66773HFGSR56X5",
+    "wasm_sha256": "6df976f822b62054fca4cea7b69dc9a0fe90699554e56f043d87d051630b407e",
+    "wasm_bytes": 12405,
+    "upload_tx": "5050b10bc7c40ff0a7cbf5c3fc8f3637216d3e9454b5c4eb50487ce9413005b7",
+    "create_tx": "b2dbd22a35411b3049d5399c46cbc67eca98258d5e08b0a51cddf8cc80321462"
+  },
+  "gate": {
+    "contract_id": "CCZPO7LP6V74WFTSC62UO5WZNSB76CQN6V4W3PE24XAD44VQCDGBL6KT",
+    "wasm_sha256": "57d02a551ecda353894bbff1501d7badfc2030008df9e268f4326ff6764e1d09",
+    "wasm_bytes": 10367,
+    "upload_tx": "b905fbe8d9298104f8c989ea4f2329792541429f42bff19ecac7a2a4eb1b5e1b",
+    "create_tx": "a310374d3e523b56bc81863da16de099cb41eb337a64c8fd92e0779fa1f1369a"
+  },
+  "test_token": {
+    "contract_id": "CCBFCTKJJBSSGDA4MEKVGA4X7LFYLAIEEIZDX5PPCDF5WG5EOVGGLOW6",
+    "wasm_sha256": "828d2799917569276186e0b2e5a6bcbc6582a28c5eee4c2d55a864c87e2fc9ac",
+    "wasm_bytes": 5788,
+    "upload_tx": "b0aad67aae0bb1aa362cba93b045c5864276c1d7b5da8eddeef1ae293f8e3e02",
+    "create_tx": "c9861a23f518eb48f520e8a2bb3fd4af504821b4935714c7505c8b614338f8dc",
+    "symbol": "CLRTEST"
+  }
+}

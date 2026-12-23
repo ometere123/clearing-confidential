@@ -35,7 +35,11 @@
     "testnet:confidential-proof-gate:reuse": "tsx scripts/testnet-confidential-proof-gate.ts --reuse",
     "testnet:confidential-proof-gate:positive": "tsx scripts/testnet-confidential-proof-gate.ts --positive",
     "testnet:confidential-proof-gate:positive:reuse": "tsx scripts/testnet-confidential-proof-gate.ts --positive --reuse",
-    "evidence:confidential-proof-gate:testnet": "node apps/web/qa/record-confidential-proof-gate-testnet.cjs"
+    "evidence:confidential-proof-gate:testnet": "node apps/web/qa/record-confidential-proof-gate-testnet.cjs",
+    "round": "tsx scripts/private-round.mts",
+    "deploy:private-round": "tsx scripts/deploy-private-round.mts",
+    "circuit:check": "pnpm --filter @clearing-confidential/circuits check",
+    "circuit:test": "pnpm --filter @clearing-confidential/circuits test"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
@@ -49,6 +53,7 @@
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "snarkjs": "0.8.1"
   }
 }
