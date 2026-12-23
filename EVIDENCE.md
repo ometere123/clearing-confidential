@@ -95,4 +95,6 @@ Commit `14d3cca` was tested first, on 23 December. Its CI steps were run by hand
 
 On 23 December `pnpm reproduce` also passed from a fresh clone, and the `browser` and `localnet` CI jobs passed when run by hand on the final code.
 
+Hosted CI passed all nine jobs on commit `0c439f5`: [run 51258964303](https://github.com/ometere123/clearing-confidential/actions/runs/51258964303).
+
 Raw results: `evidence/private-round/attacks.json`, `page.json` and `screens/`. Deployment: `deployments/private-round-testnet.json`. Circuit files and hashes: `circuits/artifacts/manifest.json`.

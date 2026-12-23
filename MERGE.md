@@ -16,7 +16,7 @@ git log --oneline --graph | head                                  # 5. both hist
 
 Then push it to the new repository. Do not squash or rebase: the merge commit has both repositories as parents, and squashing would drop that history.
 
-The script keeps Clearing's files as they are (`git merge -s ours`) and adds the private round files on top. A trial on 23 December against Clearing `e656f38` changed only six of Clearing's files, listed below. The merged site built with `/private` in it, and the type check, circuit tests and commitment tests passed. Clearing's own test suite was not run on the merged copy.
+The script keeps Clearing's files as they are (`git merge -s ours`) and adds the private round files on top. A trial on 23 December against Clearing `e656f38` changed only six of Clearing's files, listed below. The merged site built with `/private` in it, and the type check, circuit tests and commitment tests passed, and so did the 292 tests in Clearing's own packages and API. The contract tests and page tests were not repeated on the merged copy.
 
 ## Files to move
 
