@@ -4,6 +4,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - 'evidence/**'
+      - 'archive/**'
       - '**/*.md'
       - '!apps/web/content/**'
       - 'deployments/**'
@@ -13,6 +14,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - 'evidence/**'
+      - 'archive/**'
       - '**/*.md'
       - 'deployments/**'
   workflow_dispatch:
@@ -51,8 +53,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Independent infrastructure configuration guard
         run: node scripts/check-infrastructure-isolation.mjs
-      - name: Testnet evidence driver syntax
-        run: node --check apps/web/qa/record-confidential-proof-gate-testnet.cjs
+      - name: Product code never imports archived research
+        run: scripts/check-no-archive-imports.sh
       - name: Independent Cloudflare deploy guard syntax
         run: node --check scripts/deploy-cloudflare-testnet.mjs
       - name: D1 rejects LIKE patterns over 50 bytes (a 64-hex id fails in production, not in local SQLite)
@@ -87,31 +89,12 @@ jobs:
         run: cargo test --manifest-path contracts/clearing/Cargo.toml --locked
       - name: Inherited smart-account contract tests
         run: cargo test --manifest-path contracts/smart-account/Cargo.toml --locked
-      - name: Confidential verifier contract tests
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
-      - name: Weighted clearing-statement verifier tests
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
-      - name: BLS12-381 weighted clearing verifier tests
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --locked
-      - name: BLS12-381 gate-key verifier tests
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/proof-gate-key-v1/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/proof-gate-key-v1" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --locked
-      - name: Confidential round inventory contract tests
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-round --locked
-      - name: Confidential proof gate contract tests
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-proof-gate --locked
+      - name: Private round contracts (round, settlement, verifier, test token)
+        run: cargo test --manifest-path contracts/Cargo.toml --workspace --locked
+      - run: cargo clippy --manifest-path contracts/Cargo.toml --workspace --all-targets --locked -- -D warnings
       - run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/clearing/Cargo.toml --all-targets --release --locked -- -D warnings
       - run: cargo clippy --manifest-path contracts/smart-account/Cargo.toml --all-targets --release --locked -- -D warnings
-      - name: Clippy confidential verifier
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --all-targets --release --locked -- -D warnings
-      - name: Clippy weighted clearing-statement verifier
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --all-targets --release --locked -- -D warnings
-      - name: Clippy BLS12-381 weighted verifier
-        run: VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-bls381-verifier --all-targets --release --locked -- -D warnings
-      - name: Clippy confidential round inventory contract
-        run: cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-round --all-targets --release --locked -- -D warnings
-      - name: Clippy confidential proof gate contract
-        run: cargo clippy --manifest-path contracts/Cargo.toml -p clearing-confidential-proof-gate --all-targets --release --locked -- -D warnings
       - name: Build solver WASM and record hash
         run: |
           bash scripts/build-solver-wasm.sh
@@ -131,165 +114,18 @@ jobs:
         with:
           path: ~/.cargo/bin/stellar
           key: stellar-cli-30.0.1-${{ runner.os }}
-      - name: Build inherited contract and confidential verifier WASM on Testnet-compatible targets
+      - name: Build every contract for Testnet
         run: |
           stellar --version 2>/dev/null | grep -q 30.0.1 || { sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev libudev-dev pkg-config && cargo install --locked stellar-cli --version 30.0.1; }
           (cd contracts/clearing && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build)
           (cd contracts/smart-account && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build)
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build --package clearing-confidential-groth16-verifier)
-          sha256sum target/wasm32v1-none/release/clearing.wasm target/wasm32v1-none/release/smart_account.wasm target/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/weighted-subset/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-weighted" stellar contract build --package clearing-confidential-groth16-verifier)
-          sha256sum target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
-          sha256sum target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381-poseidon2" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381-poseidon2" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
-          sha256sum target-bls381-poseidon2/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/proof-gate-key-v1/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/proof-gate-key-v1" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381-proof-gate-v1" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
-          (cd contracts && VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/proof-gate-key-v1/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-bls381-proof-gate-v1" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
-          sha256sum target-bls381-proof-gate-v1/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-round" stellar contract build --package clearing-confidential-round)
-          sha256sum target-confidential-round/wasm32v1-none/release/clearing_confidential_round.wasm
-          (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-confidential-proof-gate" stellar contract build --package clearing-confidential-proof-gate)
-          sha256sum target-confidential-proof-gate/wasm32v1-none/release/clearing_confidential_proof_gate.wasm
-      - name: Build synthetic verifier arity WASM candidates (no deployment)
-        run: |
-          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bn254-130" stellar contract build --package clearing-confidential-groth16-verifier)
-          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254-packed/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bn254-packed" stellar contract build --package clearing-confidential-groth16-verifier)
-          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bls381-130" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
-          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381-packed/verification-key.json" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-bls381-packed" stellar contract build --package clearing-confidential-groth16-bls381-verifier)
-          wc -c target-verifier-bn254-130/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bn254-packed/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bls381-130/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm target-verifier-bls381-packed/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          sha256sum target-verifier-bn254-130/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bn254-packed/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm target-verifier-bls381-130/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm target-verifier-bls381-packed/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-      - name: Verify synthetic arity and default-budget behavior
-        run: |
-          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-verifier)
-          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254-packed/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bn254-packed" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-verifier)
-          (cd contracts && VERIFIER_RESOURCE_BENCH=130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
-          (cd contracts && VERIFIER_RESOURCE_BENCH=packed-130 VERIFIER_VK_JSON="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381-packed/verification-key.json" VERIFIER_PROOF_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16/verifier-scale-bench/fixtures/bls12381-packed" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target-verifier-scale-tests" cargo test --locked --package clearing-confidential-groth16-bls381-verifier)
+          (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build)
+          sha256sum target/wasm32v1-none/release/*.wasm
       - uses: actions/upload-artifact@v4
         with:
-          name: weighted-groth16-verifier-wasm
-          path: target-weighted/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
+          name: contract-wasm
+          path: target/wasm32v1-none/release/*.wasm
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: weighted-groth16-bls381-verifier-wasm
-          path: target-bls381/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: weighted-groth16-bls381-poseidon2-verifier-wasm
-          path: target-bls381-poseidon2/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: proof-gate-v1-bls381-verifier-wasm
-          path: target-bls381-proof-gate-v1/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: confidential-proof-gate-wasm
-          path: target-confidential-proof-gate/wasm32v1-none/release/clearing_confidential_proof_gate.wasm
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: verifier-arity-benchmark-wasm
-          path: |
-            target-verifier-bn254-130/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
-            target-verifier-bn254-packed/wasm32v1-none/release/clearing_confidential_groth16_verifier.wasm
-            target-verifier-bls381-130/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-            target-verifier-bls381-packed/wasm32v1-none/release/clearing_confidential_groth16_bls381_verifier.wasm
-          if-no-files-found: error
-
-  ultrahonk:
-    # This independently pinned, bounded experiment remains research evidence,
-    # not a product acceptance gate or an architecture selection.
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: experiments/ultrahonk/package-lock.json }
-      - name: Install pinned experiment dependencies
-        run: npm ci --prefix experiments/ultrahonk --ignore-scripts
-      - name: Generate and verify five full-ZK bounded clearing proofs
-        run: npm --prefix experiments/ultrahonk run benchmark
-
-  groth16-netting-dual:
-    # Recompiles the pinned fixed-topology circuit from source, proves the
-    # clearing-shaped primal/dual statement, and verifies it in Soroban's host
-    # model. It is an experimental relation, not a complete protocol gate.
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: experiments/groth16/package-lock.json }
-      - uses: dtolnay/rust-toolchain@1.100.1
-      - uses: Swatinem/rust-cache@v2
-      - name: Install pinned Circom and Groth16 experiment dependencies
-        run: npm ci --prefix experiments/groth16 --ignore-scripts
-      - name: Recompile and prove the three-obligation dual certificate
-        env:
-          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-three
-        run: npm --prefix experiments/groth16 run netting-dual:prove
-      - name: Recompile and prove the four-obligation dual certificate
-        env:
-          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four
-        run: npm --prefix experiments/groth16 run netting-dual:prove-four
-      - name: Recompile and prove the explicit dual-bound candidate
-        env:
-          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four-bounded
-        run: npm --prefix experiments/groth16 run netting-dual:prove-four-bounded
-      - name: Audit canonical net-receipt-floor semantics against V1 and V2
-        run: npm --prefix experiments/groth16 run netting-dual:audit-net-receipt-floor
-      - name: Recompile and prove the net-receipt-safe participant net-output candidate
-        env:
-          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four-net-outputs-net-floor-v2
-        run: npm --prefix experiments/groth16 run netting-dual:prove-four-net-outputs-v2
-      - name: Recompile and prove a context-bound four-record gate statement
-        env:
-          CC_NETTING_DUAL_FIXTURE_DIR: fixtures-ci-${{ github.run_id }}-four-inventory-output-v1
-        run: npm --prefix experiments/groth16 run netting-dual:prove-context-bound
-      - name: Verify generated three-obligation clearing proof in Soroban host model
-        env:
-          VERIFIER_RESOURCE_BENCH: netting-dual
-          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three/verification-key.json
-          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
-      - name: Verify generated four-obligation clearing proof in Soroban host model
-        env:
-          VERIFIER_RESOURCE_BENCH: netting-dual
-          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four/verification-key.json
-          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
-      - name: Verify explicit dual-bound proof in Soroban host model
-        env:
-          VERIFIER_RESOURCE_BENCH: netting-dual
-          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded/verification-key.json
-          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
-      - name: Verify net-receipt-safe net-output proof and measure Soroban host cost
-        env:
-          VERIFIER_RESOURCE_BENCH: netting-dual-net-outputs
-          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-net-outputs-net-floor-v2/verification-key.json
-          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-net-outputs-net-floor-v2
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
-      - name: Verify 18-input proof through the stateful gate and measure Soroban host cost
-        env:
-          VERIFIER_RESOURCE_BENCH: netting-dual-inventory-output-18
-          VERIFIER_VK_JSON: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-inventory-output-v1/verification-key.json
-          VERIFIER_PROOF_FIXTURE_DIR: ${{ github.workspace }}/experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-inventory-output-v1
-        run: cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked -- --nocapture
-      - uses: actions/upload-artifact@v4
-        with:
-          name: groth16-netting-dual-public-evidence
-          path: |
-            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-three
-            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four
-            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-bounded
-            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-net-outputs-net-floor-v2
-            experiments/groth16/netting-dual/fixtures-ci-${{ github.run_id }}-four-inventory-output-v1
-          if-no-files-found: error
-
   ts:
     runs-on: ubuntu-24.04
     steps:
@@ -303,113 +139,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Test disposable browser signer decline and signature paths
         run: node apps/web/qa/freighter-shim-selftest.cjs
-      - name: Validate Groth16 public fixtures and statement arities
-        run: |
-          node scripts/testnet-groth16-verifier.mjs --check-fixture
-          CC_VERIFIER_FIXTURE_DIR=experiments/groth16/weighted-subset/fixtures node scripts/testnet-groth16-verifier.mjs --check-fixture
-          node scripts/testnet-groth16-bls381-verifier.mjs --check-fixture
-          CC_BLS381_FIXTURE_DIR="$GITHUB_WORKSPACE/experiments/groth16-bls381/fixtures/poseidon2" node scripts/testnet-groth16-bls381-verifier.mjs --check-fixture
-      - name: Validate BLS12-381 Poseidon2 parameters and field commitments
-        run: node experiments/groth16-bls381/test-poseidon2-bls381.mjs
       - run: bash scripts/build-solver-wasm.sh
       - name: Cloudflare Worker Testnet deploy dry-run (no remote writes)
         run: pnpm --filter @clearing-confidential/api run deploy:dry-run
       - run: cargo build --release -p clearing-optimizer
-      - name: Check bounded min-cost primal/dual clearing certificates against exhaustive oracle
-        run: node experiments/flow-dual/test-netting-certificate.mjs
-      - name: Check bounded inventory relations and public proof fixtures
-        env:
-          CC_INVENTORY_WORK_DIR: ${{ runner.temp }}/cc-inventory-proof
-          CC_ULTRAHONK_CRS_DIR: ${{ runner.temp }}/cc-inventory-proof/crs
-          CC_TEST_TMP: ${{ runner.temp }}
-        run: |
-          npm ci --prefix experiments/ultrahonk --ignore-scripts
-          node --test experiments/ultrahonk/scripts/crs-integrity.test.mjs
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-source-repro-test.mts
-          pnpm exec tsx experiments/ultrahonk/scripts/regenerate-inventory-sources.mts
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-hash-vectors.mts
-          CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-v1 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-star-oracle.mts
-          for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-star-policy-v2 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          CC_INVENTORY_RELATION=partial-cycle-v1 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          CC_INVENTORY_RELATION=partial-cycle-unique-v2 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          CC_INVENTORY_RELATION=partial-cycle-four-unique-v1 CC_INVENTORY_TEST_SEED=0 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          CC_INVENTORY_RELATION=partial-cycle-four-unique-v1 CC_INVENTORY_VARY_FOUR_CYCLE_POLICIES=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1 CC_INVENTORY_DYNAMIC_COUNT="$count" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          CC_INVENTORY_RELATION=partial-cycle-dynamic-count-v1 CC_INVENTORY_DYNAMIC_COUNT=4 CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-private-ids-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-private-records-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for seed in 0 7 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-count2-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_VARY_FOUR_CYCLE_POLICIES=1 CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_VARY_FOUR_CYCLE_POLICIES=1 CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          for count in 2 3; do CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_VARY_DYNAMIC_AMOUNTS=1 CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-indivisible-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT=4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for count in 2 3 4; do CC_INVENTORY_RELATION=partial-cycle-opening-root-mixed-dynamic-count-v1 CC_INVENTORY_DYNAMIC_ID_SEED=7 CC_INVENTORY_DYNAMIC_CIPHERTEXT_SEED=7 CC_INVENTORY_DYNAMIC_COUNT="$count" CC_INVENTORY_TEST_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for mask in 1 3 7 8 9 10 11 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-v1 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          python3 experiments/ultrahonk/scripts/test_cycle_seed_coverage.py
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-partial-policy-oracle.mts
-          python3 experiments/mp-spdz/test_partial_star.py
-          python3 experiments/mp-spdz/test_bounded_cycle.py
-          PYTHONDONTWRITEBYTECODE=1 python3 experiments/mp-spdz/test_dual_certificate.py
-          python3 experiments/mp-spdz/test_dual_optimizer.py
-          python3 experiments/co-noir-inventory/test_public_fixture.py
-          python3 experiments/co-noir-inventory/test_partition_synthetic.py
-          python3 experiments/co-noir-inventory/test_summarize_run.py
-          python3 experiments/co-noir-inventory/test_run_preflight.py
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-verifier-policy-test.mts
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-state-test.mts
-          python3 experiments/co-noir-inventory/test_expected_public.py
-          CC_INVENTORY_EXPECTED_PUBLIC_INPUTS=experiments/ultrahonk/inventory-link/fixtures-v1/public-inputs.json pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-star-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-star-policy-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-four-unique-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-four-unique-v1-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-dynamic-count-v1-count2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-ids-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-private-records-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-count2-v1-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          for fixture in fixtures-partial-cycle-opening-root-dynamic-count-v1-count2-seed15 fixtures-partial-cycle-opening-root-dynamic-count-v1-count3-seed7 fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed7 fixtures-partial-cycle-opening-root-dynamic-count-v1-count4-seed15-dynamic-records; do CC_INVENTORY_FIXTURE_NAME="$fixture" pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts; done
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-indivisible-dynamic-count-v1-count4-seed7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-dynamic-count-v1-count4 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-572011a5158c pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-mixed-testnet-context-v1-ce1cf53bf603 pnpm exec tsx experiments/ultrahonk/scripts/verify-testnet-opening-root-proof.mts --offline
-          pnpm testnet:opening-root:inventory-output-only:verify
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-output-binding-transform-test.mts
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-bound-output.mts --verify
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-root-v2-transform-test.mts
-          pnpm exec tsx experiments/ultrahonk/scripts/inventory-bound-output.mts --root-v2 --verify
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-accepted-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-v1-all-accepted pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=3 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=9 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          for seed in 1 2 7 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=9 CC_INVENTORY_DYNAMIC_ID_SEED="$seed" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 CC_INVENTORY_TEST_SEED=0 CC_INVENTORY_ACCEPTED_MASK=10 CC_INVENTORY_DYNAMIC_ID_SEED=7 pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-tie-v1-mask10 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          for mask in 1 3 7 8 9 10 11 15; do CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts; done
-          for mask in 0 2 4 5 6 12 13 14; do
-            log="$RUNNER_TEMP/cc-unsupported-mask-$mask.log"
-            if CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK="$mask" pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts > "$log" 2>&1; then
-              printf 'Unsupported accepted mask %s unexpectedly entered the bounded relation\n' "$mask"
-              exit 1
-            fi
-            if [ "$mask" -eq 0 ]; then
-              grep -q 'Empty accepted inventory is outside the bounded clearing relation' "$log"
-            else
-              grep -q 'Selected canonical output is outside the fixed participant-0-payer relation' "$log"
-            fi
-            rm -f "$log"
-          done
-          CC_INVENTORY_RELATION=partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1 CC_INVENTORY_TEST_SEED=11 CC_INVENTORY_ACCEPTED_MASK=9 CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-ci pnpm exec tsx experiments/ultrahonk/scripts/inventory-link.mts --prove
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-opening-root-dynamic-subset-rootpack-dual-v1-ci pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-v1 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
-          CC_INVENTORY_FIXTURE_NAME=fixtures-partial-cycle-unique-v2 pnpm exec tsx experiments/ultrahonk/scripts/inventory-verify.mts
       - name: Typecheck
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests
@@ -436,6 +169,46 @@ jobs:
       - name: Benchmarks are reproducible (does not assert numbers, only that the run completes and certificates verify)
         run: pnpm exec tsx scripts/benchmark.ts > /dev/null
 
+  circuit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: The committed keys and hashes belong to this circuit
+        run: pnpm circuit:check
+      - name: Circuit accepts right plans and refuses wrong ones
+        run: pnpm circuit:test
+  private-round-testnet:
+    # Settles real rounds on Stellar Testnet with throwaway keys, so it needs the public Testnet to be up.
+    runs-on: ubuntu-24.04
+    needs: [ts, circuit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with: { targets: wasm32v1-none }
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @clearing-confidential/web exec playwright install chromium
+      - run: pnpm --filter @clearing-confidential/web build
+      - name: Settle a private round and send every attack
+        run: |
+          (cd contracts && cargo build --release --locked --target wasm32v1-none -p clearing-confidential-proof-gate)
+          pnpm round --attacks
+      - name: Settle rounds through the page (390 and 1280 px, other debts, three wallets, errors)
+        env: { OUT: "${{ runner.temp }}/private-round" }
+        run: scripts/test-private-page.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: private-round-page
+          path: ${{ runner.temp }}/private-round
+          if-no-files-found: ignore
   browser:
     runs-on: ubuntu-24.04
     needs: [ts, rust]

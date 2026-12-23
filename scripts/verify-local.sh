@@ -26,12 +26,15 @@ step synthetic-reference-solve pnpm exec tsx packages/cli/src/main.ts solve exam
 step rust-fmt cargo fmt --all -- --check
 step clearing-contract-fmt cargo fmt --manifest-path contracts/clearing/Cargo.toml -- --check
 step smart-account-fmt cargo fmt --manifest-path contracts/smart-account/Cargo.toml -- --check
-step confidential-verifier-fmt cargo fmt --manifest-path contracts/Cargo.toml --all -- --check
+step private-round-contracts-fmt cargo fmt --manifest-path contracts/Cargo.toml --all -- --check
 step rust-clippy cargo clippy --workspace --all-targets --release --locked -- -D warnings
 step rust-test cargo test --workspace --profile ci --locked
 step clearing-contract-test cargo test --manifest-path contracts/clearing/Cargo.toml --locked
 step smart-account-test cargo test --manifest-path contracts/smart-account/Cargo.toml --locked
-step confidential-verifier-test env VERIFIER_VK_JSON="$PWD/experiments/groth16/fixtures/verification-key.json" cargo test --manifest-path contracts/Cargo.toml -p clearing-confidential-groth16-verifier --locked
+step private-round-contracts-test cargo test --manifest-path contracts/Cargo.toml --workspace --locked
+step no-archive-imports scripts/check-no-archive-imports.sh
+step circuit-check pnpm circuit:check
+step circuit-test pnpm circuit:test
 step native-solver cargo build --release -p clearing-optimizer --locked
 W=packages/optimizer/clearing_optimizer.wasm; COMMITTED=$(sha256sum "$W" | cut -d' ' -f1)
 step solver-wasm bash scripts/build-solver-wasm.sh

@@ -5,7 +5,7 @@ const QA_DIR = __dirname;
 const base = process.env.BASE || "http://localhost:3100";
 const upstreamBase = process.env.UPSTREAM_BASE;
 const widths = [390, 768, 1024, 1440];
-const pages = ["/", "/demo", "/lab", "/lab/confidential-commitment", "/proof/latest", "/developers", "/docs", "/app", "/app/confidential"];
+const pages = ["/", "/demo", "/lab", "/private", "/docs/private-rounds", "/proof/latest", "/developers", "/docs", "/app", "/app/confidential"];
 const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
 (async () => {
   const b = await chromium.launch();
@@ -19,14 +19,6 @@ const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
       p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
       await p.goto(base + path, { waitUntil: path === "/app" ? "domcontentloaded" : "networkidle" }); if (path === "/app") await p.waitForTimeout(2500);
       if (path === "/app/confidential") await p.getByRole("status").waitFor();
-      if (path === "/lab/confidential-commitment") {
-        await p.getByRole("button", { name: "Create local commitment" }).click();
-        await p.getByText("Generated in this page").waitFor();
-        const digest = await p.locator("code.mono").first().textContent();
-        if (!/^[0-9a-f]{64}$/.test(digest?.trim() ?? "")) problems.push(`${w} ${path}: commitment digest malformed`);
-        await p.getByRole("button", { name: "Clear local values" }).click();
-        await p.getByText("Waiting for synthetic input").waitFor();
-      }
       if (path === "/app" || path === "/app/confidential") {
         const group = p.getByRole("group", { name: "Clearing mode" });
         await group.waitFor();

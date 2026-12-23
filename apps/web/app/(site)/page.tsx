@@ -24,7 +24,7 @@ export default function Home() {
         <div className="row" style={{ marginTop: 16 }}>
           <Link className="btn btn-ghost" href="/developers/downloads">Download the sample input and result</Link>
           <Link className="btn btn-ghost" href="/lab">Explore the optimizer lab</Link>
-          <Link className="btn btn-ghost" href="/app/confidential">Confidential mode status</Link>
+          <Link className="btn btn-ghost" href="/private">Try a private round</Link>
         </div>
         <p className="label" style={{ marginTop: 8, fontSize: 13 }}>The sample certificate is checked locally against its synthetic input. It does not establish a real settlement, confidential computation, or hidden on-chain transfers.</p>
       </section>
@@ -61,7 +61,7 @@ export default function Home() {
         <h2 id="pr" className="h2" style={{ marginTop: 12, maxWidth: "22ch" }}>Check the work yourself.</h2>
         <div className="grid g3" style={{ marginTop: 32 }}>
           <Link href="/lab" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">Lab →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Compare against fair baselines, sweep a spend cap, and paste any certificate into the checker.</p></Link>
-          <Link href="/app/confidential" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">Confidential mode status →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>See which privacy capabilities are implemented, experimental, or still unavailable.</p></Link>
+          <Link href="/private" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">Private round →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Settle three debts on Stellar Testnet without publishing the amounts. No wallet needed.</p></Link>
           <Link href="/developers" className="card" style={{ textDecoration: "none", color: "inherit" }}><h3 className="h3">API, SDK and CLI →</h3><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Solve and verify from your own code, offline, with the same engine.</p></Link>
         </div>
       </section>

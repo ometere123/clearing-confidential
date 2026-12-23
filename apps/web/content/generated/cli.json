@@ -26,11 +26,6 @@
       "description": "decode XDR (TransactionEnvelope | SorobanAuthorizationEntry | ScVal | HashIdPreimage)"
     },
     {
-      "name": "inspect-confidential-round",
-      "usage": "clearing-confidential inspect-confidential-round <contract> <round-id> <source-account>",
-      "description": "read an experimental inventory round on Stellar Testnet"
-    },
-    {
       "name": "import-csv",
       "usage": "clearing-confidential import-csv <file.csv>",
       "description": "validate an obligation CSV (canonical integer amounts, G… addresses)"
@@ -47,7 +42,6 @@
     "verify-receipt",
     "verify-bundle",
     "inspect-xdr",
-    "inspect-confidential-round",
     "import-csv",
     "demo"
   ],

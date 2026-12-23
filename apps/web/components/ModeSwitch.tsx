@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** Routes between the inherited Clearing workspace and its experimental confidential extension. */
+/** Routes between the inherited Clearing workspace and its private round pages. */
 export function ModeSwitch() {
   const path = usePathname() ?? "/";
-  const confidential = path.startsWith("/app/confidential") || path.startsWith("/lab/confidential");
+  const confidential = path.startsWith("/app/confidential");
   return (
     <div className="mode-switch" role="group" aria-label="Clearing mode">
       <Link href="/app" aria-current={!confidential ? "page" : undefined}>Standard</Link>

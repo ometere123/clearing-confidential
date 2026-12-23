@@ -14,4 +14,4 @@ summary: Short answers.
 
 **Can the relayer move my money?** No. It only pays transaction fees.
 
-**Is the data private?** No. Obligations are on a public ledger.
+**Is the data private?** Not in Standard mode: obligations are on a public ledger. A [private round](/docs/private-rounds) hides the amounts from the public, but not from its coordinator.

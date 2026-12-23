@@ -2,9 +2,9 @@
 title: Wallet support
 group: Platform
 order: 52
-summary: Current wallet boundaries for inherited Standard mode and future confidential flows.
+summary: What wallets sign, and what has been tested.
 ---
-Clearing Confidential has not completed an end-to-end confidential settlement workflow. Wallet compatibility claims from the inherited Clearing baseline are not CCC acceptance evidence.
+Three separate Varial (formerly Freighter) 5.55.0 extensions have settled a [private round](/docs/private-rounds) on Testnet. No other wallet has been tested with private rounds. A private round can also run without a wallet, using throwaway Testnet keys.
 
 ## Signing operations
 
@@ -16,7 +16,7 @@ The inherited Standard-mode application uses three distinct signing operations:
 | Sign a transaction | Register, accept, dispute or update an obligation or policy |
 | Sign a Soroban authorization entry | Approve a specific settlement or recovery call for one participant |
 
-The wallet must show the participant which action is being authorized. The browser application cannot control wallet display or signing behavior. No confidential settlement authorization is currently available.
+The wallet must show the participant which action is being authorized. The browser application cannot control wallet display or signing behavior. In a private round, the page first checks that the request covers only this settlement and its exact payments.
 
 ## Inherited wallet research
 
@@ -26,4 +26,4 @@ The Stellar Development Foundation announced the Freighter to Varial rename in i
 
 ## Network safety
 
-The inherited Standard-mode configuration is intended for Stellar Testnet. CCC has no configured multilateral settlement contract or asset. A future confidential wallet workflow must bind every authorization to the exact participants, network, asset, policy versions, round and output, and reject stale state without falling back to a public transaction.
+The inherited Standard-mode configuration is intended for Stellar Testnet. Private rounds are bound to Testnet, one contract, one token and one round. A failed private round never falls back to a public settlement.

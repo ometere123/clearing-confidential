@@ -32,7 +32,7 @@ function articles(section: string) {
 const docs = articles("docs"), devs = articles("developers");
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const anchors = (body: string) => new Set([...body.matchAll(/^#{2,3}\s+(.+)$/gm)].map((m) => slugify(m[1]!.replace(/[`*]/g, ""))));
-const routes = new Set<string>(["/", "/docs", "/developers", "/demo", "/lab", "/app", "/proof/latest"]);
+const routes = new Set<string>(["/", "/docs", "/developers", "/demo", "/lab", "/app", "/proof/latest", "/private"]);
 for (const a of docs) routes.add(`/docs/${a.slug}`);
 for (const a of devs) routes.add(`/developers/${a.slug}`);
 for (const t of Object.keys(api.tags)) routes.add(`/developers/api/${t.toLowerCase()}`);

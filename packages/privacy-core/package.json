@@ -5,16 +5,8 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./src/index.d.ts",
-      "import": "./src/index.mjs"
-    },
-    "./commitment-format": {
-      "types": "./src/commitment-format.d.ts",
-      "import": "./src/commitment-format.mjs"
-    },
-    "./proof-field-encoding": {
-      "types": "./src/proof-field-encoding.d.ts",
-      "import": "./src/proof-field-encoding.mjs"
+      "types": "./src/private-round.d.ts",
+      "import": "./src/private-round.mjs"
     },
     "./private-round": {
       "types": "./src/private-round.d.ts",
@@ -22,7 +14,7 @@
     },
     "./fixtures/round-240.json": "./fixtures/round-240.json"
   },
-  "description": "Experimental local commitments, envelopes, bilateral acceptance signatures, and signed inventory roots; not a clearing proof system",
+  "description": "Commitments, encryption, the clearing rule and the public statement of a three-party private round. Runs in browsers and Node.",
   "engines": {
     "node": ">=22"
   },

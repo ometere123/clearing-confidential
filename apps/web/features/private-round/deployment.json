@@ -5,5 +5,6 @@
   "testToken": "CCBFCTKJJBSSGDA4MEKVGA4X7LFYLAIEEIZDX5PPCDF5WG5EOVGGLOW6",
   "testTokenSymbol": "CLRTEST",
   "provingKeySha256": "d30e03df5a873801102aeb2b14f4d65b703ab2c63e444547a60c52b4cde1beca",
-  "witnessWasmSha256": "0e6adc67059b4aa2f44a11d79b8e2a79aa47c4a641dbd13a59d8dcd76515278a"
+  "witnessWasmSha256": "0e6adc67059b4aa2f44a11d79b8e2a79aa47c4a641dbd13a59d8dcd76515278a",
+  "exampleTransaction": "f128379b60d996eb8f7c321e953f4ca7d37ee93b3e386cba1d6228125e8909c5"
 }

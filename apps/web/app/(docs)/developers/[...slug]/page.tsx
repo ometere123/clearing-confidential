@@ -1,3 +1,4 @@
+import privateRound from "@/features/private-round/deployment.json";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,12 +46,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
     case "verify": return <RefPage title="Certificate verifier" summary="Check an optimality certificate with the independent TypeScript verifier, in your browser." nav={nav} root={root}><VerifyPlayground snapshot={snapshot} result={result} /></RefPage>;
     case "deployment": {
       const ev = readGenerated("evidence"); const d = ev.deployment;
-      return <RefPage title="Deployment & evidence" summary="Independent deployment status and confidential research evidence." nav={nav} root={root}>
-        <h2 id="deployment">Independent Testnet deployment</h2>
-        <div className="callout warn"><p><b>No hosted clearing deployment exists yet.</b> The independent settlement contract, settlement token, and hosted API fields remain empty in the product manifest. The original Clearing deployment is not used by this application.</p></div>
+      return <RefPage title="Deployment & evidence" summary="What is on Testnet, and where the evidence is." nav={nav} root={root}>
+        <h2 id="deployment">Standard mode</h2>
+        <div className="callout warn"><p><b>Not deployed from this repository.</b> The original Clearing deployment is not used here.</p></div>
         <Table head={["Item", "Value"]} rows={[["Network", <code key="n">{d.networkPassphrase}</code>], ["Deployment status", d.status], ["Clearing contract", "not deployed"], ["Settlement asset", "not configured"], ["Local Worker", <code key="a">http://localhost:8787</code>]]} />
-        <h2 id="evidence">Confidential evidence</h2>
-        <p className="label">No complete confidential clearing or settlement scenarios are published. The amount-cap Groth16 verifier experiment and its limits are documented in the <a href="https://github.com/ometere123/clearing-confidential/blob/work/EVIDENCE_INDEX.md">repository evidence index</a>.</p>
+        <h2 id="evidence">Private rounds</h2>
+        <Table head={["Item", "Value"]} rows={([["Round contract", privateRound.inventory], ["Settlement contract", privateRound.gate], ["Proof verifier", privateRound.verifier], ["Test token", privateRound.testToken]] as const).map(([k, v]) => [k, <a key={k} href={`https://stellar.expert/explorer/testnet/contract/${v}`}><code>{v}</code></a>])} />
+        <p className="label">Tests, transactions and open points are in <a href="https://github.com/ometere123/clearing-confidential/blob/work/EVIDENCE.md">EVIDENCE.md</a>.</p>
       </RefPage>;
     }
     case "downloads": return <RefPage title="Downloads" summary="Machine-readable specifications, reference fixtures and runnable integration examples. Regenerated from the code on every release." nav={nav} root={root}>

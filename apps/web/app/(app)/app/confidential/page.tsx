@@ -6,36 +6,17 @@ export const metadata = { title: "Confidential mode" };
 export default function ConfidentialWorkspace() {
   return (
     <div className="stack" style={{ ["--gap" as any]: "16px" }}>
-      <PageHeader title="Confidential mode" sub="Research capabilities inside the Clearing workspace. The current application does not submit confidential financial data or settle confidential rounds." actions={<span className="chip warn">Experimental</span>} />
-      <div className="banner warn" role="status">
-        <b>This application has no interactive confidential clearing round yet.</b> A separate Testnet research harness has registered and accepted synthetic encrypted obligations, but the product UI does not run private multilateral optimization or settlement. This page does not silently switch to Standard mode.
-      </div>
+      <PageHeader title="Confidential mode" sub="Three parties clear a circle of debts on Stellar Testnet. The amounts stay out of the public record." actions={<span className="chip warn">Testnet demo</span>} />
+      <div className="banner" role="status"><b>Private rounds run on their own page.</b> They do not use this workspace, its invoices or its API. A public invoice never becomes private.</div>
+      <div className="row"><Link className="btn btn-primary" href="/private">Open a private round</Link><Link className="btn" href="/docs/private-rounds">How it works</Link></div>
       <div className="grid g2">
-        <Panel title="What is implemented" sub="Evidence-backed experiments, with their scope stated precisely.">
-          <ul>
-            <li>A local salted commitment demonstration. It binds a value to a digest; it is not an authenticated obligation and does not hide data from whoever creates the commitment.</li>
-            <li>An experimental Testnet inventory contract with debtor-authorized registration, creditor acceptance, and all-participant sealing. Four three-wallet rounds are recorded in the public deployment manifest.</li>
-            <li>A separate research harness encrypts synthetic obligation payloads to creditor-authorized X25519 keys, authenticates the debtor envelope, and records only commitment and ciphertext digests on chain. The operator sees the synthetic plaintext in process; real data must not be used.</li>
-            <li>A Groth16 Soroban verifier experiment for a bounded amount-cap statement. The prover knows the witness; this does not prove a clearing result or conceal settlement transfers.</li>
-          </ul>
+        <Panel title="Hidden from the public">
+          <ul><li>Each debt, and how much of it cleared or stays open</li><li>Every party&apos;s limits</li><li>The totals</li></ul>
         </Panel>
-        <Panel title="What is not implemented" sub="These remain required before institutional use.">
-          <ul>
-            <li>A participant workflow in this application, production key lifecycle, or proof of completeness for obligations outside the registered round.</li>
-            <li>Private policy-constrained multilateral optimization and an independently checkable optimality proof.</li>
-            <li>Proof-bound multi-party settlement authorization, nullifiers, selective disclosure, and financial recovery receipts.</li>
-            <li>An operator-private computation architecture or confidential Stellar payment flow.</li>
-          </ul>
+        <Panel title="Not hidden">
+          <ul><li>Who takes part and who owes whom</li><li>The final payments, which also show the differences between cleared amounts</li><li>Everything, from the coordinator: that browser makes the proof and sees all amounts</li></ul>
         </Panel>
       </div>
-      <Panel title="Research lab" sub="The demonstrations use synthetic inputs. Do not enter confidential or real financial data.">
-        <div className="row">
-          <Link className="btn btn-primary" href="/lab/confidential-commitment">Open the commitment demonstration</Link>
-          <Link className="btn" href="/lab">Open the Clearing math and verifier lab</Link>
-          <Link className="btn" href="/docs/research">Read the research notes</Link>
-        </div>
-      </Panel>
-      <p className="label">Standard mode keeps its existing application architecture. An independent hosted API is not provisioned yet; the workspace will not connect to the original Clearing service.</p>
     </div>
   );
 }

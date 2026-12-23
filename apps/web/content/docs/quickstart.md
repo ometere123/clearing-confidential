@@ -35,4 +35,4 @@ Exit code `0` means `EXECUTION_VERIFIED`, `3` means `MATHEMATICALLY_VERIFIED` on
 
 ## 4. Try the web app
 
-The [Lab](/lab) includes the inherited public Standard-mode Testnet demonstration. It is not a confidential workflow. The organization app (`/app`) requires a Stellar wallet and a configured CCC API/contract deployment; those hosted settlement resources are not currently available.
+The [Lab](/lab) includes the inherited public Standard-mode Testnet demonstration. It is not private. For that, open a [private round](/private). The organization app (`/app`) requires a Stellar wallet and a configured CCC API/contract deployment; those hosted settlement resources are not currently available.

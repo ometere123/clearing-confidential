@@ -2,11 +2,11 @@
 title: Introduction
 group: Getting started
 order: 1
-summary: The inherited application foundation and the current Clearing Confidential research scope.
+summary: What this project does today.
 ---
-Clearing Confidential inherits the **Clearing** application, optimizer, verifier, SDK, CLI and Soroban source as its shared foundation. Its research harness registers encrypted synthetic obligations and accepted commitments on Stellar Testnet, reconstructs a sealed inventory, and can run the inherited optimizer and independent verifier using temporary local openings. That computation is trusted: one process sees the full commercial witness. The system does not yet provide operator-private computation, a proof that binds every accepted commitment to the canonical result, or asset settlement.
+Clearing Confidential is the **Clearing** application plus one new thing: a private round. Three parties can settle a circle of debts on Stellar Testnet without publishing the amounts. See [Private rounds](/docs/private-rounds), or [try one](/private).
 
-> **Network and settlement status:** The inherited API is deployed to an independent CCC Worker and D1 on Cloudflare; it is pinned to Stellar Testnet but has no clearing settlement contract or asset configured. Existing optimizer examples are synthetic. The inherited Standard-mode Testnet lab can submit public transactions using disposable test accounts; those transactions do not use confidential computation and are not evidence of Clearing Confidential settlement.
+> **Status:** Private rounds settle on Stellar Testnet. The inherited Standard mode is present, but this repository has no settlement contract of its own for it, so its hosted API cannot execute settlements. Standard mode is public.
 
 ## The optimizer in one synthetic example
 
@@ -18,19 +18,19 @@ Alice owes Bob 100, Bob owes Carol 80, and Carol owes Alice 60. In a synthetic r
 |---|---|---|
 | Rust optimizer | Inherited exact integer optimizer and certificate generation | Source and local tests present |
 | TypeScript verifier | Inherited independent certificate checker | Source and local tests present |
-| Soroban contracts | Inherited Standard Clearing contract source; CCC contract deployment is not configured | Source present; Testnet deployment pending |
-| Worker + D1 API | Inherited API source with independent CCC configuration | Worker and D1 are deployed; no settlement contract or asset configured; periodic cron is unavailable under the account's five-slot free limit |
-| Web app and documentation | Inherited Clearing interface with CCC mode selector and experimental routes | Separate Vercel project is linked to CCC; production API origin is configured; the next `[deploy]` push will build the updated app |
+| Private round contracts | Three-party round, settlement gate and proof verifier | Deployed on Testnet |
+| Standard contracts | Inherited Clearing contract source | Source and tests present; not deployed from this repository |
+| Worker + D1 API | Inherited API for Standard mode | Private rounds do not use it |
+| Web app and documentation | Inherited Clearing interface plus the private round page | Source present |
 | CLI and SDK | Inherited typed API, optimizer and chain tools | Source and local tests present |
-| Confidential protocol | Testnet inventory plus local trusted-opening adapter | Experimental; no operator-private clearing proof or asset settlement |
+| Private round circuit | Groth16 proof that the plan is the largest one within the limits | Demo-only proving key |
 
 ## What Clearing does not claim
 
-- Obligation commitments and encrypted synthetic envelopes are registered and accepted in an experimental Testnet inventory. The participant-declared inventory does not prove enterprise-wide completeness, and the local optimizer run does not hide inputs from its operator. No accepted-set-complete zero-knowledge proof, confidential settlement or selective disclosure workflow is implemented.
-- The existing commitment demo is a browser-side commitment format experiment. It does not encrypt the obligation workflow or prove a clearing result.
-- Public Stellar transfer amounts, addresses and timing are visible. No settlement privacy claim is made.
-- Standard-mode optimizer and contract code are inherited, and their existing tests do not establish CCC confidential-protocol security.
-- No independent cryptographic or financial-security audit has been performed. See [Security model](/docs/security-model) and [Known limitations](/docs/limitations).
+- Private rounds hide amounts from the public, not from the coordinator, whose browser makes the proof.
+- Payments, addresses and timing are public on Stellar.
+- Reserves are checked against declared balances, not live ones.
+- No independent audit has been performed. See [Security model](/docs/security-model) and [Known limitations](/docs/limitations).
 
 ## Where to go next
 
