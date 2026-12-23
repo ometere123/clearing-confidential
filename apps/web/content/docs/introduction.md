@@ -2,7 +2,7 @@
 title: Introduction
 group: Getting started
 order: 1
-summary: What this project does today.
+summary: What this project does, what it proves, and what it deliberately does not claim.
 ---
 Clearing Confidential is the **Clearing** application plus one new thing: a private round. Three parties can settle a circle of debts on Stellar Testnet without publishing the amounts. See [Private rounds](/docs/private-rounds), or [try one](/private).
 

@@ -1,7 +1,7 @@
 ---
 title: Private rounds
-group: Concepts
-order: 29
+group: Settlement
+order: 49
 summary: How three parties settle a circle of debts without publishing the amounts.
 ---
 A owes B, B owes C and C owes A. A private round clears as much of that circle as the parties' limits allow. One transaction then pays only the difference. Stellar Testnet only.

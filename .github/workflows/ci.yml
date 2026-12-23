@@ -121,6 +121,16 @@ jobs:
           (cd contracts/smart-account && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build)
           (cd contracts && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" stellar contract build)
           sha256sum target/wasm32v1-none/release/*.wasm
+      - name: The private round contracts on Testnet are built from this source
+        run: |
+          python3 - <<'PY'
+          import json,hashlib
+          d=json.load(open('deployments/private-round-testnet.json'))
+          for name,file in {'verifier':'clearing_confidential_groth16_verifier','inventory':'clearing_confidential_round','gate':'clearing_confidential_proof_gate','test_token':'clearing_test_token'}.items():
+              built=hashlib.sha256(open(f'target/wasm32v1-none/release/{file}.wasm','rb').read()).hexdigest()
+              assert built==d[name]['wasm_sha256'], f'{name}: built {built}, deployed {d[name]["wasm_sha256"]}'
+              print(name, built)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: contract-wasm
@@ -190,16 +200,11 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
-      - uses: dtolnay/rust-toolchain@1.100.1
-        with: { targets: wasm32v1-none }
-      - uses: Swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @clearing-confidential/web exec playwright install chromium
       - run: pnpm --filter @clearing-confidential/web build
       - name: Settle a private round and send every attack
-        run: |
-          (cd contracts && cargo build --release --locked --target wasm32v1-none -p clearing-confidential-proof-gate)
-          pnpm round --attacks
+        run: pnpm round --attacks
       - name: Settle rounds through the page (390 and 1280 px, other debts, three wallets, errors)
         env: { OUT: "${{ runner.temp }}/private-round" }
         run: scripts/test-private-page.sh

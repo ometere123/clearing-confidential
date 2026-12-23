@@ -93,4 +93,6 @@ Measured in [`fb0e569a…`](https://stellar.expert/explorer/testnet/tx/fb0e569a2
 
 Commit `14d3cca` was tested first, on 23 December. Its CI steps were run by hand: guards, Rust, contracts, UltraHonk, Groth16 netting and TypeScript all passed. One TypeScript step first failed because the test runner had put its temporary folder inside the repository; with the folder outside, it passed. The `actionlint`, `browser` and `localnet` jobs were not run by hand, but the hosted CI run for that commit had passed.
 
+On 23 December `pnpm reproduce` also passed from a fresh clone, and the `browser` and `localnet` CI jobs passed when run by hand on the final code.
+
 Raw results: `evidence/private-round/attacks.json`, `page.json` and `screens/`. Deployment: `deployments/private-round-testnet.json`. Circuit files and hashes: `circuits/artifacts/manifest.json`.

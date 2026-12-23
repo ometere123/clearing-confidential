@@ -5,7 +5,7 @@ async function expired(browser) {
   const { Chain } = await import("../features/private-round/lib/chain.ts"); const { PrivateRound } = await import("../features/private-round/lib/round.ts"); const core = await import("@clearing-confidential/privacy-core/private-round");
   const d = JSON.parse(fs.readFileSync(`${__dirname}/../features/private-round/deployment.json`, "utf8")); const chain = new Chain(); const relay = Keypair.random(); await chain.fund(relay.publicKey());
   const r = new PrivateRound(chain, d, PrivateRound.newId()); await r.open(relay, core.createEncryptionKey().public, d.testToken, [0, 1, 2].map(() => Keypair.random().publicKey()), (await chain.ledger()) + 4);
-  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await page.goto(`${BASE}/private?round=${r.roundId}`); await page.getByText("This round has expired.").waitFor(LONG); check(await button(page, "Connect wallet").count() === 0, "an expired round says so and offers no action"); await axe(page, "expired");
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await page.goto(`${BASE}/private?round=${r.roundId}`); await page.getByText("This round has expired.").waitFor(LONG); check(await button(page, "Connect wallet to this round").count() === 0, "an expired round says so and offers no action"); await axe(page, "expired");
 }
 async function missing(browser) { const page = await (await browser.newContext()).newPage(); await page.goto(`${BASE}/private?round=${"ab".repeat(32)}`); await code(page, "ROUND_MISSING"); check(true, "a wrong link says the round is not on Testnet"); }
 async function tampered(browser) {

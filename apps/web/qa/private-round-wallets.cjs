@@ -16,7 +16,7 @@ const askAddress = (page) => page.evaluate(() => new Promise((done) => { const i
   const boss = await newPage("coordinator"); await boss.goto(`${BASE}/private`); await boss.getByText("Use three separate wallets").click();
   for (let i = 0; i < 3; i++) await boss.getByLabel(`Party ${N[i]} address`).fill(keys[i].publicKey());
   await press(boss, "Create the round"); await settledOrError(boss, title(boss, "Wait for all three parties")); const url = boss.url(); say("coordinator opened the round");
-  const P = await Promise.all(keys.map(async (k, i) => { let p; if (real) p = real[i].p; else { p = await newPage(N[i]); await install(p, k); } await p.goto(url); await title(p, "Wait for all three parties"); await press(p, "Connect wallet"); await p.getByText(`party ${N[i]}`, { exact: true }).first().waitFor(LONG); return p; }));
+  const P = await Promise.all(keys.map(async (k, i) => { let p; if (real) p = real[i].p; else { p = await newPage(N[i]); await install(p, k); } await p.goto(url); await title(p, "Wait for all three parties"); await press(p, "Connect wallet to this round"); await p.getByText(`party ${N[i]}`, { exact: true }).first().waitFor(LONG); return p; }));
   await Promise.all(P.map((p, i) => press(p, `Join as party ${N[i]}`))); await Promise.all(P.map((p) => settledOrError(p, title(p, "Enter the debts")))); say("three wallets joined");
   await Promise.all(P.map(async (p, i) => { check((await p.locator("form.stack input").count()) === 1, `party ${N[i]} can enter only its own debt`); await p.getByLabel(debts[i]).fill(owed[i]); await press(p, "Enter the debt"); }));
   await Promise.all(P.map((p) => settledOrError(p, title(p, "Accept the debts")))); say("debts entered");

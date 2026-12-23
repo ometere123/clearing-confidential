@@ -31,7 +31,7 @@ To check everything from a fresh clone, including a real settlement and ten atta
 pnpm install && pnpm reproduce
 ```
 
-It needs Node 22+, pnpm 10 and Rust 1.100.1 with the `wasm32v1-none` target. It needs no keys or accounts.
+It needs Node 22+, pnpm 10 and Rust 1.100.1. It needs no keys or accounts.
 
 ## Who sees what
 

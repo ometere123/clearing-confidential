@@ -120,7 +120,8 @@ async function main() {
     const data = sim.transactionData.setResources(80_000_000, 100_000, 10_000).setResourceFee(2_000_000).build();
     attacks.replay.failed_transaction = (await forceOnLedger(w.relay, args, entries, data)).hash; say(`attack replay: refused on the ledger ${attacks.replay.failed_transaction}`);
 
-    const gate2 = await chain.deploy(w.relay, readFileSync(`${root}contracts/target/wasm32v1-none/release/clearing_confidential_proof_gate.wasm`), [d.verifier, d.inventory].map((a) => Address.fromString(a).toScVal()));
+    // A second gate with the same code, built for the same round contract and verifier.
+    const gate2 = await chain.deploy(w.relay, await chain.server.getContractWasmByContractId(d.gate), [d.verifier, d.inventory].map((a) => Address.fromString(a).toScVal()));
     await mustFail("wrong_contract", args, await signFor(w, proposal.prepared, args, chain.passphrase, gate2.contractId), null, "WRONG_DOMAIN", w, gate2.contractId);
     attacks.wrong_contract.other_gate = gate2.contractId;
 

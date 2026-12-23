@@ -118,7 +118,7 @@ function WalletBar({ api }: P) {
   return (
     <div className="pr-wallet">
       <span>{api.wallet ? <>Connected: <code>{short(api.wallet)}</code> {mine >= 0 ? <b>party {PARTY_NAMES[mine]}</b> : "is not a party in this round"}</> : "No wallet connected"}{api.isCoordinator && " · this browser is the coordinator"}</span>
-      <span className="row"><button className="btn" disabled={Boolean(api.busy)} onClick={() => void api.connect()}>{api.wallet ? "Switch account" : "Connect wallet"}</button>
+      <span className="row"><button className="btn" disabled={Boolean(api.busy)} onClick={() => void api.connect()}>{api.wallet ? "Switch account" : "Connect wallet to this round"}</button>
         <Copy text={`${window.location.origin}${window.location.pathname}?round=${api.saved!.roundId}`}>Copy round link</Copy></span>
     </div>
   );

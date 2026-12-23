@@ -78,5 +78,5 @@ const visualRoutes = new Set(["/", "/demo", "/lab", "/developers", "/docs"]);
   }
   await b.close();
   if (problems.length) { console.error("PROBLEMS:\n" + problems.join("\n")); process.exit(1); }
-  console.log(`QA OK: no overflow or console errors; mode and commitment flows passed; upstream visual parity passed on 5 routes x 4 widths${upstreamBase ? " using same-runner upstream rendering" : " using pinned upstream screenshots"}`);
+  console.log(`QA OK: no overflow or console errors; mode flow passed; upstream visual parity passed on 5 routes x 4 widths${upstreamBase ? " using same-runner upstream rendering" : " using pinned upstream screenshots"}`);
 })().catch((e) => { console.error(e); process.exit(1); });
