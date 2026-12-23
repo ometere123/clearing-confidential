@@ -56,12 +56,8 @@ fn array<const N: usize>(bytes: &[u8; N]) -> String {
 }
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=VERIFIER_VK_JSON");
-    println!("cargo:rerun-if-env-changed=VERIFIER_RESOURCE_BENCH");
-    let key_path = PathBuf::from(
-        env::var_os("VERIFIER_VK_JSON")
-            .expect("set VERIFIER_VK_JSON to the reviewed snarkjs verification key"),
-    );
+    let key_path = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("set by Cargo"))
+        .join("../../circuits/artifacts/verification_key.json");
     println!("cargo:rerun-if-changed={}", key_path.display());
     let key: Value = serde_json::from_slice(&fs::read(&key_path).expect("read verification key"))
         .expect("parse verification key JSON");
@@ -78,35 +74,10 @@ fn main() {
     let public_input_count = key["nPublic"]
         .as_u64()
         .expect("verification key public-input count") as usize;
-    match env::var("VERIFIER_RESOURCE_BENCH").as_deref() {
-        Ok("130") => assert_eq!(
-            public_input_count, 130,
-            "the opt-in resource benchmark must use the 130-input synthetic key"
-        ),
-        Ok("packed-130") => assert_eq!(
-            public_input_count, 1,
-            "the packed resource benchmark must use the one-input synthetic key"
-        ),
-        Ok("netting-dual") => assert_eq!(
-            public_input_count, 6,
-            "the bounded netting-dual experiment must use the six-input experimental key"
-        ),
-        Ok("netting-dual-net-outputs") => assert_eq!(
-            public_input_count, 9,
-            "the net-output experiment must use the nine-input experimental key"
-        ),
-        Ok("netting-dual-inventory-output-18") => assert_eq!(
-            public_input_count, 18,
-            "the inventory/output experiment must use the 18-input experimental key"
-        ),
-        Ok(_) => panic!(
-            "VERIFIER_RESOURCE_BENCH only accepts explicit values 130, packed-130, netting-dual, netting-dual-net-outputs or netting-dual-inventory-output-18"
-        ),
-        Err(_) => assert!(
-            matches!(public_input_count, 2 | 5),
-            "deployable experimental statements currently have two or five public inputs"
-        ),
-    }
+    assert_eq!(
+        public_input_count, 16,
+        "the private round statement has exactly 16 public inputs"
+    );
     let ic = key["IC"].as_array().expect("verification key IC array");
     assert_eq!(
         ic.len(),

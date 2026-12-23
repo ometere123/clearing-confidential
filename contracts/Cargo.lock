@@ -296,19 +296,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "clearing-confidential-groth16-bls381-verifier"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "soroban-sdk",
-]
-
-[[package]]
 name = "clearing-confidential-groth16-verifier"
 version = "0.1.0"
 dependencies = [
- "clearing-confidential-proof-gate",
- "clearing-confidential-round",
  "serde_json",
  "soroban-sdk",
 ]
@@ -317,12 +307,22 @@ dependencies = [
 name = "clearing-confidential-proof-gate"
 version = "0.1.0"
 dependencies = [
+ "clearing-confidential-groth16-verifier",
  "clearing-confidential-round",
+ "clearing-test-token",
+ "serde_json",
  "soroban-sdk",
 ]
 
 [[package]]
 name = "clearing-confidential-round"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "clearing-test-token"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",

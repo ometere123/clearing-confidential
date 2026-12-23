@@ -46,8 +46,8 @@ pub struct Groth16Verifier;
 
 #[contractimpl]
 impl Groth16Verifier {
-    /// Verify the circuit statement selected at build time. The embedded
-    /// verification key fixes the public-input count and statement semantics.
+    /// Verify the private-round statement. The key is compiled in from
+    /// circuits/artifacts/verification_key.json and cannot be changed later.
     ///
     /// The contract is stateless: it does not authorize or settle obligations.
     pub fn verify(
@@ -103,25 +103,16 @@ impl Groth16Verifier {
         let beta = G2::from_bytes(BytesN::from_array(env, &VK_BETA));
         let gamma = G2::from_bytes(BytesN::from_array(env, &VK_GAMMA));
         let delta = G2::from_bytes(BytesN::from_array(env, &VK_DELTA));
-        let mut vk_x = G1::from_bytes(BytesN::from_array(env, &VK_IC[0]));
-
-        // Soroban's native MSM is cheaper for wide public statements. Keep
-        // the measured two-input path; benchmark the five-input case too.
-        if public_inputs.len() >= 5 {
-            let mut bases = Vec::new(env);
-            let mut scalars = Vec::new(env);
-            for (i, input) in public_inputs.iter().enumerate() {
-                bases.push_back(G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1])));
-                scalars.push_back(Bn254Fr::from_bytes(input));
-            }
-            vk_x = bn.g1_add(&vk_x, &bn.g1_msm(bases, scalars));
-        } else {
-            for (i, input) in public_inputs.iter().enumerate() {
-                let scalar = Bn254Fr::from_bytes(input);
-                let ic = G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1]));
-                vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&ic, &scalar));
-            }
+        let mut bases = Vec::new(env);
+        let mut scalars = Vec::new(env);
+        for (i, input) in public_inputs.iter().enumerate() {
+            bases.push_back(G1::from_bytes(BytesN::from_array(env, &VK_IC[i + 1])));
+            scalars.push_back(Bn254Fr::from_bytes(input));
         }
+        let vk_x = bn.g1_add(
+            &G1::from_bytes(BytesN::from_array(env, &VK_IC[0])),
+            &bn.g1_msm(bases, scalars),
+        );
 
         let a = G1::from_bytes(proof.a);
         let b = G2::from_bytes(proof.b);

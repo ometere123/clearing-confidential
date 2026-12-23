@@ -1,6 +1,11 @@
 [workspace]
-members = ["groth16-verifier", "groth16-bls381-verifier", "confidential-round", "confidential-proof-gate"]
+members = ["groth16-verifier", "confidential-round", "confidential-proof-gate", "test-token"]
 resolver = "2"
 
 [profile.release]
+opt-level = "z"
 overflow-checks = true
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = "symbols"
