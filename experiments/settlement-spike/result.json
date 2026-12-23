@@ -1,0 +1,24 @@
+{
+  "warning": "Throwaway. Publishes amounts and totals. Not private.",
+  "network": "Test SDF Network ; September 2015",
+  "verifier": "CA37SLWBJ2X4SR3F6OL4EYKW3EBSZJDCWW7YBJTBYCIPNG42G3IFWWYJ",
+  "spike": "CBLRPBZW5KQ4YE6R5ZDY4F2KXZP72OX5ZWJZ2S3HDXELMLNTJGX772DQ",
+  "transaction": "204485e24eb27566a92e548a2185108cb209e3fe1bbbfc680008d07751ee7bc7",
+  "ledger": 6395505,
+  "stroop_delta_by_party": [
+    "-30000000",
+    "20000000",
+    "10000000"
+  ],
+  "refused": {
+    "bad_proof": "simulation",
+    "missing_signature": "signature"
+  },
+  "envelope_bytes": 7124,
+  "resources": {
+    "instructions": 37640644,
+    "readBytes": 432,
+    "writeBytes": 660,
+    "minResourceFee": "48836"
+  }
+}
