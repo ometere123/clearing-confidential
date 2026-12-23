@@ -33,3 +33,6 @@ dist/
 packages/*/dist/
 packages/cli/data/
 apps/web/.docs-compile/
+
+# copied from circuits/artifacts by apps/web/scripts/copy-circuit.mjs
+apps/web/public/private-round/

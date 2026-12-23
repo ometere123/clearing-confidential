@@ -18,7 +18,8 @@ export const keypairSigner = (kp: Keypair): EntrySigner => ({
 });
 
 export class ChainError extends Error {
-  constructor(message: string, readonly kind: "simulation" | "submission" | "network" | "signature", readonly contractCode?: number, readonly contractId?: string) { super(message); }
+  readonly kind: "simulation" | "submission" | "network" | "signature"; readonly contractCode?: number; readonly contractId?: string;
+  constructor(message: string, kind: ChainError["kind"], contractCode?: number, contractId?: string) { super(message); this.kind = kind; this.contractCode = contractCode; this.contractId = contractId; }
 }
 export const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) as Uint8Array<ArrayBuffer>;
 export const toBase64 = (b: Uint8Array) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
@@ -44,7 +45,8 @@ export interface Submitted { hash: string; ledger: number; value: any; envelopeB
 
 export class Chain {
   readonly server: rpc.Server;
-  constructor(readonly passphrase: string = TESTNET.passphrase, rpcUrl: string = TESTNET.rpcUrl) { this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://localhost") }); }
+  readonly passphrase: string;
+  constructor(passphrase: string = TESTNET.passphrase, rpcUrl: string = TESTNET.rpcUrl) { this.passphrase = passphrase; this.server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://localhost") }); }
 
   async ledger() { return (await this.server.getLatestLedger()).sequence; }
 

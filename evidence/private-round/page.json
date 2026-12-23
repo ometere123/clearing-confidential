@@ -1,0 +1,99 @@
+{
+  "what": "Private rounds settled on Stellar Testnet through the page, driven by a browser",
+  "rounds": {
+    "three_real_wallets": {
+      "ran_at": "2026-12-23T05:19:35.839Z",
+      "path": "three separate wallets",
+      "signer": "genuine Varial Wallet extension 5.55.0",
+      "wallet_approvals": {
+        "/grant-access": 3,
+        "/sign-auth-entry": 15
+      },
+      "parties": [
+        "GAB57QQPPKX3HA4B3QDYC6QF5CDUZ3ZHASHGFBUNFERNF46EOCUGYGPT",
+        "GC6TD7JMSNBBWEQVMXKNYHPUVRJWR2SWXA4EHT4SWJS65MKGGGFYPHQP",
+        "GANDPVMYJOWWPVLMRBFJBFKJAYSEYBFP7XJ2EE6SKL2RCI75VYQ6INHZ"
+      ],
+      "transaction": "https://stellar.expert/explorer/testnet/tx/f128379b60d996eb8f7c321e953f4ca7d37ee93b3e386cba1d6228125e8909c5",
+      "round": "fc783967e4e27a2ab1bb7b48bd917c2fd004eb0cac0b006ef59292be8c9f67f9"
+    },
+    "three_test_signer_wallets": {
+      "ran_at": "2026-12-23T05:19:11.593Z",
+      "path": "three separate wallets",
+      "signer": "test signer speaking the wallet message protocol, not the real extension",
+      "wallet_approvals": {},
+      "parties": [
+        "GAS6KLX3VAJFVTXFR3V2TUT2HXKR7FO5LFIXHXUPNZNCS5WHAJSUVUNQ",
+        "GAJL7X66XUSD4O5EUQ5JU46F3W447LQ66HINLFZ4M646E6WX3NOHUAHK",
+        "GDIQJPBRL2G4IDGCBRLPDSZPAGOXVI3FNEQAFFP3ABFE6Y6FQQSNQJKB"
+      ],
+      "transaction": "https://stellar.expert/explorer/testnet/tx/5737416e84c2f14462415665fa31aec925cea047f56a9433fccbb8328f7b8660",
+      "round": "d2dab37a90cd02a4b5cd77a92c51621c57778e46442765255affe4baf2ba73d5"
+    },
+    "judge_1280": {
+      "ran_at": "2026-12-23T05:14:32.229Z",
+      "path": "judge",
+      "width": 1280,
+      "owed": [
+        "100",
+        "80",
+        "60"
+      ],
+      "transaction": "https://stellar.expert/explorer/testnet/tx/50a7e5dfb5437f984c9ab42dce5ba321f3dc84a4d47866a1015a284e7634a1c6",
+      "round": "299fb5c56e939a3d49f00d4dec87493712025be5965c6327a869fdb1f50f2d4c",
+      "public_column": "What the public sees\n\nRead from the chain just now.\n\nA pays B\n10\nA pays C\n10\nA owes B\nremaining: commitment 1217767904…\nAmount hidden\nB owes C\nremaining: commitment 3082637360…\nAmount hidden\nC owes A\nremaining: commitment 1611928503…\nAmount hidden\n\nParties: A GBGYL…NQIO B GBNTT…GBZI C GDKDY…6AGU\n\nThe payments also reveal differences: A→B cleared 20 more than C→A, and B→C cleared 10 less than A→B.",
+      "private_totals": [
+        "240",
+        "210",
+        "30"
+      ]
+    },
+    "judge_390": {
+      "ran_at": "2026-12-23T05:13:17.269Z",
+      "path": "judge",
+      "width": 390,
+      "owed": [
+        "100",
+        "80",
+        "60"
+      ],
+      "transaction": "https://stellar.expert/explorer/testnet/tx/f179baffe274a2d184ac2a31ea6a3cb98c20313355ed7c7e7a186d8564f0028f",
+      "round": "01fcdb6ca136e2f4a4cb92f06d2ae68c7716cb5d18e63608499f0f921cccb937",
+      "public_column": "What the public sees\n\nRead from the chain just now.\n\nA pays B\n10\nA pays C\n10\nA owes B\nremaining: commitment 2522986425…\nAmount hidden\nB owes C\nremaining: commitment 2083290458…\nAmount hidden\nC owes A\nremaining: commitment 1229164180…\nAmount hidden\n\nParties: A GCHT6…KIKZ B GDVZS…ZYT3 C GBZYS…R6PT\n\nThe payments also reveal differences: A→B cleared 20 more than C→A, and B→C cleared 10 less than A→B.",
+      "private_totals": [
+        "240",
+        "210",
+        "30"
+      ]
+    },
+    "judge_390_other_debts_same_payments": {
+      "ran_at": "2026-12-23T05:14:17.017Z",
+      "path": "judge",
+      "width": 390,
+      "owed": [
+        "75",
+        "500",
+        "45"
+      ],
+      "transaction": "https://stellar.expert/explorer/testnet/tx/f6749f18a37627bb24afe16b06befe1a4ae7b5bf34f73b7aadf352f6113aaa50",
+      "round": "9ffa1cac2d85a038929247cebe84ae6820d08a6c4028a245eb26e0b66125a8e6",
+      "public_column": "What the public sees\n\nRead from the chain just now.\n\nA pays B\n10\nA pays C\n10\nA owes B\nremaining: commitment 6630575716…\nAmount hidden\nB owes C\nremaining: commitment 1923485148…\nAmount hidden\nC owes A\nremaining: commitment 1362568110…\nAmount hidden\n\nParties: A GDVGT…6KYE B GAJAC…ZPBT C GB5ZQ…Q3DE\n\nThe payments also reveal differences: A→B cleared 20 more than C→A, and B→C cleared 10 less than A→B.",
+      "private_totals": [
+        "620",
+        "165",
+        "455"
+      ]
+    }
+  },
+  "error_states": [
+    "expired round",
+    "wrong round link",
+    "low funds",
+    "rejected debt",
+    "swapped proving key",
+    "bad proof",
+    "changed payment",
+    "missing signature",
+    "second settlement"
+  ]
+}

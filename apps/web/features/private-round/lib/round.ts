@@ -23,7 +23,7 @@ export interface RoundView { roundId: string; coordinator: string; coordinatorKe
 export interface Proposal { roundId: string; prepared: Prepared; publicInputs: string[]; sealed: string[] }
 export interface Review { payments: Payment[]; own: { slot: number; role: "debtor" | "creditor"; owed: bigint; remaining: Opening }[] }
 
-export class RoundError extends Error { constructor(readonly code: string, message: string) { super(message); } }
+export class RoundError extends Error { readonly code: string; constructor(code: string, message: string) { super(message); this.code = code; } }
 
 const INVENTORY_ERRORS: Record<number, [string, string]> = {
   1: ["ROUND_EXISTS", "A round with this id already exists. Start a new round."], 2: ["ROUND_MISSING", "This round is not on Testnet. Check the link."],
@@ -70,7 +70,8 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a, (_, v) => (typeof v =
 export type Prove = (input: Record<string, string | string[]>) => Promise<{ proof: any; publicSignals: string[] }>;
 
 export class PrivateRound {
-  constructor(readonly chain: Chain, readonly d: Deployment, readonly roundId: string) {}
+  readonly chain: Chain; readonly d: Deployment; readonly roundId: string;
+  constructor(chain: Chain, d: Deployment, roundId: string) { this.chain = chain; this.d = d; this.roundId = roundId; }
   private get id() { return core.fromHex(this.roundId); }
   static newId() { return core.toHex(crypto.getRandomValues(new Uint8Array(32))); }
 
