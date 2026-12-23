@@ -4,7 +4,7 @@ Everything here ran on Stellar Testnet on 23 December 2026. "PROVEN" means a tra
 
 ## Check it yourself
 
-**In a browser:** open `/private`, choose the demo path, and follow the seven steps. You need no wallet. Change the amounts if you like. The last screen shows what the public sees, read from the chain, beside what you know.
+**In a browser:** open https://clearing-confidential-web.vercel.app/private, choose the demo path, and follow the seven steps. You need no wallet. Change the amounts if you like. The last screen shows what the public sees, read from the chain, beside what you know.
 
 **From a fresh clone:** `pnpm install && pnpm reproduce`. It checks the keys, circuit and contracts, settles a new round on Testnet, and sends all ten attacks.
 

@@ -18,6 +18,8 @@ One rule: money moves only with a valid proof and every signature, exactly as pr
 
 ## Try it
 
+Open **https://clearing-confidential-web.vercel.app/private**, or run it yourself:
+
 ```bash
 pnpm install
 pnpm --filter @clearing-confidential/web dev   # then open http://localhost:3000/private
